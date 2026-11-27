@@ -57,5 +57,34 @@ public class HarnessModelDefinitionNGTest {
                 .getChildren().size(), 2);
         Assert.assertEquals(viaDefinition.getMaxIterations(), viaCodec.getMaxIterations());
         Assert.assertEquals(viaDefinition.getPromptBudgets(), viaCodec.getPromptBudgets());
+        // SUMMARIZE: only the deterministic qualify slot remains (compose moved to SPLIT's split.gather)
+        Assert.assertEquals(viaDefinition.questFor(Kind.SUMMARIZE).getSlots().size(), 1);
+        Assert.assertEquals(viaDefinition.questFor(Kind.SUMMARIZE).getSlots().get(0).getId(), "summarize.summarize");
+        Assert.assertEquals(viaDefinition.questFor(Kind.SUMMARIZE).getSlots().get(0).getCalculator().getCalculator(), "summarize.qualify");
+        // SPLIT quest: gather.together is the LAST SLOT of the SPLIT quest (not a loop item, not a puzzle child)
+        java.util.List<de.jare.harness.model.Slot> splitSlots = viaDefinition.questFor(Kind.SPLIT).getSlots();
+        Assert.assertEquals(splitSlots.size(), 2);
+        de.jare.harness.model.Slot gatherSlot = splitSlots.get(splitSlots.size() - 1);
+        Assert.assertEquals(gatherSlot.getId(), "split.gather");
+        Assert.assertEquals(gatherSlot.getCalculator().getCalculator(), "gather.together");
+        Assert.assertFalse(gatherSlot.getCalculator().isPuzzle());
+        java.util.List<String> splitChildren = new java.util.ArrayList<>();
+        for (de.jare.harness.model.CalculatorNode c : viaDefinition.questFor(Kind.SPLIT).baseSlot().getCalculator().getChildren()) {
+            splitChildren.add(c.getCalculator());
+        }
+        Assert.assertFalse(splitChildren.contains("gather.together"),
+                "gather is a slot now, not a puzzle child: " + splitChildren);
+        // main loop: NO gather item - SPLIT is self-contained; summarize without skipAfter (qualifies after split)
+        java.util.List<String> mainIds = new java.util.ArrayList<>();
+        for (de.jare.harness.model.LoopItem it : viaDefinition.getLoop("main").getItems()) {
+            mainIds.add(it.getId());
+        }
+        Assert.assertFalse(mainIds.contains("gather"), "no gather loop item - it lives in the SPLIT quest");
+        Assert.assertEquals(mainIds.get(2), "split");
+        Assert.assertEquals(mainIds.get(3), "complete");
+        de.jare.harness.model.LoopItem mainSummarize = viaDefinition.getLoop("main").getItems().stream()
+                .filter(i -> i.getId().equals("summarize")).findFirst().orElseThrow();
+        Assert.assertTrue(mainSummarize.getSkipAfter() == null || mainSummarize.getSkipAfter().isEmpty(),
+                "main summarize must not be skipped after split anymore");
     }
 }

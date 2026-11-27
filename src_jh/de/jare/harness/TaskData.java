@@ -51,6 +51,7 @@ public class TaskData implements TaskView {
     public static final String M_LOG = "calculatorLog";
     public static final String M_CALLS = "calls";
     public static final String M_TASKS = "tasks";
+    public static final String M_SUPERSEDED = "superseded";
 
     /**
      * The projected step of one executed atomic calculator (§3 data movement): the input
@@ -210,6 +211,8 @@ public class TaskData implements TaskView {
     private Integer score;
     private int attempt;
     private boolean summaryTask;
+    /** True when a newer SPLIT replaced this child's generation - kept in the tree for the trace, but excluded from answers. */
+    private boolean superseded;
     private String promptSupplement = "";
     private String artifact;
     private TaskData parent;
@@ -288,6 +291,12 @@ public class TaskData implements TaskView {
     }
 
     public boolean isSummaryTask() { return summaryTask; }
+
+    @Override
+    public boolean isSuperseded() { return superseded; }
+
+    /** SPLIT (re-split after RESTART): this child's generation is replaced by newer children. */
+    void markSuperseded() { superseded = true; }
 
     /** SPLIT: this task becomes a summarization task over its children. */
     void rewriteAsSummary() {
@@ -382,6 +391,7 @@ public class TaskData implements TaskView {
         }
         n.put(M_ATTEMPT, JsonNode.longNode(attempt));
         n.put(M_SUMMARY, JsonNode.booleanNode(summaryTask));
+        n.put(M_SUPERSEDED, JsonNode.booleanNode(superseded));
         n.put(M_SUPPLEMENT, JsonNode.stringNode(promptSupplement));
         if (artifact != null) {
             n.put(M_ARTIFACT, JsonNode.stringNode(artifact));
@@ -413,6 +423,8 @@ public class TaskData implements TaskView {
         t.attempt = (int) JsonNodes.longOf(n, M_ATTEMPT, 0);
         JsonNode sum = JsonNodes.child(n, M_SUMMARY);
         t.summaryTask = sum != null && "true".equals(sum.asText() == null ? String.valueOf(sum.asBoolean()) : sum.asText());
+        JsonNode sup = JsonNodes.child(n, M_SUPERSEDED);
+        t.superseded = sup != null && sup.asBoolean();
         t.promptSupplement = JsonNodes.text(n, M_SUPPLEMENT, "");
         t.artifact = JsonNodes.child(n, M_ARTIFACT) == null ? null : JsonNodes.text(n, M_ARTIFACT, null);
         JsonNode tasks = JsonNodes.child(n, M_TASKS);

@@ -149,8 +149,7 @@ public class CheckVerifyCalculator implements HarnessCalculator {
                 if (progress >= minProgress) {
                     // still improving -> feedback for the next iteration and restart
                     ctx.commands().apply(new TaskCommands.AppendPromptSupplement(
-                            "Previous answer was rejected: " + reason
-                                    + " (progress " + progress + " >= minProgress " + minProgress + " - retrying)"));
+                            "Previous answer was rejected: " + reason));
                     r.loopAction(new LoopRestart());
                 } else {
                     // stagnating -> DOMAIN throw, CATCH fires, CLOSE delivers the partial answer

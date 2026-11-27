@@ -36,6 +36,9 @@ public interface TaskView {
 
     boolean isSummaryTask();
 
+    /** True when a newer SPLIT replaced this task's generation (re-split after RESTART): still in the tree, but not part of the current answer. */
+    default boolean isSuperseded() { return false; }
+
     String getPromptSupplement();
 
     String getArtifact();

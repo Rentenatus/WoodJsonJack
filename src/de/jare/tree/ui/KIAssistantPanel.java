@@ -318,8 +318,16 @@ public class KIAssistantPanel extends JPanel {
                 // dimension scores (evaluate.score: completeness/correctness/readability) as gray
                 // lines too - at CHECK time the scores of the current iteration are visible
                 String dim = acc.res().getPayload().get("dimension");
-                if (dim != null && acc.res().getScore() != null) {
-                    return "score " + dim + ": " + acc.res().getScore() + " / 100";
+                if (dim != null) {
+                    Integer sc = acc.res().getScore();
+                    String err = acc.res().getPayload().get("error");
+                    if (err == null && "FAILED".equals(acc.res().getStatus()) && acc.res().getMessage() != null) {
+                        err = acc.res().getMessage();
+                    }
+                    if (sc != null) {
+                        return "score " + dim + ": " + sc + " / 100" + (err == null ? "" : " (" + err + ")");
+                    }
+                    return "score " + dim + ": error" + (err == null ? "" : " (" + err + ")");
                 }
             }
             de.jare.harness.LoopAction la = acc.res().getLoopAction();

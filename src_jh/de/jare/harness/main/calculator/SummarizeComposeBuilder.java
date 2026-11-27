@@ -21,8 +21,8 @@ import de.jare.harness.model.Modelclass;
  */
 public class SummarizeComposeBuilder implements CalculatorBuilder {
 
-    private String model;
-    private String systemPrompt;
+    protected String model;
+    protected String systemPrompt;
 
     /** Typed setter: the concrete model, e.g. "glm-4.7-flash:latest". */
     public SummarizeComposeBuilder withModel(String model) {

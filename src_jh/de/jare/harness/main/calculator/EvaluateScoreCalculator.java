@@ -126,11 +126,18 @@ public class EvaluateScoreCalculator implements HarnessCalculator {
                     && e.getType() != HarnessException.Type.SCHEMA_VIOLATION) {
                 throw e;
             }
+            String errLabel = switch (e.getType()) {
+                case MODEL_UNAVAILABLE -> "no response";
+                case SCHEMA_VIOLATION -> "no numeric score in answer";
+                default -> e.getType().name();
+            };
+            String errDetail = e.getMessage() == null ? "" : " - " + AiAnswers.abbrev(e.getMessage());
             return CalcResult.of(kind, "scored-fallback")
                     .status(Status.DONE)
                     .score(FALLBACK_SCORE)
                     .put("dimension", dimension)
-                    .message("fallback score " + FALLBACK_SCORE + " after " + e.getType());
+                    .put("error", errLabel + errDetail)
+                    .message("fallback score " + FALLBACK_SCORE + " after " + e.getType() + errDetail);
         }
     }
 }

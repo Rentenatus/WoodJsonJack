@@ -180,8 +180,9 @@ public class EvaluateProgressNGTest {
         CalcResult r = factory.createAtomic(ctx.calculatorNode(), Kind.CHECK).calculate(ctx);
         Assert.assertEquals(r.getDecision(), "retry");
         Assert.assertTrue(r.getLoopAction() instanceof LoopRestart, "good progress -> RESTART");
-        Assert.assertTrue(ctx.task().getPromptSupplement().contains("progress 80"),
-                "the progress goes into the ZUSATZ feedback for the next round");
+        Assert.assertTrue(ctx.task().getPromptSupplement().contains("Previous answer was rejected: rounding missing"),
+                "the rejection reason goes into the ZUSATZ feedback for the next round: "
+                        + ctx.task().getPromptSupplement());
     }
 
     @Test

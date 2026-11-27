@@ -387,6 +387,9 @@ public class HarnessEngine implements HarnessDriver {
             notify(task, Kind.ABORT, "unknown loop \"" + loopId + "\"");
             return;
         }
+        System.out.println("[DIAG." + Diag.runNo() + "] start loop: "
+                + String.join("\n", de.jare.harness.prompts.PromptFormatter.conversationLines(task,
+                        workCache == null ? null : workCache.get("summary"))));
         loopDepth++;
         Limits.Snapshot loopEntry = limits.snapshot();   // slot consumption base for SPLIT deltas
         try {
@@ -425,6 +428,11 @@ public class HarnessEngine implements HarnessDriver {
                     workCache.put("answerAtIterationStart", Answers.answerOf(task));
                 }
                 iteration++;
+                // DIAG: the conversation this iteration starts with - on RESTART ("next") the
+                // own ANTWORT/BEWERTUNG/ZUSATZ must be filled from the task's own state
+                System.out.println("[DIAG." + Diag.runNo() + "] iteration " + iteration + ": "
+                        + String.join("\n", de.jare.harness.prompts.PromptFormatter.conversationLines(task,
+                                workCache == null ? null : workCache.get("summary"))));
                 boolean restart = false;
                 // ids of items that steered a non-CONTINUE LoopAction in THIS iteration;
                 // items with a matching skipAfter tag are skipped for the rest of it
@@ -492,6 +500,9 @@ public class HarnessEngine implements HarnessDriver {
     private static String iterationSignature(TaskData task, java.util.Set<String> steered) {
         java.util.Set<String> children = new java.util.TreeSet<>();
         for (TaskData c : task.getChildren()) {
+            if (c.isSuperseded()) {
+                continue;   // old split generation - only the newest children form the signature
+            }
             children.add(c.getTitle().replaceAll("^(?:reasoning about )+", ""));
         }
         String verdict = "";
@@ -636,10 +647,10 @@ public class HarnessEngine implements HarnessDriver {
         }
         notify(task, Kind.SPLIT, "split into " + children.size() + " subloops (loop \"" + loopId
                 + "\", task starts created), consumption = slot+children " + total);
-        // SPLIT is self-contained: after the N subloops the SPLIT slot's OWN summarize child
-        // composes the final answer (no dependency on the separate SUMMARIZE loop item)
-        if (!runSplitSummarize(task, loopId)) {
-            execute(task, Kind.SUMMARIZE);   // backward compat: slot has no summarize child
+        // SPLIT is self-contained: after the N subloops the SPLIT slot's OWN gather child
+        // composes the final answer (no dependency on a separate loop item / SUMMARIZE slot)
+        if (!runSplitGather(task, loopId)) {
+            execute(task, Kind.SUMMARIZE);   // backward compat: slot has no gather child
         }
         // CONTINUE (not EXIT): the remaining EXECUTE items decide via their skipAfter tags
         // whether they still run for the split parent (CLOSE fires in finally either way)
@@ -647,20 +658,33 @@ public class HarnessEngine implements HarnessDriver {
     }
 
     /**
-     * Runs the SPLIT slot's own summarize child ({@code "summarize.compose"}) after the
-     * subloops returned. Returns false when the slot has no such child (caller falls back
-     * to the SUMMARIZE kind).
+     * Runs the SPLIT quest's own gather step after the subloops returned: the LAST slot with
+     * an atomic {@code "gather.together"} calculator (e.g. slot {@code "split.gather"}).
+     * Legacy fallback: a puzzle child of the base slot named {@code "gather.together"} or
+     * {@code "summarize.compose"}. Returns false when there is none (caller falls back to
+     * the SUMMARIZE kind).
      */
-    private boolean runSplitSummarize(TaskData task, String loopId) {
+    private boolean runSplitGather(TaskData task, String loopId) {
         Quest quest = model.questFor(Kind.SPLIT);
-        Slot slot = quest == null ? null : quest.baseSlot();
-        CalculatorNode node = slot == null ? null : slot.getCalculator();
+        if (quest == null) {
+            return false;
+        }
+        for (int i = quest.getSlots().size() - 1; i >= 0; i--) {
+            Slot slot = quest.getSlots().get(i);
+            CalculatorNode node = slot.getCalculator();
+            if (node != null && !node.isPuzzle() && "gather.together".equals(node.getCalculator())) {
+                executeNode(task, Kind.SPLIT, slot.getId(), node, loopId, "split", "EXECUTE");
+                return true;
+            }
+        }
+        Slot base = quest.baseSlot();
+        CalculatorNode node = base == null ? null : base.getCalculator();
         if (node == null || !node.isPuzzle()) {
             return false;
         }
         for (CalculatorNode child : node.getChildren()) {
-            if ("summarize.compose".equals(child.getCalculator())) {
-                executeNode(task, Kind.SPLIT, slot.getId(), child, loopId, "split", "EXECUTE");
+            if ("gather.together".equals(child.getCalculator()) || "summarize.compose".equals(child.getCalculator())) {
+                executeNode(task, Kind.SPLIT, base.getId(), child, loopId, "split", "EXECUTE");
                 return true;
             }
         }
@@ -760,7 +784,7 @@ public class HarnessEngine implements HarnessDriver {
         limits.countRetry();
         applyCmd(task, new TaskCommands.IncrementAttempt(), null, null, null);
         applyCmd(task, new TaskCommands.SetStatus(Status.RETRY), null, null, null);
-        applyCmd(task, new TaskCommands.AppendPromptSupplement("retry " + task.getAttempt()), null, null, null);
+        // NB: no "retry N" supplement line - ZUSATZ carries only the real rejection reason
     }
 
     @Override
@@ -892,7 +916,9 @@ public class HarnessEngine implements HarnessDriver {
         // new convention: every execute()/loop iteration starts with the full conversation
         // (AUFTRAG/ANTWORT/BEWERTUNG/ZUSATZ) - the plain AUFTRAG segment is replaced by it
         resolved.removeIf(s -> s.cat() == PromptSegment.Category.AUFTRAG);
-        resolved.add(de.jare.harness.prompts.PromptFormatter.conversationSegment(task));
+        // ANTWORT prefers the workCache "summary" (composed answer of gather.together)
+        String summary = workCache == null ? null : workCache.get("summary");
+        resolved.add(de.jare.harness.prompts.PromptFormatter.conversationSegment(task, summary));
         if (kind == Kind.WORK || kind == Kind.CHECK || kind == Kind.COMPLETE) {
             // RAG_RETRIEVE enrichment is best-effort: an empty store or an embedder outage
             // must never kill the run - the DATA/SKILL segments are simply left out

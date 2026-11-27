@@ -12,6 +12,7 @@ import de.jare.harness.Kind;
 import de.jare.harness.impl.deterministic.DeterministicCalculators;
 import de.jare.harness.impl.deterministic.NoopBuilder;
 import de.jare.harness.impl.deterministic.PrintQuestsBuilder;
+import de.jare.harness.impl.deterministic.SummarizeQualifyBuilder;
 import de.jare.harness.model.CalculatorNode;
 import de.jare.harness.model.HarnessModel;
 import de.jare.harness.model.Modelclass;
@@ -56,6 +57,8 @@ public class DefaultCalculatorFactory implements CalculatorFactory {
         registerNamed("askai.decompose", de.jare.harness.main.calculator.AskAiDecomposeBuilder::new);
         registerNamed("work.answer", de.jare.harness.main.calculator.WorkAnswerBuilder::new);
         registerNamed("summarize.compose", de.jare.harness.main.calculator.SummarizeComposeBuilder::new);
+        registerNamed("gather.together", de.jare.harness.main.calculator.GatherTogetherBuilder::new);
+        registerNamed("summarize.qualify", SummarizeQualifyBuilder::new);
         registerNamed("complete.check", de.jare.harness.main.calculator.CompleteCheckBuilder::new);
         registerNamed("evaluate.score", de.jare.harness.main.calculator.EvaluateScoreBuilder::new);
         registerNamed("evaluate.progress", de.jare.harness.main.calculator.EvaluateProgressBuilder::new);

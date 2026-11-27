@@ -146,7 +146,10 @@ public class CalcContext {
      * keep using only the AUFTRAG segment via {@code PromptFormatter.userPromptOnly(ctx)}.
      */
     public List<String> conversation() {
-        return de.jare.harness.prompts.PromptFormatter.conversation(task);
+        // ANTWORT prefers the workCache "summary" (e.g. the composed answer of gather.together)
+        // over the raw joined leaf artifacts
+        String summary = workCache == null ? null : workCache.get("summary");
+        return de.jare.harness.prompts.PromptFormatter.conversation(task, summary);
     }
 
     /**
