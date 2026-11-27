@@ -658,32 +658,19 @@ public class HarnessEngine implements HarnessDriver {
     }
 
     /**
-     * Runs the SPLIT quest's own gather step after the subloops returned: the LAST slot with
-     * an atomic {@code "gather.together"} calculator (e.g. slot {@code "split.gather"}).
-     * Legacy fallback: a puzzle child of the base slot named {@code "gather.together"} or
-     * {@code "summarize.compose"}. Returns false when there is none (caller falls back to
-     * the SUMMARIZE kind).
+     * Runs the SPLIT base slot's LAST puzzle child ({@code "gather.together"}) after the
+     * subloops returned - the in-puzzle pass ran it earlier as a no-op (no children yet).
+     * Returns false when the puzzle has no such child (caller falls back to SUMMARIZE kind).
      */
     private boolean runSplitGather(TaskData task, String loopId) {
         Quest quest = model.questFor(Kind.SPLIT);
-        if (quest == null) {
-            return false;
-        }
-        for (int i = quest.getSlots().size() - 1; i >= 0; i--) {
-            Slot slot = quest.getSlots().get(i);
-            CalculatorNode node = slot.getCalculator();
-            if (node != null && !node.isPuzzle() && "gather.together".equals(node.getCalculator())) {
-                executeNode(task, Kind.SPLIT, slot.getId(), node, loopId, "split", "EXECUTE");
-                return true;
-            }
-        }
-        Slot base = quest.baseSlot();
+        Slot base = quest == null ? null : quest.baseSlot();
         CalculatorNode node = base == null ? null : base.getCalculator();
         if (node == null || !node.isPuzzle()) {
             return false;
         }
         for (CalculatorNode child : node.getChildren()) {
-            if ("gather.together".equals(child.getCalculator()) || "summarize.compose".equals(child.getCalculator())) {
+            if ("gather.together".equals(child.getCalculator())) {
                 executeNode(task, Kind.SPLIT, base.getId(), child, loopId, "split", "EXECUTE");
                 return true;
             }

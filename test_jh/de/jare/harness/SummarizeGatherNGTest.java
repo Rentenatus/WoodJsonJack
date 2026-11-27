@@ -184,6 +184,7 @@ public class SummarizeGatherNGTest {
         cache.put("summary", "zusammengesetzte Antwort");
         HarnessInstance instance = new HarnessInstance(model.getName(), model.getVersion());
         TaskData root = taskWithChildren(instance, "15.8", "20.08502");
+        root.rewriteAsSummary();   // a split parent is always a summary task
         CalcContext ctx = ctxFor(model, new DefaultCalculatorFactory(model), cache, "summarize.qualify",
                 qualifyParams(), Kind.SUMMARIZE, root);
         String conv = String.join("\n", ctx.conversation());
@@ -191,5 +192,21 @@ public class SummarizeGatherNGTest {
                 "ANTWORT line carries the workCache summary, not the raw leaf join: " + conv);
         Assert.assertFalse(conv.contains("15.8 | 20.08502"),
                 "raw leaf join must not appear as ANTWORT when a summary exists: " + conv);
+    }
+
+    @Test
+    public void testSubTaskIgnoresRunGlobalSummaryInAntwort() {
+        // the workCache "summary" is shared across the whole run - a sub task (NOT a summary
+        // task) must never see a sibling's/parent's summary as its own ANTWORT
+        HarnessModel model = modelWithAllQuests();
+        WorkCache cache = new WorkCache();
+        cache.put("summary", "Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8");
+        HarnessInstance instance = new HarnessInstance(model.getName(), model.getVersion());
+        TaskData leaf = instance.newRootTask(instance.nextTaskId(), "AskAi", "Was ist 5.02*4.001?");
+        CalcContext ctx = ctxFor(model, new DefaultCalculatorFactory(model), cache, "summarize.qualify",
+                qualifyParams(), Kind.SUMMARIZE, leaf);
+        String conv = String.join("\n", ctx.conversation());
+        Assert.assertFalse(conv.contains("Nicht perfekt"), "sub task ANTWORT must not carry the run-global summary: " + conv);
+        Assert.assertFalse(conv.contains("15.8"), "no sibling answer leak into a leaf's ANTWORT: " + conv);
     }
 }

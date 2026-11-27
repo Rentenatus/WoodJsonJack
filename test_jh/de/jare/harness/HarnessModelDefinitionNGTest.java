@@ -61,19 +61,17 @@ public class HarnessModelDefinitionNGTest {
         Assert.assertEquals(viaDefinition.questFor(Kind.SUMMARIZE).getSlots().size(), 1);
         Assert.assertEquals(viaDefinition.questFor(Kind.SUMMARIZE).getSlots().get(0).getId(), "summarize.summarize");
         Assert.assertEquals(viaDefinition.questFor(Kind.SUMMARIZE).getSlots().get(0).getCalculator().getCalculator(), "summarize.qualify");
-        // SPLIT quest: gather.together is the LAST SLOT of the SPLIT quest (not a loop item, not a puzzle child)
+        // SPLIT quest: ONE base slot (puzzle); gather.together is the LAST puzzle child
         java.util.List<de.jare.harness.model.Slot> splitSlots = viaDefinition.questFor(Kind.SPLIT).getSlots();
-        Assert.assertEquals(splitSlots.size(), 2);
-        de.jare.harness.model.Slot gatherSlot = splitSlots.get(splitSlots.size() - 1);
-        Assert.assertEquals(gatherSlot.getId(), "split.gather");
-        Assert.assertEquals(gatherSlot.getCalculator().getCalculator(), "gather.together");
-        Assert.assertFalse(gatherSlot.getCalculator().isPuzzle());
+        Assert.assertEquals(splitSlots.size(), 1);
+        de.jare.harness.model.CalculatorNode splitBase = splitSlots.get(0).getCalculator();
+        Assert.assertTrue(splitBase.isPuzzle(), "SPLIT base slot is a puzzle");
         java.util.List<String> splitChildren = new java.util.ArrayList<>();
-        for (de.jare.harness.model.CalculatorNode c : viaDefinition.questFor(Kind.SPLIT).baseSlot().getCalculator().getChildren()) {
+        for (de.jare.harness.model.CalculatorNode c : splitBase.getChildren()) {
             splitChildren.add(c.getCalculator());
         }
-        Assert.assertFalse(splitChildren.contains("gather.together"),
-                "gather is a slot now, not a puzzle child: " + splitChildren);
+        Assert.assertEquals(splitChildren.get(splitChildren.size() - 1), "gather.together",
+                "gather.together is the LAST child of the SPLIT puzzle: " + splitChildren);
         // main loop: NO gather item - SPLIT is self-contained; summarize without skipAfter (qualifies after split)
         java.util.List<String> mainIds = new java.util.ArrayList<>();
         for (de.jare.harness.model.LoopItem it : viaDefinition.getLoop("main").getItems()) {

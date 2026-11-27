@@ -99,12 +99,14 @@ public final class PromptFormatter {
     /**
      * Same as {@link #conversationLines(TaskView)}, but the ANTWORT line can be overridden -
      * the engine/ctx pass the workCache {@code "summary"} (e.g. the composed answer of
-     * {@code gather.together}) so it wins over the raw joined leaf artifacts.
+     * {@code gather.together}) so it wins over the raw joined leaf artifacts. The override
+     * applies ONLY to summary tasks (the split parent): the workCache is shared across the
+     * whole run, so a sub task must never see a sibling's summary as its own ANTWORT.
      */
     public static java.util.List<String> conversationLines(de.jare.harness.TaskView task, String antwortOverride) {
         java.util.List<String> out = new java.util.ArrayList<>();
         String auftrag = task.getPrompt() == null ? "" : task.getPrompt();
-        String antwort = antwortOverride != null && !antwortOverride.isBlank()
+        String antwort = antwortOverride != null && !antwortOverride.isBlank() && task.isSummaryTask()
                 ? antwortOverride
                 : de.jare.harness.Answers.answerOf(task);
         StringBuilder bewertung = evalLines(task);

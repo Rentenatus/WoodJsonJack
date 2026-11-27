@@ -160,22 +160,18 @@
                 "type": "atomic",
                 "impl": "deterministic",
                 "calculator": "printig"
+              },
+              {
+                "type": "atomic",
+                "impl": "ai",
+                "calculator": "gather.together",
+                "params": {
+                  "model": "glm-4.7-flash:latest",
+                  "systemPrompt": "You compose the final answer of a split run. Below the user prompt you get the N sub-prompts and their answers ({data.answers}, separated by \" | \"). Write ONE readable, fluent final answer in the language of the user prompt that answers the original question as a whole, incorporating every sub-answer (e.g. \"Die Ergebnisse der beiden Berechnungen sind 15.8 und 20.00502.\"). Do not use the raw \" | \" separator, do not list the sub-prompts. Answer with strict JSON only, no explanation: {\"status\":\"DONE\",\"decision\":\"summarized\",\"score\":100,\"payload\":{\"summary\":\"...\"}}. User prompt: {data.userPrompt} Sub-prompts: {data.subPrompts}",
+                  "temperature": "0.2"
+                }
               }
             ]
-          }
-        },
-        {
-          "id": "split.gather",
-          "mutation": null,
-          "calculator": {
-            "type": "atomic",
-            "impl": "ai",
-            "calculator": "gather.together",
-            "params": {
-              "model": "glm-4.7-flash:latest",
-              "systemPrompt": "You compose the final answer of a split run. Below the user prompt you get the N sub-prompts and their answers ({data.answers}, separated by \" | \"). Write ONE readable, fluent final answer in the language of the user prompt that answers the original question as a whole, incorporating every sub-answer (e.g. \"Die Ergebnisse der beiden Berechnungen sind 15.8 und 20.00502.\"). Do not use the raw \" | \" separator, do not list the sub-prompts. Answer with strict JSON only, no explanation: {\"status\":\"DONE\",\"decision\":\"summarized\",\"score\":100,\"payload\":{\"summary\":\"...\"}}. User prompt: {data.userPrompt} Sub-prompts: {data.subPrompts}",
-              "temperature": "0.2"
-            }
           }
         }
       ]

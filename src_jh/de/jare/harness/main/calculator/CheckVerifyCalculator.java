@@ -98,7 +98,10 @@ public class CheckVerifyCalculator implements HarnessCalculator {
     @Override
     public CalcResult calculate(CalcContext ctx) {
         String userPrompt = String.join("\n", PromptFormatter.userPromptOnly(ctx)).strip();
-        String answer = ctx.workCache() != null ? ctx.workCache().get("summary") : null;
+        // workCache "summary" is run-global - only a summary task (split parent) reads it;
+        // sub tasks must verify their own answer, not a sibling's summary
+        String answer = ctx.workCache() != null && ctx.task().isSummaryTask()
+                ? ctx.workCache().get("summary") : null;
         if (answer == null || answer.isBlank()) {
             answer = Answers.answerOf(ctx.task());
         }

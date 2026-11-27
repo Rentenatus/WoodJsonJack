@@ -81,7 +81,10 @@ public class EvaluateScoreCalculator implements HarnessCalculator {
     @Override
     public CalcResult calculate(CalcContext ctx) {
         String userPrompt = String.join("\n", PromptFormatter.userPromptOnly(ctx)).strip();
-        String answer = ctx.workCache() != null ? ctx.workCache().get("summary") : null;
+        // workCache "summary" (composed answer of gather.together) is run-global - only a
+        // summary task (split parent) may read it as its answer; sub tasks use their own
+        String answer = ctx.workCache() != null && ctx.task().isSummaryTask()
+                ? ctx.workCache().get("summary") : null;
         if (answer == null || answer.isBlank()) {
             List<String> leaves = Answers.leafAnswers(ctx.task());
             answer = leaves.isEmpty() ? String.valueOf(ctx.task().getArtifact()) : String.join(" | ", leaves);
