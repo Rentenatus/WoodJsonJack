@@ -20,11 +20,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The named calculator {@code "complete.check"} - COMPLETE reads "Ist unsere Frage komplett?":
- * it judges the USER PROMPT (never the answer - that is EVALUATE's job), whether the request
- * is understandable and answerable as-is or what is missing. "Nachhelfen" (asking back /
- * supplementing from history) is deliberately not implemented yet - the calculator only
- * records the verdict ({@code payload.complete}, {@code payload.missing}).
+ * The named calculator {@code "complete.check"} - the loop item
+ * {@code "id": "complete", "kind": "COMPLETE"} checks ONLY the completeness of the TASK (the
+ * user prompt: "Ist unsere Frage komplett?") and nothing else: whether the request is
+ * understandable and answerable as-is or what is missing. It NEVER judges the ANSWER - that is
+ * EVALUATE's job (evaluate.score dimension completeness etc.). Its score is NOT a stop
+ * criterion: the loop terminates only via CHECK (check.verify: close=true, or
+ * progress &lt; minProgress → CATCH). "Nachhelfen" (asking back / supplementing from history)
+ * is deliberately not implemented yet - the calculator only records the verdict
+ * ({@code payload.complete}, {@code payload.missing}).
  *
  * Answer contract (strict JSON): {@code {"status":"DONE","decision":"complete|incomplete",
  * "score":0-100,"payload":{"complete":true|false,"missing":"..."}}}.

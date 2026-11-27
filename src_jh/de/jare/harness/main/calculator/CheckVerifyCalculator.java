@@ -15,9 +15,11 @@ import de.jare.harness.Kind;
 import de.jare.harness.Status;
 import de.jare.harness.TaskCommands;
 import de.jare.harness.TaskData;
+import de.jare.harness.ErrorSignal;
 import de.jare.harness.impl.AiAnswers;
 import de.jare.harness.impl.ModelProvider;
 import de.jare.harness.main.actions.LoopRestart;
+import de.jare.harness.main.actions.LoopThrowError;
 import de.jare.harness.model.Modelclass;
 import de.jare.harness.prompts.PromptFormatter;
 import java.util.ArrayList;
@@ -37,10 +39,15 @@ import java.util.List;
  * Answer contract (strict JSON): {@code {"status":"DONE","decision":"close|retry",
  * "score":0-100,"payload":{"close":"true|false","reason":"..."}}}.
  *
- * close=false -> an {@link TaskCommands.AppendPromptSupplement} command carries the
- * improvement instruction into the next loop iteration (the model then sees the original
- * prompt + supplement) and the result steers {@link LoopRestart}. close=true -> plain
- * DONE, the loop may finish and CLOSE fires.
+ * close=false -> three-way decision driven by the progress of this iteration (workCache
+ * {@code "progress"}, produced by {@code evaluate.progress} on the 0..100 scale; missing
+ * counts as 100, i.e. retry): progress &gt;= {@code minProgress} -> an
+ * {@link TaskCommands.AppendPromptSupplement} command carries the improvement instruction
+ * into the next loop iteration and the result steers {@link LoopRestart}; progress below
+ * {@code minProgress} -> the run is stagnating, so the result steers
+ * {@link LoopThrowError} (DOMAIN) with the partial answer in the signal - CATCH fires and
+ * CLOSE still delivers the leaf answers as the visible partial solution. close=true ->
+ * plain DONE, the loop may finish and CLOSE fires.
  *
  * Fallback: on MODEL_UNAVAILABLE / SCHEMA_VIOLATION the old deterministic gate is used
  * (task score >= 50 -> close, else retry).
@@ -52,12 +59,17 @@ public class CheckVerifyCalculator implements HarnessCalculator {
     /** Deterministic fallback threshold (old CHECK behavior). */
     public static final int MIN_SCORE = 50;
 
+    /** Default minimum progress (0..100) per iteration below which CHECK throws to CATCH. */
+    public static final int DEFAULT_MIN_PROGRESS = 10;
+
     private final Kind kind;
     private final Modelclass modelclass;
     private final ModelProvider provider;
     private final String systemPrompt;
+    private final int minProgress;
 
-    public CheckVerifyCalculator(Kind kind, Modelclass modelclass, ModelProvider provider, String systemPrompt) {
+    public CheckVerifyCalculator(Kind kind, Modelclass modelclass, ModelProvider provider,
+                                 String systemPrompt, int minProgress) {
         this.kind = kind;
         this.modelclass = modelclass;
         this.provider = provider;
@@ -67,6 +79,7 @@ public class CheckVerifyCalculator implements HarnessCalculator {
                     "systemPrompt");
         }
         this.systemPrompt = systemPrompt;
+        this.minProgress = minProgress;
     }
 
     @Override
@@ -128,10 +141,27 @@ public class CheckVerifyCalculator implements HarnessCalculator {
                 r.score(score);
             }
             if (!close) {
-                // feedback for the next iteration: the model sees original prompt + this note
-                ctx.commands().apply(new TaskCommands.AppendPromptSupplement(
-                        "Previous answer was rejected: " + reason));
-                r.loopAction(new LoopRestart());
+                // three-way: solved is handled above (close=true); here the answer is NOT good
+                // enough - the iteration's progress decides between retry and CATCH-with-partial
+                int progress = readProgress(ctx);
+                r.put("progress", String.valueOf(progress));
+                r.put("minProgress", String.valueOf(minProgress));
+                if (progress >= minProgress) {
+                    // still improving -> feedback for the next iteration and restart
+                    ctx.commands().apply(new TaskCommands.AppendPromptSupplement(
+                            "Previous answer was rejected: " + reason
+                                    + " (progress " + progress + " >= minProgress " + minProgress + " - retrying)"));
+                    r.loopAction(new LoopRestart());
+                } else {
+                    // stagnating -> DOMAIN throw, CATCH fires, CLOSE delivers the partial answer
+                    String partial = Answers.answerOf(ctx.task());
+                    r.status(Status.FAILED);
+                    r.loopAction(new LoopThrowError(ErrorSignal.domain(
+                            "check.verify: answer insufficient and no progress (progress " + progress
+                                    + " < minProgress " + minProgress + ") - Ich habe diese Antwort ausgearbeitet, "
+                                    + "ich finde sie nicht ausreichend: " + partial,
+                            "check.verify")));
+                }
             }
             return r;
         } catch (HarnessException e) {
@@ -152,6 +182,19 @@ public class CheckVerifyCalculator implements HarnessCalculator {
                 r.loopAction(new LoopRestart());
             }
             return r;
+        }
+    }
+
+    /** The iteration's progress from workCache "progress" (0..100); missing/unparsable counts as 100 (retry). */
+    private static int readProgress(CalcContext ctx) {
+        String p = ctx.workCache() == null ? null : ctx.workCache().get("progress");
+        if (p == null || p.isBlank()) {
+            return 100;
+        }
+        try {
+            return Math.max(0, Math.min(100, Integer.parseInt(p.trim())));
+        } catch (NumberFormatException e) {
+            return 100;
         }
     }
 }

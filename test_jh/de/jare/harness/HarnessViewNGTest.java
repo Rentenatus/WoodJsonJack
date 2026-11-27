@@ -38,6 +38,9 @@ public class HarnessViewNGTest {
         HarnessViewPanel view = new HarnessViewPanel();
         view.bind(instance, engine);
         engine.run();
+        // COMPLETE no longer spawns reasoning subtasks - add one explicitly for the view test
+        new TaskCommands.AddSubtask(instance.nextTaskId(), "REASONING",
+                "reasoning about view test", "view test?").execute(instance.getRoot());
         view.refresh();
 
         DefaultMutableTreeNode viewRoot = (DefaultMutableTreeNode) viewTreeRoot(view);

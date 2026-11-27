@@ -418,6 +418,12 @@ public class HarnessEngine implements HarnessDriver {
                 // iteration); the steered set below is fresh per iteration as well. The
                 // promptSupplement deliberately persists - it is the retry feedback.
                 applyCmd(task, new TaskCommands.ClearScore(), loopId, null, null);
+                // snapshot the answer at iteration start: evaluate.progress compares the
+                // previous iteration's answer (n-1) with the current one (n) - the conversation
+                // is rebuilt live per execute(), so the old answer must be captured here
+                if (workCache != null) {
+                    workCache.put("answerAtIterationStart", Answers.answerOf(task));
+                }
                 iteration++;
                 boolean restart = false;
                 // ids of items that steered a non-CONTINUE LoopAction in THIS iteration;
@@ -785,6 +791,14 @@ public class HarnessEngine implements HarnessDriver {
             return null; // kind not modelled - skipped deterministically
         }
         Slot slot = quest.baseSlot();
+        // a loop item may name a dedicated slot: slot id "<kind>.<itemId>" wins over the base
+        // slot (e.g. item "supplement" of kind WORK runs slot "work.supplement", a noop
+        // placeholder until the real supplement logic is wired)
+        if (loopItemId != null && !loopItemId.isBlank()) {
+            String dedicated = kind.name().toLowerCase() + "." + loopItemId;
+            slot = quest.getSlots().stream().filter(s -> dedicated.equals(s.getId()))
+                    .findFirst().orElse(slot);
+        }
         if (slot == null || slot.getCalculator() == null) {
             return null;
         }

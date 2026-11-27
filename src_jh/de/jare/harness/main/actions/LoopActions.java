@@ -57,7 +57,9 @@ public final class LoopActions {
         return switch (decision) {
             case "abort" -> new LoopThrowError(ErrorSignal.domain(
                     message == null || message.isBlank() ? "abort" : message, "decision"));
-            case "retry", "incomplete" -> new LoopRestart();
+            // "incomplete" (COMPLETE's prompt verdict) is NOT a flow decision anymore - COMPLETE
+            // only records prompt completeness; the loop stops only via CHECK
+            case "retry" -> new LoopRestart();
             case "split" -> {
                 List<String> prompts = new ArrayList<>();
                 String q = payload == null ? null : payload.get("quests");

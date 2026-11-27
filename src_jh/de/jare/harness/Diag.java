@@ -16,7 +16,7 @@ package de.jare.harness;
 public final class Diag {
 
     /** Bump manually with every edit round. */
-    public static int EDIT_VERSION = 6;
+    public static int EDIT_VERSION = 7;
 
     private Diag() {
     }

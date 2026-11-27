@@ -451,5 +451,55 @@ Harness-Suite 166/166, WJJ gesamt 255/255 grün.
   HTML-Rendering der Pane (graue Action-Zeilen 60% fg + 40% bg, Antwort in Normalfarbe),
   `HarnessViewPanel` arbeitet auf Snapshot-Kopien (ConcurrentModificationException gefixt),
   `HarnessController` startet den Run in einem SwingWorker.
-- **Diag:** `[DIAG]`-Prints mit manueller Edit-Version (`Diag.EDIT_VERSION`, z. Z. 5) — vor dem
+- **Diag:** `[DIAG]`-Prints mit manueller Edit-Version (`Diag.EDIT_VERSION`, z. Z. 6) — vor dem
   Commit aufraeumen.
+
+## 10.19 Umgesetzt (uncommittet): Fortschritts-Metrik `evaluate.progress` + CHECK-Dreigleis
+
+**Klarstellung COMPLETE** (Missverständnis beseitigt): Das Loop-Item `"id": "complete",
+"kind": "COMPLETE"` prüft AUSSCHLIESSLICH die Vollständigkeit des AUFTRAGS (User-Prompt) —
+nie die Antwort (das ist EVALUATE, u. a. Dimension completeness), und sein Score ist KEIN
+Stop-Kriterium. Gestoppt wird nur über CHECK (`close=true` bzw. progress < minProgress → CATCH).
+In Javadoc (Kind.COMPLETE, CompleteCheckCalculator, DeterministicCalculators) und Konzept §2 vermerkt.
+**Code entsprechend angepasst:** Legacy-Mapping `"incomplete"` steuert nicht mehr —
+`Actions.fromDecision` → `None`, `LoopActions.fromDecision` → `LoopContinue` (kein
+ReasoningSubtask/RESTART durch COMPLETE mehr); `ReasoningSubtask` bleibt als Action-Typ
+erhalten. Deterministischer COMPLETE-Fallback vereinfacht (nur `?`-Titel-Heuristik, reiner
+Vermerk). Tests umgestellt: `testIncompletePromptDoesNotSteerLoop`, `testEndlessRetryStopsVia-
+StagnationGuard` (Guard stoppt konstantes Retry bei Iteration 2 → FAILED via CATCH),
+Codec/View spawnen den Reasoning-Child explizit, `LoopActionNGTest` assertet Continue/None.
+
+**Auch in §10.19:** (a) Loop-Item kann dedizierten Slot wählen — Slot-ID `<kind>.<itemId>` schlägt
+`baseSlot()` (Engine `execute()`); Platzhalter-Item `"supplement"` (kind WORK, nach `complete` im
+main loop, `skipAfter:["complete"]`) läuft damit auf dem neuen Slot `work.supplement` mit dem neuen
+noop-Kalkulator (`"noop"`, registriert in `DefaultCalculatorFactory`) — inert bis die echte
+Supplement-Logik kommt. (b) KI-Pane zeigt jetzt auch die EVALUATE-Dimension-Scores als graue
+Zeilen (`score <dimension>: <score> / 100`), zusätzlich zu `progress: <score> / 100` (nur bei
+AI-Schätzung, payload `ai=true`).
+
+- **Engine:** Am Start jeder EXECUTE-Iteration (neben `ClearScore`) wird `Answers.answerOf(task)`
+  als `answerAtIterationStart` in den WorkCache gelegt — die Konversation wird pro `execute()`
+  live neu gebaut, die alte Antwort (n-1) muss also hier ge snapshottet werden.
+- **Neuer Kalkulator `evaluate.progress`** (`EvaluateProgressCalculator`/`Builder`, registriert
+  in `DefaultCalculatorFactory`, Purpose-Fallback `scoring`, Modell im Asset `phi4-mini`):
+  vergleicht alte (n-1) mit neuer (n) Antwort auf **0..100** gegen den AUFTRAG. Ohne Modell-Call:
+  keine alte Antwort (Runde 1) → 100 (`progress-first`), identische Antworten → 0
+  (`progress-none`). Nur bei echtem Unterschied AI-Call (strict JSON, `score`/`payload.progress`);
+  Fallback bei Provider-Ausfall: neutral 50. Progress landet in WorkCache `progress` + CalcResult-
+  Payload und als eigener Call-Score in `calls[]` (sichtbar in den Metriken).
+- **`evaluate.aggregate`** minacht weiterhin nur die Dimensions-Calls (completeness/correctness/
+  readability) der aktuellen Iteration — der progress-Call (Payload-Key `progress`) wird
+  bewusst ausgeschlossen, Delta ≠ Qualität.
+- **`check.verify`** mit neuem Config-Param **`minProgress`** (default 10, als Param in der
+  `harness-model.json` mutierbar durch Evolution, invalide Zahl → PARAMETER). Dreigleis bei
+  `close=false`: progress ≥ minProgress → `AppendPromptSupplement` mit Fortschritts-Feedback +
+  `LoopRestart`; progress < minProgress → `LoopThrowError` DOMAIN mit Teillösung im Signal
+  („…ich finde sie nicht ausreichend: <Answers.answerOf>") → CATCH, CLOSE liefert die
+  Blatt-Antworten als sichtbare Teillösung (Status FAILED mit Artefakt). `close=true` unverändert.
+- **Asset:** EVALUATE-Puzzle = `evaluate.score × 3 → evaluate.progress → evaluate.aggregate`;
+  CHECK `check.verify` trägt `"minProgress": "10"`.
+- **Tests:** `EvaluateProgressNGTest` (8 Tests, Fake-Provider, kein live Ollama): progress-first/
+  progress-none ohne Modell-Call, Progress vom Modell, aggregate ohne progress im MIN,
+  check-Retry bei progress ≥ minProgress (ZUSATZ-Feedback), check-THROW bei < minProgress,
+  close=true ohne Steering, minProgress-PARAMETER-Fehler. Harness-Suite 174/176 (die 2 bekannten
+  DecomposeSplit-Altlasten), WJJ gesamt **253/253 grün**.

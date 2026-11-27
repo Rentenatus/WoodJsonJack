@@ -90,11 +90,10 @@ public final class DeterministicCalculators {
     }
 
     private static CalcResult complete(CalcContext ctx) {
-        // deterministic fallback for COMPLETE ("Ist unsere Frage komplett?"): a task whose
-        // title ends with "?" is not yet complete - unless a reasoning subtask already exists,
-        // then the loop must not repeat. (The AI complete.check judges the prompt properly;
-        // whether the ANSWER is complete is EVALUATE's job, never COMPLETE's.)
-        boolean complete = !ctx.task().getTitle().endsWith("?") || !ctx.task().getChildren().isEmpty();
+        // deterministic fallback for COMPLETE: checks ONLY the task/prompt completeness
+        // ("Ist unsere Frage komplett?" - heuristic: title ends with "?") - never the ANSWER
+        // (that is EVALUATE's job) and NOT a stop criterion (the loop stops only via CHECK).
+        boolean complete = !ctx.task().getTitle().endsWith("?");
         return CalcResult.of(Kind.COMPLETE, complete ? "complete" : "incomplete");
     }
 

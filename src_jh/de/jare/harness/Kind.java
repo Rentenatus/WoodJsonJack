@@ -33,6 +33,12 @@ public final class Kind {
 
     public static final Kind RELEVANCE = builtin("RELEVANCE");
     public static final Kind SPLIT = builtin("SPLIT");
+    /**
+     * The loop item {@code "id": "complete", "kind": "COMPLETE"} checks ONLY the completeness
+     * of the TASK (the user prompt: "Ist unsere Frage komplett?") - and nothing else. It never
+     * judges the ANSWER (that is EVALUATE's job), and its score is NOT relevant for stopping the
+     * loop: the loop terminates only via CHECK (close=true, or progress &lt; minProgress → CATCH).
+     */
     public static final Kind COMPLETE = builtin("COMPLETE");
     public static final Kind WORK = builtin("WORK");
     public static final Kind EVALUATE = builtin("EVALUATE");

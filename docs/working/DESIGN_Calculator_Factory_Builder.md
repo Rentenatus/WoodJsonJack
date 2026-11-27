@@ -40,8 +40,9 @@ AI calculators also expose a `protected callModel(...)` seam so tests can run wi
 | `summarize.compose` | `main.calculator.SummarizeComposeCalculator` | `SummarizeComposeBuilder` | `model`, `systemPrompt`, … — composes a readable answer from leaf answers |
 | `complete.check` | `main.calculator.CompleteCheckCalculator` | `CompleteCheckBuilder` | `model`, `systemPrompt`, … — is the user request fully covered |
 | `evaluate.score` | `main.calculator.EvaluateScoreCalculator` | `EvaluateScoreBuilder` | `model`, `systemPrompt`, … — one aspect (completeness/correctness/readability) |
-| `evaluate.aggregate` | `main.calculator.EvaluateAggregateCalculator` | `EvaluateAggregateBuilder` | min over the EVALUATE calls of the current iteration only (`ctx.iterationCallBase`) |
-| `check.verify` | `main.calculator.CheckVerifyCalculator` | `CheckVerifyBuilder` | `model`, `systemPrompt`, … — verifies the final answer against the original request |
+| `evaluate.progress` | `main.calculator.EvaluateProgressCalculator` | `EvaluateProgressBuilder` | `model`, `systemPrompt` (placeholders `{data.userPrompt}/{data.previousAnswer}/{data.answer}`) — 0..100 progress of answer n vs n-1 (workCache `answerAtIterationStart`); first round = 100, unchanged = 0, both without a model call; lands in workCache `progress`, excluded from the aggregate min |
+| `evaluate.aggregate` | `main.calculator.EvaluateAggregateCalculator` | `EvaluateAggregateBuilder` | min over the dimension EVALUATE calls of the current iteration only (`ctx.iterationCallBase`; progress calls excluded) |
+| `check.verify` | `main.calculator.CheckVerifyCalculator` | `CheckVerifyBuilder` | `model`, `systemPrompt`, `minProgress` (int 0..100, default 10) — close=true closes; close=false with progress >= minProgress retries (ZUSATZ feedback + RESTART), below it throws DOMAIN to CATCH with the partial answer |
 | `printig` | `impl.deterministic.CalculatorPrintQuests` | `PrintQuestsBuilder` | — |
 | `skill.collect` | `main.calculator.SkillCollectCalculator` | `SkillCollectBuilder` | — |
 | `skill.match` | `main.calculator.SkillMatchCalculator` | `SkillMatchBuilder` | `embedModel`, `minSimilarity`, `topK`, `filter` |

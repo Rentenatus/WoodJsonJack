@@ -47,7 +47,10 @@ public class HarnessModelDefinitionNGTest {
         Assert.assertEquals(viaDefinition.getName(), viaCodec.getName());
         Assert.assertEquals(viaDefinition.getVersion(), viaCodec.getVersion());
         Assert.assertEquals(viaDefinition.getModelclasses().size(), viaCodec.getModelclasses().size());
-        Assert.assertEquals(viaDefinition.questFor(Kind.WORK).getSlots().size(), 4);
+        // 4 resolve slots + the "work.supplement" noop placeholder slot
+        Assert.assertEquals(viaDefinition.questFor(Kind.WORK).getSlots().size(), 5);
+        Assert.assertEquals(viaDefinition.questFor(Kind.WORK).getSlots().get(4).getId(), "work.supplement");
+        Assert.assertEquals(viaDefinition.questFor(Kind.WORK).getSlots().get(4).getCalculator().getCalculator(), "noop");
         Assert.assertEquals(viaDefinition.questFor(Kind.WORK).getSlots().get(1).getMutation(), "Mutation-Resolve-01");
         Assert.assertTrue(viaDefinition.questFor(Kind.WORK).getSlots().get(1).getCalculator().isPuzzle());
         Assert.assertEquals(viaDefinition.questFor(Kind.WORK).getSlots().get(1).getCalculator()
