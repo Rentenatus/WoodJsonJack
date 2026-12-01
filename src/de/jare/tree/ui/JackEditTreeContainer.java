@@ -165,7 +165,7 @@ public class JackEditTreeContainer extends JPanel {
         if (oursTree == null || theirs == null || theirs == oursTree.getRoot()) {
             return false;
         }
-        final DiffViewController.Kind kind = oursTree.getBaseSnapshot() != null
+        final DiffViewController.Kind kind = oursTree.hasBaseSnapshot()
                 ? DiffViewController.Kind.W3 : DiffViewController.Kind.W2;
         if (getDiffController().isOpen()) {
             getDiffController().close();
@@ -216,7 +216,7 @@ public class JackEditTreeContainer extends JPanel {
         final boolean open = controller.isOpen();
         String tooltip = "Show the tree diff view in this tab (mark a side in the root popup first)";
         if (enabled) {
-            final DiffViewController.Kind kind = oursTree.getBaseSnapshot() != null
+            final DiffViewController.Kind kind = oursTree.hasBaseSnapshot()
                     ? DiffViewController.Kind.W3 : DiffViewController.Kind.W2;
             tooltip = kind.getLabel() + " against " + TreeDiffSides.describe(theirs)
                     + (TreeDiffSides.isRememberedAsLeft() ? " (marked as left)" : " (marked as right)");

@@ -8,6 +8,7 @@ package de.jare.tree.ui;
 
 import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditTree;
+import de.jare.jsoncasted.editor.events.ChangeRecorder;
 import de.jare.jsoncasted.editor.events.HistoryEvent;
 import de.jare.jsoncasted.editor.events.HistoryListener;
 import de.jare.jsoncasted.io.JsonParseException;
@@ -68,6 +69,8 @@ public class WoodWindow extends JFrame {
     // History/EventBus holds listeners only weakly (Orator) - keep strong refs here or the
     // change propagation listener would be garbage collected
     private final List<HistoryListener> changePropagationListeners = new ArrayList<>();
+    // the change-model journal recorder of each loaded tab (concept docs/koncepts/CONCEPT_ModelEditor.md)
+    private final Map<JackEditTreeContainer, ChangeRecorder> changeRecorders = new HashMap<>();
     private JackClipboardPanel jackClipboardPanel;
     private JackUndoPanel jackPanel;
     private SearchResultPanel searchResultPanel;
@@ -620,10 +623,10 @@ public class WoodWindow extends JFrame {
     }
 
     private static File resourceFileOf(EditTree tree) {
-        if (tree == null || tree.getBaseSnapshot() == null || !tree.getBaseSnapshot().hasResourceFile()) {
+        if (tree == null || tree.getOriginFile() == null) {
             return null;
         }
-        return new File(tree.getBaseSnapshot().getResourceFile());
+        return new File(tree.getOriginFile());
     }
 
     /**
@@ -657,6 +660,60 @@ public class WoodWindow extends JFrame {
      */
     public void setFileOf(JackEditTreeContainer container, File file) {
         editorFiles.put(container, file);
+    }
+
+    /**
+     * Attaches a {@link ChangeRecorder} (change model) to the tab's history, so every executed,
+     * undone and redone command is journaled (concept docs/koncepts/CONCEPT_ModelEditor.md).
+     *
+     * @param container the tab's editor container
+     * @param file the tab's file (may be null for unsaved tabs - then no journal path exists yet)
+     */
+    private void attachChangeRecorder(JackEditTreeContainer container, File file) {
+        try {
+            final ChangeRecorder recorder = new ChangeRecorder(jackmaster.getUndoManager()
+                    .getManagerFor(container.getLeftTree().getModel()).getHistory());
+            changeRecorders.put(container, recorder);
+            if (file != null) {
+                final File journal = de.jare.jsoncasted.project.BaseSnapshotFiles.journalFor(file).toFile();
+                if (journal.isFile()) {
+                    jackmaster.getFastLog().tryWrite("io", "Change journal of " + file.getName() + " found ("
+                            + journal.getParent() + ") - audit only, no auto replay");
+                }
+            }
+        } catch (Exception e) {
+            // the recorder is an audit aid only - never block opening a tab because of it
+            jackmaster.getFastLog().tryWrite("io", "Change recorder not attached: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Returns the change recorder of the given editor tab, or null when none is attached.
+     *
+     * @param container the tab's editor container, may be null
+     * @return its ChangeRecorder, or null
+     */
+    public ChangeRecorder recorderOf(JackEditTreeContainer container) {
+        return container == null ? null : changeRecorders.get(container);
+    }
+
+    /**
+     * Persists the change journal of the given tab next to the saved file (sidecar in
+     * {@code .wood/tmp/changes/}, same scheme as the base snapshots). Called after a successful save.
+     *
+     * @param container the tab whose journal is written
+     * @param file the file the tab was saved to (may be null - then nothing happens)
+     */
+    public void persistChangeJournal(JackEditTreeContainer container, File file) {
+        final ChangeRecorder recorder = recorderOf(container);
+        if (recorder == null || file == null) {
+            return;
+        }
+        try {
+            recorder.writeTo(de.jare.jsoncasted.project.BaseSnapshotFiles.journalFor(file));
+        } catch (Exception e) {
+            jackmaster.getFastLog().tryWrite("io", "Change journal not written: " + e.getMessage());
+        }
     }
 
     /**
@@ -764,6 +821,10 @@ public class WoodWindow extends JFrame {
         editorTrees.remove(container);
         editorFiles.remove(container);
         containerTitles.remove(container);
+        final ChangeRecorder recorder = changeRecorders.remove(container);
+        if (recorder != null) {
+            recorder.detach();
+        }
 
         container.getLeftTree().stopParseRefreshTimer();
         container.getRightTree().stopParseRefreshTimer();
@@ -937,6 +998,7 @@ public class WoodWindow extends JFrame {
     private void addEditorTab(File file, JackEditTreeContainer treeContainer, String titleHint) {
         editorTrees.add(treeContainer);
         editorFiles.put(treeContainer, file);
+        attachChangeRecorder(treeContainer, file);
         String tabTitle = file != null ? file.getName() : "New Editor";
         if (titleHint != null && !titleHint.isBlank()) {
             tabTitle = tabTitle + "  " + titleHint;

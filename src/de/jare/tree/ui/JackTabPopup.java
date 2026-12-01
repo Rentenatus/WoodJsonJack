@@ -68,7 +68,7 @@ public class JackTabPopup extends JPopupMenu {
 
         final JMenuItem diskDiffItem = new JMenuItem("Diff Changes (vs. Disk)");
         diskDiffItem.setToolTipText("Working copy left, the on the fly loaded disk version right"
-                + (tree != null && tree.getBaseSnapshot() != null ? " (W3)" : " (W2)"));
+                + (tree != null && tree.hasBaseSnapshot() ? " (W3)" : " (W2)"));
         diskDiffItem.setEnabled(hasTree && hasFileOnDisk());
         diskDiffItem.addActionListener(e -> woodWindow.getMainActions()
                 .diskDiff("tab popup", null, container));
@@ -154,7 +154,7 @@ public class JackTabPopup extends JPopupMenu {
         if (oursTree == null || theirsTree == null || oursTree.getRoot() == null) {
             return;
         }
-        if (threeWay && (oursTree.getBaseSnapshot() == null)) {
+        if (threeWay && (!oursTree.hasBaseSnapshot())) {
             woodWindow.showErrorDialog("W3 needs the ours side to carry an import state as base.");
             return;
         }
