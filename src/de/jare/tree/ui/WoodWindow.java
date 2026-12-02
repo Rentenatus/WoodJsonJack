@@ -11,6 +11,8 @@ import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.events.ChangeRecorder;
 import de.jare.jsoncasted.editor.events.HistoryEvent;
 import de.jare.jsoncasted.editor.events.HistoryListener;
+import de.jare.jsoncasted.editor.events.HistoryManager;
+import de.jare.jsoncasted.lang.JsonNode;
 import de.jare.jsoncasted.io.JsonParseException;
 import de.jare.jsoncasted.io.JsonWriteException;
 import de.jare.jsoncasted.model.descriptor.JsonModelDescriptor;
@@ -32,7 +34,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import javax.swing.tree.DefaultMutableTreeNode;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -71,9 +75,14 @@ public class WoodWindow extends JFrame {
     private final List<HistoryListener> changePropagationListeners = new ArrayList<>();
     // the change-model journal recorder of each loaded tab (concept docs/koncepts/CONCEPT_ModelEditor.md)
     private final Map<JackEditTreeContainer, ChangeRecorder> changeRecorders = new HashMap<>();
+    // history manager of a tab -> its left editor; lets the ValidationMarkerBridge resolve the
+    // edited tab from the history event's source (background tabs incl. bundle propagation)
+    private final Map<HistoryManager, TreeFocusComponent> historyEditors = new IdentityHashMap<>();
     private JackClipboardPanel jackClipboardPanel;
     private JackUndoPanel jackPanel;
     private SearchResultPanel searchResultPanel;
+    // validation markers as a search-result view (concept CONCEPT_ValidationMarkers.md)
+    private ValidationMarkerBridge validationMarkerBridge;
     private JackFastLogPanel fastLogPanel;
     // The bundle session of the editor (concept doc/JSON_BUNDLE.md): null when no bundle session is open
     private EditBundle editBundle;
@@ -211,6 +220,20 @@ public class WoodWindow extends JFrame {
             bottomTabs.setSelectedIndex(bottomTabs.indexOfTab(TAB_SEARCH_RESULT));
         });
 
+        // Validation markers use the same result view: switch to the Search result tab on results
+        if (validationMarkerBridge != null) {
+            validationMarkerBridge.addSearchListener((criteria, results) -> {
+                bottomTabs.setSelectedIndex(bottomTabs.indexOfTab(TAB_SEARCH_RESULT));
+            });
+        }
+
+        // Search scopes (concept CONCEPT_SearchScopes.md): bundle editors + project files suppliers,
+        // open-tab lookup for dedup, and file navigation for project-wide hits
+        searchToolbar.setBundleEditorsSupplier(this::bundleEditors);
+        searchToolbar.setProjectFilesSupplier(this::projectFiles);
+        searchToolbar.setOpenTabLookup(this::editorForFile);
+        searchResultPanel.setFileNavigationHandler(this::openFileAndSelect);
+
         // Register parse problems listener to display problems in the Search result tab
         jackmaster.addParseProblemsListener(searchResultPanel);
 
@@ -303,7 +326,170 @@ public class WoodWindow extends JFrame {
 
     private JPanel createSearchResultPanel() {
         searchResultPanel = new SearchResultPanel(jackmaster);
+        validationMarkerBridge = new ValidationMarkerBridge(jackmaster);
+        validationMarkerBridge.setBundle(editBundle);
+        validationMarkerBridge.setSourceResolver(historyEditors::get);
+        validationMarkerBridge.addSearchListener(searchResultPanel);
         return searchResultPanel;
+    }
+
+    /**
+     * Returns the validation marker bridge (validation results as search-result view).
+     *
+     * @return the bridge, or null before the search panel was created
+     */
+    public ValidationMarkerBridge getValidationMarkerBridge() {
+        return validationMarkerBridge;
+    }
+
+    /**
+     * The editors of all tabs whose tree belongs to the open bundle session (main + provider
+     * trees) - the bundle search scope (concept CONCEPT_SearchScopes.md §4).
+     *
+     * @return the bundle tab editors, empty when no bundle is open
+     */
+    private List<TreeFocusComponent> bundleEditors() {
+        final List<TreeFocusComponent> editors = new ArrayList<>();
+        if (editBundle == null) {
+            return editors;
+        }
+        for (final JackEditTreeContainer container : editorTrees) {
+            final EditTree tree = treeOf(container);
+            if (tree == null) {
+                continue;
+            }
+            if (tree == editBundle.getMainTree()) {
+                editors.add(container.getLeftTree());
+                continue;
+            }
+            try {
+                for (final String synonym : editBundle.getSortedSynonyms()) {
+                    if (editBundle.findBySynonym(synonym) == tree) {
+                        editors.add(container.getLeftTree());
+                        break;
+                    }
+                }
+            } catch (JsonParseException ignored) {
+                // an open session has no cycle
+            }
+        }
+        return editors;
+    }
+
+    /**
+     * All JSON files of the open project (partitions walked recursively, capped) - the project
+     * search scope. Reads the sidebar's project document live.
+     *
+     * @return the project files, empty when no project is open
+     */
+    private List<File> projectFiles() {
+        final List<File> files = new ArrayList<>();
+        final de.jare.tree.ui.project.ProjectSidebar sidebar = getProjectSidebar();
+        if (sidebar == null || !sidebar.hasProject() || sidebar.getDocument() == null) {
+            return files;
+        }
+        final File root = sidebar.getProjectRoot();
+        if (root == null) {
+            return files;
+        }
+        for (final de.jare.jsoncasted.project.Partition partition : sidebar.getDocument().getRoots()) {
+            if (partition.getPath() == null) {
+                continue;
+            }
+            final File dir = new File(root, partition.getPath());
+            if (!dir.isDirectory()) {
+                continue;
+            }
+            try (var stream = java.nio.file.Files.walk(dir.toPath())) {
+                stream.filter(p -> p.toString().endsWith(".json"))
+                        .map(java.nio.file.Path::toFile)
+                        .forEach(files::add);
+            } catch (Exception ignored) {
+                // unreadable partition: skip
+            }
+        }
+        return files;
+    }
+
+    /**
+     * Finds the editor of an already-open tab by file (canonical path) - dedup for the project
+     * search and navigation reuse (concept §3).
+     *
+     * @param file the file to look up
+     * @return the tab's left editor, or null when the file is not open
+     */
+    private TreeFocusComponent editorForFile(File file) {
+        if (file == null) {
+            return null;
+        }
+        final String canonical;
+        try {
+            canonical = file.getCanonicalPath();
+        } catch (IOException e) {
+            return null;
+        }
+        for (final JackEditTreeContainer container : editorTrees) {
+            final File tabFile = editorFiles.get(container);
+            if (tabFile == null) {
+                continue;
+            }
+            try {
+                if (tabFile.getCanonicalPath().equals(canonical)) {
+                    return container.getLeftTree();
+                }
+            } catch (IOException ignored) {
+                // fall through
+            }
+        }
+        return null;
+    }
+
+    /**
+     * File navigation handler for project-wide search hits: reuses the open tab when the file is
+     * already open (no second tab), otherwise opens it, then selects the node at the json path.
+     *
+     * @param file the hit's file
+     * @param jsonPath the member-key path inside the file, may be null
+     */
+    private void openFileAndSelect(File file, List<String> jsonPath) {
+        if (file == null) {
+            return;
+        }
+        TreeFocusComponent editor = editorForFile(file);
+        if (editor == null) {
+            getMainActions().loadJsonFile(file);
+            final JackEditTreeContainer active = getActiveContainer();
+            editor = active != null ? active.getLeftTree() : null;
+        }
+        if (editor == null || editor.getModel() == null || jsonPath == null || jsonPath.isEmpty()) {
+            return;
+        }
+        // resolve the member-key path in the edit tree by child names
+        de.jare.jsoncasted.editor.core.EditNodeAbstract node = editor.getModel().getEditTree().getRoot();
+        for (final String segment : jsonPath) {
+            de.jare.jsoncasted.editor.core.EditNodeAbstract next = null;
+            for (int i = 0; i < node.getChildCount(); i++) {
+                final var child = node.getChildAt(i);
+                if (segment.equals(child.getName())) {
+                    next = child;
+                    break;
+                }
+            }
+            if (next == null) {
+                return;
+            }
+            node = next;
+        }
+        final javax.swing.JTree tree = editor.getTree();
+        final DefaultMutableTreeNode swingNode = editor.getModel().findNodeByIdAndRange(
+                node.getEditId(), node.getLeftRange(), node.getTimesRange());
+        if (swingNode == null) {
+            return;
+        }
+        final javax.swing.tree.TreePath path = new javax.swing.tree.TreePath(swingNode.getPath());
+        tree.expandPath(path);
+        tree.setSelectionPath(path);
+        tree.scrollPathToVisible(path);
     }
 
     private JPanel createFastLogPanel() {
@@ -465,6 +651,9 @@ public class WoodWindow extends JFrame {
             editBundle.close();
         }
         this.editBundle = bundle;
+        if (validationMarkerBridge != null) {
+            validationMarkerBridge.setBundle(bundle);
+        }
 
         addEditorTab(mainFile, bundle.getMainTree(), null, mainReadonly);
         for (final String synonym : bundle.getSortedSynonyms()) {
@@ -476,6 +665,70 @@ public class WoodWindow extends JFrame {
             addEditorTab(treeFile, tree, "[" + synonym + "]", true);
         }
         wireChangePropagation(bundle);
+        for (final JackEditTreeContainer container : editorTrees) {
+            wireDependenciesController(container);
+        }
+    }
+
+    /**
+     * Wires the Dependencies pane mode of a tab (concept CONCEPT_ObjectPane_WoodLinks.md §11):
+     * the session bundle for cross-provider link resolution plus the single-file fallback
+     * opener (provider synonym → open the provider file via the retained {@code _woodProviders}
+     * mapping and return its tree).
+     *
+     * @param container the tab's editor container
+     */
+    private void wireDependenciesController(JackEditTreeContainer container) {
+        final DependenciesPaneController controller = container.getDependenciesController();
+        if (controller == null) {
+            return;
+        }
+        controller.setBundle(editBundle);
+        controller.setTreeOpener(synonym -> openProviderTree(container, synonym));
+    }
+
+    /**
+     * Resolves a provider synonym to its EditTree: from the open bundle when present, else by
+     * opening the provider file named in the container's {@code _woodProviders} mapping.
+     *
+     * @param container the tab whose providers mapping is consulted in single-file mode
+     * @param synonym the provider synonym of the link
+     * @return the provider's EditTree, or null when not resolvable
+     */
+    private EditTree openProviderTree(JackEditTreeContainer container, String synonym) {
+        if (editBundle != null) {
+            return editBundle.findBySynonym(synonym);
+        }
+        try {
+            final JackTreeModel model = container.getLeftTree().getModel();
+            final EditTree tree = model != null ? model.getEditTree() : null;
+            final JsonNode providers = tree != null ? tree.getProvidersNode() : null;
+            if (providers == null || providers.asArray() == null) {
+                return null;
+            }
+            for (JsonNode provider : providers.asArray()) {
+                final var values = provider.asObjectValues();
+                if (values == null) {
+                    continue;
+                }
+                final JsonNode syn = values.get("synonym");
+                final JsonNode filename = values.get("filename");
+                if (syn != null && filename != null && synonym.equals(syn.asText())) {
+                    final File file = new File(filename.asText());
+                    if (file.isFile()) {
+                        final JackEditTreeContainer before = getActiveContainer();
+                        getMainActions().loadJsonFile(file);
+                        final JackEditTreeContainer after = getActiveContainer();
+                        if (after != null && after != before && after.getLeftTree().getModel() != null) {
+                            return after.getLeftTree().getModel().getEditTree();
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // navigation is best effort - an unresolvable provider file just dangles
+        }
+        return null;
     }
 
     /**
@@ -825,6 +1078,7 @@ public class WoodWindow extends JFrame {
         if (recorder != null) {
             recorder.detach();
         }
+        historyEditors.values().remove(container.getLeftTree());
 
         container.getLeftTree().stopParseRefreshTimer();
         container.getRightTree().stopParseRefreshTimer();
@@ -999,6 +1253,15 @@ public class WoodWindow extends JFrame {
         editorTrees.add(treeContainer);
         editorFiles.put(treeContainer, file);
         attachChangeRecorder(treeContainer, file);
+        wireDependenciesController(treeContainer);
+        if (validationMarkerBridge != null) {
+            // revalidate the tab's tree after each executed/undone/redone command (debounced in the
+            // bridge); the history->editor map lets the bridge resolve the edited tab from the event
+            final HistoryManager history = jackmaster.getUndoManager()
+                    .getManagerFor(treeContainer.getLeftTree().getModel()).getHistory();
+            history.addListener(validationMarkerBridge);
+            historyEditors.put(history, treeContainer.getLeftTree());
+        }
         String tabTitle = file != null ? file.getName() : "New Editor";
         if (titleHint != null && !titleHint.isBlank()) {
             tabTitle = tabTitle + "  " + titleHint;

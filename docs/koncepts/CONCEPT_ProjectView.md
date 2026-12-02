@@ -26,7 +26,7 @@ It builds on what exists and is live-tested today:
 | Main file marker: the declared main of a bundle renders as "star + space + name" (U+2605 in the tree font, renderer level only - the node's toString stays the clean file name) | built | `ProjectTreeCellRenderer` (WoodJsonJack) |
 | File protection (phase 20): a JSON file inside a bundle fences off in its bundle descriptor (`"protected": [...]`, descriptor-carried on purpose - travels with git and clones, every assistant reading the descriptor sees it); the fenced file opens read-only, the popup toggles the fence and flips open tabs at once, the lock glyph (U+1F512, space before it) shows behind the name; protecting an undeclared file is a validation problem | built | `BundleDescriptor.getProtected` (jsonCasted) / `ProjectSidebar.toggleBundleFileProtection` / `WoodWindow.setCodeProtection` / `ProjectTreeCellRenderer` (WoodJsonJack) |
 | Ghost glyph (phase 21): an undeclared file in the bundle folder renders with the ghost prefix (U+1F47B, space before the name) - it lies there but not in the descriptor's truth; the popup's "Register in bundle" declares it into the files list and the ghost disappears, a repeated register is refused | built | `ProjectTreeCellRenderer` / `JackMainActions.registerBundleResourceAt` / `ProjectSidebar.maybePopup` (WoodJsonJack) |
-| Right pane etiquette: one central collapse (`collapseRightPane`) makes the side RELIABLY invisible (component invisible, divider size 0) - fresh tabs, the link toggle and the diff close all run through it; the expanded dividers are slim (2px) in both the dependents and the diff mode | built | `JackEditTreeContainer` (WoodJsonJack) |
+| Right pane etiquette: one central collapse (`collapseRightPane`) makes the side RELIABLY invisible (component invisible, divider size 0) - fresh tabs, the link toggle and the diff close all run through it; the expanded dividers are slim (2px) in both the dependencies and the diff mode | built | `JackEditTreeContainer` (WoodJsonJack) |
 | `ProjektEntry` / `ProjectSettings` / `knownProjects` — the older settings-side project concept; its name is now free of the bundle family | built | `de.jare.tree.settings.project` (unchanged, kept as is) |
 | Cross-file link resolution (`WoodProxyResolver`, `_woodProviders` / `_woodLink`) | built | jsonCasted |
 
@@ -123,7 +123,7 @@ guessing path conventions.
 ## 3. The virtual tree
 
 ```
-[sidebar]                    [dual-tree editor as today]      [dependents/diff pane]
+[sidebar]                    [dual-tree editor as today]      [dependencies/diff pane]
 myproject/
 ├── src/        (mount ./src)
 │   └── … (lazy)
@@ -341,7 +341,7 @@ RerollID(bundle, disjoint_to_bundles: [bundle1, …, bundleN])   ← N optional,
 ## 8. Sidebar UI (the third panel)
 
 ```
-[ project sidebar ]   [ edit tree ]   [ dependents / diff ]
+[ project sidebar ]   [ edit tree ]   [ dependencies / diff ]
 ```
 
 - A new, collapsible panel **far left** in `WoodWindow`; the existing dual-tree editor is not
