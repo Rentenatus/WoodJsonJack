@@ -541,7 +541,7 @@ public class WoodWindow extends JFrame {
     private void propagateChangeOf(final EditBundle bundle, final String changedSynonym) {
         final Set<String> dependents;
         try {
-            dependents = bundle.getParseBundle().getDependents(changedSynonym);
+            dependents = bundle.getDependents(changedSynonym);
         } catch (IllegalStateException ex) {
             return;
         }

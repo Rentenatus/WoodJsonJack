@@ -247,7 +247,7 @@ Binding rules:
 |---|---|---|---|
 | P0 | Streaming writer for trees + `MAX_OUTPUT_BYTES` + atomic temp-rename everywhere; cap `TaskData.calls`/`calculatorLog` | — (our OOM) | 1.2, 1.3 |
 | P0 | Id/path/type index in `EditTree` (replace recursive `findNodeById`) — **status: UNDECIDED / parked, see note below** | EMF Index | 1.4 |
-| P0 | Drop the second DOM: **done for plain-file imports** — sidecar base copy (`BaseSnapshotFiles`, `.wood/tmp/base` or system tmp), lazy re-parse only on real W3/conflict, no re-parse after save, refcounted release on close. **Open branch: bundle sessions** still share the parse DOM (`EditBundle.parseBundle`, `EditTree.baseSnapshot`) — concept in the note below (agreed, not coded) | NeoEMF lazy loading | 1.1 |
+| P0 | Drop the second DOM: **done (plain imports AND bundle sessions)** — sidecar base copy (`BaseSnapshotFiles`, `.wood/tmp/base` or system tmp), lazy re-parse only on real W3/conflict, no re-parse after save, refcounted release on close. Bundle sessions rescue the layer-1 facts at open (sorted synonyms, dependents graph, origin paths, parse `LinkingSet` translated entry-wise into the `EditLinkingSet` via a transient `IdentityHashMap<JsonNode,EditNode>`) and then close the `JsonBundle` — see the note below | NeoEMF lazy loading | 1.1 |
 | P1 | Lazy bundle resources (proxy load on resolve) — **status: PARKED, see note below** | EMF proxies | 1.6 |
 | P1 | Incremental deterministic query/validation engine (pattern DSL over JSON model, live markers) | IncQuery/VIATRA, EMF Validation | — (AI harness is not a substitute) |
 | P1 | Change recorder / change model API on top of the diff engine — **done (v1)**: `ChangeRecorder` (jc_edit `events`) listens on `HistoryManager`, ring buffer (cap 1000) of JSON-serializable records (timestamp, changeType CMD_EXECUTED/UNDONE/REDONE, commandType, description, action, affected edit-ids, transient command ref); journal persisted atomically via `BaseSnapshotFiles.journalFor` (`.wood/tmp/changes/<sha256>.json`) on every save (`WoodWindow.persistChangeJournal` from `JackMainActions.writeTree`), attached per tab in `addEditorTab`, detached in `closeEditorTab`; `load()` reads metadata, `replayOn(tree)` re-executes recorded commands best-effort (same-tree replay exact, cross-import best-effort because edit ids come from a global counter). Tests: `ChangeRecorderNGTest` 4/4 | ChangeRecorder/DiffMerge | 1.5 |
@@ -285,8 +285,8 @@ ready"; P3 = "ecosystem parity".
 > usage outweighs that write-side maintenance. Also memory (~40–60 B/node) and thread safety
 > (parser thread + EDT). Revisit with a benchmark probe (100k nodes, 10k lookups) before coding.
 >
-> **Agreed next (CONCEPT only, not coded): bundle sessions drop layer 1 as well — the
-> `EditLinkingSet` is translated from the parse `LinkingSet` at conversion time.**
+> **Done: bundle sessions drop layer 1 as well — the `EditLinkingSet` is translated from the parse
+> `LinkingSet` at conversion time.** Implemented as planned:
 > The single conversion point is `JsonTreeConverter.convertRessourceToEditTree` (called per
 > resource from `EditBundle.open` / the plain import rails), where the `JsonNode → EditNode`
 > walk runs and the parse-side `LinkingSet` (built by `WoodIdFinder` at parse, hanging on
@@ -319,6 +319,24 @@ ready"; P3 = "ecosystem parity".
 >    the lazy merge path, and a test proves "open bundle → baseSnapshot null + baseFile set →
 >    resolveLink, dependents, save all work". Cost of the translation step is O(entries) with
 >    O(1) lookups, negligible against the conversion walk itself.
+>
+> Implementation notes (as coded): `JsonTreeConverter.convertRessourceToEditTree` threads a transient
+> `IdentityHashMap<JsonNode, EditNodeAbstract>` through the walk (recorded at each EditNode creation)
+> and `translateParseLinkingSet` maps parse `objectIdMap`/`linkMap` entries through it
+> (`putIfAbsent`, walk registration wins) plus copies the parse `unconnectedSet` as plain strings into
+> `EditLinkingSet.unconnectedLinks` — no `LinkNodeEntry`/`JsonNode` is retained. `EditBundle` captures
+> `sortedSynonyms` + `dependentsBySynonym` at open, puts every tree (main included) on
+> `adoptBaseSnapshotFile` (sidecar), keys `treesByPath` by `EditTree.getOriginFile()`, closes the
+> `JsonBundle` in its constructor and keeps no reference; `getParseBundle()` is removed,
+> `WoodWindow.propagateChangeOf` uses `EditBundle.getDependents(...)`; `relabelSynonym` relabels the
+> captured graph too. `EditTree.hasInMemoryBaseSnapshot()` (never triggers a parse) is the test seam
+> for "DOM dropped". Acceptance test `EditBundleNGTest.sessionDropsLayerOneButKeepsSessionTruth`:
+> after open every tree has no in-memory base but a sidecar, synonyms/dependents/resolveLink/save all
+> work, and `getBaseSnapshot()` still materializes the base lazily for merges. Grep-verified: no
+> production caller of `getParseBundle()` remains; `getBaseSnapshot()` outside `merge/` only in
+> `EditTree` itself. Known small exception: `EditTree.providersNode` still holds the `_woodProviders`
+> JsonNode subtree (needed for the save round-trip) — it pins only that small subtree, not the DOM.
+> Suites: wjj 254/254, harness 183/185 (2 known pre-existing), jc 214/214, jce 217/217.
 
 ---
 
