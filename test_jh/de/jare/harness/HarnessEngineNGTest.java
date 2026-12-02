@@ -96,15 +96,14 @@ public class HarnessEngineNGTest {
     }
 
     @Test
-    public void testIncompleteTaskSpawnsReasoningSubtask() {
+    public void testIncompletePromptDoesNotSteerLoop() {
+        // COMPLETE checks ONLY the user prompt's completeness - "incomplete" must NOT spawn a
+        // reasoning subtask or restart the loop anymore; stopping is CHECK's decision only
         HarnessEngine engine = engineFor(modelWithAllQuests(), "open question?");
         engine.run();
 
         TaskData root = engine.getInstance().getRoot();
-        Assert.assertEquals(root.getChildren().size(), 1);
-        TaskData reasoning = root.getChildren().get(0);
-        Assert.assertEquals(reasoning.getTaskType(), "REASONING");
-        Assert.assertEquals(reasoning.getStatus(), Status.DONE);
+        Assert.assertEquals(root.getChildren().size(), 0, "COMPLETE must not spawn reasoning subtasks anymore");
         Assert.assertEquals(root.getStatus(), Status.DONE);
     }
 
@@ -176,13 +175,36 @@ public class HarnessEngineNGTest {
     }
 
     @Test
-    public void testAbortLimitStopsRun() {
-        HarnessModel model = modelWithAllQuests().abortLimits(3, 5, 3, 10);
-        HarnessEngine engine = engineFor(model, "loop forever?");
+    public void testEndlessRetryStopsViaStagnationGuard() {
+        // a WORK calculator that always steers RESTART (legacy "retry") repeats the same
+        // iteration - COMPLETE no longer steers, so the loop must be driven explicitly here.
+        // The stagnation guard fires at iteration 2 -> DOMAIN -> CATCH -> FAILED (the depth/
+        // iteration hard-stop ABORTED is covered by LoopEngineNGTest.testSelfRecursionHitsDepthGuard)
+        HarnessModel model = modelWithAllQuests().abortLimits(50, 5, 1000, 10);
+        HarnessInstance instance = new HarnessInstance(model.getName(), model.getVersion());
+        instance.newRootTask(instance.nextTaskId(), "RESEARCH", "loop forever");
+        DefaultCalculatorFactory base = new DefaultCalculatorFactory(model);
+        CalculatorFactory restarting = new CalculatorFactory() {
+            @Override public HarnessCalculator createAtomic(CalculatorNode node, Kind kind) {
+                if (kind == Kind.WORK) {
+                    return new HarnessCalculator() {
+                        @Override public Kind kind() { return Kind.WORK; }
+                        @Override public CalcResult calculate(CalcContext ctx) {
+                            return CalcResult.of(Kind.WORK, "retry");
+                        }
+                    };
+                }
+                return base.createAtomic(node, kind);
+            }
+        };
+        HarnessEngine engine = new HarnessEngine(model, instance, restarting);
         engine.run();
 
         TaskData root = engine.getInstance().getRoot();
-        Assert.assertEquals(root.getStatus(), Status.ABORTED);
-        Assert.assertTrue(engine.getLimits().getCounter(Limits.ITERATIONS) >= 3);
+        Assert.assertEquals(root.getStatus(), Status.FAILED,
+                "endless retry repeats the same iteration -> stagnation guard -> CATCH -> FAILED");
+        Assert.assertTrue(engine.getLimits().getCounter(Limits.ITERATIONS) >= 2);
+        Assert.assertTrue(engine.getLimits().getCounter(Limits.ITERATIONS) < 50,
+                "the guard must stop the loop long before the iteration limit");
     }
 }

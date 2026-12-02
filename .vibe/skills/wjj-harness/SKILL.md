@@ -43,8 +43,14 @@ jsonCasted → jsonCasted_edit → WoodHarness (src_jh/) → WoodJsonJack (src/)
   `XxxCalculator` + `XxxBuilder` (builder understands the config `params`, strict
   `rejectUnknown`, generic `temperature`); registered by name in the factory
   (e.g. `scoring.countQuests`, `askai.decompose`, `work.answer`, `summarize.compose`, `complete.check`,
-  `evaluate.score`, `evaluate.aggregate`, `check.verify`, `printig`, `skill.collect`, `skill.match`,
-  `guard.check`, `guard.escalate`). AI calls/parsing go through `impl/AiAnswers` only.
+  `evaluate.score`, `evaluate.progress`, `evaluate.aggregate`, `check.verify`, `printig`,
+  `skill.collect`, `skill.match`, `guard.check`, `guard.escalate`). AI calls/parsing go through
+  `impl/AiAnswers` only. `evaluate.progress` measures the 0..100 progress between iterations
+  (old vs new answer, workCache `answerAtIterationStart` → `progress`); `evaluate.aggregate`
+  excludes it from the quality min; `check.verify` retries on progress >= `minProgress` and
+  throws to CATCH below it. NOTE on the loop item `"id": "complete"`: COMPLETE checks ONLY the
+  user prompt's completeness — never the answer (that is EVALUATE), and its score is NOT a stop
+  criterion; the loop stops only via CHECK.
 - **RAG**: one store per embedding model (`HarnessInstance.getRag(embedder)`, persisted
   `.wood/harness/rag/<model>.json`); `engine.activeRag()` resolves the rag-purpose modelclass's
   store. Provider `"system"` = built-in deterministic fallback (hash embedding), declared in the

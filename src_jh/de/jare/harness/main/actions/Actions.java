@@ -25,7 +25,12 @@ public final class Actions {
     private Actions() {
     }
 
-    /** Maps a legacy decision string + payload back to an action (log compatibility). Never null. */
+    /**
+     * Maps a legacy decision string + payload back to an action (log compatibility). Never null.
+     * NB: {@code "incomplete"} (COMPLETE's verdict on the USER PROMPT) deliberately maps to
+     * {@link None} now - COMPLETE only records prompt completeness, it never steers the loop
+     * (no ReasoningSubtask anymore); stopping is CHECK's decision only.
+     */
     public static HarnessAction fromDecision(String decision, Map<String, String> payload, String message) {
         if (decision == null) {
             return new None();
@@ -48,7 +53,6 @@ public final class Actions {
                 }
                 yield new Split(prompts, parts);
             }
-            case "incomplete" -> new ReasoningSubtask();
             case "retry" -> new Retry(message);
             default -> new None();
         };

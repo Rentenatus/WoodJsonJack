@@ -123,6 +123,11 @@ public final class TaskCommands {
 
         @Override public void execute(TaskData t) {
             t.rewriteAsSummary();
+            // re-split after RESTART: the previous generation stays in the tree for the
+            // trace, but is superseded - answers are built only from the newest children
+            for (TaskData old : t.getChildren()) {
+                old.markSuperseded();
+            }
             for (String p : prompts) {
                 children.add(t.addSubtask(idSupplier.getAsLong(), taskType, p));
             }

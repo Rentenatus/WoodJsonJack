@@ -800,7 +800,7 @@ public class JackMainActions {
                 return;
             }
             final DiffViewController.Kind kind = forcedKind != null ? forcedKind
-                    : (ours.getBaseSnapshot() != null
+                    : (ours.hasBaseSnapshot()
                         ? DiffViewController.Kind.W3 : DiffViewController.Kind.W2);
             if (container == null) {
                 return;
@@ -904,6 +904,7 @@ public class JackMainActions {
         try {
             EditTreeWriter.toJsonFile(target, tree);
             refreshMergeBaseAfterSave(tree, target);
+            woodWindow.persistChangeJournal(container, target);
             master.getFastLog().tryWrite("io", "Saved " + target.getName());
             // the save refreshed the fingerprint - the (outdated) markers may go
             woodWindow.refreshOutdatedMarkers();
@@ -1022,9 +1023,11 @@ public class JackMainActions {
      */
     private void refreshMergeBaseAfterSave(EditTree tree, File target) {
         try {
-            final JsonResource saved = JsonParserService.parse(target, JsonDebugLevel.SIMPLE);
-            tree.adoptSavedBase(saved);
-        } catch (IOException | JsonParseException e) {
+            // no re-parse of the saved file (CONCEPT_ModelEditor.md §1.1): the just-written file is
+            // copied to the sidecar base, the DOM is dropped - the base is re-parsed lazily only
+            // when a 3-way merge actually runs
+            tree.adoptSavedBaseFile(target);
+        } catch (IOException e) {
             master.getFastLog().tryWrite("io",
                     "Merge base refresh failed: " + target.getName() + " - " + e.getMessage());
         }

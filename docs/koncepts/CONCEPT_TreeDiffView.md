@@ -3,7 +3,7 @@
 ## Purpose and scope
 
 This concept specifies the **visual tree diff** in WoodJsonJack: the right pane of the dual-tree editor
-becomes a diff view next to its dependents view. It turns the delta reports of the tree diff engine from
+becomes a diff view next to its dependencies view. It turns the delta reports of the tree diff engine from
 abstract op lists into a spatial, reviewable presentation — with cherry-picking as the application path.
 
 It builds on the diff concept `doc/TREE_DIFF.md` in jsonCasted and on everything that is already built and
@@ -33,15 +33,15 @@ loaded file, live and editable. The right tree is a **view pane**: today it show
 (link view). The diff view is a **second mode of that same pane**:
 
 ```
-Right pane mode:  DEPENDENTS  (as today — link view, dependent resources)
+Right pane mode:  DEPENDENCIES (as today — link view; the former frozen dependents copy is replaced by the link-target viewer, see CONCEPT_ObjectPane_WoodLinks.md §11)
                  DIFF        (this concept — frozen counterpart + marks)
 ```
 
-- The mode is **per tab**, never global. Switching back to DEPENDENTS restores the link view state
+- The mode is **per tab**, never global. Switching back to DEPENDENCIES restores the link view state
   exactly; the diff copy is freed.
 - The mode is switched and displayed in the right pane header (section 6).
 
-**Why no third tab, no copy-of-both-sides:** the pane is already a view pane (dependents are a sight on
+**Why no third tab, no copy-of-both-sides:** the pane is already a view pane (dependencies are a sight on
 the linking set, not a second document); one view keeps the live-reference philosophy of the W2/W3
 dialogs for the *ours* side, while the *theirs* side is deliberately frozen (section 3).
 
@@ -115,7 +115,7 @@ The state lives in the view layer, optional and nullable at every level:
 
 ```
 DiffViewController                     (one per JackEditTreeContainer, created lazily)
-├── mode:            DEPENDENTS | DIFF
+├── mode:            DEPENDENCIES | DIFF
 ├── pair:            oursRoot (left pane) | theirsCopyRoot (right pane) | kind: W2 | W3
 ├── marksLeft:       Map<EditNodeAbstract, DiffMark>   // keys are nodes of the live ours tree
 ├── marksRight:       Map<EditNodeAbstract, DiffMark>   // keys are nodes of the frozen copy
@@ -134,7 +134,7 @@ JackEditTree
 
 - The renderer resolves its map by walking the ancestor chain from the `JTree` it renders to the
   `JackEditTree` and reading **its** map. `null` renders exactly as today — zero cost, zero risk for
-  the DEPENDENTS mode and all other trees.
+  the DEPENDENCIES mode and all other trees.
 - The semantic sources remain `DeltaOp`, `DiffReport`, `MergePlan`, `ConflictRecord` (jsonCasted);
   the mark only *visually summarizes* and never invents its own truth.
 
@@ -187,11 +187,11 @@ deferred to a later version — the user keeps control over the moment of compar
 
 The right pane header (the existing `JackEditTree` header panel) becomes the mode surface:
 
-- A **segmented control "Dependents | Diff"** (the existing link checkbox is absorbed into it). The
+- A **segmented control "Dependencies | Diff"** (the existing link checkbox is absorbed into it). The
   Diff segment is disabled with a hint when no side is marked (`TreeDiffSides.hasRemembered()`).
 - In DIFF mode the header additionally shows: the pair description
   (`root #A ↔ root #B`, `TreeDiffSides.describe`), the **Re-diff** button, the staleness summary,
-  and a **Close diff** affordance (= switch back to Dependents).
+  and a **Close diff** affordance (= switch back to Dependencies).
 - In the left pane header: nothing changes (the left pane has no modes).
 
 ## 7. Cherry-picking (W3 only)
@@ -221,7 +221,7 @@ Cherry-picking takes selected theirs changes into the live ours tree — on the 
 |-------|----------|
 | Open (popup "W2/W3 View") | resolve roles by flag → switch to the ours tab → deep copy theirs → build maps → set pane maps → right pane readonly → header switches to DIFF |
 | Re-diff (button / popup rerun) | fresh copy + fresh maps; taken flags reset |
-| Mode switch to DEPENDENTS | pane maps → null, copy freed, link view restored |
+| Mode switch to DEPENDENCIES | pane maps → null, copy freed, link view restored |
 | Tab close of the ours tab | controller dies with the container; copy freed by GC |
 | Close of the *other* tab | irrelevant — the view holds a copy, not a reference (a deliberate strength of the frozen model) |
 | Save (ours tab) | R4 refreshes the base; the view marks stay as they are until the next re-diff (base changes make W3 marks stale in the *classification* sense — a re-diff is the honest answer and is signaled) |

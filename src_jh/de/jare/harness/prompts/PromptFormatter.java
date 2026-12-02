@@ -88,20 +88,28 @@ public final class PromptFormatter {
      * BEWERTUNG:  the EVALUATE results of this task (dimension = score verdict), empty before EVALUATE
      * ZUSATZ:     promptSupplement - the improvement note of a failed CHECK round
      * </pre>
+     * All four lines come from the task ITSELF (no inheritance from the parent chain):
+     * a fresh split child legitimately starts with an empty ANTWORT/BEWERTUNG/ZUSATZ; on the
+     * next iteration (RESTART) they are filled from the task's own artifact/calls/supplement.
      */
     public static java.util.List<String> conversationLines(de.jare.harness.TaskView task) {
+        return conversationLines(task, null);
+    }
+
+    /**
+     * Same as {@link #conversationLines(TaskView)}, but the ANTWORT line can be overridden -
+     * the engine/ctx pass the workCache {@code "summary"} (e.g. the composed answer of
+     * {@code gather.together}) so it wins over the raw joined leaf artifacts. The override
+     * applies ONLY to summary tasks (the split parent): the workCache is shared across the
+     * whole run, so a sub task must never see a sibling's summary as its own ANTWORT.
+     */
+    public static java.util.List<String> conversationLines(de.jare.harness.TaskView task, String antwortOverride) {
         java.util.List<String> out = new java.util.ArrayList<>();
         String auftrag = task.getPrompt() == null ? "" : task.getPrompt();
-        String antwort = de.jare.harness.Answers.answerOf(task);
-        StringBuilder bewertung = new StringBuilder();
-        for (de.jare.harness.TaskData.CalcCall c : task.getCalls()) {
-            if ("EVALUATE".equalsIgnoreCase(c.getKind())) {
-                bewertung.append(c.getPayload().getOrDefault("dimension", c.getDecision()))
-                        .append(" = score ").append(c.getScore())
-                        .append(' ').append(c.getPayload().getOrDefault("verdict", ""))
-                        .append('\n');
-            }
-        }
+        String antwort = antwortOverride != null && !antwortOverride.isBlank() && task.isSummaryTask()
+                ? antwortOverride
+                : de.jare.harness.Answers.answerOf(task);
+        StringBuilder bewertung = evalLines(task);
         String zusatz = task.getPromptSupplement() == null ? "" : task.getPromptSupplement();
         out.add("AUFTRAG: " + auftrag.strip());
         out.add("ANTWORT: " + antwort.strip());
@@ -110,10 +118,42 @@ public final class PromptFormatter {
         return out;
     }
 
+    /**
+     * The EVALUATE calls of a task as "dimension = score X verdict" lines. Only real quality
+     * dimensions (payload key "dimension") are listed - internal calls like progress
+     * (payload key "progress") and the aggregate (decision "aggregated") are not verdicts
+     * and must not leak into the BEWERTUNG line.
+     */
+    private static StringBuilder evalLines(de.jare.harness.TaskView task) {
+        StringBuilder bewertung = new StringBuilder();
+        for (de.jare.harness.TaskData.CalcCall c : task.getCalls()) {
+            if ("EVALUATE".equalsIgnoreCase(c.getKind())) {
+                String dim = c.getPayload().get("dimension");
+                if (dim == null || dim.isBlank()) {
+                    continue;   // progress / aggregated - internal, not a quality dimension
+                }
+                String verdict = c.getPayload().getOrDefault("verdict", "");
+                if (verdict == null || verdict.isBlank() || "null".equals(verdict)) {
+                    verdict = "";
+                }
+                bewertung.append(dim)
+                        .append(" = score ").append(c.getScore())
+                        .append(' ').append(verdict)
+                        .append('\n');
+            }
+        }
+        return bewertung;
+    }
+
     /** The conversation as labeled prompt segments (one per line, via {@link #conversationLines}). */
     public static java.util.List<String> conversation(de.jare.harness.TaskView task) {
+        return conversation(task, null);
+    }
+
+    /** {@link #conversation(TaskView)} with an ANTWORT override (workCache "summary"). */
+    public static java.util.List<String> conversation(de.jare.harness.TaskView task, String antwortOverride) {
         java.util.List<String> out = new java.util.ArrayList<>();
-        for (String line : conversationLines(task)) {
+        for (String line : conversationLines(task, antwortOverride)) {
             int sp = line.indexOf(' ');
             out.add(line.substring(0, sp) + ":\n" + line.substring(sp + 1));
         }
@@ -126,7 +166,12 @@ public final class PromptFormatter {
      * loop iteration starts with the full conversation.
      */
     public static PromptSegment conversationSegment(de.jare.harness.TaskView task) {
+        return conversationSegment(task, null);
+    }
+
+    /** {@link #conversationSegment(TaskView)} with an ANTWORT override (workCache "summary"). */
+    public static PromptSegment conversationSegment(de.jare.harness.TaskView task, String antwortOverride) {
         return PromptSegment.of(PromptSegment.Category.AUFTRAG, "conversation",
-                String.join("\n", conversationLines(task)));
+                String.join("\n", conversationLines(task, antwortOverride)));
     }
 }

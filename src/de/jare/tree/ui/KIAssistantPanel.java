@@ -284,12 +284,13 @@ public class KIAssistantPanel extends JPanel {
 
     /**
      * Renders one CommandHistory entry as a gray action line - but only real flow actions:
-     * a non-CONTINUE {@code LoopAction} of an appended calculator call, or a composite
-     * {@code SplitInto}. Plain mutations (setStatus, logCall, …) stay invisible here.
+     * a non-CONTINUE {@code LoopAction} of an appended calculator call, a composite
+     * {@code SplitInto}, or an AI-estimated progress ({@code evaluate.progress} with payload
+     * {@code ai=true} → "progress: <score> / 100"). Plain mutations (setStatus, logCall, …)
+     * and deterministic progress short-circuits stay invisible here.
      */
     public void appendCommandEntry(de.jare.harness.memory.CommandHistory.Entry e) {
         String text = actionText(e);
-        System.out.println("[DIAG." + de.jare.harness.Diag.runNo() + "] appendCommandEntry seq=" + e.seq + " render=" + (text != null));
         if (text != null) {
             appendAction(text);
         }
@@ -307,6 +308,28 @@ public class KIAssistantPanel extends JPanel {
             return sb.toString();
         }
         if (e.command instanceof de.jare.harness.TaskCommands.AppendCalcCall acc) {
+            if (de.jare.harness.Kind.EVALUATE.equals(acc.kind())) {
+                // progress line: only when the progress was REALLY estimated by the AI
+                // (payload ai=true - not the deterministic first-round/unchanged/fallback paths)
+                if ("true".equals(acc.res().getPayload().get("ai"))
+                        && acc.res().getPayload().get("progress") != null) {
+                    return "progress: " + acc.res().getPayload().get("progress") + " / 100";
+                }
+                // dimension scores (evaluate.score: completeness/correctness/readability) as gray
+                // lines too - at CHECK time the scores of the current iteration are visible
+                String dim = acc.res().getPayload().get("dimension");
+                if (dim != null) {
+                    Integer sc = acc.res().getScore();
+                    String err = acc.res().getPayload().get("error");
+                    if (err == null && "FAILED".equals(acc.res().getStatus()) && acc.res().getMessage() != null) {
+                        err = acc.res().getMessage();
+                    }
+                    if (sc != null) {
+                        return "score " + dim + ": " + sc + " / 100" + (err == null ? "" : " (" + err + ")");
+                    }
+                    return "score " + dim + ": error" + (err == null ? "" : " (" + err + ")");
+                }
+            }
             de.jare.harness.LoopAction la = acc.res().getLoopAction();
             if (la != null && la.flow() != de.jare.harness.LoopAction.Flow.CONTINUE) {
                 String detail = "";

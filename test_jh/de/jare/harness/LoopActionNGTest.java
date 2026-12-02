@@ -45,7 +45,11 @@ public class LoopActionNGTest {
     @Test
     public void testLegacyDecisionDerivation() {
         Assert.assertTrue(CalcResult.of(Kind.CHECK, "retry").getLoopAction() instanceof LoopRestart);
-        Assert.assertTrue(CalcResult.of(Kind.CHECK, "incomplete").getLoopAction() instanceof LoopRestart);
+        // COMPLETE's "incomplete" (prompt completeness only) must NOT steer the loop anymore -
+        // stopping is CHECK's decision only
+        CalcResult incomplete = CalcResult.of(Kind.COMPLETE, "incomplete");
+        Assert.assertTrue(incomplete.getLoopAction() instanceof LoopContinue);
+        Assert.assertTrue(incomplete.getAction() instanceof de.jare.harness.main.actions.None);
         Assert.assertTrue(CalcResult.of(Kind.ABORT, "abort").getLoopAction() instanceof LoopThrowError);
         Assert.assertTrue(CalcResult.of(Kind.WORK, "whatever").getLoopAction() instanceof LoopContinue);
     }

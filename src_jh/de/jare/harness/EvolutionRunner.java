@@ -10,6 +10,8 @@ import de.jare.harness.metrics.MetricBucket;
 import de.jare.harness.metrics.MetricsStore;
 import de.jare.harness.model.CalculatorNode;
 import de.jare.harness.model.HarnessModel;
+import de.jare.harness.model.Loop;
+import de.jare.harness.model.LoopItem;
 import de.jare.harness.model.Quest;
 import de.jare.harness.model.Slot;
 import java.util.ArrayList;
@@ -17,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One evolution step (CONCEPT_Harness.md §7.2): at an evolvable quest, three alternative
+ * One evolution step (CONCEPT_Harness.md §7.2): at an evolvable quest, N alternative
  * slot implementations run in parallel over a measuring window (N sample tasks). After
  * the window, two are discarded as soon as one alternative beats the reliability
  * threshold significantly (avg score +15 AND fail rate halved vs. the base). The winner
@@ -58,37 +60,43 @@ public class EvolutionRunner {
     }
 
     /**
-     * Runs the three candidates of an evolvable quest over the sample tasks and selects
-     * the winner. Returns null when the quest is not evolvable or has no 3 candidates.
+     * Runs the N candidates of an evolvable quest over the sample tasks and selects
+     * the winner. Returns null when the quest is not evolvable or has fewer than 2 candidates
+     * (base + at least one alternative).
      */
     public Selection run(Kind kind, List<String[]> sampleTasks) {
         Quest quest = model.questFor(kind);
-        if (quest == null || !quest.isEvolvable() || quest.getSlots().size() != 3) {
+        if (quest == null || !quest.isEvolvable()) {
             return null;
         }
-        List<CandidateResult> results = new ArrayList<>();
-        for (Slot slot : quest.getSlots()) {
+        // N alternatives (generalized §7.2): base slot + all mutation candidates; slots dedicated
+        // to a loop item ("<kind>.<itemId>", e.g. "work.supplement") are placeholders, not candidates
+        List<Slot> candidates = evolutionCandidates(quest);
+        if (candidates.size() < 2) {
+            return null;
+        }
+        List<EvolutionRunner.CandidateResult> results = new ArrayList<>();
+        for (Slot slot : candidates) {
             results.add(measure(kind, slot, sampleTasks));
         }
-        CandidateResult baseResult = results.stream()
+        EvolutionRunner.CandidateResult baseResult = results.stream()
                 .filter(r -> r.slot().isBase()).findFirst().orElse(results.get(0));
-        CandidateResult winner = baseResult;
-        for (CandidateResult r : results) {
+        EvolutionRunner.CandidateResult winner = baseResult;
+        for (EvolutionRunner.CandidateResult r : results) {
             if (r.slot().isBase()) {
                 continue;
             }
             // hard reliability gates vs. base (§7.2): score delta AND halved fail rate
             boolean scoreOk = r.avgScore() >= baseResult.avgScore() + SCORE_DELTA;
             boolean failOk = r.failRate() <= baseResult.failRate() * FAIL_RATE_FACTOR + 1e-9;
-            // ranking among gate-passers: structureScore (score − 100·(wFail·FAIL + wParam·PARAM_ERROR))
-            // when the window is big enough, raw avgScore on thin data
+            // ranking among gate-passers: structureScore when the window is big enough, raw avgScore on thin data
             if (scoreOk && failOk && rankKey(r, sampleTasks.size()) > rankKey(winner, sampleTasks.size())) {
                 winner = r;
             }
         }
-        List<CandidateResult> losers = new ArrayList<>(results);
+        List<EvolutionRunner.CandidateResult> losers = new ArrayList<>(results);
         losers.remove(winner);
-        return new Selection(winner, losers, !winner.slot().isBase());
+        return new EvolutionRunner.Selection(winner, losers, !winner.slot().isBase());
     }
 
     /** Measures one candidate over the sample window, each sample as a fresh run. */
@@ -134,12 +142,35 @@ public class EvolutionRunner {
         Slot winnerBase = new Slot(winnerSlot.isBase() ? winnerSlot.getId()
                 : winnerSlot.getId().replaceAll("\\.m\\d+$", ".base"))
                 .calculator(winnerSlot.getCalculator());
-        return lineage.requestEvolution(kind, List.of(
-                winnerBase,
-                new Slot("loser.1").mutation("archived")
-                        .calculator(CalculatorNode.atomic(CalculatorNode.IMPL_DETERMINISTIC)),
-                new Slot("loser.2").mutation("archived")
-                        .calculator(CalculatorNode.atomic(CalculatorNode.IMPL_DETERMINISTIC))),
+        // N alternatives: the winner becomes the new base, ALL losers are archived (loser.1..loser.N)
+        List<Slot> candidates = new ArrayList<>();
+        candidates.add(winnerBase);
+        int n = 1;
+        for (EvolutionRunner.CandidateResult loser : selection.losers()) {
+            candidates.add(new Slot("loser." + (n++)).mutation("archived")
+                    .calculator(CalculatorNode.atomic(CalculatorNode.IMPL_DETERMINISTIC)));
+        }
+        return lineage.requestEvolution(kind, candidates,
                 "evolution winner " + winnerSlot.getId() + " avg=" + selection.winner().avgScore());
+    }
+
+    private List<Slot> evolutionCandidates(Quest quest) {
+        // N alternatives: base slot + mutation slots; a slot dedicated to a loop item
+        // ("<kind>.<itemId>", e.g. "work.supplement") is a placeholder, not an evolution candidate
+        String kindPrefix = quest.getKind().name().toLowerCase() + ".";
+        java.util.Set<String> loopItemIds = new java.util.HashSet<>();
+        for (Loop loop : model.getLoops().values()) {
+            for (LoopItem item : loop.getItems()) {
+                loopItemIds.add(item.getId());
+            }
+        }
+        List<Slot> out = new ArrayList<>();
+        for (Slot s : quest.getSlots()) {
+            if (s.getId().startsWith(kindPrefix) && loopItemIds.contains(s.getId().substring(kindPrefix.length()))) {
+                continue;
+            }
+            out.add(s);
+        }
+        return out;
     }
 }

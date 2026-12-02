@@ -47,7 +47,7 @@ deterministischen Fallback (`decision "done"`).
 |---|---|
 | `RELEVANCE` | Legt die Prompt-Liste für einen Aufruf fest (siehe §4) |
 | `SPLIT` | Ist der Task aufspaltbar? Ja → Subtasks anlegen, Task zur Zusammenfassungsaufgabe umschreiben |
-| `COMPLETE` | Ist der Task vollständig? Nein → Reasoning-Subtask anlegen |
+| `COMPLETE` | Nur Vollständigkeit des AUFTRAGS (User-Prompt: „Ist unsere Frage komplett?“), sonst nichts — nie die Antwort (das ist EVALUATE). Der Score ist **kein Stop-Kriterium**: Gestoppt wird ausschließlich über CHECK |
 | `WORK` | Führt den Task aus — deterministisch (Tool-Calls) **oder** Ollama-Aufruf |
 | `EVALUATE` | Bewertet das Ergebnis, setzt Status + Score (0–100) am Task |
 | `CHECK` | Je Status: doch Subtasks nötig? Oder Retry mit verbesserter Aufgabenstellung (Prompt-Supplement am Task) |

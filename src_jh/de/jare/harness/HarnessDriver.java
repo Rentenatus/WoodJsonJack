@@ -16,7 +16,7 @@ package de.jare.harness;
  */
 public interface HarnessDriver {
 
-    /** COMPLETE/incomplete: add one reasoning subtask. */
+    /** Adds one reasoning subtask (driver op; no longer steered by COMPLETE - stopping is CHECK's decision). */
     void addReasoningSubtask(TaskData task);
 
     /** CHECK/retry: count the retry and bump the attempt with a prompt supplement. */

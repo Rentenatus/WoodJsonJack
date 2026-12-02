@@ -528,7 +528,7 @@ public class JackEditPopup extends JPopupMenu {
      */
     private boolean threeWayBaseAvailable() {
         final EditTree oursTree = threeWayOursTree();
-        return oursTree != null && oursTree.getBaseSnapshot() != null;
+        return oursTree != null && oursTree.hasBaseSnapshot();
     }
 
     /**

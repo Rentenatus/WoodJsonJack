@@ -385,6 +385,11 @@ public class HarnessCodecNGTest {
         HarnessInstance instance = new HarnessInstance(model.getName(), model.getVersion());
         instance.newRootTask(instance.nextTaskId(), "RESEARCH", "persist me?");
         new HarnessEngine(model, instance, new DefaultCalculatorFactory(model)).run();
+        // COMPLETE no longer spawns reasoning subtasks - add one explicitly so the child
+        // survives the round trip
+        TaskData root0 = instance.getRoot();
+        new TaskCommands.AddSubtask(instance.nextTaskId(), "REASONING",
+                "reasoning about persist me", "persist me?").execute(root0);
 
         File tmp = Files.createTempDirectory("harness-inst").resolve("harness.json").toFile();
         HarnessInstanceCodec.save(instance, tmp);

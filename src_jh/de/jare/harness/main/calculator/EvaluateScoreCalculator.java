@@ -81,7 +81,10 @@ public class EvaluateScoreCalculator implements HarnessCalculator {
     @Override
     public CalcResult calculate(CalcContext ctx) {
         String userPrompt = String.join("\n", PromptFormatter.userPromptOnly(ctx)).strip();
-        String answer = ctx.workCache() != null ? ctx.workCache().get("summary") : null;
+        // workCache "summary" (composed answer of gather.together) is run-global - only a
+        // summary task (split parent) may read it as its answer; sub tasks use their own
+        String answer = ctx.workCache() != null && ctx.task().isSummaryTask()
+                ? ctx.workCache().get("summary") : null;
         if (answer == null || answer.isBlank()) {
             List<String> leaves = Answers.leafAnswers(ctx.task());
             answer = leaves.isEmpty() ? String.valueOf(ctx.task().getArtifact()) : String.join(" | ", leaves);
@@ -126,11 +129,18 @@ public class EvaluateScoreCalculator implements HarnessCalculator {
                     && e.getType() != HarnessException.Type.SCHEMA_VIOLATION) {
                 throw e;
             }
+            String errLabel = switch (e.getType()) {
+                case MODEL_UNAVAILABLE -> "no response";
+                case SCHEMA_VIOLATION -> "no numeric score in answer";
+                default -> e.getType().name();
+            };
+            String errDetail = e.getMessage() == null ? "" : " - " + AiAnswers.abbrev(e.getMessage());
             return CalcResult.of(kind, "scored-fallback")
                     .status(Status.DONE)
                     .score(FALLBACK_SCORE)
                     .put("dimension", dimension)
-                    .message("fallback score " + FALLBACK_SCORE + " after " + e.getType());
+                    .put("error", errLabel + errDetail)
+                    .message("fallback score " + FALLBACK_SCORE + " after " + e.getType() + errDetail);
         }
     }
 }

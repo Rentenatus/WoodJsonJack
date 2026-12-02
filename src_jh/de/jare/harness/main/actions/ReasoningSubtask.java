@@ -12,7 +12,9 @@ import de.jare.harness.HarnessDriver;
 import de.jare.harness.TaskData;
 
 /**
- * COMPLETE said "incomplete": add one reasoning subtask and loop again.
+ * Adds one reasoning subtask and loops again. NB: no longer emitted by COMPLETE -
+ * COMPLETE only checks the user prompt's completeness and does not steer the loop;
+ * stopping is CHECK's decision only.
  *
  * @author Janusch Rentenatus
  */

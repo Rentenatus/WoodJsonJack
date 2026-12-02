@@ -19,9 +19,11 @@ import de.jare.harness.TaskData;
  * the CURRENT loop iteration only (calls from {@code ctx.getIterationCallBase()} on - scores
  * of a previous, restarted iteration must not leak into the min; the chained AI evaluators'
  * results are already recorded as CalcCalls), so one weak dimension
- * (completeness/correctness/readability) cannot be hidden by the others. No scores at all ->
- * the old deterministic default 80. The engine applies the result score via SetScore;
- * CHECK then gates on it (score >= 50).
+ * (completeness/correctness/readability) cannot be hidden by the others. The progress call
+ * ({@code evaluate.progress}, payload key {@code "progress"}) is a DELTA metric, not a quality
+ * score, and is deliberately EXCLUDED from the min. No scores at all -> the old deterministic
+ * default 80. The engine applies the result score via SetScore; CHECK then gates on it
+ * (score >= 50).
  *
  * @author Janusch Rentenatus
  */
@@ -51,7 +53,10 @@ public class EvaluateAggregateCalculator implements HarnessCalculator {
         int from = Math.max(0, Math.min(ctx.getIterationCallBase(), calls.size()));
         for (int i = from; i < calls.size(); i++) {
             TaskData.CalcCall c = calls.get(i);
-            if ("EVALUATE".equalsIgnoreCase(c.getKind()) && c.getScore() != null) {
+            // progress is a delta metric (n-1 vs n answer), not a quality dimension - excluded
+            // from the min; CHECK reads it separately from workCache "progress"
+            if ("EVALUATE".equalsIgnoreCase(c.getKind()) && c.getScore() != null
+                    && !c.getPayload().containsKey("progress")) {
                 min = min == null ? c.getScore() : Math.min(min, c.getScore());
                 count++;
             }

@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.io.File;
 import java.util.List;
 import java.util.regex.Pattern;
 import javax.swing.*;
@@ -30,6 +31,12 @@ import javax.swing.tree.TreePath;
 
 /**
  * Panel for displaying search results in a table with navigation history.
+ * Columns: Name, Value, Type, Status, Path, Message (e.g. validation diagnostics,
+ * concept docs/koncepts/CONCEPT_ValidationMarkers.md) and File (multi-scope searches,
+ * concept docs/koncepts/CONCEPT_SearchScopes.md). Double-click navigates to the row's
+ * target: node hits via the per-row source (fallback: the result-wide source), pure
+ * file hits (node == null) via the {@link FileNavigationHandler} (open-or-reuse tab,
+ * then select by jsonPath).
  */
 public class SearchResultPanel extends JPanel implements TreeFocusListener, SearchToolbar.SearchListener, ParseProblemsListener {
 
@@ -143,7 +150,8 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
                     int row = resultsTable.getSelectedRow();
                     if (row >= 0) {
                         DefaultMutableTreeNode node = tableModel.getNodeAt(row);
-                        selectNodeInTree(node);
+                        final SearchResultItem item = tableModel.getItemAt(row);
+                        selectNodeInTree(node, item);
                     }
                 }
             }
@@ -315,7 +323,7 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
         return tableModel.getColumnNames();
     }
 
-    private void applySort(int columnIndex, boolean ascending) {
+    void applySort(int columnIndex, boolean ascending) { // package-private: test seam
         if (currentResults == null || currentResults.getResults().isEmpty()) {
             return;
         }
@@ -339,29 +347,29 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
             return;
         }
         
-        List<DefaultMutableTreeNode> results = new ArrayList<>(currentResults.getResults());
-        
+        List<SearchResultItem> results = new ArrayList<>(currentResults.getItems());
+
         if (primarySort != null) {
-            results.sort((n1, n2) -> compareNodes(n1, n2, primarySort));
-            
+            results.sort((i1, i2) -> compareItems(i1, i2, primarySort));
+
             if (secondarySort != null) {
-                results.sort((n1, n2) -> {
-                    int primaryCompare = compareNodes(n1, n2, primarySort);
+                results.sort((i1, i2) -> {
+                    int primaryCompare = compareItems(i1, i2, primarySort);
                     if (primaryCompare != 0) {
                         return primaryCompare;
                     }
-                    return compareNodes(n1, n2, secondarySort);
+                    return compareItems(i1, i2, secondarySort);
                 });
             }
         }
-        
+
         tableModel.setResults(results);
         tableModel.fireTableStructureChanged();
     }
 
-    private int compareNodes(DefaultMutableTreeNode n1, DefaultMutableTreeNode n2, SortConfig sortConfig) {
-        String value1 = getNodeValueForColumn(n1, sortConfig.columnIndex);
-        String value2 = getNodeValueForColumn(n2, sortConfig.columnIndex);
+    private int compareItems(SearchResultItem i1, SearchResultItem i2, SortConfig sortConfig) {
+        String value1 = getNodeValueForColumn(i1, sortConfig.columnIndex);
+        String value2 = getNodeValueForColumn(i2, sortConfig.columnIndex);
         
         if (value1 == null && value2 == null) {
             return 0;
@@ -377,20 +385,56 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
         return sortConfig.ascending ? comparison : -comparison;
     }
 
-    private String getNodeValueForColumn(DefaultMutableTreeNode treeNode, int columnIndex) {
+    private String getNodeValueForColumn(SearchResultItem item, int columnIndex) {
+        final DefaultMutableTreeNode treeNode = item != null ? item.getNode() : null;
+        if (treeNode == null) {
+            // pure file hit (project-wide search): sortable values come from the item itself
+            return fileHitValue(item, columnIndex);
+        }
         Object userObject = treeNode.getUserObject();
         if (!(userObject instanceof EditNode)) {
             return null;
         }
         EditNode node = (EditNode) userObject;
-        
+
         switch (columnIndex) {
             case 0: return node.getName();
             case 1: return node.getValue();
             case 2: return node.getTypeKey();
             case 3: return node.getEditStatus() != null ? node.getEditStatus().getLiteral() : null;
             case 4: return buildPathForNode(treeNode);
+            case 5: return currentResults != null ? currentResults.getMessageFor(node) : null;
+            case 6: return fileHitValue(item, columnIndex);
             default: return null;
+        }
+    }
+
+    /**
+     * Cell/sort value of a pure file hit (item with node == null, project-wide search).
+     *
+     * @param item the row item, may be null
+     * @param columnIndex table column
+     * @return the value, null when the column has no meaning for file hits
+     */
+    private static String fileHitValue(SearchResultItem item, int columnIndex) {
+        if (item == null) {
+            return null;
+        }
+        final List<String> path = item.getJsonPath();
+        switch (columnIndex) {
+            case 0: // Name: last member-key segment, else the file name
+                if (path != null && !path.isEmpty()) {
+                    return path.get(path.size() - 1);
+                }
+                return item.getFile() != null ? item.getFile().getName() : null;
+            case 4: // Path: the member-key path inside the file
+                return path != null && !path.isEmpty() ? "/" + String.join("/", path) : "/";
+            case 5: // Message
+                return item.getMessage();
+            case 6: // File
+                return item.getFile() != null ? item.getFile().getName() : "";
+            default:
+                return null;
         }
     }
 
@@ -415,7 +459,51 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
         return path.length() > 0 ? path.toString() : "/";
     }
 
-    private void selectNodeInTree(DefaultMutableTreeNode node) {
+    /**
+     * Handler for navigation targets in not-yet-open files (project-wide search): opens the
+     * file's tab (or reuses the existing one) and selects the node at the json path.
+     * Wired by WoodWindow.
+     */
+    public interface FileNavigationHandler {
+
+        /**
+         * Opens (or reuses) the file's editor tab and selects the node at the given member-key path.
+         *
+         * @param file the file to open
+         * @param jsonPath the member-key path inside the file, may be null
+         */
+        void openAndSelect(File file, List<String> jsonPath);
+    }
+
+    private FileNavigationHandler fileNavigationHandler;
+
+    /**
+     * Sets the handler for file-based navigation targets (project-wide search).
+     *
+     * @param handler the handler, or null
+     */
+    public void setFileNavigationHandler(FileNavigationHandler handler) {
+        this.fileNavigationHandler = handler;
+    }
+
+    /**
+     * Navigates to a result row: file hits go through the {@link FileNavigationHandler},
+     * node hits use the row's own source when present, else the result-wide default source
+     * (concept CONCEPT_SearchScopes.md §2 fallback chain).
+     *
+     * @param node the row's swing node
+     * @param item the row's item, may be null
+     */
+    private void selectNodeInTree(DefaultMutableTreeNode node, SearchResultItem item) {
+        if (node == null && item == null) {
+            return;
+        }
+        if (item != null && item.getFile() != null) {
+            if (fileNavigationHandler != null) {
+                fileNavigationHandler.openAndSelect(item.getFile(), item.getJsonPath());
+            }
+            return;
+        }
         if (node == null) {
             return;
         }
@@ -428,8 +516,10 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
         EditNode editNode = (EditNode) userObject;
         long editId = editNode.getEditId();
 
-        // Get the source component from current results
-        TreeFocusComponent sourceComponent = currentResults != null ? currentResults.getSource() : null;
+        // Per-row source wins over the result-wide default (multi-scope searches)
+        TreeFocusComponent sourceComponent = item != null && item.getSource() != null
+                ? item.getSource()
+                : (currentResults != null ? currentResults.getSource() : null);
 
         if (sourceComponent == null) {
             // Fallback: use active editor from master
@@ -482,6 +572,16 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
         onSearch(null, results);
     }
 
+    /** Test seam: number of columns of the result table (incl. the Message column). */
+    int getResultColumnCount() {
+        return tableModel.getColumnCount();
+    }
+
+    /** Test seam: cell value of the result table. */
+    Object getResultValueAt(int row, int column) {
+        return tableModel.getValueAt(row, column);
+    }
+
     @Override
     public void onSearch(SearchToolbar.SearchCriteria criteria, SearchResults results) {
         // Store the criteria with the results in history
@@ -507,7 +607,7 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
             if (primarySort != null || secondarySort != null) {
                 sortAndUpdateTable();
             } else {
-                tableModel.setResults(currentResults.getResults());
+                tableModel.setResults(currentResults.getItems());
                 tableModel.fireTableStructureChanged();
             }
         } else {
@@ -813,10 +913,10 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
      */
     private class SearchResultTableModel extends AbstractTableModel {
 
-        private List<DefaultMutableTreeNode> results = new ArrayList<>();
-        private final String[] columnNames = {"Name", "Value", "Type", "Status", "Path"};
+        private List<SearchResultItem> results = new ArrayList<>();
+        private final String[] columnNames = {"Name", "Value", "Type", "Status", "Path", "Message", "File"};
 
-        public void setResults(List<DefaultMutableTreeNode> results) {
+        public void setResults(List<SearchResultItem> results) {
             this.results = new ArrayList<>(results);
         }
 
@@ -845,7 +945,12 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
                 return null;
             }
 
-            DefaultMutableTreeNode node = results.get(rowIndex);
+            final SearchResultItem item = results.get(rowIndex);
+            final DefaultMutableTreeNode node = item != null ? item.getNode() : null;
+            if (node == null) {
+                // pure file hit (project-wide search): render from the item, never NPE
+                return fileHitValue(item, columnIndex);
+            }
             Object userObject = node.getUserObject();
 
             if (!(userObject instanceof EditNode)) {
@@ -865,9 +970,28 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
                     return editNode.getEditStatus();
                 case 4: // Path (simplified for now)
                     return buildPath(node);
+                case 5: // Message (validation diagnostics; empty for plain searches)
+                    return currentResults != null ? currentResults.getMessageFor(editNode) : "";
+                case 6: // File (multi-scope searches; falls back to the row's tab file)
+                    return fileNameOf(item);
                 default:
                     return null;
             }
+        }
+
+        private String fileNameOf(SearchResultItem item) {
+            if (item == null) {
+                return "";
+            }
+            if (item.getFile() != null) {
+                return item.getFile().getName();
+            }
+            final TreeFocusComponent src = item.getSource();
+            if (src != null && src.getModel() != null && src.getModel().getEditTree() != null
+                    && src.getModel().getEditTree().getOriginFile() != null) {
+                return new java.io.File(src.getModel().getEditTree().getOriginFile()).getName();
+            }
+            return "";
         }
 
         private String buildPath(DefaultMutableTreeNode node) {
@@ -894,6 +1018,11 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
         }
 
         public DefaultMutableTreeNode getNodeAt(int row) {
+            final SearchResultItem item = getItemAt(row);
+            return item != null ? item.getNode() : null;
+        }
+
+        public SearchResultItem getItemAt(int row) {
             if (row >= 0 && row < results.size()) {
                 return results.get(row);
             }

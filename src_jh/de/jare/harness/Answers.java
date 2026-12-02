@@ -40,6 +40,9 @@ public final class Answers {
     }
 
     private static void collectLeafArtifacts(TaskView t, List<String> out) {
+        if (t.isSuperseded()) {
+            return;   // replaced by a newer split generation - not part of the current answer
+        }
         if (t.getChildren().isEmpty()) {
             if (t.getArtifact() != null && !t.getArtifact().isBlank()) {
                 out.add(t.getArtifact());

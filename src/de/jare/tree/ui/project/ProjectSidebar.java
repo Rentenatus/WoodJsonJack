@@ -161,6 +161,12 @@ public class ProjectSidebar extends JPanel {
      * view owns no edit state, concept section 8).
      */
     public void closeProject() {
+        if (projectRoot != null) {
+            // lifecycle of the sidecar merge bases (CONCEPT_ModelEditor.md §1.1): prune the
+            // project-local base dir on project close
+            de.jare.jsoncasted.project.BaseSnapshotFiles.cleanup(
+                    de.jare.jsoncasted.project.BaseSnapshotFiles.baseDirForProject(projectRoot));
+        }
         projectRoot = null;
         document = null;
         root = new ProjectTreeNode("No project open");

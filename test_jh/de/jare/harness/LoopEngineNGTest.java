@@ -330,6 +330,33 @@ public class LoopEngineNGTest {
     }
 
     @Test
+    public void testLoopItemSelectsDedicatedSlotByItemId() {
+        // a loop item may name a dedicated slot: slot id "<kind>.<itemId>" wins over the quest's
+        // base slot - item "supplement" (kind WORK) runs slot "work.supplement" (the noop
+        // placeholder), item "work" still runs the base slot
+        HarnessModel model = modelWithLoop(mainLoop(
+                new LoopItem("work", Kind.WORK),
+                new LoopItem("supplement", Kind.WORK),
+                new LoopItem("close", Kind.CLOSE).trigger(Trigger.CLOSE)));
+        model.questFor(Kind.WORK).addSlot(new Slot("work.supplement")
+                .calculator(CalculatorNode.atomic(CalculatorNode.IMPL_DETERMINISTIC).calculator("noop")));
+        HarnessInstance instance = new HarnessInstance(model.getName(), model.getVersion());
+        instance.newRootTask(instance.nextTaskId(), "RESEARCH", "slot selection");
+        HarnessEngine engine = new HarnessEngine(model, instance,
+                new de.jare.harness.impl.DefaultCalculatorFactory(model));
+
+        engine.run();
+
+        List<String> slots = engine.getInstance().getRoot().getCalls().stream()
+                .map(TaskData.CalcCall::getSlot).toList();
+        Assert.assertTrue(slots.contains("work.base"), "item 'work' runs the base slot: " + slots);
+        Assert.assertTrue(slots.contains("work.supplement"), "item 'supplement' runs the dedicated slot: " + slots);
+        Assert.assertTrue(engine.getInstance().getRoot().getCalls().stream()
+                .anyMatch(c -> "work.supplement".equals(c.getSlot()) && "noop".equals(c.getDecision())),
+                "the dedicated slot ran the noop calculator");
+    }
+
+    @Test
     public void testStagnationGuardFiresDespiteGrowingReasoningChildren() {
         // every WORK call executes a ReasoningSubtask action: a child whose title grows per
         // RESTART ("reasoning about …" wrappers) is added AND a nested loop runs on it, and the

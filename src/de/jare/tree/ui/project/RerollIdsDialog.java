@@ -566,8 +566,8 @@ public class RerollIdsDialog extends JDialog {
      * The folder a tree's providers filenames resolve against: its own file's folder.
      */
     private static File baseFolderOf(EditTree tree) {
-        if (tree.getBaseSnapshot() != null && tree.getBaseSnapshot().hasResourceFile()) {
-            return new File(tree.getBaseSnapshot().getResourceFile()).getParentFile();
+        if (tree.getOriginFile() != null) {
+            return new File(tree.getOriginFile()).getParentFile();
         }
         return null;
     }

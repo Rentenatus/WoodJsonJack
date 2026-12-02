@@ -10,7 +10,11 @@ import de.jare.tree.control.JackMasterControl;
 import de.jare.tree.settings.WoodSettings;
 import de.jare.tree.settings.theme.AScheme;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import javax.swing.*;
+import javax.swing.event.TreeExpansionEvent;
+import javax.swing.event.TreeExpansionListener;
 
 /**
  * Container for two JackEditTree instances that can be shown side by side.
@@ -20,7 +24,7 @@ public class JackEditTreeContainer extends JPanel {
 
     /** The split divider collapsed: zero - the right pane is REALLY gone, no pixel sliver stays. */
     private static final int COLLAPSED_DIVIDER_SIZE = 0;
-    /** The split divider of the dependents side by side view: slim like the diff mode - one calm look. */
+    /** The split divider of the dependencies side by side view: slim like the diff mode - one calm look. */
     private static final int EXPANDED_DIVIDER_SIZE = 2;
     /** The split divider in diff mode: the pair reads as ONE merged view, not two glued trees. */
     private static final int DIFF_DIVIDER_SIZE = 2;
@@ -46,6 +50,12 @@ public class JackEditTreeContainer extends JPanel {
     private DiffViewController diffController;
     private boolean syncingToggles;
     private String lastStalenessText;
+    // Dependencies mode (concept CONCEPT_ObjectPane_WoodLinks.md §11): the right pane as link-target
+    // viewer while no diff is open - controller, status label, overlay with connection lines
+    private DependenciesPaneController dependenciesController;
+    private JLabel dependenciesStatusLabel;
+    private JLayeredPane layeredPane;
+    private DependenciesLinkOverlay linkOverlay;
 
     /**
      * Creates a container with two JackEditTree instances.
@@ -68,7 +78,7 @@ public class JackEditTreeContainer extends JPanel {
         );
 
         // The diff segment of the right pane mode (concept docs/koncepts/CONCEPT_TreeDiffView.md): geometry is the role, this
-        // container's live left tree is ours, the remembered side freezes as theirs. Selecting Dependents or
+        // container's live left tree is ours, the remembered side freezes as theirs. Selecting Dependencies or
         // deselecting Diff closes the diff view.
         this.leftTree.getDiffCheckBox().addActionListener(e -> onDiffToggle(this.leftTree.getDiffCheckBox().isSelected()));
         this.rightTree.getDiffCheckBox().addActionListener(e -> onDiffToggle(this.rightTree.getDiffCheckBox().isSelected()));
@@ -89,7 +99,7 @@ public class JackEditTreeContainer extends JPanel {
         bannerRediffButton = new JButton("Re-diff");
         bannerRediffButton.setToolTipText("Run the same pair again with a fresh copy and fresh marks");
         bannerCloseButton = new JButton("x");
-        bannerCloseButton.setToolTipText("Close the diff view and switch back to the dependents view");
+        bannerCloseButton.setToolTipText("Close the diff view and switch back to the dependencies view");
         bannerReportButton.addActionListener(e -> getDiffController().showReport(
                 SwingUtilities.getWindowAncestor(this)));
         bannerTakeAllButton.addActionListener(e -> takeAllIncoming());
@@ -122,17 +132,110 @@ public class JackEditTreeContainer extends JPanel {
         this.rightTree.setMinimumSize(COLLAPSED_MIN_SIZE);
 
         setLayout(new BorderLayout());
-        add(diffBanner, BorderLayout.NORTH);
-        add(splitPane, BorderLayout.CENTER);
+        // north: the diff banner plus the dependencies status line (dangling-link messages, §11.4)
+        dependenciesStatusLabel = new JLabel(" ");
+        dependenciesStatusLabel.setVisible(false);
+        final JPanel north = new JPanel();
+        north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
+        north.add(diffBanner);
+        north.add(dependenciesStatusLabel);
+        add(north, BorderLayout.NORTH);
+        // center: the split pane with the transparent link-line overlay on top (glass pane, §11.5)
+        linkOverlay = new DependenciesLinkOverlay(this);
+        layeredPane = new JLayeredPane();
+        layeredPane.add(splitPane, JLayeredPane.DEFAULT_LAYER);
+        layeredPane.add(linkOverlay, JLayeredPane.PALETTE_LAYER);
+        layeredPane.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                splitPane.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+                linkOverlay.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+            }
+        });
+        splitPane.setBounds(0, 0, PREFERRED_TAB_SIZE.width, PREFERRED_TAB_SIZE.height);
+        linkOverlay.setBounds(0, 0, PREFERRED_TAB_SIZE.width, PREFERRED_TAB_SIZE.height);
+        add(layeredPane, BorderLayout.CENTER);
+
+        dependenciesController = new DependenciesPaneController(this);
+        dependenciesController.setStatusLabel(dependenciesStatusLabel);
+        hookOverlayRepaint();
 
         toggleLinkView(false);
         refreshDiffSegments();
     }
 
     /**
+     * The link-line overlay must repaint whenever a node bound moves: scrolling either tree
+     * (viewport changes), expanding/collapsing rows, dragging the divider, resizing the pane.
+     * The overlay computes its endpoints at paint time, so a repaint trigger is all it takes.
+     */
+    private void hookOverlayRepaint() {
+        for (JackEditTree t : new JackEditTree[]{leftTree, rightTree}) {
+            final JTree tree = t.getTree();
+            if (tree.getParent() instanceof JViewport viewport) {
+                viewport.addChangeListener(e -> repaintOverlay());
+            }
+            tree.addTreeExpansionListener(new TreeExpansionListener() {
+                @Override
+                public void treeExpanded(TreeExpansionEvent e) {
+                    repaintOverlay();
+                }
+
+                @Override
+                public void treeCollapsed(TreeExpansionEvent e) {
+                    repaintOverlay();
+                }
+            });
+        }
+        splitPane.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, e -> repaintOverlay());
+    }
+
+    /**
+     * Returns the controller of the Dependencies pane mode (right pane as link-target viewer).
+     *
+     * @return the dependencies controller, never null after construction
+     */
+    public DependenciesPaneController getDependenciesController() {
+        return dependenciesController;
+    }
+
+    /**
+     * Repaints the link-line overlay (called by the dependencies controller after each sync).
+     */
+    void repaintOverlay() {
+        if (linkOverlay != null) {
+            linkOverlay.repaint();
+        }
+    }
+
+    /**
+     * Switches the Dependencies mode on/off with the pane state: active while the right pane is
+     * visible and no diff view is open (the diff mode stays exclusive, §11.1).
+     */
+    private void updateDependenciesMode() {
+        if (dependenciesController == null) {
+            return;
+        }
+        final boolean diffOpen = diffController != null && diffController.isOpen();
+        final boolean paneVisible = rightTree.isVisible();
+        final boolean dependencies = paneVisible && !diffOpen;
+        if (dependencies) {
+            dependenciesController.activate();
+        } else {
+            dependenciesController.deactivate();
+        }
+        if (dependenciesStatusLabel != null) {
+            dependenciesStatusLabel.setVisible(dependencies);
+        }
+        if (linkOverlay != null) {
+            linkOverlay.setActive(dependencies);
+        }
+    }
+
+    /**
      * Handles the Diff segment of the pane mode: selected opens the diff view of this container (ours = this
      * container's left tree, theirs = the remembered side, W3 when ours carries an import state, else W2);
-     * deselected closes it and falls back to the dependents view.
+     * deselected closes it and falls back to the dependencies view.
      */
     private void onDiffToggle(boolean selected) {
         if (syncingToggles) {
@@ -145,9 +248,11 @@ public class JackEditTreeContainer extends JPanel {
                 rightTree.getDiffCheckBox().setSelected(false);
                 syncingToggles = false;
             }
+            // diff is exclusive: the Dependencies mode pauses while the diff view is open
+            updateDependenciesMode();
         } else {
             getDiffController().close();
-            // close() restores the pane; show the dependents view as the mode after a diff
+            // close() restores the pane; show the dependencies view as the mode after a diff
             toggleLinkView(true);
         }
     }
@@ -165,7 +270,7 @@ public class JackEditTreeContainer extends JPanel {
         if (oursTree == null || theirs == null || theirs == oursTree.getRoot()) {
             return false;
         }
-        final DiffViewController.Kind kind = oursTree.getBaseSnapshot() != null
+        final DiffViewController.Kind kind = oursTree.hasBaseSnapshot()
                 ? DiffViewController.Kind.W3 : DiffViewController.Kind.W2;
         if (getDiffController().isOpen()) {
             getDiffController().close();
@@ -216,7 +321,7 @@ public class JackEditTreeContainer extends JPanel {
         final boolean open = controller.isOpen();
         String tooltip = "Show the tree diff view in this tab (mark a side in the root popup first)";
         if (enabled) {
-            final DiffViewController.Kind kind = oursTree.getBaseSnapshot() != null
+            final DiffViewController.Kind kind = oursTree.hasBaseSnapshot()
                     ? DiffViewController.Kind.W3 : DiffViewController.Kind.W2;
             tooltip = kind.getLabel() + " against " + TreeDiffSides.describe(theirs)
                     + (TreeDiffSides.isRememberedAsLeft() ? " (marked as left)" : " (marked as right)");
@@ -305,9 +410,9 @@ public class JackEditTreeContainer extends JPanel {
 
     /**
      * Expands the right pane for the diff view without firing a mode switch: the diff mode shows the pane like the
-     * dependents view does, but with the merged thin divider - the pair reads as ONE view. The link checkbox means
+     * dependencies view does, but with the merged thin divider - the pair reads as ONE view. The link checkbox means
      * "right pane visible" (either mode), so it is checked here - under the sync guard, otherwise its listener
-     * would treat the open diff as a switch back to dependents.
+     * would treat the open diff as a switch back to dependencies.
      */
     void showDiffPane() {
         syncingToggles = true;
@@ -346,6 +451,7 @@ public class JackEditTreeContainer extends JPanel {
             }
             revalidate();
             repaint();
+            updateDependenciesMode();
             return;
         }
 
@@ -365,6 +471,7 @@ public class JackEditTreeContainer extends JPanel {
 
         revalidate();
         repaint();
+        updateDependenciesMode();
     }
 
     /**
