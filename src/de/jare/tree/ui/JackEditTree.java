@@ -240,7 +240,48 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
                     pasteClipboard();
                 case EDIT_PASTE_UNDERNEATH ->
                     pasteClipboardUnderneath();
+                default -> {
+                    if (commandId.startsWith(EDIT_SORT_PREFIX)) {
+                        sortBy(commandId.substring(EDIT_SORT_PREFIX.length()));
+                    }
+                }
             }
+        }
+    }
+
+    /**
+     * Sorts the children of the selected array property by the named whitelisted comparator
+     * ({@code @sortableList:<field>}, sstnode-konzept.md): the name resolves against the field's comparator
+     * declarations, the spec is parsed on use ({@code DslComparatorDef.toComparator()}) and the sort runs as one
+     * undoable {@link SortNodesCommand} via the undo manager.
+     *
+     * @param comparatorName the whitelist name, e.g. {@code "byAge"}
+     */
+    private void sortBy(String comparatorName) {
+        if (readonly || master == null || comparatorName == null || comparatorName.isBlank()) {
+            return;
+        }
+        final TreePath path = jtree.getSelectionPath();
+        if (path == null) {
+            return;
+        }
+        final Object uo = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+        if (!(uo instanceof EditNodeProperty prop)) {
+            return;
+        }
+        final de.jare.jsoncasted.sst.dsl.DslComparatorDef def = prop.getComparatorDefs().stream()
+                .filter(d -> comparatorName.equals(d.getName())).findFirst().orElse(null);
+        if (def == null) {
+            return; // not declared on the field - the validator flags it as model.sortableList
+        }
+        final EditTree editTree = getModel() != null ? getModel().getEditTree() : null;
+        if (editTree == null) {
+            return;
+        }
+        final de.jare.jsoncasted.editor.command.SortNodesCommand command =
+                new de.jare.jsoncasted.editor.command.SortNodesCommand(prop, def.toComparator(), comparatorName);
+        if (command.check(editTree).isAllowed()) {
+            master.getUndoManager().executeCommand(command);
         }
     }
 

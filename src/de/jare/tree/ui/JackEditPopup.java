@@ -21,6 +21,7 @@ import static de.jare.tree.control.listeners.ContentListener.EDIT_DELETE_NODE;
 import static de.jare.tree.control.listeners.ContentListener.EDIT_PASTE;
 import static de.jare.tree.control.listeners.ContentListener.EDIT_PASTE_UNDERNEATH;
 import static de.jare.tree.control.listeners.ContentListener.EDIT_RENAME_NODE;
+import static de.jare.tree.control.listeners.ContentListener.EDIT_SORT_PREFIX;
 import de.jare.tree.control.listeners.ParseModeListener;
 import de.jare.tree.control.listeners.TreeFocusComponent;
 import de.jare.tree.control.listeners.TreeFocusListener;
@@ -40,6 +41,7 @@ public class JackEditPopup extends JPopupMenu {
     private final JMenuItem cutItem;
     private final JMenu addNodeMenu;
     private final JMenu addAnnotationMenu;
+    private final JMenu sortMenu;
     private final JMenuItem addNodeItem;
     private final JMenuItem addAnnotationItem;
     private final JMenuItem renameNodeItem;
@@ -64,6 +66,7 @@ public class JackEditPopup extends JPopupMenu {
         this.master = master;
         addNodeMenu = new JMenu("Add Node");
         addAnnotationMenu = new JMenu("Add Annotation");
+        sortMenu = new JMenu("Sort");
         deleteNodeItem = new JMenuItem("Delete Node");
         renameNodeItem = new JMenuItem("Rename Node");
 
@@ -80,6 +83,7 @@ public class JackEditPopup extends JPopupMenu {
         add(addAnnotationMenu);
         add(deleteNodeItem);
         add(renameNodeItem);
+        add(sortMenu);
 
         // Hard mode changes the offers with every selection and mode switch:
         // rebuild the dynamic sub menus each time the popup opens.
@@ -164,6 +168,39 @@ public class JackEditPopup extends JPopupMenu {
         master.addParseModeListener(6, parseModeListener);
     }
 
+    /**
+     * Rebuilds the "Sort" sub menu for the selected node (sstnode-konzept.md, @sortableList): one entry per
+     * whitelisted comparator name of the selected array property, labelled with its DSL spec. Entries whose name
+     * has no declaration on the field stay disabled (the SortableListValidator flags them as model.sortableList).
+     * Hard parse only - in soft parse the whitelist is not interpreted.
+     */
+    private void populateSortMenu(EditTree editTree, EditNodeAbstract selected, boolean editable) {
+        sortMenu.removeAll();
+        boolean offered = false;
+        if (editable && selected instanceof de.jare.jsoncasted.editor.core.EditNodeProperty prop
+                && editTree != null && editTree.getParseMode() == ParseMode.HARD_PARSE
+                && editTree.getJsonModelDescriptor() != null) {
+            final java.util.List<String> whitelist = prop.getSortableList();
+            for (String name : whitelist) {
+                final de.jare.jsoncasted.sst.dsl.DslComparatorDef def = prop.getComparatorDefs().stream()
+                        .filter(d -> name.equals(d.getName())).findFirst().orElse(null);
+                final JMenuItem item = new JMenuItem(def != null
+                        ? name + "  (" + def.getSpec() + ")"
+                        : name + "  (no declaration on the field)");
+                item.setEnabled(def != null);
+                item.addActionListener(e -> master.fireContentCommand(EDIT_SORT_PREFIX + name, this));
+                sortMenu.add(item);
+                offered = true;
+            }
+        }
+        if (!offered) {
+            final JMenuItem none = new JMenuItem("no sortable comparators (@sortableList)");
+            none.setEnabled(false);
+            sortMenu.add(none);
+        }
+        sortMenu.setEnabled(editable && offered);
+    }
+
     private void updateMenuEnabledState(boolean rootSelected, boolean nodeExists) {
         boolean isReadonly = lastSelectedEditor == null || lastSelectedEditor.isReadonly();
         boolean enableCutDelete = !isReadonly && !rootSelected && nodeExists;
@@ -188,6 +225,7 @@ public class JackEditPopup extends JPopupMenu {
         addNodeMenu.setEnabled(enableAddRename && (!hard || HardEditMenuBuilder.hasAddNodeProposals(editTree, selected)));
         addAnnotationMenu.setEnabled(!isReadonly && parentAnnotation
                 && (!hard || HardEditMenuBuilder.hasAddAnnotationProposals(editTree, selected)));
+        populateSortMenu(editTree, selected, enableAddRename);
 
         EditMenuEnablementLogger.logAddMenus(master, "edit popup", hard, isReadonly, nodeExists,
                 enableAddRename, parentAnnotation, editTree, selected);

@@ -65,6 +65,13 @@ public interface ContentListener {
     String EDIT_ADD_PREPARED = "edit.addPrepared";
 
     /**
+     * Command identifier prefix for sorting the children of the selected array property by a whitelisted
+     * comparator ({@code @sortableList:<field>}, sstnode-konzept.md): the full id is this prefix plus the
+     * comparator name, e.g. {@code "edit.sort:byAge"}.
+     */
+    String EDIT_SORT_PREFIX = "edit.sort:";
+
+    /**
      * Called when a content command is triggered.
      *
      * @param commandId the identifier of the command being executed. Use the constants defined in this interface (e.g., {@link #EDIT_PASTE},
