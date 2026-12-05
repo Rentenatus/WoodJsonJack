@@ -53,6 +53,14 @@
         <directory>${project.basedir}/target</directory>
         <sourceDirectory>${project.basedir}/src</sourceDirectory>
         <testSourceDirectory>${project.basedir}/test</testSourceDirectory>
+        <!-- TestNG result folder (workingDirectory=basedir): declared as an external test resource root so the
+             IDE/SDK shows the test results in the project view. The out/ folder is NOT declared: it holds
+             compiled classes and must not be copied onto the test classpath -->
+        <testResources>
+            <testResource>
+                <directory>${project.basedir}/test-output</directory>
+            </testResource>
+        </testResources>
         <resources>
             <!-- UI icons are classpath resources (/icons/...) living next to the sources -->
             <resource>
