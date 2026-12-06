@@ -29,6 +29,8 @@ public class JackEditTreeContainer extends JPanel {
     /** The split divider in diff mode: the pair reads as ONE merged view, not two glued trees. */
     private static final int DIFF_DIVIDER_SIZE = 2;
     private static final Dimension COLLAPSED_MIN_SIZE = new Dimension(0, 0);
+    /** The collapsed right pane stays minimized to this many pixels (divider at width - 24). */
+    private static final int COLLAPSED_RIGHT_PANE_PX = 24;
     private static final Dimension EXPANDED_MIN_SIZE = new Dimension(50, 50);
     /**
      * The size this container may demand before the tab scroll pane switches on its fallback scroll bars: the
@@ -40,6 +42,16 @@ public class JackEditTreeContainer extends JPanel {
     private final JackEditTree leftTree;
     private final JackEditTree rightTree;
     private final JSplitPane splitPane;
+    private final javax.swing.JCheckBox diffToggle = new javax.swing.JCheckBox("Diff");
+    private final javax.swing.JCheckBox modelToggle = new javax.swing.JCheckBox("Model");
+
+    javax.swing.JCheckBox getDiffCheckBox() {
+        return diffToggle;
+    }
+
+    javax.swing.JCheckBox getModelCheckBox() {
+        return modelToggle;
+    }
     private final JPanel diffBanner;
     private final JLabel bannerKindLabel;
     private final JLabel bannerPairLabel;
@@ -56,6 +68,14 @@ public class JackEditTreeContainer extends JPanel {
     private JLabel dependenciesStatusLabel;
     private JLayeredPane layeredPane;
     private DependenciesLinkOverlay linkOverlay;
+    // Model mode (concept docs/koncepts/CONCEPT_ModelView.md): the right pane as model viewer;
+    // exclusive with DIFF - opening one closes the other, closing MODEL restores lastMode
+    private boolean modelOpen;
+    private PaneMode lastMode = PaneMode.DEPENDENCIES;
+    private JPanel modelBanner;
+    private JLabel modelBannerLabel;
+    private JButton modelBannerCloseButton;
+    private ModelViewController modelController;
 
     /**
      * Creates a container with two JackEditTree instances.
@@ -80,9 +100,11 @@ public class JackEditTreeContainer extends JPanel {
         // The diff segment of the right pane mode (concept docs/koncepts/CONCEPT_TreeDiffView.md): geometry is the role, this
         // container's live left tree is ours, the remembered side freezes as theirs. Selecting Dependencies or
         // deselecting Diff closes the diff view.
-        this.leftTree.getDiffCheckBox().addActionListener(e -> onDiffToggle(this.leftTree.getDiffCheckBox().isSelected()));
-        this.rightTree.getDiffCheckBox().addActionListener(e -> onDiffToggle(this.rightTree.getDiffCheckBox().isSelected()));
         TreeDiffSides.addChangeListener(this::refreshDiffSegments);
+
+        // The model segment of the right pane mode (concept docs/koncepts/CONCEPT_ModelView.md): MODEL is
+        // exclusive with DIFF - opening MODEL closes an open diff (the remembered side stays marked, the
+        // Diff checkbox reopens it), opening DIFF closes MODEL.
 
         // The cherry red banner of the diff view (concept section 6/7): the mode surface above the split pane -
         // kind badge, pair description with staleness summary and the diff actions (report, take-all, re-diff,
@@ -123,6 +145,21 @@ public class JackEditTreeContainer extends JPanel {
         diffBanner.add(bannerEast, BorderLayout.EAST);
         diffBanner.setVisible(false);
 
+        // the model banner of the model view (concept CONCEPT_ModelView.md section 6): mode surface above
+        // the split pane while MODEL is open - badge plus the description file name and a close button
+        modelBanner = new JPanel(new BorderLayout());
+        modelBannerLabel = new JLabel(" MODEL ");
+        modelBannerLabel.setFont(modelBannerLabel.getFont().deriveFont(Font.BOLD));
+        modelBannerCloseButton = new JButton("x");
+        modelBannerCloseButton.setToolTipText("Close the model view and switch back (Diff checkbox reopens a marked diff)");
+        modelBannerCloseButton.addActionListener(e -> onModelToggle(false));
+        final JPanel modelBannerEast = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
+        modelBannerEast.setOpaque(false);
+        modelBannerEast.add(modelBannerCloseButton);
+        modelBanner.add(modelBannerLabel, BorderLayout.WEST);
+        modelBanner.add(modelBannerEast, BorderLayout.EAST);
+        modelBanner.setVisible(false);
+
         this.splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, leftTree, rightTree);
         this.splitPane.setResizeWeight(0.5);
         this.splitPane.setContinuousLayout(true);
@@ -136,8 +173,15 @@ public class JackEditTreeContainer extends JPanel {
         dependenciesStatusLabel = new JLabel(" ");
         dependenciesStatusLabel.setVisible(false);
         final JPanel north = new JPanel();
-        north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
+        north.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        final JPanel modeTogglePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        modeTogglePanel.add(diffToggle);
+        modeTogglePanel.add(modelToggle);
+        diffToggle.addActionListener(e -> { if (!syncingToggles) onDiffToggle(diffToggle.isSelected()); });
+        modelToggle.addActionListener(e -> { if (!syncingToggles) onModelToggle(modelToggle.isSelected()); });
+        north.add(modeTogglePanel);
         north.add(diffBanner);
+        north.add(modelBanner);
         north.add(dependenciesStatusLabel);
         add(north, BorderLayout.NORTH);
         // center: the split pane with the transparent link-line overlay on top (glass pane, §11.5)
@@ -149,15 +193,17 @@ public class JackEditTreeContainer extends JPanel {
             @Override
             public void componentResized(ComponentEvent e) {
                 splitPane.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
-                linkOverlay.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+                linkOverlay.setBounds(splitPane.getBounds());
             }
         });
         splitPane.setBounds(0, 0, PREFERRED_TAB_SIZE.width, PREFERRED_TAB_SIZE.height);
-        linkOverlay.setBounds(0, 0, PREFERRED_TAB_SIZE.width, PREFERRED_TAB_SIZE.height);
+        linkOverlay.setBounds(splitPane.getBounds());
         add(layeredPane, BorderLayout.CENTER);
 
         dependenciesController = new DependenciesPaneController(this);
         dependenciesController.setStatusLabel(dependenciesStatusLabel);
+
+        modelController = new ModelViewController(this);
         hookOverlayRepaint();
 
         toggleLinkView(false);
@@ -217,8 +263,8 @@ public class JackEditTreeContainer extends JPanel {
             return;
         }
         final boolean diffOpen = diffController != null && diffController.isOpen();
-        final boolean paneVisible = rightTree.isVisible();
-        final boolean dependencies = paneVisible && !diffOpen;
+        final boolean paneVisible = rightTree.isVisible() && rightTree.getLinkCheckBox().isSelected();
+        final boolean dependencies = paneVisible && !diffOpen && !modelOpen;
         if (dependencies) {
             dependenciesController.activate();
         } else {
@@ -228,7 +274,8 @@ public class JackEditTreeContainer extends JPanel {
             dependenciesStatusLabel.setVisible(dependencies);
         }
         if (linkOverlay != null) {
-            linkOverlay.setActive(dependencies);
+            // the soft connection line is shared by the overlay modes: DEPENDENCIES and MODEL
+            linkOverlay.setActive(dependencies || modelOpen);
         }
     }
 
@@ -242,17 +289,17 @@ public class JackEditTreeContainer extends JPanel {
             return;
         }
         if (selected) {
+            if (modelOpen) {
+                closeModelView(false);
+            }
             if (!openDiffFromSegment()) {
                 syncingToggles = true;
-                leftTree.getDiffCheckBox().setSelected(false);
-                rightTree.getDiffCheckBox().setSelected(false);
+                diffToggle.setSelected(false);
                 syncingToggles = false;
             }
-            // diff is exclusive: the Dependencies mode pauses while the diff view is open
             updateDependenciesMode();
         } else {
             getDiffController().close();
-            // close() restores the pane; show the dependencies view as the mode after a diff
             toggleLinkView(true);
         }
     }
@@ -327,11 +374,9 @@ public class JackEditTreeContainer extends JPanel {
                     + (TreeDiffSides.isRememberedAsLeft() ? " (marked as left)" : " (marked as right)");
         }
         syncingToggles = true;
-        for (JackEditTree tree : new JackEditTree[]{leftTree, rightTree}) {
-            tree.getDiffCheckBox().setEnabled(enabled);
-            tree.getDiffCheckBox().setSelected(open);
-            tree.getDiffCheckBox().setToolTipText(tooltip);
-        }
+        diffToggle.setEnabled(enabled);
+        diffToggle.setSelected(open);
+        diffToggle.setToolTipText(tooltip);
         syncingToggles = false;
         refreshDiffBanner();
     }
@@ -397,6 +442,150 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
+     * Handles the Model segment of the pane mode (concept docs/koncepts/CONCEPT_ModelView.md): selected opens
+     * the model view of this container (closing an open diff - the remembered side stays marked, so the Diff
+     * checkbox reopens the pair); deselected closes the model view and restores {@link #lastMode}.
+     *
+     * @param selected when true, the model view opens.
+     */
+    private void onModelToggle(boolean selected) {
+        if (syncingToggles) {
+            return;
+        }
+        if (selected) {
+            if (getDiffController().isOpen()) {
+                lastMode = PaneMode.DIFF;
+                getDiffController().close();
+            } else {
+                lastMode = PaneMode.DEPENDENCIES;
+            }
+            modelOpen = true;
+            showModelPane();
+        } else {
+            closeModelView(true);
+        }
+        refreshModelSegments();
+        updateDependenciesMode();
+    }
+
+    /**
+     * Expands the right pane for the model view: same slim divider as the dependencies view, link checkbox
+     * checked under the sync guard (it means "right pane visible" in either overlay mode), model banner on.
+     */
+    void showModelPane() {
+        syncingToggles = true;
+        leftTree.getLinkCheckBox().setSelected(true);
+        rightTree.getLinkCheckBox().setSelected(true);
+        syncingToggles = false;
+        rightTree.setVisible(true);
+        rightTree.setMinimumSize(EXPANDED_MIN_SIZE);
+        splitPane.setDividerSize(EXPANDED_DIVIDER_SIZE);
+        splitPane.setEnabled(true);
+        SwingUtilities.invokeLater(() -> {
+            splitPane.setResizeWeight(0.5);
+            splitPane.setDividerLocation(0.5);
+        });
+        if (modelBanner != null) {
+            modelBanner.setVisible(true);
+        }
+        if (modelController != null) {
+            modelController.activate();
+        }
+        revalidate();
+        repaint();
+    }
+
+    /**
+     * Closes the model view: banner off, mode flag cleared, and the right pane returns to {@link #lastMode} -
+     * when that was DIFF and a side is still marked, the diff pair reopens (back to diffing); otherwise the
+     * dependencies view shows.
+     *
+     * @param restoreLast when true, {@link #lastMode} is restored; when false, the dependencies view shows.
+     */
+    private void closeModelView(boolean restoreLast) {
+        modelOpen = false;
+        if (modelBanner != null) {
+            modelBanner.setVisible(false);
+        }
+        if (modelController != null) {
+            modelController.deactivate();
+        }
+        refreshModelSegments();
+        if (restoreLast && lastMode == PaneMode.DIFF && !getDiffController().isOpen()
+                && TreeDiffSides.hasRemembered()) {
+            openDiffFromSegment();
+            updateDependenciesMode();
+            return;
+        }
+        toggleLinkView(true);
+        updateDependenciesMode();
+    }
+
+    /**
+     * Refreshes the Model segments of both tree headers from the mode state.
+     */
+    void refreshModelSegments() {
+        syncingToggles = true;
+        modelToggle.setSelected(modelOpen);
+        modelToggle.setToolTipText(modelOpen
+                ? "Close the model view (right pane shows the model description)"
+                : "Show the model (description file) in this tab's right pane");
+        syncingToggles = false;
+    }
+
+    /**
+     * Returns the current right pane mode of this container.
+     *
+     * @return MODEL while the model view is open, DIFF while the diff view is open, else DEPENDENCIES.
+     */
+    public PaneMode getPaneMode() {
+        if (modelOpen) {
+            return PaneMode.MODEL;
+        }
+        if (diffController != null && diffController.isOpen()) {
+            return PaneMode.DIFF;
+        }
+        return PaneMode.DEPENDENCIES;
+    }
+
+    /**
+     * @return true while the model view is open.
+     */
+    public boolean isModelOpen() {
+        return modelOpen;
+    }
+
+    /**
+     * @return the model banner (tests), never null after construction.
+     */
+    JPanel getModelBanner() {
+        return modelBanner;
+    }
+
+    /**
+     * @return the model banner label (tests), never null after construction.
+     */
+    JLabel getModelBannerLabel() {
+        return modelBannerLabel;
+    }
+
+    /**
+     * @return the model banner close button (tests), never null after construction.
+     */
+    JButton getModelBannerCloseButtonForTest() {
+        return modelBannerCloseButton;
+    }
+
+    /**
+     * Returns the controller of the Model pane mode (right pane as model-description viewer).
+     *
+     * @return the model controller, never null after construction
+     */
+    public ModelViewController getModelController() {
+        return modelController;
+    }
+
+    /**
      * Returns the diff view controller of this container, created lazily.
      *
      * @return the controller, never null.
@@ -455,6 +644,19 @@ public class JackEditTreeContainer extends JPanel {
             return;
         }
 
+        if (modelOpen) {
+            if (enabled) {
+                // the right pane reappears with the model tree, slim divider like the dependencies view
+                showModelPane();
+            } else {
+                collapseRightPane();
+            }
+            revalidate();
+            repaint();
+            updateDependenciesMode();
+            return;
+        }
+
         if (enabled) {
             rightTree.setVisible(true);
             rightTree.setMinimumSize(EXPANDED_MIN_SIZE);
@@ -475,17 +677,16 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Collapses the right pane: invisible (not a sliver - the component itself goes away),
-     * minimum size zero, the divider fully gone and dead, all width to the left tree. The ONE
-     * central method - the constructor's fresh tabs, the link toggle and the diff close all
-     * run through here, so the collapsed look stays uniform everywhere.
+     * Collapses the right pane completely: invisible, minimum size zero, the divider fully
+     * gone and dead, all width to the left tree. The ONE central method - the constructor's
+     * fresh tabs, the link toggle and the diff close all run through here, so the collapsed
+     * look stays uniform everywhere.
      */
     private void collapseRightPane() {
         rightTree.setVisible(false);
         rightTree.setMinimumSize(COLLAPSED_MIN_SIZE);
         splitPane.setDividerSize(COLLAPSED_DIVIDER_SIZE);
         splitPane.setEnabled(false);
-
         SwingUtilities.invokeLater(() -> {
             splitPane.setDividerLocation(1.0);
             splitPane.setResizeWeight(1.0);
@@ -541,5 +742,10 @@ public class JackEditTreeContainer extends JPanel {
      */
     public boolean isReadonly() {
         return leftTree.isReadonly();
+    }
+
+    public javax.swing.JSplitPane getSplitPane() {
+        return splitPane;
+
     }
 }

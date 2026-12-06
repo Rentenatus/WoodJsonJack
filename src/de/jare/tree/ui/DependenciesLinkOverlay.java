@@ -64,34 +64,46 @@ public class DependenciesLinkOverlay extends JComponent {
         if (!active) {
             return;
         }
-        final DependenciesPaneController controller = container.getDependenciesController();
-        if (controller == null) {
-            return;
-        }
-        final Rectangle[] ends = controller.linkLineEndpoints(this);
-        if (ends == null) {
-            return;
-        }
         final Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setComposite(AlphaComposite.SrcOver.derive(0.8f));
             g2.setStroke(new BasicStroke(1.5f));
             g2.setColor(LINE_COLOR);
-            final int x1 = ends[0].x + ends[0].width / 2;
-            final int y1 = ends[0].y + ends[0].height / 2;
-            final int x2 = ends[1].x + ends[1].width / 2;
-            final int y2 = ends[1].y + ends[1].height / 2;
-            // soft bezier from the stub's right edge to the target's left edge
-            final int midX = (x1 + x2) / 2;
-            g2.drawLine(x1, y1, midX, y1);
-            g2.drawLine(midX, y1, midX, y2);
-            g2.drawLine(midX, y2, x2, y2);
-            // anchor dots
-            g2.fillOval(x1 - 2, y1 - 2, 5, 5);
-            g2.fillOval(x2 - 2, y2 - 2, 5, 5);
+            final int midX = container.getSplitPane().getDividerLocation() + 16;
+            if (container.getPaneMode() == PaneMode.MODEL) {
+                final ModelViewController modelController = container.getModelController();
+                final java.util.List<Rectangle[]> pairs =
+                        modelController == null ? null : modelController.modelLinePairs(this);
+                if (pairs == null || pairs.isEmpty()) {
+                    return;
+                }
+                for (Rectangle[] ends : pairs) {
+                    drawLink(g2, ends[0], ends[1], midX);
+                }
+            } else {
+                final DependenciesPaneController controller = container.getDependenciesController();
+                final Rectangle[] ends = controller == null ? null : controller.linkLineEndpoints(this);
+                if (ends == null) {
+                    return;
+                }
+                drawLink(g2, ends[0], ends[1], midX);
+            }
         } finally {
             g2.dispose();
         }
+    }
+
+    private static void drawLink(Graphics2D g2, Rectangle a, Rectangle b, int midX) {
+        final int x1 = a.x + a.width;
+        final int y1 = a.y + a.height / 2;
+        final int x2 = Math.max(b.x, midX + 8);
+        final int y2 = b.y + b.height / 2;
+        g2.drawLine(x1, y1, midX, y1);
+        g2.drawLine(midX, y1, midX, y2);
+        g2.drawLine(midX, y2, x2, y2);
+        g2.fillOval(x1 - 2, y1 - 2, 5, 5);
+        g2.fillOval(x2 - 2, y2 - 2, 5, 5);
+
     }
 }

@@ -68,6 +68,8 @@ public class WoodWindow extends JFrame {
     // markers rewrite them (concept doc/JSON_BUNDLE.md phase 4)
     final Map<JackEditTreeContainer, JScrollPane> containerPanes = new HashMap<>();
     final Map<JackEditTreeContainer, String> containerTitles = new HashMap<>();
+    // shared model-description cache of the Model pane mode (concept docs/koncepts/CONCEPT_ModelView.md §4)
+    final Map<String, ModelViewController.CachedEntry> modelCache = new HashMap<>();
     private PreferencesDialog preferencesDialog;
     private final List<Consumer<Boolean>> darkModeListeners = new ArrayList<>();
     // History/EventBus holds listeners only weakly (Orator) - keep strong refs here or the

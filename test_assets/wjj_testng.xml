@@ -10,6 +10,8 @@
     <class name="de.jare.tree.parse.SoftParseNGTest"/>
     <class name="de.jare.tree.ui.JackEditPopupEnablementNGTest"/>
     <class name="de.jare.tree.ui.DependenciesPaneControllerNGTest"/>
+    <class name="de.jare.tree.ui.ModelViewModeNGTest"/>
+    <class name="de.jare.tree.ui.ModelViewControllerNGTest"/>
     <class name="de.jare.tree.ui.ValidationMarkerBridgeNGTest"/>
     <class name="de.jare.tree.ui.SearchScopesNGTest"/>
     <class name="de.jare.tree.ui.JsonJackAttrTableModelNGTest"/>
