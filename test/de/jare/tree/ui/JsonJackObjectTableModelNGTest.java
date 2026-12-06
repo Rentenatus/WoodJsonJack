@@ -1,5 +1,6 @@
 package de.jare.tree.ui;
 
+import de.jare.jsoncasted.editor.core.EditNode;
 import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditTree;
@@ -79,6 +80,60 @@ public class JsonJackObjectTableModelNGTest {
             }
         }
         return null;
+    }
+
+    private static void waitForParser(EditTree tree) throws InterruptedException {
+        for (int i = 0; i < 100; i++) {
+            if (tree.getParseQueue().isEmpty() && tree.getPendingNodes().isEmpty()) {
+                Thread.sleep(150);
+                if (tree.getParseQueue().isEmpty() && tree.getPendingNodes().isEmpty()) {
+                    return;
+                }
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("Parser did not settle within the timeout");
+    }
+
+    /**
+     * The first column of the Object pane is titled "Map keys" when the shown object is a map container
+     * (e.g. describedTypes of a description), and "Name" for a normal object.
+     */
+    @Test
+    public void testMapContainerShowsMapKeysColumn() throws Exception {
+        final String descJson = "{\n"
+                + "  \"modelName\": \"Mini\",\n"
+                + "  \"describedTypes\": {\n"
+                + "    \"profile\": { \"typeName\": \"profile\", \"nodeType\": \"OBJECT\" }\n"
+                + "  }\n"
+                + "}\n";
+        final EditTree tree = JsonTreeConverter.fromJsonString(descJson, "model");
+        assertNotNull(tree.getJsonModelDescriptor(), "meta model adopted for the description");
+        waitForParser(tree);
+
+        // find the describedTypes map container
+        EditNodeObject mapContainer = null;
+        for (EditNode c : tree.getRoot().getChildren()) {
+            if (c instanceof EditNodeProperty p && "describedTypes".equals(p.getName())) {
+                for (EditNode m : p.getChildren()) {
+                    if (m instanceof EditNodeObject obj
+                            && de.jare.jsoncasted.editor.command.SortNodesCommand.isMapContainer(obj)) {
+                        mapContainer = obj;
+                    }
+                }
+            }
+        }
+        assertNotNull(mapContainer, "the describedTypes map container");
+
+        final JsonJackObjectTableModel model = new JsonJackObjectTableModel();
+        model.onEditorSelected(componentOf(tree), null);
+
+        model.onNodeSelected(new DefaultMutableTreeNode(tree.getRoot()), null, false);
+        assertEquals(model.getColumnName(0), "Name", "a normal object keeps the Name column");
+
+        model.onNodeSelected(new DefaultMutableTreeNode(mapContainer), null, false);
+        assertEquals(model.getColumnName(0), "Map keys", "a map container shows Map keys in the first column");
+        assertEquals(model.getValueAt(1, 0), "profile", "the key row below the jsonType header");
     }
 
     @Test
