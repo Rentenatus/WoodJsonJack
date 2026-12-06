@@ -29,6 +29,8 @@ public class JackEditTreeContainer extends JPanel {
     /** The split divider in diff mode: the pair reads as ONE merged view, not two glued trees. */
     private static final int DIFF_DIVIDER_SIZE = 2;
     private static final Dimension COLLAPSED_MIN_SIZE = new Dimension(0, 0);
+    /** The collapsed right pane stays minimized to this many pixels (divider at width - 24). */
+    private static final int COLLAPSED_RIGHT_PANE_PX = 24;
     private static final Dimension EXPANDED_MIN_SIZE = new Dimension(50, 50);
     /**
      * The size this container may demand before the tab scroll pane switches on its fallback scroll bars: the
@@ -179,11 +181,11 @@ public class JackEditTreeContainer extends JPanel {
             @Override
             public void componentResized(ComponentEvent e) {
                 splitPane.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
-                linkOverlay.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+                linkOverlay.setBounds(splitPane.getBounds());
             }
         });
         splitPane.setBounds(0, 0, PREFERRED_TAB_SIZE.width, PREFERRED_TAB_SIZE.height);
-        linkOverlay.setBounds(0, 0, PREFERRED_TAB_SIZE.width, PREFERRED_TAB_SIZE.height);
+        linkOverlay.setBounds(splitPane.getBounds());
         add(layeredPane, BorderLayout.CENTER);
 
         dependenciesController = new DependenciesPaneController(this);
@@ -671,19 +673,18 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Collapses the right pane: invisible (not a sliver - the component itself goes away),
-     * minimum size zero, the divider fully gone and dead, all width to the left tree. The ONE
-     * central method - the constructor's fresh tabs, the link toggle and the diff close all
-     * run through here, so the collapsed look stays uniform everywhere.
+     * Collapses the right pane: minimized - the divider sits at (whole split width -
+     * {@link #COLLAPSED_RIGHT_PANE_PX} px), the right tree keeps a 24 px minimum instead of
+     * collapsing to zero. The ONE central method - the constructor's fresh tabs, the link
+     * toggle and the diff close all run through here, so the collapsed look stays uniform.
      */
     private void collapseRightPane() {
         rightTree.setVisible(false);
-        rightTree.setMinimumSize(COLLAPSED_MIN_SIZE);
+        rightTree.setMinimumSize(new Dimension(COLLAPSED_RIGHT_PANE_PX, 0));
         splitPane.setDividerSize(COLLAPSED_DIVIDER_SIZE);
         splitPane.setEnabled(false);
-
         SwingUtilities.invokeLater(() -> {
-            splitPane.setDividerLocation(1.0);
+            splitPane.setDividerLocation(Math.max(0, splitPane.getWidth() - COLLAPSED_RIGHT_PANE_PX));
             splitPane.setResizeWeight(1.0);
         });
     }
