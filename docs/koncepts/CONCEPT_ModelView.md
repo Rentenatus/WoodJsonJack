@@ -1,6 +1,6 @@
 # Konzept: Model View — dritter Right-Pane-Modus (Modellverständnis)
 
-**Status:** Konzept beschlossen, noch nicht implementiert (Implementierung auf Branch `feature/modelview` geplant)
+**Status:** Phase 1 umgesetzt auf Branch `feature/modelview` (Modus-Trias + Banner + Model-Tree + Selektion links→rechts + shared Cache; wjj-Suite 280/280). Phase 2 (inverses Highlighting) offen.
 **Geltungsbereich:** WoodJsonJack (`src/de/jare/tree/ui`), rechte Seite des Dual-Tree-Containers
 **Baut auf:** `CONCEPT_TreeDiffView.md` (DIFF-Modus des rechten Pane), `CONCEPT_ObjectPane_WoodLinks.md` §11 (DEPENDENCIES-Modus)
 **Entscheidungen (festgelegt):**
@@ -90,11 +90,11 @@ Selektion **rechts** auf einem Typ-/Feld-Node im Model-Tree → alle Instanzen *
 
 ## 8. Implementierungsschritte (Vorschlag, Branch `feature/modelview`)
 
-1. `PaneMode`-Enum + Modus-Logik in `JackEditTreeContainer` (`modelOpen`, `showModelPane()`, `collapseRightPane()`-Wiederverwendung, `lastMode`), dritte Checkbox in `JackEditTree`, `syncingToggles` erweitern.
-2. Neue Klasse `ui/ModelViewController.java` — analog `DependenciesPaneController`: `activate()/deactivate()/flush()/syncNow()/apply()/selectIn()/backStack`, Debounce, Statuslabel, Cache-Zugriff.
-3. Model-Tree-Laden + Cache (WoodWindow/BundleSessionController), read-only rightTree, Banner + Close → `lastMode`; DIFF↔MODEL-Ausschluss mit Diff-Kontext-Erhalt (`rediff()`).
-4. Mapping Selektion links → rechts via `getJsonType()/getJsonField()` → Name-Match im Model-Tree + `syncingSelection`-Guard.
-5. Tests (§9) + Doku.
+1. ~~`PaneMode`-Enum + Modus-Logik~~ **erledigt** (`PaneMode`, `modelOpen`/`showModelPane()`/`closeModelView(lastMode)`, Model-Checkbox in `JackEditTree`).
+2. ~~Neue Klasse `ui/ModelViewController.java`~~ **erledigt** (`activate()/deactivate()/flush()/syncNow()`, Debounce, Cache via `setModelCache`, Banner-Label).
+3. ~~Model-Tree-Laden + Cache~~ **erledigt** (`openModel(File)` mit mtime/size-Cache; shared Cache: `WoodWindow.modelCache`, verdrahtet in `BundleSessionController.wireDependenciesController`; read-only rightTree; Banner + Close → `lastMode`; DIFF↔MODEL-Ausschluss).
+4. ~~Mapping Selektion links → rechts~~ **erledigt** (`declarationOf(node)`: Typ via `getJsonType().getTypeName()`, Feld via `getJsonField().getFieldName()` bevorzugt unter dem Parent-Typ; `selectInRight` + Scroll; `syncingSelection`-Guard).
+5. ~~Tests + Doku~~ **erledigt** (`ModelViewModeNGTest` 3/3, `ModelViewControllerNGTest` 5/5, in `wjj_testng.xml`).
 
 ## 9. Tests
 
