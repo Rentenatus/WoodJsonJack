@@ -106,7 +106,7 @@ final class DiffMarkBuilder {
         }
         final Ctx ctx = new Ctx(oursRoot, copyRoot, marksLeft, marksRight,
                 counterpartToTheirs, counterpartToOurs);
-        if (kind == DiffViewController.Kind.W3 && oursTree.getBaseSnapshot() != null) {
+        if (kind == DiffViewController.Kind.W3 && oursTree.hasBaseSnapshot()) {
             return buildFromPlan(oursTree, ctx);
         }
         final DiffReport report = TreeDiffer.diff(oursRoot, copyRoot);

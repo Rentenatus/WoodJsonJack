@@ -6,23 +6,14 @@
  */
 package de.jare.tree.ui;
 
-import de.jare.jsoncasted.editor.clipboard.ClipboardManager;
-import de.jare.jsoncasted.editor.clipboard.ClipboardStash;
-import de.jare.jsoncasted.editor.command.AddNodeCommand;
 import de.jare.jsoncasted.editor.command.CommandResult;
-import de.jare.jsoncasted.editor.command.CopyToStashCommand;
-import de.jare.jsoncasted.editor.command.CutToStashCommand;
-import de.jare.jsoncasted.editor.command.DeleteNodeCommand;
 import de.jare.jsoncasted.editor.command.EditCommand;
 import de.jare.jsoncasted.editor.command.JackUpdateAction;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.REBUILD_AFFECTED;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.SELECT_ADDED;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.SELECT_UPDATED;
-import de.jare.jsoncasted.editor.command.PasteFromStashCommand;
 import de.jare.jsoncasted.editor.core.EditNode;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
-import de.jare.jsoncasted.editor.core.EditNodeAnnotation;
-import de.jare.jsoncasted.editor.core.HardPasteProbe;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditStatus;
 import de.jare.jsoncasted.editor.core.EditTree;
@@ -33,7 +24,6 @@ import de.jare.jsoncasted.model.descriptor.JsonModelDescriptor;
 import de.jare.tree.control.JackMasterControl;
 import de.jare.tree.control.JackUndoManager;
 import de.jare.tree.control.listeners.ContentListener;
-import static de.jare.tree.control.listeners.ContentListener.EDIT_PASTE_UNDERNEATH;
 import de.jare.tree.control.listeners.FocusListener;
 import de.jare.tree.control.listeners.TreeFocusComponent;
 import de.jare.tree.control.listeners.TreeFocusListener;
@@ -41,7 +31,6 @@ import de.jare.tree.control.listeners.UndoRedoListener;
 import de.jare.tree.control.model.JackTreeModel;
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
@@ -62,6 +51,7 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
     private Map<EditNodeAbstract, DiffMark> diffMarks;
 
     private final TreeFocusListenerImpl treeFocusListener;
+    private final EditCommandController commandController;
     private final ContentListenerImpl contentListener;
     private final FocusListenerImpl focusListener;
     private final UndoRedoListenerImpl undoRedoListener;
@@ -161,6 +151,7 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
 
         // Initialize listener implementations
         treeFocusListener = new TreeFocusListenerImpl();
+        commandController = new EditCommandController(this);
         contentListener = new ContentListenerImpl();
         focusListener = new FocusListenerImpl();
         undoRedoListener = new UndoRedoListenerImpl();
@@ -218,29 +209,8 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
 
         @Override
         public void onCommand(String commandId, Object trigger) {
-            if (master != null && master.getActiveEditor() != JackEditTree.this) {
-                return;
-            }
-            switch (commandId) {
-                case EDIT_ADD_NODE ->
-                    addNode();
-                case EDIT_ADD_ANNOTATION ->
-                    addAnnotation();
-                case EDIT_ADD_PREPARED ->
-                    addPreparedNode(trigger);
-                case EDIT_DELETE_NODE ->
-                    deleteNode();
-                case EDIT_RENAME_NODE ->
-                    renameNode();
-                case EDIT_COPY ->
-                    copySelection(false);
-                case EDIT_CUT ->
-                    copySelection(true);
-                case EDIT_PASTE ->
-                    pasteClipboard();
-                case EDIT_PASTE_UNDERNEATH ->
-                    pasteClipboardUnderneath();
-            }
+            // the command logic itself lives in EditCommandController - the listener only routes the command id there
+            commandController.onCommand(commandId, trigger);
         }
     }
 
@@ -448,6 +418,11 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
 
     protected JCheckBox getLinkCheckBox() {
         return linkCheckBox;
+    }
+
+    /** the parse mode combo, used by {@link EditCommandController} when a hard paste probe offers the soft switch */
+    JComboBox<ParseMode> getParseModeBox() {
+        return parseModeBox;
     }
 
     JCheckBox getDiffCheckBox() {
@@ -829,392 +804,5 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
                 jtree.expandPath(path);
             }
         }
-    }
-
-    private void addNode() {
-        if (readonly) {
-            return;
-        }
-        TreePath path = jtree.getSelectionPath();
-        if (path == null) {
-            return;
-        }
-        DefaultMutableTreeNode selected = (DefaultMutableTreeNode) path.getLastPathComponent();
-        Object uo = selected.getUserObject();
-        if (!(uo instanceof EditNodeAbstract selectedData)) {
-            return; // Secure
-        }
-
-        EditNodeAbstract newNode = selectedData.createChild("new");
-        AddNodeCommand command = new AddNodeCommand(selectedData, newNode);
-
-        if (master != null) {
-            master.getUndoManager().executeCommand(command);
-        }
-    }
-
-    /**
-     * Adds a new annotation to the selected node. The default name is doc: the basic model declares doc:* on every
-     * type, so the fresh annotation binds OKAY immediately instead of arriving as a tolerated free annotation. Under a
-     * field property the annotation anchors at the field (composite), under an object at the object level.
-     */
-    private void addAnnotation() {
-        if (readonly) {
-            return;
-        }
-        TreePath path = jtree.getSelectionPath();
-        if (path == null) {
-            return;
-        }
-        DefaultMutableTreeNode selected = (DefaultMutableTreeNode) path.getLastPathComponent();
-        Object uo = selected.getUserObject();
-        if (!(uo instanceof EditNodeAbstract selectedData)) {
-            return; // Secure
-        }
-        if (!selectedData.canBeParentOfAnnotation()) {
-            return; // Secure
-        }
-
-        EditNodeAnnotation newAnnotation = new EditNodeAnnotation("doc");
-        AddNodeCommand command = new AddNodeCommand(selectedData, newAnnotation);
-
-        if (master != null) {
-            master.getUndoManager().executeCommand(command);
-        }
-    }
-
-    /**
-     * Adds a prepared node to the selected node (hard edit menu): the model has built a typed child, the add
-     * itself runs through the regular AddNodeCommand, so undo, redo, selection and the synchronous hard parse
-     * behave like any add.
-     *
-     * @param trigger the prepared child node carried by the command trigger
-     */
-    private void addPreparedNode(Object trigger) {
-        if (readonly) {
-            return;
-        }
-        if (!(trigger instanceof EditNodeAbstract prepared)) {
-            return; // Secure
-        }
-        TreePath path = jtree.getSelectionPath();
-        if (path == null) {
-            return;
-        }
-        DefaultMutableTreeNode selected = (DefaultMutableTreeNode) path.getLastPathComponent();
-        Object uo = selected.getUserObject();
-        if (!(uo instanceof EditNodeAbstract selectedData)) {
-            return; // Secure
-        }
-
-        AddNodeCommand command = new AddNodeCommand(selectedData, prepared);
-
-        if (master != null) {
-            master.getUndoManager().executeCommand(command);
-        }
-    }
-
-    private void deleteNode() {
-        if (readonly) {
-            return;
-        }
-        TreePath[] paths = jtree.getSelectionPaths();
-        if (paths == null || paths.length == 0) {
-            return;
-        }
-
-        EditNodeAbstract[] nodesToDelete = new EditNodeAbstract[paths.length];
-        int validCount = 0;
-
-        for (TreePath path : paths) {
-            DefaultMutableTreeNode treeNode = (DefaultMutableTreeNode) path.getLastPathComponent();
-            Object uo = treeNode.getUserObject();
-            if (uo instanceof EditNodeAbstract editNode) {
-                if (editNode.getParent() == null) {
-                    continue; // Cannot delete root node
-                }
-                nodesToDelete[validCount++] = editNode;
-            }
-        }
-
-        if (validCount == 0) {
-            return;
-        }
-
-        if (validCount < nodesToDelete.length) {
-            nodesToDelete = Arrays.copyOf(nodesToDelete, validCount);
-        }
-
-        DeleteNodeCommand command = new DeleteNodeCommand(nodesToDelete);
-        if (master != null) {
-            master.getUndoManager().executeCommand(command);
-        }
-    }
-
-    private void renameNode() {
-        if (readonly) {
-            return;
-        }
-        TreePath path = jtree.getSelectionPath();
-        if (path != null) {
-            jtree.startEditingAtPath(path);
-        }
-    }
-
-    private void copySelection(boolean cut) {
-        if (readonly && cut) {
-            return;
-        }
-        TreePath[] paths = jtree.getSelectionPaths();
-        if (paths == null || paths.length == 0 || master == null) {
-            return;
-        }
-
-        // Extract EditNode IDs from selected tree paths
-        EditNodeAbstract[] nodes = new EditNodeAbstract[paths.length];
-        for (int i = 0; i < paths.length; i++) {
-            DefaultMutableTreeNode node = (DefaultMutableTreeNode) paths[i].getLastPathComponent();
-            Object uo = node.getUserObject();
-            if (uo instanceof EditNodeAbstract editNode) {
-                nodes[i] = editNode;
-            } else {
-                // Cannot copy non-EditNode objects
-                return;
-            }
-        }
-
-        ClipboardManager clipboardManager = master.getClipboardManager();
-        String stashName = clipboardManager.getActiveStashName();
-
-        // save the expansion states of the selected nodes
-        java.util.Set<Long> expandedNodeIds = saveExpandedNodeIdsForPaths(paths);
-
-        EditCommand command;
-        if (cut) {
-            command = new CutToStashCommand(
-                    clipboardManager,
-                    stashName,
-                    nodes
-            );
-        } else {
-            command = new CopyToStashCommand(
-                    clipboardManager,
-                    stashName,
-                    nodes
-            );
-        }
-
-        master.getUndoManager().executeCommand(command);
-
-        // store the expansion states in the stash
-        ClipboardStash stash = clipboardManager.getStash(stashName);
-        if (stash != null && expandedNodeIds != null && !expandedNodeIds.isEmpty()) {
-            stash.setExpandedNodeIds(expandedNodeIds);
-        }
-    }
-
-    /**
-     * Saves the expansion states for the given paths. Only nodes whose path is actually expanded are
-     * stored.
-     *
-     * @param paths the TreePath array
-     * @return set of the expanded node ids
-     */
-    private java.util.Set<Long> saveExpandedNodeIdsForPaths(TreePath[] paths) {
-        java.util.Set<Long> expandedIds = new java.util.HashSet<>();
-        for (TreePath path : paths) {
-            collectExpandedNodeIds(path, expandedIds);
-        }
-        return expandedIds;
-    }
-
-    /**
-     * Recursively collects all expanded nodes below a path. Only nodes whose path is expanded are added to the
-     * list.
-     */
-    private void collectExpandedNodeIds(TreePath path, java.util.Set<Long> expandedIds) {
-        if (path == null) {
-            return;
-        }
-
-        DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent();
-
-        // only add when this path is expanded
-        if (jtree.isExpanded(path)) {
-            Object uo = node.getUserObject();
-            if (uo instanceof EditNodeAbstract editNode) {
-                expandedIds.add(editNode.getEditId());
-            }
-
-            // walk all children recursively
-            for (int i = 0; i < node.getChildCount(); i++) {
-                DefaultMutableTreeNode child = (DefaultMutableTreeNode) node.getChildAt(i);
-                TreePath childPath = path.pathByAddingChild(child);
-                collectExpandedNodeIds(childPath, expandedIds);
-            }
-        }
-    }
-
-    private void pasteClipboard() {
-        if (readonly) {
-            return;
-        }
-        if (master == null) {
-            return;
-        }
-
-        TreePath path = jtree.getSelectionPath();
-        if (path == null) {
-            return;
-        }
-
-        DefaultMutableTreeNode target = (DefaultMutableTreeNode) path.getLastPathComponent();
-        Object targetUo = target.getUserObject();
-        if (!(targetUo instanceof EditNodeAbstract targetData)) {
-            return;
-        }
-
-        ClipboardManager clipboardManager = master.getClipboardManager();
-
-        // Use the currently active stash from ClipboardManager
-        String stashName = clipboardManager.getActiveStashName();
-
-        // Check if there's content in the active stash
-        ClipboardStash stash = clipboardManager.getStash(stashName);
-        if (stash == null || stash.isEmpty()) {
-            UIManager.getLookAndFeel().provideErrorFeedback(jtree);
-            return;
-        }
-
-        if (!probeHardPasteOrSwitch(clipboardManager, stashName, targetData)) {
-            return; // dry run failed and the user cancelled
-        }
-
-        // Create and execute paste command
-        PasteFromStashCommand command = new PasteFromStashCommand(
-                clipboardManager,
-                stashName,
-                targetData
-        );
-
-        master.getUndoManager().executeCommand(command);
-
-        // Select the pasted nodes - fire selection to update properties
-        if (master != null && master.getActiveEditor() == this) {
-            DefaultMutableTreeNode sel = (DefaultMutableTreeNode) jtree.getLastSelectedPathComponent();
-            master.fireSelection(sel, this, false);
-        }
-    }
-
-    private void pasteClipboardUnderneath() {
-        if (readonly) {
-            return;
-        }
-        if (master == null) {
-            return;
-        }
-
-        TreePath path = jtree.getSelectionPath();
-        if (path == null) {
-            return;
-        }
-
-        DefaultMutableTreeNode selectedNode = (DefaultMutableTreeNode) path.getLastPathComponent();
-        Object selectedUo = selectedNode.getUserObject();
-        if (!(selectedUo instanceof EditNodeAbstract selectedData)) {
-            return;
-        }
-
-        // Get parent of selected node
-        DefaultMutableTreeNode parentTreeNode = (DefaultMutableTreeNode) selectedNode.getParent();
-        if (parentTreeNode == null) {
-            // Cannot paste underneath root
-            UIManager.getLookAndFeel().provideErrorFeedback(jtree);
-            return;
-        }
-
-        Object parentUo = parentTreeNode.getUserObject();
-        if (!(parentUo instanceof EditNodeAbstract parentData)) {
-            return;
-        }
-
-        ClipboardManager clipboardManager = master.getClipboardManager();
-
-        // Use the currently active stash from ClipboardManager
-        String stashName = clipboardManager.getActiveStashName();
-
-        // Check if there's content in the active stash
-        ClipboardStash stash = clipboardManager.getStash(stashName);
-        if (stash == null || stash.isEmpty()) {
-            UIManager.getLookAndFeel().provideErrorFeedback(jtree);
-            return;
-        }
-
-        if (!probeHardPasteOrSwitch(clipboardManager, stashName, parentData)) {
-            return; // dry run failed and the user cancelled
-        }
-
-        // Get index of selected node in parent
-        int selectedIndex = parentTreeNode.getIndex(selectedNode);
-        int targetIndex = selectedIndex + 1;
-
-        // Create and execute paste command with parent and index
-        PasteFromStashCommand command = new PasteFromStashCommand(
-                clipboardManager,
-                stashName,
-                parentData,
-                targetIndex
-        );
-
-        master.getUndoManager().executeCommand(command);
-
-        // Select the pasted nodes - fire selection to update properties
-        if (master != null && master.getActiveEditor() == this) {
-            DefaultMutableTreeNode sel = (DefaultMutableTreeNode) jtree.getLastSelectedPathComponent();
-            master.fireSelection(sel, this, false);
-        }
-    }
-
-
-    /**
-     * Hard parse dry run before a paste (parse mode concept, section 6.4): the clipboard content is cloned into
-     * the air, parsed against the target anchor without docking, and the result decides - fitting content pastes
-     * green (the regular paste command re-confirms it synchronously), unfitting content offers the switch to
-     * soft parse. Cancel leaves the tree untouched: the clone was never docked, nothing happened. In soft mode
-     * there is nothing to decide: paste stays blind and tolerant.
-     *
-     * @param clipboardManager the clipboard manager
-     * @param stashName the active stash name
-     * @param targetData the paste target anchor
-     * @return true when the paste may proceed
-     */
-    private boolean probeHardPasteOrSwitch(ClipboardManager clipboardManager, String stashName,
-            EditNodeAbstract targetData) {
-        final EditTree tree = getModel().getEditTree();
-        if (tree == null || tree.getParseMode() != ParseMode.HARD_PARSE
-                || tree.getJsonModelDescriptor() == null) {
-            return true;
-        }
-        final EditNodeAbstract[] candidates = clipboardManager.getStash(stashName).getNodes();
-        final HardPasteProbe.Result probe = HardPasteProbe.probe(tree, targetData, candidates);
-        if (probe.fits()) {
-            return true;
-        }
-        final int answer = JOptionPane.showOptionDialog(this,
-                "<html>The clipboard content does not fit here: " + probe.getProblem()
-                + "<br>Switch to soft parse?</html>",
-                "Hard parse state",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE,
-                null,
-                new Object[]{"Switch to soft parse", "Cancel"}, "Cancel");
-        if (answer != 0) {
-            return false;
-        }
-        tree.setParseMode(ParseMode.SOFT_PARSE);
-        parseModeBox.setSelectedItem(ParseMode.SOFT_PARSE);
-        if (master != null) {
-            master.fireParseModeChanged(this, ParseMode.SOFT_PARSE);
-        }
-        return true;
     }
 }

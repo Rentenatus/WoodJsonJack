@@ -17,6 +17,9 @@
 6. [Offene Punkte / bewusst vertagt](#6-offene-punkte--bewusst-vertagt)
 7. [Aufwand und Reihenfolge](#7-aufwand-und-reihenfolge)
 8. [Risiken](#8-risiken)
+9. [Umsetzungsnotizen (Abweichungen vom Konzept)](#9-umsetzungsnotizen-abweichungen-vom-konzept)
+10. [editString: Anzeige-Templates als Annotation (nachgetragen)](#10-editstring-anzeige-templates-als-annotation-nachgetragen)
+11. [Dependencies-Modus: rechtes Pane als Link-Target-Viewer](#11-dependencies-modus-rechtes-pane-als-link-target-viewer)
 
 ---
 
@@ -635,3 +638,86 @@ und eine Regeneration fischt ihn nicht mehr weg. Laufzeit-Speicher ist die
 Annotation selbst (kein Sonderfeld auf JsonTypeDescriptor), der Evaluator
 liest `type.getAnnotation("editString").getValue()`. Der Ein-Element-
 Validator gilt fuer @editString, @doc ist ausgenommen.
+
+---
+
+## 11. Dependencies-Modus: rechtes Pane als Link-Target-Viewer
+
+**Status: implemented (v1).** Interner Modus-Name: **`Dependencies`**
+(`DependenciesPaneController`). Ersetzt die bisherige
+„Dependents"-Ansicht des rechten Panes (gefrorene Eigenkopie, siehe
+`JackEditTreeContainer` Zeile ~71 und `toggleLinkView`): Das rechte Tree ist —
+bis auf die Diff-Ansicht — ab diesem Modus der **Quellen-Tree (theirs)** der
+selektierten Link-Referenz.
+
+### 11.1 Modus-Modell
+
+- Das bestehende Pane-Modus-System bleibt: Link-Checkbox = Sichtbarkeit des rechten
+  Panes, Diff-Checkbox = Diff-Modus. **Neu:** `Dependencies` ist der Default-Modus
+  des sichtbaren rechten Panes (statt der gefrorenen Eigenkopie); Diff bleibt exklusiv
+  (bestehendes `syncingToggles`/Banner-Muster aus `JackEditTreeContainer`/`DiffViewController`
+  wird wiederverwendet — während ein Diff offen ist, ist der `Dependencies`-Modus pausiert).
+- **Einfacher Klick** (nicht Doppelklick — Doppelklick bleibt Inline-Edit) auf einen
+  Referenz-Stub im linken Tree (this) selektiert das Ziel im rechten Tree. Klick auf
+  einen Link in eine **andere Datei** (other) wechselt das rechte Tree auf deren Modell.
+
+### 11.2 Auflösung (Schichtdisziplin: jce löst auf, wjj orchestriert nur UI)
+
+1. Selektierter Node `isLinkReference()` → `getLinkTarget()` (beim Import normalisiert,
+   `this::`/`self::` gegen den Provider aufgelöst).
+2. Zuerst tree-lokal: `leftTree.getLinkingSet().findLinkTarget(link)` (O(1)).
+3. Sonst cross-provider: `WoodWindow.getEditBundle().resolveLink(link)` — liefert den
+   Node im SHARED tree des Providers (rein edit-layer seit dem Layer-1-Drop; Test:
+   `EditBundleNGTest.crossTabLinkResolutionFindsTheSharedNode`).
+4. Single-File-Fallback (kein Bundle): `EditTree.getProvidersNode()` (synonym→filename)
+   → Zieldatei on demand öffnen, dort tree-lokal auflösen.
+
+### 11.3 Rechte-Pane-Verhalten
+
+- **Ziel in derselben Tree** (this::/self::/gleicher Provider): kein Model-Swap —
+  nur `setSelectionPath` + `scrollPathToVisible` + kurzer Highlight im rechten Tree.
+  Billiger Pfad, kein Rebuild.
+- **Ziel in anderer Tree:** `rightTree.getTree().setModel(new JackTreeModel(targetTree))`
+  — dasselbe save/restore-Muster wie `DiffViewController` (`savedRightModel`); das rechte
+  Tree ist eh readonly. Danach Ziel selektieren + scrollen + highlighten.
+- **Kosten/Flackern zuerst beobachten:** Model-Swap bei jedem Klick kann bei großen
+  Bäumen flackern. Daher **2-Sekunden-Wartepuffer (Debounce, konfigurierbar)** zwischen
+  letzter Selektion im linken Tree und dem Sync des rechten Panes; schnelle Klickfolgen
+  thrashen das rechte Pane nicht. Ob der Puffer nötig ist, wird an großen Dateien gemessen
+  (Benchmark-Probe analog zum id-index-Punkt in CONCEPT_ModelEditor.md §5), nicht im Voraus optimiert.
+- **Zurück/Verlauf:** kleiner Stack pro Container (Richtung `SelectionStackManager`) für
+  „zurück zur eigenen Datei". Selektion ist kein Command — Undo und Change-Journal bleiben unberührt.
+
+### 11.4 Dangling links — kein Flackern
+
+`resolve` → null (dangling): das rechte Pane **behält seine Auswahl** (nichts deselektieren,
+nichts neu aufbauen). Die Meldung „unresolved: `dep::5`" wandert in ein **Status-Label**
+(im Pane-Header-/Banner-Bereich), nicht in den Baum. niedrigste Prio, rein informativ —
+der Validator meldet `woodlink.dangling` ohnehin schon fachlich.
+
+### 11.5 Glas-Pane mit Verbindungslinien (Overlay)
+
+Oben auf dem Split-Pane liegt eine transparente Overlay-Schicht (Glass-Pane/JLayer über
+`JackEditTreeContainer`), die im `Dependencies`-Modus **zarte Linien zwischen den Knoten
+links und rechts** rendert: von den `getPathBounds` des Stub-Nodes im linken Tree zu den
+`getPathBounds` des Ziel-Nodes im rechten Tree (Koordinaten jeweils in Pane-Lokalkoordinaten,
+repaint bei Scroll/Selektion/Resize/Divider-Drag). Dezente Alpha-Linien, nur sichtbar wenn
+Modus aktiv AND beide Enden sichtbar; im Diff-Modus und bei Nicht-Link-Selektion ausgeblendet.
+**Umgesetzt:** Repaint-Trigger in `JackEditTreeContainer.hookOverlayRepaint()` — Viewport-Change-
+Listener beider Trees (Scroll), TreeExpansionListener (Expand/Collapse), Divider-PropertyChange
+sowie Resize der LayeredPane; die Endpunkte werden erst beim Paint neu berechnet
+(`linkLineEndpoints`), daher genügt der Repaint-Trigger.
+
+### 11.6 Tests
+
+`DependenciesPaneControllerNGTest` (5/5): same-file link selektiert Ziel ohne Model-Rebuild
+(nach erstem Swap wird die Model-Instanz wiederverwendet); cross-file link (`dep::5`) wechselt
+das rechte Model auf B's Tree und selektiert den Ziel-Node, `back()` stellt das vorherige Model
+wieder her; dangling → Auswahl rechts bleibt, Status-Label „unresolved: …"; Debounce+Flush;
+Link-Checkbox schaltet den Modus. Tests nutzen `setSyncDelayMs(60_000)` + `flush()` (deterministisch,
+kein EDT-Timer-Rennen). **Weitere Umsetzungsabweichungen zum Konzept:** (a) kein separater
+kurzer Highlight im rechten Tree (§11.3) — Selektion + Scroll + Overlay-Verbindungslinie (§11.5)
+übernehmen die visuelle Rückmeldung; (b) die Parse-`linkMap` wird bei der
+Übersetzung NICHT übernommen (WoodIdFinder mappt den Link-Key auf den Stub selbst, nicht das
+Ziel — die Edit-`linkMap` baut der Walk via `registerLinkReference` + `resolveLinkTargets` korrekt
+allein auf; siehe `JsonTreeConverter.translateParseLinkingSet`).

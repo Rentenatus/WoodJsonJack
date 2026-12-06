@@ -22,21 +22,54 @@ import javax.swing.tree.DefaultMutableTreeNode;
 
 /**
  * Toolbar for searching nodes in the tree by name, value, type key, or edit
- * status.
+ * status. The search scope is selectable via the scope combo — active tab,
+ * all trees of the open bundle, or all project files (concept
+ * docs/koncepts/CONCEPT_SearchScopes.md).
  */
 public class SearchToolbar extends JPanel implements TreeFocusListener {
+
+    /**
+     * Search scope (concept docs/koncepts/CONCEPT_SearchScopes.md §4).
+     */
+    public enum SearchScope {
+        /** Only the active editor tab (previous behavior). */
+        ACTIVE_TAB("Active tab"),
+        /** All trees of the open bundle session. */
+        BUNDLE("Bundle"),
+        /** All JSON files of the open project (open tabs live, closed files via transient DOM scan). */
+        PROJECT("Project");
+
+        private final String label;
+
+        SearchScope(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
 
     private final JackMasterControl master;
     private final JTextField nameField;
     private final JTextField valueField;
     private final JComboBox<String> typeKeyComboBox;
     private final JComboBox<EditStatus> statusComboBox;
+    private final JComboBox<SearchScope> scopeComboBox;
     private final JButton searchButton;
     private final JButton clearButton;
+    private final JProgressBar progressBar;
+    private final JButton cancelButton;
 
     private TreeFocusComponent currentEditor;
 
     private List<SearchListener> searchListeners = new ArrayList<>();
+    // scope suppliers wired by WoodWindow (concept §4/§6)
+    private java.util.function.Supplier<List<TreeFocusComponent>> bundleEditorsSupplier;
+    private java.util.function.Supplier<List<java.io.File>> projectFilesSupplier;
+    private java.util.function.Function<java.io.File, TreeFocusComponent> openTabLookup;
+    private ProjectSearchWorker projectWorker;
 
     /**
      * Converts a wildcard pattern to a regex pattern. ? matches any single
@@ -78,7 +111,7 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
      * Checks if a string matches a wildcard pattern. Supports * (any sequence)
      * and ? (any single character).
      */
-    private static boolean matchesWildcard(String text, String pattern) {
+    static boolean matchesWildcard(String text, String pattern) {
         if (pattern == null || pattern.isEmpty()) {
             return true;
         }
@@ -242,6 +275,24 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
         });
         statusComboBox.setToolTipText("Filter by edit status (empty = no filter)");
 
+        // Scope combo (concept CONCEPT_SearchScopes.md §4)
+        scopeComboBox = new JComboBox<>(SearchScope.values());
+        scopeComboBox.setSelectedItem(SearchScope.ACTIVE_TAB);
+        scopeComboBox.setToolTipText("Search scope: active tab, all bundle trees, or all project files");
+
+        // Progress + cancel for the project-wide search (visible only while it runs)
+        progressBar = new JProgressBar(0, 100);
+        progressBar.setVisible(false);
+        progressBar.setPreferredSize(new java.awt.Dimension(120, progressBar.getPreferredSize().height));
+        cancelButton = new JButton("Cancel");
+        cancelButton.setVisible(false);
+        cancelButton.setToolTipText("Cancel the running project-wide search");
+        cancelButton.addActionListener(e -> {
+            if (projectWorker != null) {
+                projectWorker.cancel(true);
+            }
+        });
+
         // Search button
         searchButton = new JButton("Search");
         searchButton.addActionListener(e -> performSearch());
@@ -253,6 +304,8 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
         clearButton.setToolTipText("Clear all search fields");
 
         // Add components to toolbar
+        add(new JLabel("Scope:"));
+        add(scopeComboBox);
         add(new JLabel("Name:"));
         add(nameField);
         add(new JLabel("Value:"));
@@ -263,6 +316,8 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
         add(statusComboBox);
         add(searchButton);
         add(clearButton);
+        add(progressBar);
+        add(cancelButton);
 
         // Register as TreeFocusListener to track active editor
         master.addSelectionListener(5, this);
@@ -290,21 +345,130 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
             return;
         }
 
-        if (currentEditor == null) {
+        final SearchScope scope = (SearchScope) scopeComboBox.getSelectedItem();
+        if (scope == null) {
+            return;
+        }
+        if (scope == SearchScope.PROJECT) {
+            startProjectSearch(criteria);
+            return;
+        }
+
+        if (scope == SearchScope.ACTIVE_TAB && currentEditor == null) {
             JOptionPane.showMessageDialog(this, "No active editor selected",
                     "Search Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         JackTreeModel model = getActiveTreeModel();
-        if (model == null) {
+        if (scope == SearchScope.ACTIVE_TAB && model == null) {
             JOptionPane.showMessageDialog(this, "No tree model available",
                     "Search Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        List<DefaultMutableTreeNode> results = searchTree(model, criteria);
-        fireSearchEvent(criteria, results, buildSearchText(criteria));
+        final SearchResults results = runSearch(criteria, scope);
+        if (results != null) {
+            fireSearchEvent(criteria, results);
+        }
+    }
+
+    /**
+     * Runs a synchronous search (active tab or bundle scope) and builds the result view with
+     * per-row navigation targets (concept CONCEPT_SearchScopes.md §2/§4). Package-private for tests.
+     *
+     * @param criteria the search criteria
+     * @param scope ACTIVE_TAB or BUNDLE
+     * @return the results, or null when the scope has no source
+     */
+    SearchResults runSearch(SearchCriteria criteria, SearchScope scope) {
+        if (scope == SearchScope.BUNDLE) {
+            final List<SearchResultItem> items = new ArrayList<>();
+            if (bundleEditorsSupplier != null) {
+                for (TreeFocusComponent editor : bundleEditorsSupplier.get()) {
+                    if (editor == null || editor.getModel() == null) {
+                        continue;
+                    }
+                    final java.io.File file = editor.getModel().getEditTree() != null
+                            && editor.getModel().getEditTree().getOriginFile() != null
+                            ? new java.io.File(editor.getModel().getEditTree().getOriginFile()) : null;
+                    for (DefaultMutableTreeNode node : searchTree(editor.getModel(), criteria)) {
+                        items.add(new SearchResultItem(node, "", editor, file, null));
+                    }
+                }
+            }
+            return SearchResults.ofItems("Search (bundle): " + buildSearchText(criteria), items, currentEditor);
+        }
+        // ACTIVE_TAB
+        final JackTreeModel model = getActiveTreeModel();
+        if (model == null) {
+            return null;
+        }
+        final List<DefaultMutableTreeNode> results = searchTree(model, criteria);
+        return new SearchResults(buildSearchText(criteria), results, currentEditor);
+    }
+
+    /**
+     * Starts the project-wide search as a background worker with progress + cancel
+     * (concept §4). Open tabs are searched live, closed files via a transient DOM scan;
+     * dedup by canonical file path (open tab wins).
+     */
+    private void startProjectSearch(SearchCriteria criteria) {
+        if (projectWorker != null && !projectWorker.isDone()) {
+            projectWorker.cancel(true);
+        }
+        final List<java.io.File> files = projectFilesSupplier != null ? projectFilesSupplier.get() : List.of();
+        projectWorker = new ProjectSearchWorker(criteria, files, openTabLookup, this::searchTree,
+                items -> {
+                    progressBar.setVisible(false);
+                    cancelButton.setVisible(false);
+                    fireSearchEvent(criteria, SearchResults.ofItems(
+                            "Search (project): " + buildSearchText(criteria), items, currentEditor));
+                },
+                this::setProjectProgress);
+        progressBar.setMaximum(Math.max(1, files.size()));
+        progressBar.setValue(0);
+        progressBar.setVisible(true);
+        cancelButton.setVisible(true);
+        projectWorker.execute();
+    }
+
+    /**
+     * Sets the supplier of the bundle session's editors (all tabs whose tree belongs to the
+     * open EditBundle), wired by WoodWindow.
+     *
+     * @param supplier the bundle editors supplier, may be null
+     */
+    public void setBundleEditorsSupplier(java.util.function.Supplier<List<TreeFocusComponent>> supplier) {
+        this.bundleEditorsSupplier = supplier;
+    }
+
+    /**
+     * Sets the supplier of the open project's JSON files, wired by WoodWindow.
+     *
+     * @param supplier the project files supplier, may be null
+     */
+    public void setProjectFilesSupplier(java.util.function.Supplier<List<java.io.File>> supplier) {
+        this.projectFilesSupplier = supplier;
+    }
+
+    /**
+     * Sets the lookup of an already-open tab editor by file (canonical path), used for dedup
+     * and navigation. Wired by WoodWindow.
+     *
+     * @param lookup file to editor, may return null
+     */
+    public void setOpenTabLookup(java.util.function.Function<java.io.File, TreeFocusComponent> lookup) {
+        this.openTabLookup = lookup;
+    }
+
+    /**
+     * Updates the progress bar while a project search runs (called by the worker, EDT).
+     *
+     * @param done number of files processed
+     */
+    void setProjectProgress(int done) {
+        progressBar.setValue(done);
     }
 
     private String buildSearchText(SearchCriteria criteria) {
@@ -356,7 +520,7 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
         return null;
     }
 
-    private List<DefaultMutableTreeNode> searchTree(JackTreeModel model, SearchCriteria criteria) {
+    List<DefaultMutableTreeNode> searchTree(JackTreeModel model, SearchCriteria criteria) {
         List<DefaultMutableTreeNode> results = new ArrayList<>();
         DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
 
@@ -431,6 +595,12 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
         SearchResults searchResults = new SearchResults(searchText, results, source);
         for (SearchListener listener : searchListeners) {
             listener.onSearch(criteria, searchResults);
+        }
+    }
+
+    private void fireSearchEvent(SearchCriteria criteria, SearchResults results) {
+        for (SearchListener listener : searchListeners) {
+            listener.onSearch(criteria, results);
         }
     }
 

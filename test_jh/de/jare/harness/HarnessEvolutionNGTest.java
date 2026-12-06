@@ -107,6 +107,27 @@ public class HarnessEvolutionNGTest {
         Assert.assertNull(runner.run(Kind.ABORT, samples()), "ABORT quest is not evolvable");
     }
 
+    @Test
+    public void testEvolutionRunsOverNAlternativesAndSkipsLoopItemPlaceholder() {
+        // N-way (§7.2 generalized): base + m1 + m2 + a 4th slot; the slot dedicated to a loop
+        // item ("work.supplement") is a placeholder and must NOT be measured as a candidate
+        HarnessModel model = evolvableModel();
+        model.questFor(Kind.WORK).addSlot(new Slot("work.supplement").mutation("Mutation-Supplement-01")
+                .calculator(CalculatorNode.atomic(CalculatorNode.IMPL_DETERMINISTIC).calculator("noop")));
+        model.addLoop(new de.jare.harness.model.Loop("main")
+                .addItem(new de.jare.harness.model.LoopItem("supplement", Kind.WORK)
+                        .trigger(de.jare.harness.model.Trigger.EXECUTE)));
+        EvolutionRunner runner = new EvolutionRunner(model, new DefaultCalculatorFactory(model));
+        EvolutionRunner.Selection sel = runner.run(Kind.WORK, samples());
+        Assert.assertNotNull(sel, "4 slots (base + 3 candidates) -> N-way run, not the old 3-slot limit");
+        int measured = 1 + sel.losers().size();
+        Assert.assertEquals(measured, 3, "only base + m1 + m2 are measured, the placeholder is excluded");
+        for (EvolutionRunner.CandidateResult r : sel.losers()) {
+            Assert.assertNotEquals(r.slot().getId(), "work.supplement");
+        }
+        Assert.assertNotEquals(sel.winner().slot().getId(), "work.supplement");
+    }
+
     /**
      * §7.2 rule: hard gates (score delta + halved fail rate vs. base) decide WHO may win;
      * among gate-passers the structureScore ranks (score − 100·(wFail·FAIL + wParam·PARAM_ERROR)),

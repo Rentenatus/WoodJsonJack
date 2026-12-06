@@ -1,0 +1,122 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>de.jare</groupId>
+    <artifactId>woodjsonjack</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>WoodJsonJack</name>
+    <description>Swing JSON editor (tree/table views, undo/redo, bundle sessions, merge) plus the Wood Harness (src_jh, LLM quest loops). Depends on jsonCasted + jsonCasted_edit.</description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+        <jsoncasted.version>0.1.0-SNAPSHOT</jsoncasted.version>
+        <flatlaf.version>3.7.1</flatlaf.version>
+        <slf4j.version>2.0.16</slf4j.version>
+        <testng.version>7.10.2</testng.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.jare.jsoncasted</groupId>
+            <artifactId>jsoncasted</artifactId>
+            <version>${jsoncasted.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>de.jare.jsoncasted</groupId>
+            <artifactId>jsoncasted-edit</artifactId>
+            <version>${jsoncasted.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>${flatlaf.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>${testng.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- build output stays OUTSIDE src/ and src_jh/ -->
+        <directory>${project.basedir}/target</directory>
+        <sourceDirectory>${project.basedir}/src</sourceDirectory>
+        <testSourceDirectory>${project.basedir}/test</testSourceDirectory>
+        <!-- TestNG result folder (workingDirectory=basedir): declared as an external test resource root so the
+             IDE/SDK shows the test results in the project view. The out/ folder is NOT declared: it holds
+             compiled classes and must not be copied onto the test classpath -->
+        <testResources>
+            <testResource>
+                <directory>${project.basedir}/test-output</directory>
+            </testResource>
+        </testResources>
+        <resources>
+            <!-- UI icons are classpath resources (/icons/...) living next to the sources -->
+            <resource>
+                <directory>${project.basedir}/assets</directory>
+                <includes>
+                    <include>icons/**</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.4.0</version>
+                <executions>
+                    <execution>
+                        <id>add-harness-and-ndimcol-sources</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/src_jh</source>
+                                <!-- sibling checkout, same as the manual javac argfile build -->
+                                <source>${project.basedir}/../git_ndimcol/src</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>add-harness-tests</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>add-test-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <testSource>${project.basedir}/test_jh</testSource>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.0.0-M8</version>
+                <configuration>
+                    <useModulePath>false</useModulePath>
+                    <!-- wjj tests resolve assets/ relative to the repo root (same as the manual TestNG runs) -->
+                    <workingDirectory>${project.basedir}</workingDirectory>
+                    <suiteXmlFiles>
+                        <suiteXmlFile>test_assets/wjj_testng.xml</suiteXmlFile>
+                    </suiteXmlFiles>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

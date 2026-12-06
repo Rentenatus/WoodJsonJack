@@ -1,2 +1,5 @@
 *.class
 tmp/
+
+# Maven build output (outside src/)
+target/

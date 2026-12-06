@@ -25,6 +25,9 @@ public interface TaskView {
 
     String getTitle();
 
+    /** The prompt text for the models - not necessarily the title (reasoning subtasks keep the original prompt here). */
+    String getPrompt();
+
     Status getStatus();
 
     Integer getScore();
@@ -32,6 +35,9 @@ public interface TaskView {
     int getAttempt();
 
     boolean isSummaryTask();
+
+    /** True when a newer SPLIT replaced this task's generation (re-split after RESTART): still in the tree, but not part of the current answer. */
+    default boolean isSuperseded() { return false; }
 
     String getPromptSupplement();
 

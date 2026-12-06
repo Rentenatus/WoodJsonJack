@@ -8,8 +8,11 @@ package de.jare.tree.ui;
 
 import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditTree;
+import de.jare.jsoncasted.editor.events.ChangeRecorder;
 import de.jare.jsoncasted.editor.events.HistoryEvent;
 import de.jare.jsoncasted.editor.events.HistoryListener;
+import de.jare.jsoncasted.editor.events.HistoryManager;
+import de.jare.jsoncasted.lang.JsonNode;
 import de.jare.jsoncasted.io.JsonParseException;
 import de.jare.jsoncasted.io.JsonWriteException;
 import de.jare.jsoncasted.model.descriptor.JsonModelDescriptor;
@@ -31,7 +34,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import javax.swing.tree.DefaultMutableTreeNode;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -50,30 +55,37 @@ public class WoodWindow extends JFrame {
     private static final String TAB_SEARCH_RESULT = "Search result";
     private static final String TAB_FAST_LOG = "Fast Log";
 
-    private final JackMasterControl jackmaster;
-    private final JTabbedPane centerTabs;
+    final JackMasterControl jackmaster;
+    final JTabbedPane centerTabs;
     private final JackEditTreeContainer editorTree1;
     private final JackEditTreeContainer editorTree2;
     private final SettingsService settingsService;
     private final de.jare.tree.settings.project.ProjectHistory projectHistory;    private final WoodSettings settings;
     private final ThemeSuite themeSuite;
-    private final List<JackEditTreeContainer> editorTrees = new ArrayList<>();
+    final List<JackEditTreeContainer> editorTrees = new ArrayList<>();
     private final Map<JackEditTreeContainer, File> editorFiles = new HashMap<>();
     // the loaded tabs' scroll panes and base titles - the closable headers carry the titles, the OUTDATED
     // markers rewrite them (concept doc/JSON_BUNDLE.md phase 4)
-    private final Map<JackEditTreeContainer, JScrollPane> containerPanes = new HashMap<>();
-    private final Map<JackEditTreeContainer, String> containerTitles = new HashMap<>();
+    final Map<JackEditTreeContainer, JScrollPane> containerPanes = new HashMap<>();
+    final Map<JackEditTreeContainer, String> containerTitles = new HashMap<>();
     private PreferencesDialog preferencesDialog;
     private final List<Consumer<Boolean>> darkModeListeners = new ArrayList<>();
     // History/EventBus holds listeners only weakly (Orator) - keep strong refs here or the
     // change propagation listener would be garbage collected
-    private final List<HistoryListener> changePropagationListeners = new ArrayList<>();
+    final List<HistoryListener> changePropagationListeners = new ArrayList<>();
+    // the change-model journal recorder of each loaded tab (concept docs/koncepts/CONCEPT_ModelEditor.md)
+    private final Map<JackEditTreeContainer, ChangeRecorder> changeRecorders = new HashMap<>();
+    // history manager of a tab -> its left editor; lets the ValidationMarkerBridge resolve the
+    // edited tab from the history event's source (background tabs incl. bundle propagation)
+    private final Map<HistoryManager, TreeFocusComponent> historyEditors = new IdentityHashMap<>();
     private JackClipboardPanel jackClipboardPanel;
     private JackUndoPanel jackPanel;
     private SearchResultPanel searchResultPanel;
+    // validation markers as a search-result view (concept CONCEPT_ValidationMarkers.md)
+    ValidationMarkerBridge validationMarkerBridge;
     private JackFastLogPanel fastLogPanel;
     // The bundle session of the editor (concept doc/JSON_BUNDLE.md): null when no bundle session is open
-    private EditBundle editBundle;
+    EditBundle editBundle;
     // The project sidebar: the projection of the open wood project (concept: docs/koncepts/CONCEPT_ProjectView.md)
     private final de.jare.tree.ui.project.ProjectSidebar projectSidebar;
     // One shared instance for all save/diff actions of the window (the tab popup and the menu act together)
@@ -208,6 +220,20 @@ public class WoodWindow extends JFrame {
             bottomTabs.setSelectedIndex(bottomTabs.indexOfTab(TAB_SEARCH_RESULT));
         });
 
+        // Validation markers use the same result view: switch to the Search result tab on results
+        if (validationMarkerBridge != null) {
+            validationMarkerBridge.addSearchListener((criteria, results) -> {
+                bottomTabs.setSelectedIndex(bottomTabs.indexOfTab(TAB_SEARCH_RESULT));
+            });
+        }
+
+        // Search scopes (concept CONCEPT_SearchScopes.md): bundle editors + project files suppliers,
+        // open-tab lookup for dedup, and file navigation for project-wide hits
+        searchToolbar.setBundleEditorsSupplier(this::bundleEditors);
+        searchToolbar.setProjectFilesSupplier(this::projectFiles);
+        searchToolbar.setOpenTabLookup(this::editorForFile);
+        searchResultPanel.setFileNavigationHandler(this::openFileAndSelect);
+
         // Register parse problems listener to display problems in the Search result tab
         jackmaster.addParseProblemsListener(searchResultPanel);
 
@@ -300,7 +326,136 @@ public class WoodWindow extends JFrame {
 
     private JPanel createSearchResultPanel() {
         searchResultPanel = new SearchResultPanel(jackmaster);
+        validationMarkerBridge = new ValidationMarkerBridge(jackmaster);
+        validationMarkerBridge.setBundle(editBundle);
+        validationMarkerBridge.setSourceResolver(historyEditors::get);
+        validationMarkerBridge.addSearchListener(searchResultPanel);
         return searchResultPanel;
+    }
+
+    /**
+     * Returns the validation marker bridge (validation results as search-result view).
+     *
+     * @return the bridge, or null before the search panel was created
+     */
+    public ValidationMarkerBridge getValidationMarkerBridge() {
+        return validationMarkerBridge;
+    }
+
+    /**
+     * All JSON files of the open project (partitions walked recursively, capped) - the project
+     * search scope. Reads the sidebar's project document live.
+     *
+     * @return the project files, empty when no project is open
+     */
+    private List<File> projectFiles() {
+        final List<File> files = new ArrayList<>();
+        final de.jare.tree.ui.project.ProjectSidebar sidebar = getProjectSidebar();
+        if (sidebar == null || !sidebar.hasProject() || sidebar.getDocument() == null) {
+            return files;
+        }
+        final File root = sidebar.getProjectRoot();
+        if (root == null) {
+            return files;
+        }
+        for (final de.jare.jsoncasted.project.Partition partition : sidebar.getDocument().getRoots()) {
+            if (partition.getPath() == null) {
+                continue;
+            }
+            final File dir = new File(root, partition.getPath());
+            if (!dir.isDirectory()) {
+                continue;
+            }
+            try (var stream = java.nio.file.Files.walk(dir.toPath())) {
+                stream.filter(p -> p.toString().endsWith(".json"))
+                        .map(java.nio.file.Path::toFile)
+                        .forEach(files::add);
+            } catch (Exception ignored) {
+                // unreadable partition: skip
+            }
+        }
+        return files;
+    }
+
+    /**
+     * Finds the editor of an already-open tab by file (canonical path) - dedup for the project
+     * search and navigation reuse (concept §3).
+     *
+     * @param file the file to look up
+     * @return the tab's left editor, or null when the file is not open
+     */
+    private TreeFocusComponent editorForFile(File file) {
+        if (file == null) {
+            return null;
+        }
+        final String canonical;
+        try {
+            canonical = file.getCanonicalPath();
+        } catch (IOException e) {
+            return null;
+        }
+        for (final JackEditTreeContainer container : editorTrees) {
+            final File tabFile = editorFiles.get(container);
+            if (tabFile == null) {
+                continue;
+            }
+            try {
+                if (tabFile.getCanonicalPath().equals(canonical)) {
+                    return container.getLeftTree();
+                }
+            } catch (IOException ignored) {
+                // fall through
+            }
+        }
+        return null;
+    }
+
+    /**
+     * File navigation handler for project-wide search hits: reuses the open tab when the file is
+     * already open (no second tab), otherwise opens it, then selects the node at the json path.
+     *
+     * @param file the hit's file
+     * @param jsonPath the member-key path inside the file, may be null
+     */
+    private void openFileAndSelect(File file, List<String> jsonPath) {
+        if (file == null) {
+            return;
+        }
+        TreeFocusComponent editor = editorForFile(file);
+        if (editor == null) {
+            getMainActions().loadJsonFile(file);
+            final JackEditTreeContainer active = getActiveContainer();
+            editor = active != null ? active.getLeftTree() : null;
+        }
+        if (editor == null || editor.getModel() == null || jsonPath == null || jsonPath.isEmpty()) {
+            return;
+        }
+        // resolve the member-key path in the edit tree by child names
+        de.jare.jsoncasted.editor.core.EditNodeAbstract node = editor.getModel().getEditTree().getRoot();
+        for (final String segment : jsonPath) {
+            de.jare.jsoncasted.editor.core.EditNodeAbstract next = null;
+            for (int i = 0; i < node.getChildCount(); i++) {
+                final var child = node.getChildAt(i);
+                if (segment.equals(child.getName())) {
+                    next = child;
+                    break;
+                }
+            }
+            if (next == null) {
+                return;
+            }
+            node = next;
+        }
+        final javax.swing.JTree tree = editor.getTree();
+        final DefaultMutableTreeNode swingNode = editor.getModel().findNodeByIdAndRange(
+                node.getEditId(), node.getLeftRange(), node.getTimesRange());
+        if (swingNode == null) {
+            return;
+        }
+        final javax.swing.tree.TreePath path = new javax.swing.tree.TreePath(swingNode.getPath());
+        tree.expandPath(path);
+        tree.setSelectionPath(path);
+        tree.scrollPathToVisible(path);
     }
 
     private JPanel createFastLogPanel() {
@@ -433,161 +588,6 @@ public class WoodWindow extends JFrame {
         addEditorTab(file, tree, null, false);
     }
 
-    /**
-     * Opens a bundle session in the editor (concept doc/JSON_BUNDLE.md, phase 4): the main file becomes the
-     * editable tab identity, every sub resource of the parse bundle opens as a read only view on the SHARED
-     * EditTree (visibility axis: promoted FOREGROUND, read only first - decision 3 of the plan). A previously
-     * open bundle session closes; its tabs stay (their trees live on) unless a new bundle replaces them.
-     *
-     * @param mainFile the bundle's main resource file
-     * @param bundle the session clamp with the shared trees
-     */
-    public void openBundle(File mainFile, EditBundle bundle) throws JsonParseException {
-        openBundle(mainFile, bundle, false);
-    }
-
-    /**
-     * Opens the bundle session with the main tree's editability decided by the caller. An
-     * isolated source (concept docs/koncepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
-     * opens completely read-only: the main tree is a view like the provider trees, no editor
-     * action writes into it.
-     *
-     * @param mainFile the bundle's main file (tab identity)
-     * @param bundle the bundle session to open
-     * @param mainReadonly true when the main tree opens as a read-only view
-     * @throws JsonParseException if wiring the session fails
-     */
-    public void openBundle(File mainFile, EditBundle bundle, boolean mainReadonly) throws JsonParseException {
-        if (editBundle != null) {
-            editBundle.close();
-        }
-        this.editBundle = bundle;
-
-        addEditorTab(mainFile, bundle.getMainTree(), null, mainReadonly);
-        for (final String synonym : bundle.getSortedSynonyms()) {
-            final EditTree tree = bundle.findBySynonym(synonym);
-            if (tree == null || tree == bundle.getMainTree()) {
-                continue;
-            }
-            final File treeFile = resourceFileOf(tree);
-            addEditorTab(treeFile, tree, "[" + synonym + "]", true);
-        }
-        wireChangePropagation(bundle);
-    }
-
-    /**
-     * @param tree the edit tree whose tab is asked
-     * @return true when the editor showing the tree is a read-only view (isolated sources and
-     * provider trees open that way)
-     */
-    public boolean isReadOnlyView(EditTree tree) {
-        for (final JackEditTreeContainer container : editorTrees) {
-            if (container.getLeftTree() != null && container.getLeftTree().getModel() != null
-                    && container.getLeftTree().getModel().getEditTree() == tree) {
-                return container.getLeftTree().isReadonly();
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Change propagation (concept doc/JSON_BUNDLE.md): the EDITABLE session trees get a history listener - a
-     * command that changes B notifies B's dependents (who references B's namespace): their tabs repaint (a
-     * changed wood id or link target changes what their references mean) and the fast log records the blast
-     * radius. Read only session views never edit, their histories stay silent.
-     *
-     * @param bundle the session to wire
-     */
-    private void wireChangePropagation(final EditBundle bundle) {
-        for (final JackEditTreeContainer container : editorTrees) {
-            final EditTree tree = container.getLeftTree() != null
-                    && container.getLeftTree().getModel() != null
-                            ? container.getLeftTree().getModel().getEditTree() : null;
-            if (tree == null || container.getLeftTree().isReadonly()) {
-                continue;
-            }
-            final String synonym = sessionSynonymOf(bundle, tree);
-            if (synonym == null) {
-                continue;
-            }
-            HistoryListener propagationListener = new HistoryListener() {
-                        @Override
-                        public void onClear(HistoryEvent event) {
-                            // the propagation reacts to changes, not to clears
-                        }
-
-                        @Override
-                        public void onAction(HistoryEvent event) {
-                            if (HistoryEvent.ChangeType.CMD_EXECUTED.equals(event.getChangeType())
-                                    || HistoryEvent.ChangeType.CMD_UNDONE.equals(event.getChangeType())
-                                    || HistoryEvent.ChangeType.CMD_REDONE.equals(event.getChangeType())) {
-                                propagateChangeOf(bundle, synonym);
-                            }
-                        }
-                    };
-            changePropagationListeners.add(propagationListener); // strong ref: the orator holds weak refs only
-            jackmaster.getUndoManager().getManagerFor(container.getLeftTree().getModel()).getHistory()
-                    .addListener(propagationListener);
-        }
-    }
-
-    /**
-     * Notifies the tabs of the dependents after a resource changed: repaint and a log line with the blast
-     * radius (the dependent lookup itself - the full R10 dependent list - is a later stage).
-     */
-    private void propagateChangeOf(final EditBundle bundle, final String changedSynonym) {
-        final Set<String> dependents;
-        try {
-            dependents = bundle.getParseBundle().getDependents(changedSynonym);
-        } catch (IllegalStateException ex) {
-            return;
-        }
-        if (dependents == null || dependents.isEmpty()) {
-            return;
-        }
-        for (final String dependent : dependents) {
-            final EditTree dependentTree = bundle.findBySynonym(dependent);
-            if (dependentTree == null) {
-                continue;
-            }
-            final JackEditTreeContainer container = findContainerOf(dependentTree);
-            if (container != null) {
-                container.getLeftTree().getTree().repaint();
-                container.getRightTree().getTree().repaint();
-            }
-        }
-        jackmaster.getFastLog().tryWrite("io", "Change of '" + changedSynonym
-                + "' radiates into: " + dependents);
-    }
-
-    private String sessionSynonymOf(EditBundle bundle, EditTree tree) {
-        try {
-            if (bundle.getMainTree() == tree) {
-                return SELF_SYNONYM;
-            }
-            for (final String synonym : bundle.getSortedSynonyms()) {
-                if (bundle.findBySynonym(synonym) == tree) {
-                    return synonym;
-                }
-            }
-        } catch (JsonParseException ex) {
-            // an open session has no cycle (it opened)
-        }
-        return null;
-    }
-
-    /**
-     * Returns the open bundle session, or null when no bundle was opened.
-     *
-     * @return the edit bundle of the session, or null
-     */
-    public EditBundle getEditBundle() {
-        return editBundle;
-    }
-
-    /**
-     * @return the undo manager of the window (the command funnels of the editors live here)
-     */
     public JackUndoManager getUndoManager() {
         return jackmaster.getUndoManager();
     }
@@ -606,24 +606,6 @@ public class WoodWindow extends JFrame {
             }
         }
         return null;
-    }
-
-    /**
-     * Closes the open bundle session (releases the shared trees and the parse bundle). The editor tabs keep
-     * their views - the session ends, the windows do what their user wants with them.
-     */
-    public void closeBundle() {
-        if (editBundle != null) {
-            editBundle.close();
-            editBundle = null;
-        }
-    }
-
-    private static File resourceFileOf(EditTree tree) {
-        if (tree == null || tree.getBaseSnapshot() == null || !tree.getBaseSnapshot().hasResourceFile()) {
-            return null;
-        }
-        return new File(tree.getBaseSnapshot().getResourceFile());
     }
 
     /**
@@ -657,6 +639,60 @@ public class WoodWindow extends JFrame {
      */
     public void setFileOf(JackEditTreeContainer container, File file) {
         editorFiles.put(container, file);
+    }
+
+    /**
+     * Attaches a {@link ChangeRecorder} (change model) to the tab's history, so every executed,
+     * undone and redone command is journaled (concept docs/koncepts/CONCEPT_ModelEditor.md).
+     *
+     * @param container the tab's editor container
+     * @param file the tab's file (may be null for unsaved tabs - then no journal path exists yet)
+     */
+    private void attachChangeRecorder(JackEditTreeContainer container, File file) {
+        try {
+            final ChangeRecorder recorder = new ChangeRecorder(jackmaster.getUndoManager()
+                    .getManagerFor(container.getLeftTree().getModel()).getHistory());
+            changeRecorders.put(container, recorder);
+            if (file != null) {
+                final File journal = de.jare.jsoncasted.project.BaseSnapshotFiles.journalFor(file).toFile();
+                if (journal.isFile()) {
+                    jackmaster.getFastLog().tryWrite("io", "Change journal of " + file.getName() + " found ("
+                            + journal.getParent() + ") - audit only, no auto replay");
+                }
+            }
+        } catch (Exception e) {
+            // the recorder is an audit aid only - never block opening a tab because of it
+            jackmaster.getFastLog().tryWrite("io", "Change recorder not attached: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Returns the change recorder of the given editor tab, or null when none is attached.
+     *
+     * @param container the tab's editor container, may be null
+     * @return its ChangeRecorder, or null
+     */
+    public ChangeRecorder recorderOf(JackEditTreeContainer container) {
+        return container == null ? null : changeRecorders.get(container);
+    }
+
+    /**
+     * Persists the change journal of the given tab next to the saved file (sidecar in
+     * {@code .wood/tmp/changes/}, same scheme as the base snapshots). Called after a successful save.
+     *
+     * @param container the tab whose journal is written
+     * @param file the file the tab was saved to (may be null - then nothing happens)
+     */
+    public void persistChangeJournal(JackEditTreeContainer container, File file) {
+        final ChangeRecorder recorder = recorderOf(container);
+        if (recorder == null || file == null) {
+            return;
+        }
+        try {
+            recorder.writeTo(de.jare.jsoncasted.project.BaseSnapshotFiles.journalFor(file));
+        } catch (Exception e) {
+            jackmaster.getFastLog().tryWrite("io", "Change journal not written: " + e.getMessage());
+        }
     }
 
     /**
@@ -764,108 +800,17 @@ public class WoodWindow extends JFrame {
         editorTrees.remove(container);
         editorFiles.remove(container);
         containerTitles.remove(container);
+        final ChangeRecorder recorder = changeRecorders.remove(container);
+        if (recorder != null) {
+            recorder.detach();
+        }
+        historyEditors.values().remove(container.getLeftTree());
 
         container.getLeftTree().stopParseRefreshTimer();
         container.getRightTree().stopParseRefreshTimer();
         if (tree != null && !isSessionTree(tree) && tree.isParserRunning()) {
             tree.stopParserService();
             tree.close();
-        }
-    }
-
-    /**
-     * Tells whether the tree belongs to the open bundle session - session trees stay alive after their tab
-     * closes (the session owns them, they come back via promote).
-     */
-    private boolean isSessionTree(EditTree tree) {
-        if (editBundle == null || tree == null) {
-            return false;
-        }
-        if (editBundle.getMainTree() == tree) {
-            return true;
-        }
-        try {
-            for (final String synonym : editBundle.getSortedSynonyms()) {
-                if (tree == editBundle.findBySynonym(synonym)) {
-                    return true;
-                }
-            }
-        } catch (JsonParseException ex) {
-            // an open session has no cycle (it opened); safety net, never expected
-        }
-        return false;
-    }
-
-    /**
-     * Promotes a bundle resource to its own tab again (visibility axis, concept doc/JSON_BUNDLE.md): a
-     * closed session resource is BACKGROUND - this opens (or selects) its read only view.
-     *
-     * @param synonym the session synonym of the resource
-     */
-    public void showBundleResource(String synonym) {
-        final EditBundle bundle = getEditBundle();
-        if (bundle == null) {
-            return;
-        }
-        final EditTree tree = bundle.findBySynonym(synonym);
-        if (tree == null) {
-            return;
-        }
-        final JackEditTreeContainer open = findContainerOf(tree);
-        if (open != null) {
-            final JScrollPane pane = containerPanes.get(open);
-            if (pane != null) {
-                centerTabs.setSelectedComponent(pane);
-            }
-            return;
-        }
-        addEditorTab(resourceFileOf(tree), tree, "[" + synonym + "]", true);
-    }
-
-    private JackEditTreeContainer findContainerOf(EditTree tree) {
-        for (final JackEditTreeContainer container : editorTrees) {
-            final EditTree candidate = container.getLeftTree() != null
-                    && container.getLeftTree().getModel() != null
-                            ? container.getLeftTree().getModel().getEditTree() : null;
-            if (candidate == tree) {
-                return container;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Refreshes the OUTDATED markers of all loaded tabs (concept file-currency axis made visible): a tree
-     * whose origin file changed externally gets the marker in its tab title until the tab re-imports or
-     * saves. Called on tab switches, window focus and after saves.
-     */
-    public void refreshOutdatedMarkers() {
-        for (final Map.Entry<JackEditTreeContainer, String> entry : containerTitles.entrySet()) {
-            final JackEditTreeContainer container = entry.getKey();
-            final EditTree tree = container.getLeftTree() != null
-                    && container.getLeftTree().getModel() != null
-                            ? container.getLeftTree().getModel().getEditTree() : null;
-            final String title = tree != null && tree.isOutdated()
-                    ? entry.getValue() + "  (outdated)" : entry.getValue();
-            final JScrollPane pane = containerPanes.get(container);
-            if (pane == null) {
-                continue;
-            }
-            final int index = centerTabs.indexOfComponent(pane);
-            if (index >= 0) {
-                // the header component carries the title label - find it and update its text
-                final java.awt.Component header = centerTabs.getTabComponentAt(index);
-                if (header instanceof JPanel panel) {
-                    for (int i = 0; i < panel.getComponentCount(); i++) {
-                        if (panel.getComponent(i) instanceof JLabel label) {
-                            if (!title.equals(label.getText())) {
-                                label.setText(title);
-                            }
-                            break;
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -937,6 +882,16 @@ public class WoodWindow extends JFrame {
     private void addEditorTab(File file, JackEditTreeContainer treeContainer, String titleHint) {
         editorTrees.add(treeContainer);
         editorFiles.put(treeContainer, file);
+        attachChangeRecorder(treeContainer, file);
+        wireDependenciesController(treeContainer);
+        if (validationMarkerBridge != null) {
+            // revalidate the tab's tree after each executed/undone/redone command (debounced in the
+            // bridge); the history->editor map lets the bridge resolve the edited tab from the event
+            final HistoryManager history = jackmaster.getUndoManager()
+                    .getManagerFor(treeContainer.getLeftTree().getModel()).getHistory();
+            history.addListener(validationMarkerBridge);
+            historyEditors.put(history, treeContainer.getLeftTree());
+        }
         String tabTitle = file != null ? file.getName() : "New Editor";
         if (titleHint != null && !titleHint.isBlank()) {
             tabTitle = tabTitle + "  " + titleHint;
@@ -1045,6 +1000,63 @@ public class WoodWindow extends JFrame {
                 message,
                 "Error",
                 JOptionPane.ERROR_MESSAGE);
+    }
+
+    // ========== BundleSessionController delegates ==========
+    // the bundle session logic (open/close, change propagation, dependencies wiring, outdated markers)
+    // lives in BundleSessionController - these delegates keep the public API of the window unchanged
+
+    private BundleSessionController bundleSession;
+
+    private BundleSessionController bundleSession() {
+        if (bundleSession == null) {
+            bundleSession = new BundleSessionController(this);
+        }
+        return bundleSession;
+    }
+
+    public void openBundle(File mainFile, EditBundle bundle) throws JsonParseException {
+        bundleSession().openBundle(mainFile, bundle);
+    }
+
+    public void openBundle(File mainFile, EditBundle bundle, boolean mainReadonly) throws JsonParseException {
+        bundleSession().openBundle(mainFile, bundle, mainReadonly);
+    }
+
+    public boolean isReadOnlyView(EditTree tree) {
+        return bundleSession().isReadOnlyView(tree);
+    }
+
+    public EditBundle getEditBundle() {
+        return bundleSession().getEditBundle();
+    }
+
+    public void closeBundle() {
+        bundleSession().closeBundle();
+    }
+
+    public void showBundleResource(String synonym) {
+        bundleSession().showBundleResource(synonym);
+    }
+
+    public void refreshOutdatedMarkers() {
+        bundleSession().refreshOutdatedMarkers();
+    }
+
+    private List<TreeFocusComponent> bundleEditors() {
+        return bundleSession().bundleEditors();
+    }
+
+    private JackEditTreeContainer findContainerOf(EditTree tree) {
+        return bundleSession().findContainerOf(tree);
+    }
+
+    private boolean isSessionTree(EditTree tree) {
+        return bundleSession().isSessionTree(tree);
+    }
+
+    private void wireDependenciesController(JackEditTreeContainer container) {
+        bundleSession().wireDependenciesController(container);
     }
 
 }

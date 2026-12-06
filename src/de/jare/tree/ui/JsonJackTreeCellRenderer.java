@@ -12,6 +12,7 @@ import de.jare.jsoncasted.editor.core.EditNodeAbstract;
 import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditStatus;
+import de.jare.jsoncasted.editor.core.EditStringEvaluator;
 import de.jare.jsoncasted.editor.core.ParseState;
 import de.jare.jsoncasted.model.descriptor.JsonFieldDescriptor;
 import de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor;
@@ -98,7 +99,18 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
         }
 
         if (data != null) {
-            editLabel.setText(prefix + data.getName());
+            // editString (annotation concept): when the object's type declares a display template, the row shows
+            // the formatted template (e.g. the typeName of a describedTypes entry) instead of the bare member key.
+            String label = data.getName();
+            if (data instanceof EditNodeObject objNode) {
+                // displayTemplateOf also unwraps JsonInstance<elementType> map value types (e.g. describedTypes
+                // entries use the editString of JsonTypeDescriptor)
+                final String template = EditStringEvaluator.displayTemplateOf(objNode);
+                if (template != null && !template.isBlank()) {
+                    label = EditStringEvaluator.displayText(objNode);
+                }
+            }
+            editLabel.setText(prefix + label);
             infoLabel.setText(data.rightString() + " ");
         } else {
             editLabel.setText(String.valueOf(value));

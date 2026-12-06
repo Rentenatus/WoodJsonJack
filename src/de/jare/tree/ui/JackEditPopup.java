@@ -21,6 +21,7 @@ import static de.jare.tree.control.listeners.ContentListener.EDIT_DELETE_NODE;
 import static de.jare.tree.control.listeners.ContentListener.EDIT_PASTE;
 import static de.jare.tree.control.listeners.ContentListener.EDIT_PASTE_UNDERNEATH;
 import static de.jare.tree.control.listeners.ContentListener.EDIT_RENAME_NODE;
+import static de.jare.tree.control.listeners.ContentListener.EDIT_SORT_PREFIX;
 import de.jare.tree.control.listeners.ParseModeListener;
 import de.jare.tree.control.listeners.TreeFocusComponent;
 import de.jare.tree.control.listeners.TreeFocusListener;
@@ -40,6 +41,7 @@ public class JackEditPopup extends JPopupMenu {
     private final JMenuItem cutItem;
     private final JMenu addNodeMenu;
     private final JMenu addAnnotationMenu;
+    private final JMenu sortMenu;
     private final JMenuItem addNodeItem;
     private final JMenuItem addAnnotationItem;
     private final JMenuItem renameNodeItem;
@@ -64,15 +66,12 @@ public class JackEditPopup extends JPopupMenu {
         this.master = master;
         addNodeMenu = new JMenu("Add Node");
         addAnnotationMenu = new JMenu("Add Annotation");
-        deleteNodeItem = new JMenuItem("Delete Node");
-        renameNodeItem = new JMenuItem("Rename Node");
-
-        addNodeItem = new JMenuItem("Add Node");
-        addAnnotationItem = new JMenuItem("Add Annotation");
-        deleteNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_DELETE_NODE, this));
-        renameNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_RENAME_NODE, this));
-        addNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_ADD_NODE, this));
-        addAnnotationItem.addActionListener(e -> master.fireContentCommand(EDIT_ADD_ANNOTATION, this));
+        sortMenu = new JMenu("Sort");
+        // items from the shared factory - the main menu builds the same items via EditMenuItems
+        deleteNodeItem = EditMenuItems.deleteNode(master, this);
+        renameNodeItem = EditMenuItems.renameNode(master, this);
+        addNodeItem = EditMenuItems.addNode(master, this);
+        addAnnotationItem = EditMenuItems.addAnnotation(master, this);
 
         add(addNodeItem);
         add(addNodeMenu);
@@ -80,6 +79,7 @@ public class JackEditPopup extends JPopupMenu {
         add(addAnnotationMenu);
         add(deleteNodeItem);
         add(renameNodeItem);
+        add(sortMenu);
 
         // Hard mode changes the offers with every selection and mode switch:
         // rebuild the dynamic sub menus each time the popup opens.
@@ -101,15 +101,10 @@ public class JackEditPopup extends JPopupMenu {
             }
         });
 
-        JMenuItem copyItem = new JMenuItem("Copy");
-        cutItem = new JMenuItem("Cut");
-        pasteItem = new JMenuItem("paste into this node");
-        pasteUnderneathItem = new JMenuItem("Paste underneath this node.");
-
-        copyItem.addActionListener(e -> master.fireContentCommand(EDIT_COPY, this));
-        cutItem.addActionListener(e -> master.fireContentCommand(EDIT_CUT, this));
-        pasteItem.addActionListener(e -> master.fireContentCommand(EDIT_PASTE, this));
-        pasteUnderneathItem.addActionListener(e -> master.fireContentCommand(EDIT_PASTE_UNDERNEATH, this));
+        JMenuItem copyItem = EditMenuItems.copy(master, this);
+        cutItem = EditMenuItems.cut(master, this);
+        pasteItem = EditMenuItems.paste(master, this);
+        pasteUnderneathItem = EditMenuItems.pasteUnderneath(master, this);
 
         addSeparator();
         add(copyItem);
@@ -164,6 +159,49 @@ public class JackEditPopup extends JPopupMenu {
         master.addParseModeListener(6, parseModeListener);
     }
 
+    /**
+     * Rebuilds the "Sort" sub menu for the selected node (sstnode-konzept.md, @sortableList): one entry per
+     * whitelisted comparator name of the selected array property, labelled with its DSL spec. Entries whose name
+     * has no declaration on the field stay disabled (the SortableListValidator flags them as model.sortableList).
+     * Hard parse only - in soft parse the whitelist is not interpreted.
+     */
+    private void populateSortMenu(EditTree editTree, EditNodeAbstract selected, boolean editable) {
+        sortMenu.removeAll();
+        boolean offered = false;
+        // map containers (raw JsonInstance<..> wrapper objects) get a transient "by key" sort - edit layer only,
+        // no @sortableList whitelist needed, helpful for the eye even in read-only views
+        if (editable && selected instanceof de.jare.jsoncasted.editor.core.EditNodeObject mapContainer
+                && de.jare.jsoncasted.editor.command.SortNodesCommand.isMapContainer(mapContainer)) {
+            final JMenuItem byKey = new JMenuItem("by key (map, transient)");
+            byKey.setEnabled(mapContainer.getChildCount() >= 2);
+            byKey.addActionListener(e -> master.fireContentCommand(EDIT_SORT_PREFIX + "key", this));
+            sortMenu.add(byKey);
+            offered = true;
+        }
+        if (editable && selected instanceof de.jare.jsoncasted.editor.core.EditNodeProperty prop
+                && editTree != null && editTree.getParseMode() == ParseMode.HARD_PARSE
+                && editTree.getJsonModelDescriptor() != null) {
+            final java.util.List<String> whitelist = prop.getSortableList();
+            for (String name : whitelist) {
+                final de.jare.jsoncasted.sst.dsl.DslComparatorDef def = prop.getComparatorDefs().stream()
+                        .filter(d -> name.equals(d.getName())).findFirst().orElse(null);
+                final JMenuItem item = new JMenuItem(def != null
+                        ? name + "  (" + def.getSpec() + ")"
+                        : name + "  (no declaration on the field)");
+                item.setEnabled(def != null);
+                item.addActionListener(e -> master.fireContentCommand(EDIT_SORT_PREFIX + name, this));
+                sortMenu.add(item);
+                offered = true;
+            }
+        }
+        if (!offered) {
+            final JMenuItem none = new JMenuItem("no sortable comparators (@sortableList)");
+            none.setEnabled(false);
+            sortMenu.add(none);
+        }
+        sortMenu.setEnabled(editable && offered);
+    }
+
     private void updateMenuEnabledState(boolean rootSelected, boolean nodeExists) {
         boolean isReadonly = lastSelectedEditor == null || lastSelectedEditor.isReadonly();
         boolean enableCutDelete = !isReadonly && !rootSelected && nodeExists;
@@ -188,6 +226,7 @@ public class JackEditPopup extends JPopupMenu {
         addNodeMenu.setEnabled(enableAddRename && (!hard || HardEditMenuBuilder.hasAddNodeProposals(editTree, selected)));
         addAnnotationMenu.setEnabled(!isReadonly && parentAnnotation
                 && (!hard || HardEditMenuBuilder.hasAddAnnotationProposals(editTree, selected)));
+        populateSortMenu(editTree, selected, enableAddRename);
 
         EditMenuEnablementLogger.logAddMenus(master, "edit popup", hard, isReadonly, nodeExists,
                 enableAddRename, parentAnnotation, editTree, selected);
@@ -528,7 +567,7 @@ public class JackEditPopup extends JPopupMenu {
      */
     private boolean threeWayBaseAvailable() {
         final EditTree oursTree = threeWayOursTree();
-        return oursTree != null && oursTree.getBaseSnapshot() != null;
+        return oursTree != null && oursTree.hasBaseSnapshot();
     }
 
     /**
