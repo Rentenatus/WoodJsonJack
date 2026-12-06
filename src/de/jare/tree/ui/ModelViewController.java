@@ -389,7 +389,8 @@ public class ModelViewController {
                     tree.getModel().isLeaf(swingNode), tree.getRowForPath(path), false);
             final int w = (int) Math.ceil(c.getPreferredSize().getWidth());
             if (w > 0) {
-                return new java.awt.Rectangle(row.x, row.y, Math.min(w, row.width), row.height);
+                final int maxW = Math.max(1, tree.getWidth() - row.x);
+                return new java.awt.Rectangle(row.x, row.y, Math.min(w, maxW), row.height);
             }
         }
         return row;
