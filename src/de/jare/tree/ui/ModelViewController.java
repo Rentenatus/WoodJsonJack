@@ -6,12 +6,22 @@
  */
 package de.jare.tree.ui;
 
+import de.jare.jsoncasted.editor.core.EditNodeAbstract;
+import de.jare.jsoncasted.editor.core.EditNodeObject;
+import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.JsonTreeConverter;
+import de.jare.jsoncasted.model.descriptor.JsonFieldDescriptor;
+import de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor;
 import de.jare.tree.control.model.JackTreeModel;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
+import javax.swing.JTree;
+import javax.swing.Timer;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreePath;
+import javax.swing.tree.TreeSelectionModel;
 
 /**
  * Controller of the Model pane mode (concept docs/koncepts/CONCEPT_ModelView.md): the right pane shows
@@ -30,11 +40,19 @@ public class ModelViewController {
     public record CachedEntry(long lastModified, long size, EditTree tree) {
     }
 
+    /** Default debounce before the right pane selection syncs after a selection change. */
+    public static final int DEFAULT_SYNC_DELAY_MS = 2000;
+
     private final JackEditTreeContainer container;
+    private final javax.swing.event.TreeSelectionListener selectionListener = this::onSelection;
     private Map<String, CachedEntry> cache = new HashMap<>();
     private boolean active;
     private EditTree modelTree;
     private String modelFileName = "";
+    private int syncDelayMs = DEFAULT_SYNC_DELAY_MS;
+    private Timer debounceTimer;
+    private EditNodeAbstract pendingNode;
+    private boolean syncingSelection;
 
     /**
      * Creates the controller for the given container. Not active until {@link #activate()}.
@@ -62,7 +80,8 @@ public class ModelViewController {
     }
 
     /**
-     * Activates the mode and loads the description of the left tree into the right pane.
+     * Activates the mode: loads the description of the left tree into the right pane and starts the
+     * selection sync (left click selects the declaration in the right pane).
      */
     public void activate() {
         if (active) {
@@ -70,13 +89,160 @@ public class ModelViewController {
         }
         active = true;
         openModelForLeftTree();
+        container.getLeftTree().getTree().addTreeSelectionListener(selectionListener);
     }
 
     /**
-     * Deactivates the mode. The right pane keeps the model tree until another mode swaps it.
+     * Deactivates the mode and cancels a pending sync. The right pane keeps the model tree until
+     * another mode swaps it.
      */
     public void deactivate() {
         active = false;
+        stopTimer();
+        pendingNode = null;
+        container.getLeftTree().getTree().removeTreeSelectionListener(selectionListener);
+    }
+
+    /**
+     * Sets the debounce delay before the right pane selection syncs.
+     *
+     * @param syncDelayMs delay in ms (0 = immediate on flush)
+     */
+    public void setSyncDelayMs(int syncDelayMs) {
+        this.syncDelayMs = Math.max(0, syncDelayMs);
+    }
+
+    /**
+     * Forces a pending selection sync immediately (tests).
+     */
+    public void flush() {
+        stopTimer();
+        syncNow();
+    }
+
+    private void onSelection(javax.swing.event.TreeSelectionEvent e) {
+        if (!active || syncingSelection) {
+            return;
+        }
+        final EditNodeAbstract node = selectedNode();
+        if (node != null) {
+            schedule(node);
+        } else {
+            stopTimer();
+            pendingNode = null;
+        }
+    }
+
+    private EditNodeAbstract selectedNode() {
+        final TreePath[] paths = container.getLeftTree().getTree().getSelectionPaths();
+        if (paths == null || paths.length == 0) {
+            return null;
+        }
+        if (paths[0].getLastPathComponent() instanceof DefaultMutableTreeNode dmtn
+                && dmtn.getUserObject() instanceof EditNodeAbstract node) {
+            return node;
+        }
+        return null;
+    }
+
+    private void schedule(EditNodeAbstract node) {
+        pendingNode = node;
+        if (debounceTimer == null) {
+            debounceTimer = new Timer(syncDelayMs, ev -> syncNow());
+        }
+        debounceTimer.setDelay(syncDelayMs);
+        debounceTimer.setRepeats(false);
+        debounceTimer.restart();
+    }
+
+    private void stopTimer() {
+        if (debounceTimer != null) {
+            debounceTimer.stop();
+        }
+    }
+
+    private void syncNow() {
+        final EditNodeAbstract node = pendingNode;
+        if (node == null || modelTree == null) {
+            return;
+        }
+        final EditNodeAbstract declaration = declarationOf(node);
+        if (declaration != null) {
+            selectInRight(declaration);
+        }
+    }
+
+    /**
+     * Maps a left-tree node to its declaration in the model tree (concept section 5): an
+     * {@link EditNodeObject} with a resolved type maps to the type declaration node, an
+     * {@link EditNodeProperty} with a resolved field maps to the field declaration - preferably under
+     * the parent type's node. Name match on the node names (v1).
+     *
+     * @param node the selected left-tree node, not null.
+     * @return the declaration node in the model tree, or null when the node carries no type/field.
+     */
+    public EditNodeAbstract declarationOf(EditNodeAbstract node) {
+        if (modelTree == null) {
+            return null;
+        }
+        if (node instanceof EditNodeObject obj && obj.getJsonType() != null) {
+            return findByName(modelTree.getRoot(), obj.getJsonType().getTypeName());
+        }
+        if (node instanceof EditNodeProperty prop && prop.getJsonField() != null) {
+            final JsonFieldDescriptor field = prop.getJsonField();
+            if (prop.getParent() instanceof EditNodeObject owner && owner.getJsonType() != null) {
+                final EditNodeAbstract typeNode
+                        = findByName(modelTree.getRoot(), owner.getJsonType().getTypeName());
+                if (typeNode != null) {
+                    final EditNodeAbstract hit = findByName(typeNode, field.getFieldName());
+                    if (hit != null) {
+                        return hit;
+                    }
+                }
+            }
+            return findByName(modelTree.getRoot(), field.getFieldName());
+        }
+        return null;
+    }
+
+    private static EditNodeAbstract findByName(EditNodeAbstract node, String name) {
+        if (node == null || name == null) {
+            return null;
+        }
+        if (name.equals(node.getName())) {
+            return node;
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            final EditNodeAbstract hit = findByName(node.getChildAt(i), name);
+            if (hit != null) {
+                return hit;
+            }
+        }
+        return null;
+    }
+
+    private void selectInRight(EditNodeAbstract declaration) {
+        final JTree right = container.getRightTree().getTree();
+        if (!(right.getModel() instanceof JackTreeModel model)) {
+            return;
+        }
+        DefaultMutableTreeNode sw = model.findNodeByIdAndRange(
+                declaration.getEditId(), declaration.getLeftRange(), declaration.getTimesRange());
+        if (sw == null) {
+            sw = model.findNodeById(declaration.getEditId());
+        }
+        if (sw == null) {
+            return;
+        }
+        final TreePath path = new TreePath(sw.getPath());
+        syncingSelection = true;
+        try {
+            right.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
+            right.setSelectionPath(path);
+            right.scrollPathToVisible(path);
+        } finally {
+            syncingSelection = false;
+        }
     }
 
     /**

@@ -7,15 +7,23 @@
 package de.jare.tree.ui;
 
 import de.jare.debug.JsonDebugLevel;
+import de.jare.jsoncasted.editor.core.EditNodeAbstract;
+import de.jare.jsoncasted.editor.core.EditNodeObject;
+import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.JsonTreeConverter;
 import de.jare.jsoncasted.io.parserservice.JsonParserService;
+import de.jare.jsoncasted.model.descriptor.JsonFieldDescriptor;
+import de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor;
 import de.jare.tree.control.JackMasterControl;
 import de.jare.tree.control.model.JackTreeModel;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.swing.JTree;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreePath;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -119,5 +127,116 @@ public class ModelViewControllerNGTest {
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
         assertNull(container.getModelController().getModelTree());
         assertTrue(container.getModelBannerLabel().getText().contains("keine Description"));
+    }
+
+    /** Finds the EditNodeObject that sits under the property with the given name. */
+    private static EditNodeObject findObjectUnder(EditNodeAbstract node, String propName) {
+        for (int i = 0; i < node.getChildCount(); i++) {
+            final EditNodeAbstract child = node.getChildAt(i);
+            if (child instanceof EditNodeProperty p && propName.equals(p.getName())) {
+                for (int j = 0; j < p.getChildCount(); j++) {
+                    if (p.getChildAt(j) instanceof EditNodeObject o) {
+                        return o;
+                    }
+                }
+            }
+            final EditNodeObject hit = findObjectUnder(child, propName);
+            if (hit != null) {
+                return hit;
+            }
+        }
+        return null;
+    }
+
+    private static EditNodeAbstract findChild(EditNodeAbstract node, String name) {
+        if (name.equals(node.getName())) {
+            return node;
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            final EditNodeAbstract hit = findChild(node.getChildAt(i), name);
+            if (hit != null) {
+                return hit;
+            }
+        }
+        return null;
+    }
+
+    private static void select(JTree tree, EditNodeAbstract node) {
+        final JackTreeModel model = (JackTreeModel) tree.getModel();
+        final DefaultMutableTreeNode sw = model.findNodeByIdAndRange(
+                node.getEditId(), node.getLeftRange(), node.getTimesRange());
+        assertNotNull(sw, "swing node of " + node.getName());
+        tree.setSelectionPath(new TreePath(sw.getPath()));
+    }
+
+    private static EditNodeAbstract selectedNode(JTree tree) {
+        final TreePath[] paths = tree.getSelectionPaths();
+        if (paths == null || paths.length == 0) {
+            return null;
+        }
+        return (EditNodeAbstract) ((DefaultMutableTreeNode) paths[0].getLastPathComponent()).getUserObject();
+    }
+
+    /**
+     * Left click on an object with a resolved type selects the type declaration in the model tree
+     * (right pane); a click on a property with a resolved field selects the field declaration under
+     * the parent type's node (concept section 5).
+     */
+    @Test
+    public void selectionSyncsDeclarationIntoRightPane() throws Exception {
+        final Path descr = tempDir.resolve("meta.json");
+        Files.writeString(descr,
+                "{\"describedTypes\": {\"Person\": {\"fields\": {\"name\": {\"type\": \"String\"}}}}}",
+                StandardCharsets.UTF_8);
+        final EditTree left = importTree("{\"person\": {\"name\": \"Alice\"}}");
+        setDescriptionFilePath(left, descr.toString());
+        final JackEditTreeContainer container = newContainer(left);
+        container.getLeftTree().getModelCheckBox().doClick();
+        final ModelViewController controller = container.getModelController();
+        controller.setSyncDelayMs(0);
+        assertNotNull(controller.getModelTree());
+
+        final EditNodeObject person = findObjectUnder(left.getRoot(), "person");
+        assertNotNull(person);
+        person.setJsonType(new JsonTypeDescriptor("Person"));
+        final EditNodeProperty nameProp = (EditNodeProperty) findChild(left.getRoot(), "name");
+        nameProp.setJsonField(new JsonFieldDescriptor("name", "String"));
+
+        // object click -> type declaration "Person" in the right pane
+        select(container.getLeftTree().getTree(), person);
+        controller.flush();
+        assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person");
+
+        // property click -> field declaration "name" under the Person type node
+        select(container.getLeftTree().getTree(), nameProp);
+        controller.flush();
+        final EditNodeAbstract sel = selectedNode(container.getRightTree().getTree());
+        assertEquals(sel.getName(), "name");
+    }
+
+    /**
+     * A node without a resolved type/field (here: the root) does not change the right pane selection.
+     */
+    @Test
+    public void nodeWithoutTypeKeepsRightSelection() throws Exception {
+        final Path descr = tempDir.resolve("meta2.json");
+        Files.writeString(descr, "{\"describedTypes\": {\"Person\": {}}}", StandardCharsets.UTF_8);
+        final EditTree left = importTree("{\"person\": {\"name\": \"Alice\"}}");
+        setDescriptionFilePath(left, descr.toString());
+        final JackEditTreeContainer container = newContainer(left);
+        container.getLeftTree().getModelCheckBox().doClick();
+        final ModelViewController controller = container.getModelController();
+        controller.setSyncDelayMs(0);
+
+        final EditNodeObject person = findObjectUnder(left.getRoot(), "person");
+        assertNotNull(person);
+        person.setJsonType(new JsonTypeDescriptor("Person"));
+        select(container.getLeftTree().getTree(), person);
+        controller.flush();
+        assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person");
+
+        select(container.getLeftTree().getTree(), left.getRoot());
+        controller.flush();
+        assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person");
     }
 }
