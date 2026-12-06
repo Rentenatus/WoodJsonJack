@@ -169,6 +169,20 @@ public class ModelViewControllerNGTest {
         tree.setSelectionPath(new TreePath(sw.getPath()));
     }
 
+    /** Bounded wait for the left pane selection (the debounce timer fires on the EDT). */
+    private static TreePath[] waitForLeftSelection(JackEditTreeContainer container, int expected)
+            throws Exception {
+        TreePath[] paths = null;
+        for (int i = 0; i < 40; i++) {
+            paths = container.getLeftTree().getTree().getSelectionPaths();
+            if (paths != null && paths.length == expected) {
+                return paths;
+            }
+            Thread.sleep(50);
+        }
+        return paths;
+    }
+
     private static EditNodeAbstract selectedNode(JTree tree) {
         final TreePath[] paths = tree.getSelectionPaths();
         if (paths == null || paths.length == 0) {
@@ -276,8 +290,8 @@ public class ModelViewControllerNGTest {
         // right click on the type declaration -> both objects selected in the left pane
         select(container.getRightTree().getTree(),
                 findChild(controller.getModelTree().getRoot(), "Person"));
-        controller.flush();
-        TreePath[] paths = container.getLeftTree().getTree().getSelectionPaths();
+        controller.syncRightNow();
+        TreePath[] paths = waitForLeftSelection(container, 2);
         assertEquals(paths.length, 2);
         // overlay line: first instance hit -> declaration
         assertEquals(controller.getCurrentLeft().getName(), "Object");
@@ -286,8 +300,8 @@ public class ModelViewControllerNGTest {
         // right click on the field declaration -> both name properties selected in the left pane
         select(container.getRightTree().getTree(),
                 findChild(controller.getModelTree().getRoot(), "name"));
-        controller.flush();
-        paths = container.getLeftTree().getTree().getSelectionPaths();
+        controller.syncRightNow();
+        paths = waitForLeftSelection(container, 2);
         assertEquals(paths.length, 2);
         for (TreePath p : paths) {
             assertEquals(((EditNodeAbstract) ((DefaultMutableTreeNode) p.getLastPathComponent())

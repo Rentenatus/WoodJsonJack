@@ -176,7 +176,7 @@ public class ModelViewController {
         }
     }
 
-    private void syncNow() {
+    void syncNow() {  // package-private: tests drive the sync deterministically
         final EditNodeAbstract node = pendingNode;
         if (node == null || modelTree == null) {
             return;
@@ -267,7 +267,7 @@ public class ModelViewController {
         }
     }
 
-    private void syncRightNow() {
+    void syncRightNow() {  // package-private: tests drive the sync deterministically
         final EditNodeAbstract decl = pendingRightNode;
         if (decl == null || modelTree == null) {
             return;
