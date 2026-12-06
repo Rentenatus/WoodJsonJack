@@ -50,12 +50,11 @@ public class ModelViewControllerNGTest {
     @AfterClass
     public static void removeTempDir() throws Exception {
         if (tempDir != null) {
-            try (var stream = Files.list(tempDir)) {
-                for (Path child : stream.toList()) {
+            try (var walk = Files.walk(tempDir)) {
+                for (Path child : walk.sorted(java.util.Comparator.reverseOrder()).toList()) {
                     Files.deleteIfExists(child);
                 }
             }
-            Files.deleteIfExists(tempDir);
         }
     }
 
@@ -74,6 +73,37 @@ public class ModelViewControllerNGTest {
         final Method m = EditTree.class.getDeclaredMethod("setDescriptionFilePath", String.class);
         m.setAccessible(true);
         m.invoke(tree, path);
+    }
+
+    private static void setOriginFile(EditTree tree, String path) throws Exception {
+        final java.lang.reflect.Field f = EditTree.class.getDeclaredField("originFile");
+        f.setAccessible(true);
+        f.set(tree, path);
+    }
+
+    /**
+     * A relative _woodModel path must resolve against the origin file's directory, not the CWD
+     * (regression: FileNotFoundException _____configDesc.json when the CWD differs).
+     */
+    @Test
+    public void relativeDescriptionPathResolvesAgainstOriginFile() throws Exception {
+        final Path dir = tempDir.resolve("proj");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("_____configDesc.json"),
+                "{\"describedTypes\": {\"Person\": {}}}", StandardCharsets.UTF_8);
+        final Path origin = dir.resolve("config.json");
+        Files.writeString(origin, "{\"a\": 1}", StandardCharsets.UTF_8);
+
+        final EditTree left = importTree("{\"a\": 1}");
+        setDescriptionFilePath(left, "_____configDesc.json"); // raw relative path, like _woodModel carries it
+        setOriginFile(left, origin.toString());
+        final JackEditTreeContainer container = newContainer(left);
+        container.getLeftTree().getModelCheckBox().doClick();
+
+        final ModelViewController controller = container.getModelController();
+        assertNotNull(controller.getModelTree());
+        assertEquals(controller.getModelFileName(), "_____configDesc.json");
+        assertTrue(container.getModelBannerLabel().getText().contains("_____configDesc.json"));
     }
 
     @Test

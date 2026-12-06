@@ -11,6 +11,7 @@ import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.JsonTreeConverter;
+import de.jare.jsoncasted.io.convertservice.WoodElementResolver;
 import de.jare.jsoncasted.model.descriptor.JsonFieldDescriptor;
 import de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor;
 import de.jare.tree.control.model.JackTreeModel;
@@ -424,7 +425,20 @@ public class ModelViewController {
             setBanner(" MODEL (keine Description) ");
             return false;
         }
-        return openModel(new File(path));
+        File descrFile = new File(path);
+        if (!descrFile.exists() && left != null && left.getOriginFile() != null) {
+            // relative _woodModel paths resolve against the origin file's directory
+            // (same lane as the bundle: jc WoodElementResolver.findDescriptionFile)
+            final File resolved = WoodElementResolver.findDescriptionFile(path, new File(left.getOriginFile()));
+            if (resolved != null) {
+                descrFile = resolved;
+            }
+        }
+        if (!descrFile.exists()) {
+            setBanner(" MODEL: " + new File(path).getName() + " (nicht gefunden) ");
+            return false;
+        }
+        return openModel(descrFile);
     }
 
     /**
