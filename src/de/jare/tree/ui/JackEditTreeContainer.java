@@ -739,4 +739,9 @@ public class JackEditTreeContainer extends JPanel {
     public boolean isReadonly() {
         return leftTree.isReadonly();
     }
+
+    public javax.swing.JSplitPane getSplitPane() {
+        return splitPane;
+
+    }
 }

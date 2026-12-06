@@ -70,6 +70,7 @@ public class DependenciesLinkOverlay extends JComponent {
             g2.setComposite(AlphaComposite.SrcOver.derive(0.8f));
             g2.setStroke(new BasicStroke(1.5f));
             g2.setColor(LINE_COLOR);
+            final int midX = container.getSplitPane().getDividerLocation() + 16;
             if (container.getPaneMode() == PaneMode.MODEL) {
                 final ModelViewController modelController = container.getModelController();
                 final java.util.List<Rectangle[]> pairs =
@@ -78,7 +79,7 @@ public class DependenciesLinkOverlay extends JComponent {
                     return;
                 }
                 for (Rectangle[] ends : pairs) {
-                    drawLink(g2, ends[0], ends[1]);
+                    drawLink(g2, ends[0], ends[1], midX);
                 }
             } else {
                 final DependenciesPaneController controller = container.getDependenciesController();
@@ -86,19 +87,18 @@ public class DependenciesLinkOverlay extends JComponent {
                 if (ends == null) {
                     return;
                 }
-                drawLink(g2, ends[0], ends[1]);
+                drawLink(g2, ends[0], ends[1], midX);
             }
         } finally {
             g2.dispose();
         }
     }
 
-    private static void drawLink(Graphics2D g2, Rectangle a, Rectangle b) {
+    private static void drawLink(Graphics2D g2, Rectangle a, Rectangle b, int midX) {
         final int x1 = a.x + a.width;
         final int y1 = a.y + a.height / 2;
         final int x2 = b.x;
         final int y2 = b.y + b.height / 2;
-        final int midX = (x1 + x2) / 2;
         g2.drawLine(x1, y1, midX, y1);
         g2.drawLine(midX, y1, midX, y2);
         g2.drawLine(midX, y2, x2, y2);
