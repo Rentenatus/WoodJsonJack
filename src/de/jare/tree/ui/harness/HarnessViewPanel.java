@@ -102,12 +102,22 @@ public class HarnessViewPanel extends JPanel implements de.jare.harness.spi.Harn
         if (instance == null || instance.getRoot() == null) {
             return;
         }
-        rootNode.removeAllChildren();
-        rootNode.add(buildNode(instance.getRoot()));
-        treeModel.reload();
-        for (int i = 0; i < tree.getRowCount(); i++) {
-            tree.expandRow(i);
+        try {
+            rootNode.removeAllChildren();
+            rootNode.add(buildNode(instance.getRoot()));
+            treeModel.reload();
+        } catch (RuntimeException ex) {
+            // unexpected harness data must not leave a half-built tree - fall back to the empty state
+            showEmpty("view error: " + ex);
+            return;
         }
+        // expand AFTER the reload is processed: row-based expandRow reads the layout cache, which
+        // still holds the old row count while reload() is pending (ArrayIndexOutOfBounds 2 > 1)
+        SwingUtilities.invokeLater(() -> {
+            for (int i = 0; i < tree.getRowCount(); i++) {
+                tree.expandRow(i);
+            }
+        });
     }
 
     private static DefaultMutableTreeNode buildNode(TaskData t) {
@@ -125,32 +135,42 @@ public class HarnessViewPanel extends JPanel implements de.jare.harness.spi.Harn
         // NOTE: snapshot copies - the harness engine mutates these live lists on its own
         // thread while the EDT iterates here (ConcurrentModificationException otherwise)
         DefaultMutableTreeNode splitCallNode = null;
-        for (TaskData.CalcCall call : new java.util.ArrayList<>(t.getCalls())) {
+        final java.util.List<TaskData.CalcCall> calls =
+                t.getCalls() == null ? java.util.List.of() : t.getCalls();
+        for (TaskData.CalcCall call : new java.util.ArrayList<>(calls)) {
+            if (call == null) {
+                continue;
+            }
+            final String loopAction = call.getLoopActionType() == null ? "" : call.getLoopActionType();
             StringBuilder label = new StringBuilder();
             label.append(call.getCalc()).append(" -> ").append(call.getDecision())
                     .append(" [").append(call.getStatus()).append("]");
             if (call.getScore() != null) {
                 label.append(" score=").append(call.getScore());
             }
-            if (!call.getLoopActionType().isEmpty()) {
-                label.append(" loop=").append(call.getLoopActionType());
+            if (!loopAction.isEmpty()) {
+                label.append(" loop=").append(loopAction);
             }
             DefaultMutableTreeNode callNode = new DefaultMutableTreeNode(label.toString());
-            for (var p : call.getPayload().entrySet()) {
-                callNode.add(new DefaultMutableTreeNode(p.getKey() + " = " + p.getValue()));
+            if (call.getPayload() != null) {
+                for (var p : call.getPayload().entrySet()) {
+                    callNode.add(new DefaultMutableTreeNode(p.getKey() + " = " + p.getValue()));
+                }
             }
             n.add(callNode);
-            if ("SPLIT".equalsIgnoreCase(call.getLoopActionType())) {
+            if ("SPLIT".equalsIgnoreCase(loopAction)) {
                 splitCallNode = callNode;   // the split-causing call carries the subtasks as children
             }
         }
+        final java.util.List<TaskData> children =
+                t.getChildren() == null ? java.util.List.of() : t.getChildren();
         if (splitCallNode != null) {
             // subtasks of a split hang directly under the SPLIT call node, not after the call list
-            for (TaskData c : new java.util.ArrayList<>(t.getChildren())) {
+            for (TaskData c : new java.util.ArrayList<>(children)) {
                 splitCallNode.add(buildNode(c, visited));
             }
         } else {
-            for (TaskData c : new java.util.ArrayList<>(t.getChildren())) {
+            for (TaskData c : new java.util.ArrayList<>(children)) {
                 n.add(buildNode(c, visited));
             }
         }
