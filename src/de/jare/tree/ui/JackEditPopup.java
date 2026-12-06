@@ -177,6 +177,16 @@ public class JackEditPopup extends JPopupMenu {
     private void populateSortMenu(EditTree editTree, EditNodeAbstract selected, boolean editable) {
         sortMenu.removeAll();
         boolean offered = false;
+        // map containers (raw JsonInstance<..> wrapper objects) get a transient "by key" sort - edit layer only,
+        // no @sortableList whitelist needed, helpful for the eye even in read-only views
+        if (editable && selected instanceof de.jare.jsoncasted.editor.core.EditNodeObject mapContainer
+                && de.jare.jsoncasted.editor.command.SortNodesCommand.isMapContainer(mapContainer)) {
+            final JMenuItem byKey = new JMenuItem("by key (map, transient)");
+            byKey.setEnabled(mapContainer.getChildCount() >= 2);
+            byKey.addActionListener(e -> master.fireContentCommand(EDIT_SORT_PREFIX + "key", this));
+            sortMenu.add(byKey);
+            offered = true;
+        }
         if (editable && selected instanceof de.jare.jsoncasted.editor.core.EditNodeProperty prop
                 && editTree != null && editTree.getParseMode() == ParseMode.HARD_PARSE
                 && editTree.getJsonModelDescriptor() != null) {

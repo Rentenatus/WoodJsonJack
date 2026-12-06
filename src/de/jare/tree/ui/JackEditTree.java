@@ -20,6 +20,7 @@ import static de.jare.jsoncasted.editor.command.JackUpdateAction.SELECT_ADDED;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.SELECT_UPDATED;
 import de.jare.jsoncasted.editor.command.PasteFromStashCommand;
 import de.jare.jsoncasted.editor.core.EditNode;
+import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
 import de.jare.jsoncasted.editor.core.EditNodeAnnotation;
 import de.jare.jsoncasted.editor.core.HardPasteProbe;
@@ -266,6 +267,21 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
             return;
         }
         final Object uo = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+        final EditTree editTree = getModel() != null ? getModel().getEditTree() : null;
+        if (editTree == null) {
+            return;
+        }
+        // transient map key sort: map container selected, comparator is simply by key
+        if ("key".equals(comparatorName) && uo instanceof EditNodeObject mapObj
+                && de.jare.jsoncasted.editor.command.SortNodesCommand.isMapContainer(mapObj)) {
+            final de.jare.jsoncasted.editor.command.SortNodesCommand mapCmd =
+                    new de.jare.jsoncasted.editor.command.SortNodesCommand(mapObj,
+                            de.jare.jsoncasted.sst.impl.ByName.ascending(), "key");
+            if (mapCmd.check(editTree).isAllowed()) {
+                master.getUndoManager().executeCommand(mapCmd);
+            }
+            return;
+        }
         if (!(uo instanceof EditNodeProperty prop)) {
             return;
         }
@@ -273,10 +289,6 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
                 .filter(d -> comparatorName.equals(d.getName())).findFirst().orElse(null);
         if (def == null) {
             return; // not declared on the field - the validator flags it as model.sortableList
-        }
-        final EditTree editTree = getModel() != null ? getModel().getEditTree() : null;
-        if (editTree == null) {
-            return;
         }
         final de.jare.jsoncasted.editor.command.SortNodesCommand command =
                 new de.jare.jsoncasted.editor.command.SortNodesCommand(prop, def.toComparator(), comparatorName);
