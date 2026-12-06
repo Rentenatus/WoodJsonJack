@@ -819,10 +819,9 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
 
     public void moveHeaderTogglesToTop() {
         togglePanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
-        togglePanel.add(linkCheckBox);
         togglePanel.add(diffCheckBox);
         togglePanel.add(modelCheckBox);
-        headerPanel.add(togglePanel, BorderLayout.NORTH);
+        headerPanel.add(togglePanel, BorderLayout.CENTER);
         headerPanel.revalidate();
         headerPanel.repaint();
 
