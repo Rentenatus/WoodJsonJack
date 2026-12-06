@@ -173,7 +173,7 @@ public class JackEditTreeContainer extends JPanel {
         dependenciesStatusLabel = new JLabel(" ");
         dependenciesStatusLabel.setVisible(false);
         final JPanel north = new JPanel();
-        north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
+        north.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 2));
         final JPanel modeTogglePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
         modeTogglePanel.add(diffToggle);
         modeTogglePanel.add(modelToggle);
