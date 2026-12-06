@@ -63,6 +63,7 @@ public class JackEditTreeContainer extends JPanel {
     private JPanel modelBanner;
     private JLabel modelBannerLabel;
     private JButton modelBannerCloseButton;
+    private ModelViewController modelController;
 
     /**
      * Creates a container with two JackEditTree instances.
@@ -187,6 +188,8 @@ public class JackEditTreeContainer extends JPanel {
 
         dependenciesController = new DependenciesPaneController(this);
         dependenciesController.setStatusLabel(dependenciesStatusLabel);
+
+        modelController = new ModelViewController(this);
         hookOverlayRepaint();
 
         toggleLinkView(false);
@@ -476,6 +479,9 @@ public class JackEditTreeContainer extends JPanel {
         if (modelBanner != null) {
             modelBanner.setVisible(true);
         }
+        if (modelController != null) {
+            modelController.activate();
+        }
         revalidate();
         repaint();
     }
@@ -491,6 +497,9 @@ public class JackEditTreeContainer extends JPanel {
         modelOpen = false;
         if (modelBanner != null) {
             modelBanner.setVisible(false);
+        }
+        if (modelController != null) {
+            modelController.deactivate();
         }
         refreshModelSegments();
         if (restoreLast && lastMode == PaneMode.DIFF && !getDiffController().isOpen()
@@ -558,6 +567,15 @@ public class JackEditTreeContainer extends JPanel {
      */
     JButton getModelBannerCloseButtonForTest() {
         return modelBannerCloseButton;
+    }
+
+    /**
+     * Returns the controller of the Model pane mode (right pane as model-description viewer).
+     *
+     * @return the model controller, never null after construction
+     */
+    public ModelViewController getModelController() {
+        return modelController;
     }
 
     /**
