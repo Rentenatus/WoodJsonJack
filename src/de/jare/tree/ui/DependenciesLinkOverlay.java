@@ -97,7 +97,7 @@ public class DependenciesLinkOverlay extends JComponent {
     private static void drawLink(Graphics2D g2, Rectangle a, Rectangle b, int midX) {
         final int x1 = a.x + a.width;
         final int y1 = a.y + a.height / 2;
-        final int x2 = b.x;
+        final int x2 = Math.max(b.x, midX + 8);
         final int y2 = b.y + b.height / 2;
         g2.drawLine(x1, y1, midX, y1);
         g2.drawLine(midX, y1, midX, y2);

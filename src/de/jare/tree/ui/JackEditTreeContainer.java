@@ -677,18 +677,18 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Collapses the right pane: minimized - the divider sits at (whole split width -
-     * {@link #COLLAPSED_RIGHT_PANE_PX} px), the right tree keeps a 24 px minimum instead of
-     * collapsing to zero. The ONE central method - the constructor's fresh tabs, the link
-     * toggle and the diff close all run through here, so the collapsed look stays uniform.
+     * Collapses the right pane completely: invisible, minimum size zero, the divider fully
+     * gone and dead, all width to the left tree. The ONE central method - the constructor's
+     * fresh tabs, the link toggle and the diff close all run through here, so the collapsed
+     * look stays uniform everywhere.
      */
     private void collapseRightPane() {
-        rightTree.setVisible(true);
-        rightTree.setMinimumSize(new Dimension(COLLAPSED_RIGHT_PANE_PX, 0));
+        rightTree.setVisible(false);
+        rightTree.setMinimumSize(COLLAPSED_MIN_SIZE);
         splitPane.setDividerSize(COLLAPSED_DIVIDER_SIZE);
         splitPane.setEnabled(false);
         SwingUtilities.invokeLater(() -> {
-            splitPane.setDividerLocation(Math.max(0, splitPane.getWidth() - COLLAPSED_RIGHT_PANE_PX));
+            splitPane.setDividerLocation(1.0);
             splitPane.setResizeWeight(1.0);
         });
     }
