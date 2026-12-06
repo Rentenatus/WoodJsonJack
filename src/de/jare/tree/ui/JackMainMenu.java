@@ -158,15 +158,11 @@ public class JackMainMenu extends JMenuBar {
         projectMenu.add(refreshProjectItem);
 
         // Edit menu: clipboard operations first, then the structural node operations
-        JMenuItem copyItem = new JMenuItem("Copy");
-        cutItem = new JMenuItem("Cut");
-        pasteItem = new JMenuItem("paste into this node");
-        pasteUnderneathItem = new JMenuItem("Paste underneath this node.");
-
-        copyItem.addActionListener(e -> master.fireContentCommand(EDIT_COPY, this));
-        cutItem.addActionListener(e -> master.fireContentCommand(EDIT_CUT, this));
-        pasteItem.addActionListener(e -> master.fireContentCommand(EDIT_PASTE, this));
-        pasteUnderneathItem.addActionListener(e -> master.fireContentCommand(EDIT_PASTE_UNDERNEATH, this));
+        // (items from the shared factory - the popup builds the same items via EditMenuItems)
+        JMenuItem copyItem = EditMenuItems.copy(master, this);
+        cutItem = EditMenuItems.cut(master, this);
+        pasteItem = EditMenuItems.paste(master, this);
+        pasteUnderneathItem = EditMenuItems.pasteUnderneath(master, this);
 
         JMenu editMenu = new JMenu("Edit");
         editMenu.setMnemonic(KeyEvent.VK_E);
@@ -179,15 +175,11 @@ public class JackMainMenu extends JMenuBar {
 
         addNodeMenu = new JMenu("Add Node");
         addAnnotationMenu = new JMenu("Add Annotation");
-        deleteNodeItem = new JMenuItem("Delete Node");
-        renameNodeItem = new JMenuItem("Rename Node");
+        deleteNodeItem = EditMenuItems.deleteNode(master, this);
+        renameNodeItem = EditMenuItems.renameNode(master, this);
 
-        addNodeItem = new JMenuItem("Add Node");
-        addAnnotationItem = new JMenuItem("Add Annotation");
-        deleteNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_DELETE_NODE, this));
-        renameNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_RENAME_NODE, this));
-        addNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_ADD_NODE, this));
-        addAnnotationItem.addActionListener(e -> master.fireContentCommand(EDIT_ADD_ANNOTATION, this));
+        addNodeItem = EditMenuItems.addNode(master, this);
+        addAnnotationItem = EditMenuItems.addAnnotation(master, this);
 
         editMenu.add(addNodeItem);
         editMenu.add(addNodeMenu);

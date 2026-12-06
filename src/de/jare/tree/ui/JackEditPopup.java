@@ -67,15 +67,11 @@ public class JackEditPopup extends JPopupMenu {
         addNodeMenu = new JMenu("Add Node");
         addAnnotationMenu = new JMenu("Add Annotation");
         sortMenu = new JMenu("Sort");
-        deleteNodeItem = new JMenuItem("Delete Node");
-        renameNodeItem = new JMenuItem("Rename Node");
-
-        addNodeItem = new JMenuItem("Add Node");
-        addAnnotationItem = new JMenuItem("Add Annotation");
-        deleteNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_DELETE_NODE, this));
-        renameNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_RENAME_NODE, this));
-        addNodeItem.addActionListener(e -> master.fireContentCommand(EDIT_ADD_NODE, this));
-        addAnnotationItem.addActionListener(e -> master.fireContentCommand(EDIT_ADD_ANNOTATION, this));
+        // items from the shared factory - the main menu builds the same items via EditMenuItems
+        deleteNodeItem = EditMenuItems.deleteNode(master, this);
+        renameNodeItem = EditMenuItems.renameNode(master, this);
+        addNodeItem = EditMenuItems.addNode(master, this);
+        addAnnotationItem = EditMenuItems.addAnnotation(master, this);
 
         add(addNodeItem);
         add(addNodeMenu);
@@ -105,15 +101,10 @@ public class JackEditPopup extends JPopupMenu {
             }
         });
 
-        JMenuItem copyItem = new JMenuItem("Copy");
-        cutItem = new JMenuItem("Cut");
-        pasteItem = new JMenuItem("paste into this node");
-        pasteUnderneathItem = new JMenuItem("Paste underneath this node.");
-
-        copyItem.addActionListener(e -> master.fireContentCommand(EDIT_COPY, this));
-        cutItem.addActionListener(e -> master.fireContentCommand(EDIT_CUT, this));
-        pasteItem.addActionListener(e -> master.fireContentCommand(EDIT_PASTE, this));
-        pasteUnderneathItem.addActionListener(e -> master.fireContentCommand(EDIT_PASTE_UNDERNEATH, this));
+        JMenuItem copyItem = EditMenuItems.copy(master, this);
+        cutItem = EditMenuItems.cut(master, this);
+        pasteItem = EditMenuItems.paste(master, this);
+        pasteUnderneathItem = EditMenuItems.pasteUnderneath(master, this);
 
         addSeparator();
         add(copyItem);
