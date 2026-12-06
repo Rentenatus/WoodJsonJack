@@ -103,12 +103,10 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
         // checkbox for the diff view mode of the container's right pane (concept docs/koncepts/CONCEPT_TreeDiffView.md)
         diffCheckBox = new JCheckBox("Diff");
         diffCheckBox.setToolTipText("Show the tree diff view in this tab (mark a side in the root popup first)");
-        rightPanel.add(diffCheckBox);
 
         // checkbox for the model view mode of the container's right pane (concept docs/koncepts/CONCEPT_ModelView.md)
         modelCheckBox = new JCheckBox("Model");
         modelCheckBox.setToolTipText("Show the model (description file) in this tab's right pane");
-        rightPanel.add(modelCheckBox);
 
         // JTree initialisieren 
         final JackTreeModel jackTreeModel = new JackTreeModel(rootName);
@@ -814,25 +812,5 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
                 jtree.expandPath(path);
             }
         }
-    }
-    private JPanel togglePanel;
-
-    public void moveHeaderTogglesToTop() {
-        togglePanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
-        togglePanel.add(diffCheckBox);
-        togglePanel.add(modelCheckBox);
-        headerPanel.add(togglePanel, BorderLayout.CENTER);
-        headerPanel.revalidate();
-        headerPanel.repaint();
-
-    }
-
-    public void setHeaderTogglesVisible(boolean visible) {
-        if (togglePanel != null) {
-            togglePanel.setVisible(visible);
-            headerPanel.revalidate();
-            headerPanel.repaint();
-        }
-
     }
 }

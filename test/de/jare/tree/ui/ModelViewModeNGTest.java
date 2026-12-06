@@ -49,17 +49,17 @@ public class ModelViewModeNGTest {
         assertEquals(container.getPaneMode(), PaneMode.DEPENDENCIES);
         assertFalse(container.isModelOpen());
 
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
         assertTrue(container.isModelOpen());
         assertTrue(container.getRightTree().isVisible());
         assertTrue(container.getModelBanner().isVisible());
-        assertTrue(container.getLeftTree().getModelCheckBox().isSelected());
-        assertTrue(container.getRightTree().getModelCheckBox().isSelected());
+        assertTrue(container.getModelCheckBox().isSelected());
+        assertTrue(container.getModelCheckBox().isSelected());
         // dependencies mode pauses while MODEL is open
         assertFalse(container.getDependenciesController().isActive());
 
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.DEPENDENCIES);
         assertFalse(container.getModelBanner().isVisible());
         assertTrue(container.getDependenciesController().isActive());
@@ -73,24 +73,24 @@ public class ModelViewModeNGTest {
         TreeDiffSides.remember(other.getRoot(), new JackTreeModel(other), true);
 
         // open the diff first
-        container.getLeftTree().getDiffCheckBox().doClick();
+        container.getDiffCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.DIFF);
         assertTrue(container.getDiffController().isOpen());
 
         // MODEL replaces DIFF
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
         assertFalse(container.getDiffController().isOpen());
 
         // closing MODEL restores the last mode (DIFF): the marked pair reopens
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.DIFF);
         assertTrue(container.getDiffController().isOpen());
 
         // and DIFF replaces MODEL again
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
-        container.getLeftTree().getDiffCheckBox().doClick();
+        container.getDiffCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.DIFF);
         assertFalse(container.isModelOpen());
         assertFalse(container.getModelBanner().isVisible());
@@ -99,12 +99,12 @@ public class ModelViewModeNGTest {
     @Test
     public void bannerCloseButtonReturnsToDependencies() throws Exception {
         final JackEditTreeContainer container = newContainer(importTree("{\"a\": 1}"));
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
 
         // the banner's x closes the model view -> dependencies (no diff was open)
         container.getModelBannerCloseButtonForTest().doClick();
-        assertFalse(container.getLeftTree().getModelCheckBox().isSelected());
+        assertFalse(container.getModelCheckBox().isSelected());
         assertEquals(container.getPaneMode(), PaneMode.DEPENDENCIES);
         assertFalse(container.getModelBanner().isVisible());
         assertTrue(container.getDependenciesController().isActive());

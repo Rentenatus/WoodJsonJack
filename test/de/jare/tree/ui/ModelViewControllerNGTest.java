@@ -99,7 +99,7 @@ public class ModelViewControllerNGTest {
         setDescriptionFilePath(left, "_____configDesc.json"); // raw relative path, like _woodModel carries it
         setOriginFile(left, origin.toString());
         final JackEditTreeContainer container = newContainer(left);
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
 
         final ModelViewController controller = container.getModelController();
         assertNotNull(controller.getModelTree());
@@ -134,7 +134,7 @@ public class ModelViewControllerNGTest {
             final JackEditTreeContainer container = newContainer(sub);
             final ModelViewController controller = container.getModelController();
             controller.setBundle(bundle);
-            container.getLeftTree().getModelCheckBox().doClick();
+            container.getModelCheckBox().doClick();
 
             assertNotNull(controller.getModelTree());
             assertEquals(controller.getModelFileName(), "modelDesc.json");
@@ -174,7 +174,7 @@ public class ModelViewControllerNGTest {
             final ModelViewController controller = container.getModelController();
             controller.setBundle(bundle);
 
-            container.getLeftTree().getModelCheckBox().doClick();
+            container.getModelCheckBox().doClick();
 
             assertTrue(controller.isActive());
             assertNotNull(controller.getModelTree());
@@ -194,7 +194,7 @@ public class ModelViewControllerNGTest {
         setDescriptionFilePath(left, descr.toString());
         final JackEditTreeContainer container = newContainer(left);
 
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
 
         final ModelViewController controller = container.getModelController();
@@ -232,7 +232,7 @@ public class ModelViewControllerNGTest {
     @Test
     public void modelWithoutDescriptionShowsHint() throws Exception {
         final JackEditTreeContainer container = newContainer(importTree("{\"a\": 1}"));
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
         assertNull(container.getModelController().getModelTree());
         assertTrue(container.getModelBannerLabel().getText().contains("keine Description"));
@@ -314,7 +314,7 @@ public class ModelViewControllerNGTest {
         final EditTree left = importTree("{\"person\": {\"name\": \"Alice\"}}");
         setDescriptionFilePath(left, descr.toString());
         final JackEditTreeContainer container = newContainer(left);
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         final ModelViewController controller = container.getModelController();
         controller.setSyncDelayMs(0);
         assertNotNull(controller.getModelTree());
@@ -350,7 +350,7 @@ public class ModelViewControllerNGTest {
         final EditTree left = importTree("{\"person\": {\"name\": \"Alice\"}}");
         setDescriptionFilePath(left, descr.toString());
         final JackEditTreeContainer container = newContainer(left);
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         final ModelViewController controller = container.getModelController();
         controller.setSyncDelayMs(0);
 
@@ -380,7 +380,7 @@ public class ModelViewControllerNGTest {
         final EditTree left = importTree("{\"a\": {\"name\": \"Alice\"}, \"b\": {\"name\": \"Bob\"}}");
         setDescriptionFilePath(left, descr.toString());
         final JackEditTreeContainer container = newContainer(left);
-        container.getLeftTree().getModelCheckBox().doClick();
+        container.getModelCheckBox().doClick();
         final ModelViewController controller = container.getModelController();
         controller.setSyncDelayMs(0);
         assertNotNull(controller.getModelTree());
