@@ -128,7 +128,7 @@ public class JsonJackAttributesPane extends JPanel {
      */
     private void openDescriptorInfoDialog(int modelRow) {
         EditNode node = attributesModel.getCurrentEditNode();
-        String nodeName = (node != null && node.getName() != null) ? node.getName() : "";
+        String nodeName = JsonJackNodePaths.displayNameOf(node);
         String nodePath = JsonJackNodePaths.buildNodePath(node);
         String text = attributesModel.descriptorInfoText(modelRow);
         JsonJackAttrDetailDialog dialog = new JsonJackAttrDetailDialog(
@@ -148,7 +148,7 @@ public class JsonJackAttributesPane extends JPanel {
             return;
         }
         EditNode node = attributesModel.getCurrentEditNode();
-        String nodeName = (node != null && node.getName() != null) ? node.getName() : "";
+        String nodeName = JsonJackNodePaths.displayNameOf(node);
         String nodePath = JsonJackNodePaths.buildNodePath(node);
         String value = row.value() == null ? "" : row.value().toString();
         boolean editable = attributesModel.isAttributeEditable(modelRow);

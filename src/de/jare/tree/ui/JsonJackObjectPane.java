@@ -207,7 +207,7 @@ public class JsonJackObjectPane extends JPanel {
      */
     private void openDescriptorInfoDialog(int modelRow) {
         EditNode node = fieldsModel.getCurrentObject();
-        String nodeName = (node != null && node.getName() != null) ? node.getName() : "";
+        String nodeName = JsonJackNodePaths.displayNameOf(node);
         String nodePath = JsonJackNodePaths.buildNodePath(node);
         String text = fieldsModel.descriptorInfoText(modelRow);
         JsonJackAttrDetailDialog dialog = new JsonJackAttrDetailDialog(
@@ -225,7 +225,7 @@ public class JsonJackObjectPane extends JPanel {
      */
     private void openFieldDetailDialog(int modelRow) {
         EditNode node = fieldsModel.getCurrentObject();
-        String nodeName = (node != null && node.getName() != null) ? node.getName() : "";
+        String nodeName = JsonJackNodePaths.displayNameOf(node);
         String nodePath = JsonJackNodePaths.buildNodePath(node);
         Object value = fieldsModel.getValueAt(modelRow, 1);
         Object jsonType = fieldsModel.getValueAt(modelRow, 3);
