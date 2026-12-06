@@ -64,39 +64,46 @@ public class DependenciesLinkOverlay extends JComponent {
         if (!active) {
             return;
         }
-        // the line follows the active overlay mode: DEPENDENCIES draws stub->target,
-        // MODEL draws the selected instance node -> its declaration in the model tree
-        final Rectangle[] ends;
-        if (container.getPaneMode() == PaneMode.MODEL) {
-            final ModelViewController modelController = container.getModelController();
-            ends = modelController == null ? null : modelController.modelLineEndpoints(this);
-        } else {
-            final DependenciesPaneController controller = container.getDependenciesController();
-            ends = controller == null ? null : controller.linkLineEndpoints(this);
-        }
-        if (ends == null) {
-            return;
-        }
         final Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setComposite(AlphaComposite.SrcOver.derive(0.8f));
             g2.setStroke(new BasicStroke(1.5f));
             g2.setColor(LINE_COLOR);
-            // start behind the left label box (right edge of the measured renderer component),
-            // end at the start of the right label rendering (left edge) - never across glyphs
-            final int x1 = ends[0].x + ends[0].width;
-            final int y1 = ends[0].y + ends[0].height / 2;
-            final int x2 = ends[1].x;
-            final int y2 = ends[1].y + ends[1].height / 2;
-            final int midX = (x1 + x2) / 2;
-            g2.drawLine(x1, y1, midX, y1);
-            g2.drawLine(midX, y1, midX, y2);
-            g2.drawLine(midX, y2, x2, y2);
-            g2.fillOval(x1 - 2, y1 - 2, 5, 5);
-            g2.fillOval(x2 - 2, y2 - 2, 5, 5);
+            if (container.getPaneMode() == PaneMode.MODEL) {
+                final ModelViewController modelController = container.getModelController();
+                final java.util.List<Rectangle[]> pairs =
+                        modelController == null ? null : modelController.modelLinePairs(this);
+                if (pairs == null || pairs.isEmpty()) {
+                    return;
+                }
+                for (Rectangle[] ends : pairs) {
+                    drawLink(g2, ends[0], ends[1]);
+                }
+            } else {
+                final DependenciesPaneController controller = container.getDependenciesController();
+                final Rectangle[] ends = controller == null ? null : controller.linkLineEndpoints(this);
+                if (ends == null) {
+                    return;
+                }
+                drawLink(g2, ends[0], ends[1]);
+            }
         } finally {
             g2.dispose();
         }
+    }
+
+    private static void drawLink(Graphics2D g2, Rectangle a, Rectangle b) {
+        final int x1 = a.x + a.width;
+        final int y1 = a.y + a.height / 2;
+        final int x2 = b.x;
+        final int y2 = b.y + b.height / 2;
+        final int midX = (x1 + x2) / 2;
+        g2.drawLine(x1, y1, midX, y1);
+        g2.drawLine(midX, y1, midX, y2);
+        g2.drawLine(midX, y2, x2, y2);
+        g2.fillOval(x1 - 2, y1 - 2, 5, 5);
+        g2.fillOval(x2 - 2, y2 - 2, 5, 5);
+
     }
 }

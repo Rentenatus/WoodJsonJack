@@ -384,34 +384,41 @@ public class ModelViewControllerNGTest {
         final ModelViewController controller = container.getModelController();
         controller.setSyncDelayMs(0);
         assertNotNull(controller.getModelTree());
-
         final EditNodeObject objA = findObjectUnder(left.getRoot(), "a");
         final EditNodeObject objB = findObjectUnder(left.getRoot(), "b");
         objA.setJsonType(new JsonTypeDescriptor("Person"));
         objB.setJsonType(new JsonTypeDescriptor("Person"));
         ((EditNodeProperty) findChild(objA, "name")).setJsonField(new JsonFieldDescriptor("name", "String"));
         ((EditNodeProperty) findChild(objB, "name")).setJsonField(new JsonFieldDescriptor("name", "String"));
-
-        // mapping API: type name and field name resolve to the instance nodes
         assertEquals(controller.instancesOf("Person").size(), 2);
         assertEquals(controller.instancesOf("name").size(), 2);
-
-        // right click on the type declaration -> both objects selected in the left pane
         select(container.getRightTree().getTree(),
                 findChild(controller.getModelTree().getRoot(), "Person"));
         controller.syncRightNow();
         TreePath[] paths = waitForLeftSelection(container, 2);
         assertEquals(paths.length, 2);
-        // overlay line: first instance hit -> declaration
         assertEquals(controller.getCurrentLeft().getName(), "Object");
         assertEquals(controller.getCurrentDecl().getName(), "Person");
-
-        // right click on the field declaration -> both name properties selected in the left pane
+        assertEquals(controller.getCurrentLefts().size(), 2);
+        final javax.swing.JTree leftTree = container.getLeftTree().getTree();
+        final javax.swing.JTree rightTree = container.getRightTree().getTree();
+        leftTree.setSize(400, 800);
+        rightTree.setSize(400, 800);
+        for (int i = 0; i < leftTree.getRowCount(); i++) {
+            leftTree.expandRow(i);
+        }
+        for (int i = 0; i < rightTree.getRowCount(); i++) {
+            rightTree.expandRow(i);
+        }
+        final java.util.List<java.awt.Rectangle[]> pairs = controller.modelLinePairs(leftTree);
+        assertNotNull(pairs);
+        assertEquals(pairs.size(), 2);
         select(container.getRightTree().getTree(),
                 findChild(controller.getModelTree().getRoot(), "name"));
         controller.syncRightNow();
         paths = waitForLeftSelection(container, 2);
         assertEquals(paths.length, 2);
+        assertEquals(controller.getCurrentLefts().size(), 2);
         for (TreePath p : paths) {
             assertEquals(((EditNodeAbstract) ((DefaultMutableTreeNode) p.getLastPathComponent())
                     .getUserObject()).getName(), "name");

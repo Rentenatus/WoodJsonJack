@@ -66,6 +66,8 @@ public class ModelViewController {
     // current soft connection line (glass pane overlay): left instance node -> right declaration
     private EditNodeAbstract currentLeft;
     private EditNodeAbstract currentDecl;
+    // all left nodes of the current overlay line bundle (right selection: every instance)
+    private java.util.List<EditNodeAbstract> currentLefts = java.util.List.of();
 
     /**
      * Creates the controller for the given container. Not active until {@link #activate()}.
@@ -128,6 +130,7 @@ public class ModelViewController {
         pendingRightNode = null;
         currentLeft = null;
         currentDecl = null;
+        currentLefts = java.util.List.of();
         container.getLeftTree().getTree().removeTreeSelectionListener(selectionListener);
         container.getRightTree().getTree().removeTreeSelectionListener(rightSelectionListener);
         container.repaintOverlay();
@@ -200,6 +203,7 @@ public class ModelViewController {
         }
         final EditNodeAbstract declaration = declarationOf(node);
         currentLeft = node;
+        currentLefts = java.util.List.of(node);
         currentDecl = declaration;
         if (declaration != null) {
             selectInRight(declaration);
@@ -312,6 +316,7 @@ public class ModelViewController {
             return;
         }
         currentLeft = hits.get(0);
+        currentLefts = hits;
         currentDecl = decl;
         syncingSelection = true;
         try {
@@ -601,5 +606,38 @@ public class ModelViewController {
     private EditTree leftEditTree() {
         final JackTreeModel model = container.getLeftTree().getModel();
         return model != null ? model.getEditTree() : null;
+    }
+
+    public java.util.List<java.awt.Rectangle[]> modelLinePairs(java.awt.Component host) {
+        if (currentDecl == null || currentLefts.isEmpty()) {
+            return java.util.List.of();
+        }
+        final JTree left = container.getLeftTree().getTree();
+        final JTree right = container.getRightTree().getTree();
+        final java.awt.Rectangle b = labelBoundsOf(right, currentDecl);
+        if (b == null) {
+            return java.util.List.of();
+        }
+        final java.awt.Rectangle bHost = javax.swing.SwingUtilities.convertRectangle(right, b, host);
+        final java.util.List<java.awt.Rectangle[]> pairs = new java.util.ArrayList<>();
+        for (EditNodeAbstract leftNode : currentLefts) {
+            final java.awt.Rectangle a = labelBoundsOf(left, leftNode);
+            if (a == null) {
+                continue;
+            }
+            pairs.add(new java.awt.Rectangle[]{
+                    javax.swing.SwingUtilities.convertRectangle(left, a, host), bHost
+            });
+            if (pairs.size() >= 100) {
+                break;
+            }
+        }
+        return pairs;
+
+    }
+
+    public java.util.List<EditNodeAbstract> getCurrentLefts() {
+        return currentLefts;
+
     }
 }
