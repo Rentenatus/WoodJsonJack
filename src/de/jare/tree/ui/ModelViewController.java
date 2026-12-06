@@ -12,9 +12,12 @@ import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.JsonTreeConverter;
+import de.jare.jsoncasted.io.JsonObjectWriter;
 import de.jare.jsoncasted.io.convertservice.WoodElementResolver;
 import de.jare.jsoncasted.model.descriptor.JsonFieldDescriptor;
+import de.jare.jsoncasted.model.descriptor.JsonModelDescriptor;
 import de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor;
+import de.jare.jsoncasted.model.descriptor.def.JsonModelDescriptorDefinition;
 import de.jare.tree.control.model.JackTreeModel;
 import java.io.File;
 import java.util.HashMap;
@@ -434,14 +437,21 @@ public class ModelViewController {
         final EditTree left = leftEditTree();
         String path = left != null ? left.getDescriptionFilePath() : null;
         File origin = left != null && left.getOriginFile() != null ? new File(left.getOriginFile()) : null;
-        if ((path == null || path.isBlank()) && bundle != null) {
-            // bundle lane without own file: a sub-resource tab carries no _woodModel of its own -
-            // the model description comes from the bundle's main resource
-            final EditTree main = bundle.getMainTree();
-            if (main != null && main != left) {
-                path = main.getDescriptionFilePath();
-                if (main.getOriginFile() != null) {
-                    origin = new File(main.getOriginFile());
+        if (path == null || path.isBlank()) {
+            if (isBundleModelTree(left)) {
+                // the left tab IS the bundle's model (a description opened as sub resource: meta
+                // descriptor adopted, no file path) - show the file-less model-model in memory
+                return openMetaModel();
+            }
+            if (bundle != null) {
+                // bundle lane without own file: a sub-resource tab carries no _woodModel of its own -
+                // the model description comes from the bundle's main resource
+                final EditTree main = bundle.getMainTree();
+                if (main != null && main != left) {
+                    path = main.getDescriptionFilePath();
+                    if (main.getOriginFile() != null) {
+                        origin = new File(main.getOriginFile());
+                    }
                 }
             }
         }
@@ -516,6 +526,56 @@ public class ModelViewController {
         final javax.swing.JLabel label = container.getModelBannerLabel();
         if (label != null) {
             label.setText(text);
+        }
+    }
+
+    /**
+     * Tells whether the given left tree is the bundle's model itself: a description opened as a
+     * sub resource carries the adopted meta descriptor and no description file path
+     * (JsonTreeConverter.adoptMetaDescriptorIfDescription sets the path null).
+     *
+     * @param left the left tree, may be null
+     * @return true when the tree is a bundle sub resource with the meta model adopted
+     */
+    private boolean isBundleModelTree(EditTree left) {
+        if (left == null || bundle == null || left.getDescriptionFilePath() != null
+                || left.getJsonModelDescriptor() == null) {
+            return false;
+        }
+        try {
+            for (String synonym : bundle.getSortedSynonyms()) {
+                if (bundle.findBySynonym(synonym) == left) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {
+            // closed/unreadable bundle - fall through
+        }
+        return false;
+    }
+
+    /**
+     * Shows the file-less model-model (the meta description of {@link JsonModelDescriptorDefinition})
+     * in the right pane: serialized in memory via {@link JsonObjectWriter} and parsed back into an
+     * EditTree - no description file involved.
+     *
+     * @return true when the meta model tree is shown.
+     */
+    private boolean openMetaModel() {
+        try {
+            final JsonModelDescriptorDefinition def = JsonModelDescriptorDefinition.getInstance();
+            final JsonModelDescriptor meta = def.getModel().getOrCreateDescriptor();
+            final String json = JsonObjectWriter.writeToString(meta, def, def.getRootClass());
+            modelTree = JsonTreeConverter.fromJsonString(json, "meta");
+            modelFileName = "meta-model (in-memory)";
+            container.getRightTree().getTree().setModel(new JackTreeModel(modelTree));
+            container.getRightTree().setReadonly(true);
+            container.getRightTree().refreshResourceInfo();
+            setBanner(" MODEL: meta-model (in-memory) ");
+            return true;
+        } catch (Exception ex) {
+            setBanner(" MODEL (Meta-Fehler)");
+            return false;
         }
     }
 

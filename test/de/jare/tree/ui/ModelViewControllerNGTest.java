@@ -144,6 +144,47 @@ public class ModelViewControllerNGTest {
         }
     }
 
+    /**
+     * Bundle model tab (a description opened as sub resource): the meta descriptor is adopted and
+     * the description file path is null - the model view shows the file-less meta-model serialized
+     * in memory instead of opening a description file.
+     */
+    @Test
+    public void bundleModelTabShowsFileLessMetaModel() throws Exception {
+
+        final Path dir = tempDir.resolve("bundlemeta");
+        Files.createDirectories(dir);
+
+        Files.writeString(dir.resolve("modelDesc.json"),
+                "{\"_woodObjectId\":1, \"modelName\":\"M\", \"describedTypes\":{\"Person\":{\"typeName\":\"Person\",\"fields\":[]}}}",
+                StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("main.json"),
+                "{\"_woodModel\":{\"fileName\":\"modelDesc.json\"},"
+                        + "\"_woodProviders\":[{\"synonym\":\"model\",\"filename\":\"modelDesc.json\"}]}",
+                StandardCharsets.UTF_8);
+        final EditBundle bundle = EditBundle.open(dir.resolve("main.json").toFile());
+        try {
+
+            final EditTree modelTab = bundle.findBySynonym("model");
+            assertNotNull(modelTab);
+            assertNull(modelTab.getDescriptionFilePath(), "model tab is file-less (meta adopted)");
+            assertNotNull(modelTab.getJsonModelDescriptor(), "meta descriptor adopted from describedTypes");
+
+            final JackEditTreeContainer container = newContainer(modelTab);
+            final ModelViewController controller = container.getModelController();
+            controller.setBundle(bundle);
+
+            container.getLeftTree().getModelCheckBox().doClick();
+
+            assertTrue(controller.isActive());
+            assertNotNull(controller.getModelTree());
+            assertEquals(controller.getModelFileName(), "meta-model (in-memory)");
+            assertTrue(container.getModelBannerLabel().getText().contains("meta-model"));
+        } finally {
+            bundle.close();
+        }
+    }
+
     @Test
     public void modelLoadsDescriptionIntoRightPaneReadonly() throws Exception {
         final Path descr = tempDir.resolve("model.json");
