@@ -155,8 +155,10 @@ public class BundleSessionController {
         }
         controller.setBundle(window.editBundle);
         controller.setTreeOpener(synonym -> openProviderTree(container, synonym));
-        // Model pane mode (concept docs/koncepts/CONCEPT_ModelView.md): all tabs share the model cache
+        // Model pane mode (concept docs/koncepts/CONCEPT_ModelView.md): all tabs share the model cache,
+        // and tabs without their own _woodModel fall back to the bundle main tree's description
         container.getModelController().setModelCache(window.modelCache);
+        container.getModelController().setBundle(window.editBundle);
     }
 
     /**

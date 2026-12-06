@@ -7,6 +7,7 @@
 package de.jare.tree.ui;
 
 import de.jare.debug.JsonDebugLevel;
+import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
 import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
@@ -104,6 +105,43 @@ public class ModelViewControllerNGTest {
         assertNotNull(controller.getModelTree());
         assertEquals(controller.getModelFileName(), "_____configDesc.json");
         assertTrue(container.getModelBannerLabel().getText().contains("_____configDesc.json"));
+    }
+
+    /**
+     * Bundle lane without own file: a sub-resource tab carries no _woodModel of its own - the model
+     * view falls back to the bundle main tree's description (resolved against the main origin file).
+     */
+    @Test
+    public void bundleTabWithoutOwnModelFileFallsBackToBundleMainDescription() throws Exception {
+        final Path dir = tempDir.resolve("bundle");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("modelDesc.json"),
+                "{\"_woodObjectId\":1, \"modelName\":\"M\", \"describedTypes\":{\"Person\":{\"typeName\":\"Person\",\"fields\":[]}}}",
+                StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("sub.json"), "{\"a\": 1}", StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("main.json"),
+                "{\"_woodModel\":{\"fileName\":\"modelDesc.json\"},"
+                        + "\"_woodProviders\":[{\"synonym\":\"model\",\"filename\":\"modelDesc.json\"},"
+                        + "{\"synonym\":\"sub\",\"filename\":\"sub.json\"}]}",
+                StandardCharsets.UTF_8);
+        final EditBundle bundle = EditBundle.open(dir.resolve("main.json").toFile());
+        try {
+            final EditTree sub = bundle.findBySynonym("sub");
+            assertNotNull(sub);
+            assertNull(sub.getDescriptionFilePath(), "sub tab carries no own _woodModel file");
+            assertEquals(bundle.getMainTree().getDescriptionFilePath(), "modelDesc.json");
+
+            final JackEditTreeContainer container = newContainer(sub);
+            final ModelViewController controller = container.getModelController();
+            controller.setBundle(bundle);
+            container.getLeftTree().getModelCheckBox().doClick();
+
+            assertNotNull(controller.getModelTree());
+            assertEquals(controller.getModelFileName(), "modelDesc.json");
+            assertTrue(container.getModelBannerLabel().getText().contains("modelDesc.json"));
+        } finally {
+            bundle.close();
+        }
     }
 
     @Test

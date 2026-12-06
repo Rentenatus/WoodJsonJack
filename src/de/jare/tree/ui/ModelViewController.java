@@ -9,6 +9,7 @@ package de.jare.tree.ui;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
 import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
+import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.JsonTreeConverter;
 import de.jare.jsoncasted.io.convertservice.WoodElementResolver;
@@ -48,6 +49,7 @@ public class ModelViewController {
     private final javax.swing.event.TreeSelectionListener selectionListener = this::onSelection;
     private final javax.swing.event.TreeSelectionListener rightSelectionListener = this::onRightSelection;
     private Map<String, CachedEntry> cache = new HashMap<>();
+    private EditBundle bundle;
     private boolean active;
     private EditTree modelTree;
     private String modelFileName = "";
@@ -77,6 +79,16 @@ public class ModelViewController {
      */
     public void setModelCache(Map<String, CachedEntry> cache) {
         this.cache = cache != null ? cache : new HashMap<>();
+    }
+
+    /**
+     * Sets the open bundle session (null for single-file tabs). A tab without its own
+     * {@code _woodModel} file falls back to the bundle main tree's description.
+     *
+     * @param bundle the session bundle, or null
+     */
+    public void setBundle(EditBundle bundle) {
+        this.bundle = bundle;
     }
 
     /**
@@ -420,16 +432,28 @@ public class ModelViewController {
      */
     public boolean openModelForLeftTree() {
         final EditTree left = leftEditTree();
-        final String path = left != null ? left.getDescriptionFilePath() : null;
+        String path = left != null ? left.getDescriptionFilePath() : null;
+        File origin = left != null && left.getOriginFile() != null ? new File(left.getOriginFile()) : null;
+        if ((path == null || path.isBlank()) && bundle != null) {
+            // bundle lane without own file: a sub-resource tab carries no _woodModel of its own -
+            // the model description comes from the bundle's main resource
+            final EditTree main = bundle.getMainTree();
+            if (main != null && main != left) {
+                path = main.getDescriptionFilePath();
+                if (main.getOriginFile() != null) {
+                    origin = new File(main.getOriginFile());
+                }
+            }
+        }
         if (path == null || path.isBlank()) {
             setBanner(" MODEL (keine Description) ");
             return false;
         }
         File descrFile = new File(path);
-        if (!descrFile.exists() && left != null && left.getOriginFile() != null) {
+        if (!descrFile.exists() && origin != null) {
             // relative _woodModel paths resolve against the origin file's directory
             // (same lane as the bundle: jc WoodElementResolver.findDescriptionFile)
-            final File resolved = WoodElementResolver.findDescriptionFile(path, new File(left.getOriginFile()));
+            final File resolved = WoodElementResolver.findDescriptionFile(path, origin);
             if (resolved != null) {
                 descrFile = resolved;
             }

@@ -60,7 +60,7 @@ Sichtbarkeit: heute `dependencies = paneVisible && !diffOpen` → erweitern zu `
 
 ## 4. Model-Tree rechts (Description-Datei als Quelle)
 
-1. Pfad: `leftEditTree.getDescriptionFilePath()`; falls `null` → gleicher Auto-Load wie `JackMainActions.loadJsonFile:86-94` (`choseDescriptionFile` + `loadDescrAndConvertRessourceToEditTree`); falls danach immer noch kein Descriptor → MODEL nicht verfügbar, Statuslabel „keine Description geladen“.
+1. Pfad: `leftEditTree.getDescriptionFilePath()`; falls `null` → **Bundle-Fallback**: Description des Bundle-Main-Trees (`EditBundle.getMainTree().getDescriptionFilePath()`, aufgelöst gegen dessen Origin-Datei) — ein Sub-Ressourcen-Tab trägt kein eigenes `_woodModel`. Falls danach immer noch kein Descriptor → MODEL nicht verfügbar, Banner „keine Description“. Relative `_woodModel`-Pfade lösen gegen die Origin-Datei auf (`WoodElementResolver.findDescriptionFile`), nicht gegen das CWD.
 2. Laden: `modelEditTree = JsonTreeConverter.fromJsonFile(descrFile)`; `right.setModel(new JackTreeModel(modelEditTree))`; `rightTree.setReadonly(true)` (bestehend).
 3. **Cache:** `Map<String canonicalPath, EditTree>` (in `WoodWindow` oder `BundleSessionController`), Key = kanonischer Pfad; beim Öffnen mtime prüfen und bei Änderung neu laden (Invalidierung beim Speichern der Description über `SaveFileActions` sowieso). Gleiches Modell bei wiederholtem Öffnen → nur Selektion, kein Rebuild (analog `DependenciesPaneController.apply`: „swap only when the right pane does not already show the target's tree“).
 4. **Banner** (analog `diffBanner`, Z.88-119): Badge „MODEL“, Label mit Description-Dateinamen, Close-Button „x“ → zurück zu `lastMode` (Default DEPENDENCIES). Divider schmal wie im Dependencies-Modus (`EXPANDED_DIVIDER_SIZE = 2`).
