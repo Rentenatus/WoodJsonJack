@@ -47,6 +47,7 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
     private final JComboBox<ParseMode> parseModeBox;
     private final JCheckBox linkCheckBox;
     private final JCheckBox diffCheckBox;
+    private final JCheckBox modelCheckBox;
 
     private Map<EditNodeAbstract, DiffMark> diffMarks;
 
@@ -102,7 +103,10 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
         // checkbox for the diff view mode of the container's right pane (concept docs/koncepts/CONCEPT_TreeDiffView.md)
         diffCheckBox = new JCheckBox("Diff");
         diffCheckBox.setToolTipText("Show the tree diff view in this tab (mark a side in the root popup first)");
-        rightPanel.add(diffCheckBox);
+
+        // checkbox for the model view mode of the container's right pane (concept docs/koncepts/CONCEPT_ModelView.md)
+        modelCheckBox = new JCheckBox("Model");
+        modelCheckBox.setToolTipText("Show the model (description file) in this tab's right pane");
 
         // JTree initialisieren 
         final JackTreeModel jackTreeModel = new JackTreeModel(rootName);
@@ -427,6 +431,10 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
 
     JCheckBox getDiffCheckBox() {
         return diffCheckBox;
+    }
+
+    JCheckBox getModelCheckBox() {
+        return modelCheckBox;
     }
 
     /**

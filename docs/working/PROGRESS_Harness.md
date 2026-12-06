@@ -1,11 +1,13 @@
 # PROGRESS_Harness — Fortschrittsdokument zur Harness-Implementierung
 
-**Stand:** 2026-11-27, Branch `develop` @ `787b24e` + Working Tree (uncommittet, siehe §10.18)
+**Stand:** 2026-12-06, Branch `develop` @ `bcc6add` — alles committet (`787b24e` hat `feature/harness-impl` nach `develop` UND `main` gebracht)
 **Produktname:** WoodHarness — Architektur `jsonCasted → jsonCasted_edit → WoodHarness (src_jh/) → WoodJsonJack (src/)`
 **Konzept:** `docs/koncepts/CONCEPT_Harness.md` (18 Abschnitte)
 **Verifikation:** frischer Build (javac, WJJ + jsonCasted + jsonCasted_edit + ndimcol) und
-TestNG-Suite `test_assets/wjj_testng.xml` von Repo-Root aus — **253/253 bestanden, 0 Failures**
-(Headless-Lauf am 2026-11-27; die beiden Asset-Tests brauchen das Repo-Root als Working-Dir)
+TestNG-Suite `test_assets/wjj_testng.xml` von Repo-Root aus — **272/272 bestanden, 0 Failures**
+(Stand develop `bcc6add`, 2026-12-06: 42 Suite-Klassen = 272 @Test; letzter gespeicherter test-output-Lauf
+270/270 vom 2026-12-05; Harness allein: 185 @Test in 30 Klassen unter `test_jh/`).
+Die Suite-Zahlen in §5/§10.x (233/233, 253/253, …) sind historische Zwischenstaende.
 
 ---
 
@@ -13,11 +15,11 @@ TestNG-Suite `test_assets/wjj_testng.xml` von Repo-Root aus — **253/253 bestan
 
 | Branch | Stand | Inhalt |
 |---|---|---|
-| `feature/harness-impl` (aktuell) | 68 Commits, Working Tree sauber | komplette Implementierung `de.jare.harness` (53 Klassen), 20 Testklassen; `develop` ist vollständig enthalten (merge-base = develop-Tip) |
+| `feature/harness-impl` | via `787b24e` in `develop` UND `main` gemergt | komplette Implementierung `de.jare.harness` (131 Java-Dateien in `src_jh/`), 30 Testklassen in `test_jh/` |
 | `feature/projectview` | eigene Linie | Konzept-Ausbau von `CONCEPT_Harness.md` (Quest/Slot-Modell, Modelclasses als JsonMap, M×3-Metriken, RAG, Skills, Tooling, Mindset) + ProjectView-Phasen (Sidebar, Bundles, Reroll-ID) |
 | `develop` | 1 Commit vor `main` | nur JsonBundle-Rename in der UI; `main` = Merge von `develop` |
 
-**Noch offen:** `feature/harness-impl` ist nicht nach `main` gemerged — dort fehlen alle 62 Harness-Commits.
+**Erledigt:** `feature/harness-impl` ist via `787b24e` nach `develop` und `main` gemergt — alle Harness-Commits sind dort enthalten.
 
 ## 2. Umsetzungsstand gegen das Konzept
 
@@ -42,8 +44,8 @@ TestNG-Suite `test_assets/wjj_testng.xml` von Repo-Root aus — **253/253 bestan
 
 ## 3. Teststand
 
-- Suite `test_assets/wjj_testng.xml`: **233 Tests, 233 grün** (frisch verifiziert, siehe Kopf).
-- 20 Harness-Testklassen (`test/de/jare/harness/`), inkl. Stub-Server-Tests für beide Provider
+- Suite `test_assets/wjj_testng.xml`: **272 Tests, 272 grün** (Stand develop `bcc6add`; 233/233 war der Branch-Stand von 2026-11-27, Commit `74a4ce4`).
+- 30 Harness-Testklassen (`test_jh/de/jare/harness/`, 185 @Test), inkl. Stub-Server-Tests für beide Provider
   (Ollama `/api/chat` + `/api/tags`, Hosted Chat-Completions mit `Authorization: Bearer`),
   Tool-Loop, RAG-Pipeline, Evolution, Feedback, Signale/Catch, AI-Answer, Codecs, Definition, View, Controller,
   globale Ebene (`GlobalWood`-Pfade, globaler Metrik-Record, Service schreibt `~/.wood/harness/*` + `~/.wood/mindset/`).
@@ -78,7 +80,7 @@ Branch sauber, Suite frisch **226/226 grün**. Umgesetzt und konform: alle 12 Ki
 5. ~~**§3 Entry Point (2) fehlte**~~ **erledigt** (`a7cbfc7`): Harness-Menü „Run Task from Selection…“ — Selektion wird zum Prompt (`HarnessController.runTaskFromSelection`).
 6. **§12 Skill-Partition im Projektbaum** — weiterhin offen, aber **Cross-Branch**: Sidebar-Mount der Skill-Ordner ist ProjectView-Feature (`feature/projectview`), nicht Teil dieses Branches.
 
-**Nächste Schritte:** Merge nach `main` (68 Commits); Skill-Partition im Sidebar-Tree auf dem ProjectView-Branch.
+**Nächste Schritte:** ~~Merge nach `main`~~ erledigt via `787b24e`; Skill-Partition im Sidebar-Tree auf dem ProjectView-Branch (weiterhin offen, `PartitionType` kennt noch keinen SKILL-Typ).
 
 ## 6. Runtime-Modell: Quest umschließt WorkOrder + WorkCache + WorkResponse
 
@@ -97,10 +99,10 @@ uniform aus den Config-Params gebaut — die Fabrik kennt keine Kalkulator-Detai
 - **`HarnessService`** nimmt `HarnessHost` injiziert (WoodSettings-Zugriff eliminiert); `loadModel()` nimmt zuerst das vom Host übergebene JsonNode.
 - **Swing-UI host-seitig:** `ui/` → `src/de/jare/tree/ui/harness/` (`HarnessController` als WJJ-Host-Impl, `HarnessViewPanel implements HarnessView`); `JackMainMenu` angepasst.
 - **Tests** nach `test_jh/` verschoben (20 Klassen), UI-Test-Imports aktualisiert.
-- **Verifiziert:** `src_jh` standalone grün, `src`+`src_jh` grün, **Suite 233/233 grün**. Noch nicht committet.
+- **Verifiziert:** `src_jh` standalone grün, `src`+`src_jh` grün. Committet (`74a4ce4`, in develop enthalten); aktueller Suite-Stand siehe Kopf (272/272).
 - **Ziel erreicht:** TUI ohne Swing möglich — zweiter Host implementiert nur `HarnessHost` + `HarnessView`.
 
-## 8. Reroll-Semantik invertiert (ProjectView §7.1, uncommittet)
+## 8. Reroll-Semantik invertiert (ProjectView §7.1, committet)
 
 Umgesetzt in `git_jsonCasted` (`BundleReroller.plan(..., rerollIds, rerollSynonyms)`),
 `git_WoodJsonJack` (`RerollIdsDialog`: zwei Checkboxen): **Synonym-Reroll ist Default (an)**,
@@ -111,7 +113,7 @@ im gemeinsamen Namensraum und müssen pro Baum frisch sein. 5-arg-`plan` = Defau
 ändert; dangling-Validierung bleibt in jeder Schalterstellung. Tests: `BundleRerollerNGTest` 8/8,
 `RerollCommandsNGTest` 1/1 grün. Konzept: `CONCEPT_ProjectView.md` §7.1 + Entscheidung 8.
 
-## 9. Umgesetzt (nicht committet): Task-Baum als EditTree im Harness
+## 9. Verworfen (nie umgesetzt): Task-Baum als EditTree im Harness — siehe Vermerk am Ende
 
 Entschieden in `CONCEPT_Harness.md` §3/§10/§15 (Diskussion ViewNode vs. EditNode-Ableitung vs. JsonNode-Speicher):
 
@@ -126,7 +128,7 @@ Entschieden in `CONCEPT_Harness.md` §3/§10/§15 (Diskussion ViewNode vs. EditN
 
 **Veraltet — überholt durch §10.11:** die hier beschriebene EditTree-Kopplung (`TaskTree`, Facade auf `EditNodeObject`) wurde verworfen; umgesetzt wurde §10.11 (TaskData als plain POJO, JSON als Persistenzform). §9 bleibt als verworfene Alternative dokumentiert.
 
-## 10. Projektgedächtnis + Chat-Befehle (Konzept §17 entschieden, noch nicht umgesetzt)
+## 10. Projektgedächtnis + Chat-Befehle (Konzept §17 entschieden, umgesetzt + committet)
 
 Entschieden (siehe `CONCEPT_Harness.md` §17):
 
@@ -149,7 +151,7 @@ SYSTEM-Segment (`memory:decision-<id>`) in jeden Folge-Run, `/decide <text>` Bef
 `ChatCommandService` (legt DECISION mit source `user:/decide` an), Popup-Eintrag „Record decision"
 legt `/decide ` in die Eingabe. Tests: ProjectMemoryNGTest + ChatCommandServiceNGTest erweitert.
 
-## 10.2 Umgesetzt: Split startet Subloops statt neuer Main-Loops (uncommittet)
+## 10.2 Umgesetzt: Split startet Subloops statt neuer Main-Loops (committet — in develop via 787b24e)
 
 `LoopSplit` trägt jetzt die Ziel-Loop-ID (`loopId`, default `"sub"`, null/blank normalisiert auf `"sub"`).
 `HarnessEngine.handleSplit` startet pro Subtask `process(child, loopId)` — also einen Subloop — statt
@@ -160,7 +162,7 @@ exaktes Duplikat von `"main"`. Optionaler Config-Param `subloop` am `askai.decom
 (neu `testLoopSplitCarriesSubloopId`, Engine-Test mit expliziten main/sub-Loops und SUMMARIZE-Marker in
 main — Kinder laufen sub, main-only Items feuern nicht). Harness-Suite 140/140, WJJ gesamt 248/248 grün.
 
-## 10.3 Umgesetzt: GUARD + SKILL am START der main loop (uncommittet)
+## 10.3 Umgesetzt: GUARD + SKILL am START der main loop (committet — in develop via 787b24e)
 
 `Kind` um `GUARD` und `SKILL` erweitert (jetzt 14). In `harness-model.json` hat nur der `"main"`-Loop
 am START `{ "id": "guard", "kind": "GUARD" }` (ersetzt das bisherige `abort`) und zusätzlich
@@ -176,7 +178,7 @@ GUARD+SKILL-START programmatisch, `defaultSubLoop()` behält ABORT. Tests: neuer
 `LoopConfigCodecNGTest`/`LoopEngineNGTest`/`HarnessEngineNGTest`/`HarnessServiceNGTest`/`HarnessMetricsNGTest`
 angepasst. Harness-Suite 145/145, WJJ gesamt 248/248 grün.
 
-## 10.4 Umgesetzt: Kind als Registry-Klasse + kinddefs[] im Root; HarnessService gekapselt (uncommittet)
+## 10.4 Umgesetzt: Kind als Registry-Klasse + kinddefs[] im Root; HarnessService gekapselt (committet — in develop via 787b24e)
 
 `Kind` ist jetzt eine `final class` mit String-Registry: 14 eingebaute Konstanten
 (`public static final Kind`), `Kind.valueOf` registriert Custom-Literale on the fly,
@@ -191,7 +193,7 @@ public bleiben Konstruktoren, `runTask`, `loadModel`, `getLastMemoryQuest`, `def
 explizit im askai.decompose-Slot. Tests: 3 neue kinddef-Tests in LoopConfigCodecNGTest, EnumMap →
 HashMap in LoopEngineNGTest/GuardSkillNGTest. Harness-Suite 148/148, WJJ gesamt 248/248 grün.
 
-## 10.5 Umgesetzt: Loop-Struktur + Parameterfehler messen, Prior-Inheritance bei Mutation (uncommittet)
+## 10.5 Umgesetzt: Loop-Struktur + Parameterfehler messen, Prior-Inheritance bei Mutation (committet — in develop via 787b24e)
 
 - `CallLogEntry` trägt jetzt `loopId`/`loopItemId`/`trigger`/`paramError` (JSON-Roundtrip inklusive); die Engine
   reicht den Loop-Kontext aus `runItem`/`handleThrow` in `execute(...)` durch.
@@ -213,7 +215,7 @@ CONCEPT_Harness.md §7 Punkt 4: Häufige Parameterfehler (`PARAM_ERROR` pro `slo
 sind ein eigenes Schwellen-Kriterium der Feedback-Schleife — betroffener Slot/Loop-Item wird Mutations-Kandidat;
 `structureScore` (§6) fasst SCORE + FAIL_RATE + PARAM_ERROR zur Struktur-Bewertung zusammen.
 
-## 10.7 Umgesetzt: skill.match + RAG pro Embedding-Modell (uncommittet)
+## 10.7 Umgesetzt: skill.match + RAG pro Embedding-Modell (committet — in develop via 787b24e)
 
 - Neuer benannter Kalkulator `skill.match` (`SkillMatchCalculator`/`SkillMatchBuilder`): Params `filter`
   (optionaler Namensfilter, kommasepariert=ODER), `minSimilarity` (Cosinus-Akzeptanz, default RAG-Default),
@@ -400,7 +402,7 @@ Harness-Suite 166/166, WJJ gesamt 255/255 grün.
 - Anmelder halten ihre Listener als Feld: `KIAssistantPanel.commandListener/responseListener` (via `installHarnessOrators()`), `HarnessViewPanel.changeListener`, `TaskData.childEventForwarder` (Bubble), `HarnessInstance.rootForwarder`. Tests halten Listener in lokalen Variablen.
 - `HarnessEngine.addListener` bleibt strong (Engine lebt nur einen Run). WJJ 261/261 grün (2 HarnessServiceNGTest gegen live Ollama im ersten Lauf flaky, Rerun grün — wie Baseline).
 
-## 10.18 Umgesetzt (uncommittet, develop): Split-Prompts, Work-Antwort, Quest-Kalkulatoren, skipAfter, Stagnations-Guard, Konversations-Konvention
+## 10.18 Umgesetzt (committet, develop via 787b24e): Split-Prompts, Work-Antwort, Quest-Kalkulatoren, skipAfter, Stagnations-Guard, Konversations-Konvention
 
 - **Split-Prompts reworked:** `countQuests`/`decompose`-Systemprompts in `assets/harness/harness-model.json`
   so umgebaut, dass Konnektoren („und“, „unf“, „,“) in die jeweilige Teilfrage aufgenommen werden und
@@ -451,10 +453,9 @@ Harness-Suite 166/166, WJJ gesamt 255/255 grün.
   HTML-Rendering der Pane (graue Action-Zeilen 60% fg + 40% bg, Antwort in Normalfarbe),
   `HarnessViewPanel` arbeitet auf Snapshot-Kopien (ConcurrentModificationException gefixt),
   `HarnessController` startet den Run in einem SwingWorker.
-- **Diag:** `[DIAG]`-Prints mit manueller Edit-Version (`Diag.EDIT_VERSION`, z. Z. 6) — vor dem
-  Commit aufraeumen.
+- **Diag:** `[DIAG]`-Prints mit manueller Edit-Version (`Diag.EDIT_VERSION`) sind inzwischen committet (`HarnessController.java:66,101,257`) — Cleanup weiterhin offen.
 
-## 10.19 Umgesetzt (uncommittet): Fortschritts-Metrik `evaluate.progress` + CHECK-Dreigleis
+## 10.19 Umgesetzt (committet — in develop via 787b24e): Fortschritts-Metrik `evaluate.progress` + CHECK-Dreigleis
 
 **Klarstellung COMPLETE** (Missverständnis beseitigt): Das Loop-Item `"id": "complete",
 "kind": "COMPLETE"` prüft AUSSCHLIESSLICH die Vollständigkeit des AUFTRAGS (User-Prompt) —
