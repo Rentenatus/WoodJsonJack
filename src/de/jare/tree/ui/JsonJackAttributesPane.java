@@ -127,14 +127,9 @@ public class JsonJackAttributesPane extends JPanel {
      * @param modelRow the model row index
      */
     private void openDescriptorInfoDialog(int modelRow) {
-        EditNode node = attributesModel.getCurrentEditNode();
-        String nodeName = JsonJackNodePaths.displayNameOf(node);
-        String nodePath = JsonJackNodePaths.buildNodePath(node);
-        String text = attributesModel.descriptorInfoText(modelRow);
-        JsonJackAttrDetailDialog dialog = new JsonJackAttrDetailDialog(
-                owner, nodeName, nodePath, "", String.valueOf(attributesModel.getValueAt(modelRow, 0)),
-                text == null ? "" : text, false, null);
-        dialog.setVisible(true);
+        DetailDialogs.openDescriptorInfo(owner, attributesModel.getCurrentEditNode(),
+                String.valueOf(attributesModel.getValueAt(modelRow, 0)),
+                attributesModel.descriptorInfoText(modelRow));
     }
 
     /**
@@ -147,15 +142,10 @@ public class JsonJackAttributesPane extends JPanel {
         if (row == null) {
             return;
         }
-        EditNode node = attributesModel.getCurrentEditNode();
-        String nodeName = JsonJackNodePaths.displayNameOf(node);
-        String nodePath = JsonJackNodePaths.buildNodePath(node);
-        String value = row.value() == null ? "" : row.value().toString();
-        boolean editable = attributesModel.isAttributeEditable(modelRow);
-        JsonJackAttrDetailDialog dialog = new JsonJackAttrDetailDialog(
-                owner, nodeName, nodePath, row.type(), row.name(), value, editable,
+        DetailDialogs.openAttrDetail(owner, attributesModel.getCurrentEditNode(),
+                row.type(), row.name(), row.value() == null ? "" : row.value().toString(),
+                attributesModel.isAttributeEditable(modelRow),
                 newValue -> attributesModel.setValueAt(newValue, modelRow, 1));
-        dialog.setVisible(true);
     }
 
     /**
