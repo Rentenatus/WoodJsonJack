@@ -1,6 +1,6 @@
 # Konzept: Model View — dritter Right-Pane-Modus (Modellverständnis)
 
-**Status:** Phase 1 umgesetzt auf Branch `feature/modelview` (Modus-Trias + Banner + Model-Tree + Selektion links→rechts + shared Cache; wjj-Suite 280/280). Phase 2 (inverses Highlighting) offen.
+**Status:** vollständig umgesetzt auf Branch `feature/modelview` (Phase 1: Modus-Trias + Banner + Model-Tree + Selektion links→rechts + shared Cache; Phase 2: inverses Highlighting rechts→links via Multi-Selektion; wjj-Suite 281/281).
 **Geltungsbereich:** WoodJsonJack (`src/de/jare/tree/ui`), rechte Seite des Dual-Tree-Containers
 **Baut auf:** `CONCEPT_TreeDiffView.md` (DIFF-Modus des rechten Pane), `CONCEPT_ObjectPane_WoodLinks.md` §11 (DEPENDENCIES-Modus)
 **Entscheidungen (festgelegt):**
@@ -84,9 +84,9 @@ Namens-Match ist v1; in der Implementierungsphase prüfen, ob der Model-Tree sel
 - Banner wie in §4. Statuslabel wiederverwenden (`dependenciesStatusLabel`-Pattern) für „keine Description“ / „kein Typ/Feld“.
 - Modus-Anzeige im rechten Pane-Header analog `TreeDiffSides`-Badge.
 
-## 7. Phase 2: inverses Highlighting
+## 7. Phase 2: inverses Highlighting — **umgesetzt**
 
-Selektion **rechts** auf einem Typ-/Feld-Node im Model-Tree → alle Instanzen **links** mit diesem Typ/Feld markieren: Traversal über den left `EditTree`, Match auf `getJsonType()/getJsonField()`, Markierung z. B. über den vorhandenen Mark-Mechanismus (`JackEditTree.setDiffMarks`, `ui/JackEditTree.java:439`) oder Multi-Selektion. Details werden in Phase 2 ausgearbeitet.
+Selektion **rechts** auf einem Typ-/Feld-Node im Model-Tree → alle Instanzen **links** mit diesem Typ/Feld werden selektiert (Multi-Selektion, `DISCONTIGUOUS_TREE_SELECTION`) und der erste Treffer wird in den Viewport gescrollt. Umsetzung: `ModelViewController.instancesOf(declName)` traversiert den left `EditTree` und sammelt Objekte mit `getJsonType().getTypeName() == name` sowie Properties mit `getJsonField().getFieldName() == name`; `syncRightNow()` setzt die Selektion unter dem `syncingSelection`-Guard (kein Feedback-Loop zum links→rechts-Sync). Kein Treffer → die linke Selektion bleibt stehen.
 
 ## 8. Implementierungsschritte (Vorschlag, Branch `feature/modelview`)
 

@@ -239,4 +239,53 @@ public class ModelViewControllerNGTest {
         controller.flush();
         assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person");
     }
+
+    /**
+     * Phase 2 (concept section 7): selecting a declaration in the model tree (right pane) highlights
+     * all matching instances in the left pane - the type declaration selects all objects of that
+     * type, the field declaration selects all properties with that field.
+     */
+    @Test
+    public void rightClickHighlightsAllInstancesLeft() throws Exception {
+        final Path descr = tempDir.resolve("meta3.json");
+        Files.writeString(descr,
+                "{\"describedTypes\": {\"Person\": {\"fields\": {\"name\": {\"type\": \"String\"}}}}}",
+                StandardCharsets.UTF_8);
+        final EditTree left = importTree("{\"a\": {\"name\": \"Alice\"}, \"b\": {\"name\": \"Bob\"}}");
+        setDescriptionFilePath(left, descr.toString());
+        final JackEditTreeContainer container = newContainer(left);
+        container.getLeftTree().getModelCheckBox().doClick();
+        final ModelViewController controller = container.getModelController();
+        controller.setSyncDelayMs(0);
+        assertNotNull(controller.getModelTree());
+
+        final EditNodeObject objA = findObjectUnder(left.getRoot(), "a");
+        final EditNodeObject objB = findObjectUnder(left.getRoot(), "b");
+        objA.setJsonType(new JsonTypeDescriptor("Person"));
+        objB.setJsonType(new JsonTypeDescriptor("Person"));
+        ((EditNodeProperty) findChild(objA, "name")).setJsonField(new JsonFieldDescriptor("name", "String"));
+        ((EditNodeProperty) findChild(objB, "name")).setJsonField(new JsonFieldDescriptor("name", "String"));
+
+        // mapping API: type name and field name resolve to the instance nodes
+        assertEquals(controller.instancesOf("Person").size(), 2);
+        assertEquals(controller.instancesOf("name").size(), 2);
+
+        // right click on the type declaration -> both objects selected in the left pane
+        select(container.getRightTree().getTree(),
+                findChild(controller.getModelTree().getRoot(), "Person"));
+        controller.flush();
+        TreePath[] paths = container.getLeftTree().getTree().getSelectionPaths();
+        assertEquals(paths.length, 2);
+
+        // right click on the field declaration -> both name properties selected in the left pane
+        select(container.getRightTree().getTree(),
+                findChild(controller.getModelTree().getRoot(), "name"));
+        controller.flush();
+        paths = container.getLeftTree().getTree().getSelectionPaths();
+        assertEquals(paths.length, 2);
+        for (TreePath p : paths) {
+            assertEquals(((EditNodeAbstract) ((DefaultMutableTreeNode) p.getLastPathComponent())
+                    .getUserObject()).getName(), "name");
+        }
+    }
 }

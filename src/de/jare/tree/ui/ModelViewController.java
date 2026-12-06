@@ -45,13 +45,16 @@ public class ModelViewController {
 
     private final JackEditTreeContainer container;
     private final javax.swing.event.TreeSelectionListener selectionListener = this::onSelection;
+    private final javax.swing.event.TreeSelectionListener rightSelectionListener = this::onRightSelection;
     private Map<String, CachedEntry> cache = new HashMap<>();
     private boolean active;
     private EditTree modelTree;
     private String modelFileName = "";
     private int syncDelayMs = DEFAULT_SYNC_DELAY_MS;
     private Timer debounceTimer;
+    private Timer rightDebounceTimer;
     private EditNodeAbstract pendingNode;
+    private EditNodeAbstract pendingRightNode;
     private boolean syncingSelection;
 
     /**
@@ -90,6 +93,7 @@ public class ModelViewController {
         active = true;
         openModelForLeftTree();
         container.getLeftTree().getTree().addTreeSelectionListener(selectionListener);
+        container.getRightTree().getTree().addTreeSelectionListener(rightSelectionListener);
     }
 
     /**
@@ -99,8 +103,11 @@ public class ModelViewController {
     public void deactivate() {
         active = false;
         stopTimer();
+        stopRightTimer();
         pendingNode = null;
+        pendingRightNode = null;
         container.getLeftTree().getTree().removeTreeSelectionListener(selectionListener);
+        container.getRightTree().getTree().removeTreeSelectionListener(rightSelectionListener);
     }
 
     /**
@@ -113,11 +120,13 @@ public class ModelViewController {
     }
 
     /**
-     * Forces a pending selection sync immediately (tests).
+     * Forces pending selection syncs (both directions) immediately (tests).
      */
     public void flush() {
         stopTimer();
+        stopRightTimer();
         syncNow();
+        syncRightNow();
     }
 
     private void onSelection(javax.swing.event.TreeSelectionEvent e) {
@@ -219,6 +228,104 @@ public class ModelViewController {
             }
         }
         return null;
+    }
+
+    // ---------- Phase 2: right click -> highlight all instances left (concept section 7) ----------
+
+    private void onRightSelection(javax.swing.event.TreeSelectionEvent e) {
+        if (!active || syncingSelection) {
+            return;
+        }
+        final TreePath[] paths = container.getRightTree().getTree().getSelectionPaths();
+        if (paths == null || paths.length == 0) {
+            return;
+        }
+        if (paths[0].getLastPathComponent() instanceof DefaultMutableTreeNode dmtn
+                && dmtn.getUserObject() instanceof EditNodeAbstract node) {
+            pendingRightNode = node;
+            if (rightDebounceTimer == null) {
+                rightDebounceTimer = new Timer(syncDelayMs, ev -> syncRightNow());
+            }
+            rightDebounceTimer.setDelay(syncDelayMs);
+            rightDebounceTimer.setRepeats(false);
+            rightDebounceTimer.restart();
+        }
+    }
+
+    private void stopRightTimer() {
+        if (rightDebounceTimer != null) {
+            rightDebounceTimer.stop();
+        }
+    }
+
+    private void syncRightNow() {
+        final EditNodeAbstract decl = pendingRightNode;
+        if (decl == null || modelTree == null) {
+            return;
+        }
+        final java.util.List<EditNodeAbstract> hits = instancesOf(decl.getName());
+        if (hits.isEmpty()) {
+            return; // not a declaration (or no instances): keep the left selection
+        }
+        final JTree left = container.getLeftTree().getTree();
+        if (!(left.getModel() instanceof JackTreeModel model)) {
+            return;
+        }
+        final java.util.List<TreePath> paths = new java.util.ArrayList<>();
+        for (EditNodeAbstract hit : hits) {
+            DefaultMutableTreeNode sw = model.findNodeByIdAndRange(
+                    hit.getEditId(), hit.getLeftRange(), hit.getTimesRange());
+            if (sw == null) {
+                sw = model.findNodeById(hit.getEditId());
+            }
+            if (sw != null) {
+                paths.add(new TreePath(sw.getPath()));
+            }
+        }
+        if (paths.isEmpty()) {
+            return;
+        }
+        syncingSelection = true;
+        try {
+            left.getSelectionModel().setSelectionMode(TreeSelectionModel.DISCONTIGUOUS_TREE_SELECTION);
+            left.setSelectionPaths(paths.toArray(new TreePath[0]));
+            left.scrollPathToVisible(paths.get(0));
+        } finally {
+            syncingSelection = false;
+        }
+    }
+
+    /**
+     * Returns all left-tree nodes whose resolved type or field matches the given declaration name
+     * (concept section 7): objects with {@code getJsonType().getTypeName() == name} plus properties
+     * with {@code getJsonField().getFieldName() == name}.
+     *
+     * @param declName the declaration node name in the model tree
+     * @return the matching instance nodes (possibly empty), never null
+     */
+    public java.util.List<EditNodeAbstract> instancesOf(String declName) {
+        final java.util.List<EditNodeAbstract> hits = new java.util.ArrayList<>();
+        final EditTree left = leftEditTree();
+        if (left == null || declName == null) {
+            return hits;
+        }
+        collectInstances(left.getRoot(), declName, hits);
+        return hits;
+    }
+
+    private static void collectInstances(EditNodeAbstract node, String declName,
+            java.util.List<EditNodeAbstract> hits) {
+        if (node instanceof EditNodeObject obj && obj.getJsonType() != null
+                && declName.equals(obj.getJsonType().getTypeName())) {
+            hits.add(obj);
+        }
+        if (node instanceof EditNodeProperty prop && prop.getJsonField() != null
+                && declName.equals(prop.getJsonField().getFieldName())) {
+            hits.add(prop);
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            collectInstances(node.getChildAt(i), declName, hits);
+        }
     }
 
     private void selectInRight(EditNodeAbstract declaration) {
