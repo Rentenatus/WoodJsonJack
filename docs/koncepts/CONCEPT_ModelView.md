@@ -84,9 +84,9 @@ Namens-Match ist v1; in der Implementierungsphase prüfen, ob der Model-Tree sel
 - Banner wie in §4. Statuslabel wiederverwenden (`dependenciesStatusLabel`-Pattern) für „keine Description“ / „kein Typ/Feld“.
 - Modus-Anzeige im rechten Pane-Header analog `TreeDiffSides`-Badge.
 
-## 7. Phase 2: inverses Highlighting — **umgesetzt** (inkl. Overlay-Linie: erster Treffer links → Deklaration rechts)
+## 7. Phase 2: inverses Highlighting — **umgesetzt** (inkl. Overlay-**Linienbündel**: jede Instanz links → Deklaration rechts)
 
-Selektion **rechts** auf einem Typ-/Feld-Node im Model-Tree → alle Instanzen **links** mit diesem Typ/Feld werden selektiert (Multi-Selektion, `DISCONTIGUOUS_TREE_SELECTION`) und der erste Treffer wird in den Viewport gescrollt. Umsetzung: `ModelViewController.instancesOf(declName)` traversiert den left `EditTree` und sammelt Objekte mit `getJsonType().getTypeName() == name` sowie Properties mit `getJsonField().getFieldName() == name`; `syncRightNow()` setzt die Selektion unter dem `syncingSelection`-Guard (kein Feedback-Loop zum links→rechts-Sync). Kein Treffer → die linke Selektion bleibt stehen.
+Selektion **rechts** auf einem Typ-/Feld-Node im Model-Tree → alle Instanzen **links** mit diesem Typ/Feld werden selektiert (Multi-Selektion, `DISCONTIGUOUS_TREE_SELECTION`) und der erste Treffer wird in den Viewport gescrollt. Umsetzung: `ModelViewController.instancesOf(declName)` traversiert den left `EditTree` und sammelt Objekte mit `getJsonType().getTypeName() == name` sowie Properties mit `getJsonField().getFieldName() == name`; `syncRightNow()` setzt die Selektion unter dem `syncingSelection`-Guard (kein Feedback-Loop zum links→rechts-Sync). Kein Treffer → die linke Selektion bleibt stehen. **Linienbündel:** Alle Treffer landen in `currentLefts`, `modelLinePairs(host)` liefert je Instanz ein Rechteck-Paar (gemessene Label-Boxen via `labelBoundsOf`, Cap 100); das Overlay zeichnet im MODEL-Modus für jedes Paar eine Linie via `drawLink` — rechts Selektion = ein Bündel von der Deklaration zu allen Instanzen, links Selektion = einzelne Linie (`currentLefts` = einelementig).
 
 ## 8. Implementierungsschritte (Vorschlag, Branch `feature/modelview`)
 
