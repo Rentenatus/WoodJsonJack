@@ -194,6 +194,9 @@ public class JackEditTreeContainer extends JPanel {
         modelController = new ModelViewController(this);
         hookOverlayRepaint();
 
+        leftTree.moveHeaderTogglesToTop();
+        rightTree.moveHeaderTogglesToTop();
+        rightTree.setHeaderTogglesVisible(false);
         toggleLinkView(false);
         refreshDiffSegments();
     }

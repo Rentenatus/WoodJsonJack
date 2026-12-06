@@ -815,4 +815,25 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
             }
         }
     }
+    private JPanel togglePanel;
+
+    public void moveHeaderTogglesToTop() {
+        togglePanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
+        togglePanel.add(linkCheckBox);
+        togglePanel.add(diffCheckBox);
+        togglePanel.add(modelCheckBox);
+        headerPanel.add(togglePanel, BorderLayout.NORTH);
+        headerPanel.revalidate();
+        headerPanel.repaint();
+
+    }
+
+    public void setHeaderTogglesVisible(boolean visible) {
+        if (togglePanel != null) {
+            togglePanel.setVisible(visible);
+            headerPanel.revalidate();
+            headerPanel.repaint();
+        }
+
+    }
 }
