@@ -260,7 +260,8 @@ public class JackEditTreeContainer extends JPanel {
             dependenciesStatusLabel.setVisible(dependencies);
         }
         if (linkOverlay != null) {
-            linkOverlay.setActive(dependencies);
+            // the soft connection line is shared by the overlay modes: DEPENDENCIES and MODEL
+            linkOverlay.setActive(dependencies || modelOpen);
         }
     }
 

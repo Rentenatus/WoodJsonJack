@@ -206,6 +206,9 @@ public class ModelViewControllerNGTest {
         select(container.getLeftTree().getTree(), person);
         controller.flush();
         assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person");
+        // the soft glass-pane line runs from the left instance node to the right declaration
+        assertSame(controller.getCurrentLeft(), person);
+        assertEquals(controller.getCurrentDecl().getName(), "Person");
 
         // property click -> field declaration "name" under the Person type node
         select(container.getLeftTree().getTree(), nameProp);
@@ -276,6 +279,9 @@ public class ModelViewControllerNGTest {
         controller.flush();
         TreePath[] paths = container.getLeftTree().getTree().getSelectionPaths();
         assertEquals(paths.length, 2);
+        // overlay line: first instance hit -> declaration
+        assertEquals(controller.getCurrentLeft().getName(), "Object");
+        assertEquals(controller.getCurrentDecl().getName(), "Person");
 
         // right click on the field declaration -> both name properties selected in the left pane
         select(container.getRightTree().getTree(),

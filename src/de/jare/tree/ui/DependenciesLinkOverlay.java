@@ -64,11 +64,16 @@ public class DependenciesLinkOverlay extends JComponent {
         if (!active) {
             return;
         }
-        final DependenciesPaneController controller = container.getDependenciesController();
-        if (controller == null) {
-            return;
+        // the line follows the active overlay mode: DEPENDENCIES draws stub->target,
+        // MODEL draws the selected instance node -> its declaration in the model tree
+        final Rectangle[] ends;
+        if (container.getPaneMode() == PaneMode.MODEL) {
+            final ModelViewController modelController = container.getModelController();
+            ends = modelController == null ? null : modelController.modelLineEndpoints(this);
+        } else {
+            final DependenciesPaneController controller = container.getDependenciesController();
+            ends = controller == null ? null : controller.linkLineEndpoints(this);
         }
-        final Rectangle[] ends = controller.linkLineEndpoints(this);
         if (ends == null) {
             return;
         }

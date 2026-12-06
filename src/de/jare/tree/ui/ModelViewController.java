@@ -56,6 +56,9 @@ public class ModelViewController {
     private EditNodeAbstract pendingNode;
     private EditNodeAbstract pendingRightNode;
     private boolean syncingSelection;
+    // current soft connection line (glass pane overlay): left instance node -> right declaration
+    private EditNodeAbstract currentLeft;
+    private EditNodeAbstract currentDecl;
 
     /**
      * Creates the controller for the given container. Not active until {@link #activate()}.
@@ -106,8 +109,11 @@ public class ModelViewController {
         stopRightTimer();
         pendingNode = null;
         pendingRightNode = null;
+        currentLeft = null;
+        currentDecl = null;
         container.getLeftTree().getTree().removeTreeSelectionListener(selectionListener);
         container.getRightTree().getTree().removeTreeSelectionListener(rightSelectionListener);
+        container.repaintOverlay();
     }
 
     /**
@@ -176,9 +182,12 @@ public class ModelViewController {
             return;
         }
         final EditNodeAbstract declaration = declarationOf(node);
+        currentLeft = node;
+        currentDecl = declaration;
         if (declaration != null) {
             selectInRight(declaration);
         }
+        container.repaintOverlay();
     }
 
     /**
@@ -285,6 +294,8 @@ public class ModelViewController {
         if (paths.isEmpty()) {
             return;
         }
+        currentLeft = hits.get(0);
+        currentDecl = decl;
         syncingSelection = true;
         try {
             left.getSelectionModel().setSelectionMode(TreeSelectionModel.DISCONTIGUOUS_TREE_SELECTION);
@@ -293,6 +304,55 @@ public class ModelViewController {
         } finally {
             syncingSelection = false;
         }
+        container.repaintOverlay();
+    }
+
+    /**
+     * @return the left node of the current overlay line, or null.
+     */
+    public EditNodeAbstract getCurrentLeft() {
+        return currentLeft;
+    }
+
+    /**
+     * @return the right declaration node of the current overlay line, or null.
+     */
+    public EditNodeAbstract getCurrentDecl() {
+        return currentDecl;
+    }
+
+    /**
+     * Computes the overlay line endpoints (instance bounds in the left tree, declaration bounds in
+     * the right tree) converted into the given host component's coordinates — the Model mode's
+     * counterpart of {@link DependenciesPaneController#linkLineEndpoints}.
+     *
+     * @param host the overlay host component
+     * @return two rectangles (left, right), or null when unavailable
+     */
+    public java.awt.Rectangle[] modelLineEndpoints(java.awt.Component host) {
+        if (currentLeft == null || currentDecl == null) {
+            return null;
+        }
+        final JTree left = container.getLeftTree().getTree();
+        final JTree right = container.getRightTree().getTree();
+        final java.awt.Rectangle a = boundsOf(left, currentLeft);
+        final java.awt.Rectangle b = boundsOf(right, currentDecl);
+        if (a == null || b == null) {
+            return null;
+        }
+        return new java.awt.Rectangle[]{
+            javax.swing.SwingUtilities.convertRectangle(left, a, host),
+            javax.swing.SwingUtilities.convertRectangle(right, b, host)
+        };
+    }
+
+    private static java.awt.Rectangle boundsOf(JTree tree, EditNodeAbstract node) {
+        if (!(tree.getModel() instanceof JackTreeModel model)) {
+            return null;
+        }
+        final DefaultMutableTreeNode swingNode = model.findNodeByIdAndRange(
+                node.getEditId(), node.getLeftRange(), node.getTimesRange());
+        return swingNode == null ? null : tree.getPathBounds(new TreePath(swingNode.getPath()));
     }
 
     /**

@@ -74,7 +74,7 @@ Selection-Listener auf dem leftTree (wie `DependenciesPaneController.activate()`
 - `EditNodeProperty` mit `getJsonField() != null` → Ziel: Node mit Name == `jsonField.getFieldName()`, bevorzugt unter dem Parent-Typ-Node (`parentObject.getJsonType().getTypeName()`).
 - Knoten ohne Typ/Feld (Wert-Node, Objekt ohne aufgelöstem Typ) → rechts keine Selektion, Statuslabel „kein Typ/Feld am Knoten“.
 
-Umsetzung: `selectIn(right, ziel)` (bestehende Helper), `scrollPathToVisible`, kurzer Highlight (Timer, wie Dependencies-§11.3), **`syncingSelection`-Guard** gegen Feedback-Loops (Vorbild `DiffViewController` Z.397-404).
+Umsetzung: `selectInRight(declaration)` + `scrollPathToVisible`, **`syncingSelection`-Guard** gegen Feedback-Loops (Vorbild `DiffViewController` Z.397-404). Die **sanfte Verbindungslinie auf der Glaspane** (`DependenciesLinkOverlay`, `layeredPane`) wird mitverwendet: im MODEL-Modus zeichnet sie von der linken Instanz zur rechten Deklaration (`ModelViewController.modelLineEndpoints`, `currentLeft`/`currentDecl`; `JackEditTreeContainer.updateDependenciesMode` aktiviert das Overlay für `dependencies || modelOpen`).
 
 Namens-Match ist v1; in der Implementierungsphase prüfen, ob der Model-Tree selbst einen Descriptor trägt (`modelTree.getJsonModelDescriptor()`) und das Mapping darüber robuster gemacht wird (statt reinem Name-Match).
 
@@ -84,7 +84,7 @@ Namens-Match ist v1; in der Implementierungsphase prüfen, ob der Model-Tree sel
 - Banner wie in §4. Statuslabel wiederverwenden (`dependenciesStatusLabel`-Pattern) für „keine Description“ / „kein Typ/Feld“.
 - Modus-Anzeige im rechten Pane-Header analog `TreeDiffSides`-Badge.
 
-## 7. Phase 2: inverses Highlighting — **umgesetzt**
+## 7. Phase 2: inverses Highlighting — **umgesetzt** (inkl. Overlay-Linie: erster Treffer links → Deklaration rechts)
 
 Selektion **rechts** auf einem Typ-/Feld-Node im Model-Tree → alle Instanzen **links** mit diesem Typ/Feld werden selektiert (Multi-Selektion, `DISCONTIGUOUS_TREE_SELECTION`) und der erste Treffer wird in den Viewport gescrollt. Umsetzung: `ModelViewController.instancesOf(declName)` traversiert den left `EditTree` und sammelt Objekte mit `getJsonType().getTypeName() == name` sowie Properties mit `getJsonField().getFieldName() == name`; `syncRightNow()` setzt die Selektion unter dem `syncingSelection`-Guard (kein Feedback-Loop zum links→rechts-Sync). Kein Treffer → die linke Selektion bleibt stehen.
 
