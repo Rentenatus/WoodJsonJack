@@ -251,7 +251,7 @@ public class JackEditTreeContainer extends JPanel {
             return;
         }
         final boolean diffOpen = diffController != null && diffController.isOpen();
-        final boolean paneVisible = rightTree.isVisible();
+        final boolean paneVisible = rightTree.isVisible() && rightTree.getLinkCheckBox().isSelected();
         final boolean dependencies = paneVisible && !diffOpen && !modelOpen;
         if (dependencies) {
             dependenciesController.activate();
@@ -679,7 +679,7 @@ public class JackEditTreeContainer extends JPanel {
      * toggle and the diff close all run through here, so the collapsed look stays uniform.
      */
     private void collapseRightPane() {
-        rightTree.setVisible(false);
+        rightTree.setVisible(true);
         rightTree.setMinimumSize(new Dimension(COLLAPSED_RIGHT_PANE_PX, 0));
         splitPane.setDividerSize(COLLAPSED_DIVIDER_SIZE);
         splitPane.setEnabled(false);
