@@ -83,16 +83,16 @@ public class DependenciesLinkOverlay extends JComponent {
             g2.setComposite(AlphaComposite.SrcOver.derive(0.8f));
             g2.setStroke(new BasicStroke(1.5f));
             g2.setColor(LINE_COLOR);
-            final int x1 = ends[0].x + ends[0].width / 2;
+            // start behind the left label box (right edge of the measured renderer component),
+            // end at the start of the right label rendering (left edge) - never across glyphs
+            final int x1 = ends[0].x + ends[0].width;
             final int y1 = ends[0].y + ends[0].height / 2;
-            final int x2 = ends[1].x + ends[1].width / 2;
+            final int x2 = ends[1].x;
             final int y2 = ends[1].y + ends[1].height / 2;
-            // soft bezier from the stub's right edge to the target's left edge
             final int midX = (x1 + x2) / 2;
             g2.drawLine(x1, y1, midX, y1);
             g2.drawLine(midX, y1, midX, y2);
             g2.drawLine(midX, y2, x2, y2);
-            // anchor dots
             g2.fillOval(x1 - 2, y1 - 2, 5, 5);
             g2.fillOval(x2 - 2, y2 - 2, 5, 5);
         } finally {

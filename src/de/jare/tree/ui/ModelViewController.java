@@ -46,9 +46,10 @@ public class ModelViewController {
     }
 
     /** Default debounce before the right pane selection syncs after a selection change. */
-    public static final int DEFAULT_SYNC_DELAY_MS = 2000;
+    public static final int DEFAULT_SYNC_DELAY_MS = 400;
 
     private final JackEditTreeContainer container;
+
     private final javax.swing.event.TreeSelectionListener selectionListener = this::onSelection;
     private final javax.swing.event.TreeSelectionListener rightSelectionListener = this::onRightSelection;
     private Map<String, CachedEntry> cache = new HashMap<>();
@@ -351,8 +352,8 @@ public class ModelViewController {
         }
         final JTree left = container.getLeftTree().getTree();
         final JTree right = container.getRightTree().getTree();
-        final java.awt.Rectangle a = boundsOf(left, currentLeft);
-        final java.awt.Rectangle b = boundsOf(right, currentDecl);
+        final java.awt.Rectangle a = labelBoundsOf(left, currentLeft);
+        final java.awt.Rectangle b = labelBoundsOf(right, currentDecl);
         if (a == null || b == null) {
             return null;
         }
@@ -362,13 +363,31 @@ public class ModelViewController {
         };
     }
 
-    private static java.awt.Rectangle boundsOf(JTree tree, EditNodeAbstract node) {
+    private static java.awt.Rectangle labelBoundsOf(JTree tree, EditNodeAbstract node) {
         if (!(tree.getModel() instanceof JackTreeModel model)) {
             return null;
         }
         final DefaultMutableTreeNode swingNode = model.findNodeByIdAndRange(
                 node.getEditId(), node.getLeftRange(), node.getTimesRange());
-        return swingNode == null ? null : tree.getPathBounds(new TreePath(swingNode.getPath()));
+        if (swingNode == null) {
+            return null;
+        }
+        final TreePath path = new TreePath(swingNode.getPath());
+        final java.awt.Rectangle row = tree.getPathBounds(path);
+        if (row == null) {
+            return null;
+        }
+        final javax.swing.tree.TreeCellRenderer renderer = tree.getCellRenderer();
+        if (renderer != null) {
+            final java.awt.Component c = renderer.getTreeCellRendererComponent(tree, swingNode,
+                    tree.isPathSelected(path), tree.isExpanded(path),
+                    tree.getModel().isLeaf(swingNode), tree.getRowForPath(path), false);
+            final int w = (int) Math.ceil(c.getPreferredSize().getWidth());
+            if (w > 0) {
+                return new java.awt.Rectangle(row.x, row.y, Math.min(w, row.width), row.height);
+            }
+        }
+        return row;
     }
 
     /**

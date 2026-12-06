@@ -47,8 +47,9 @@ import javax.swing.tree.TreePath;
  */
 public class DependenciesPaneController {
 
-    /** Default debounce before the right pane syncs after a selection change. */
-    public static final int DEFAULT_SYNC_DELAY_MS = 2000;
+    /** Default debounce before the right pane selection syncs after a selection change. */
+    public static final int DEFAULT_SYNC_DELAY_MS = 400;
+
 
     /**
      * Result of one link resolution.
@@ -353,8 +354,8 @@ public class DependenciesPaneController {
         }
         final JTree left = container.getLeftTree().getTree();
         final JTree right = container.getRightTree().getTree();
-        final Rectangle a = boundsOf(left, currentStub);
-        final Rectangle b = boundsOf(right, currentTarget);
+        final Rectangle a = labelBoundsOf(left, currentStub);
+        final Rectangle b = labelBoundsOf(right, currentTarget);
         if (a == null || b == null) {
             return null;
         }
@@ -364,13 +365,31 @@ public class DependenciesPaneController {
         };
     }
 
-    private static Rectangle boundsOf(JTree tree, EditNodeAbstract node) {
+    private static Rectangle labelBoundsOf(JTree tree, EditNodeAbstract node) {
         if (!(tree.getModel() instanceof JackTreeModel model)) {
             return null;
         }
         final DefaultMutableTreeNode swingNode = model.findNodeByIdAndRange(
                 node.getEditId(), node.getLeftRange(), node.getTimesRange());
-        return swingNode == null ? null : tree.getPathBounds(new TreePath(swingNode.getPath()));
+        if (swingNode == null) {
+            return null;
+        }
+        final TreePath path = new TreePath(swingNode.getPath());
+        final Rectangle row = tree.getPathBounds(path);
+        if (row == null) {
+            return null;
+        }
+        final javax.swing.tree.TreeCellRenderer renderer = tree.getCellRenderer();
+        if (renderer != null) {
+            final java.awt.Component c = renderer.getTreeCellRendererComponent(tree, swingNode,
+                    tree.isPathSelected(path), tree.isExpanded(path),
+                    tree.getModel().isLeaf(swingNode), tree.getRowForPath(path), false);
+            final int w = (int) Math.ceil(c.getPreferredSize().getWidth());
+            if (w > 0) {
+                return new Rectangle(row.x, row.y, Math.min(w, row.width), row.height);
+            }
+        }
+        return row;
     }
 
     private void repaintOverlay() {
