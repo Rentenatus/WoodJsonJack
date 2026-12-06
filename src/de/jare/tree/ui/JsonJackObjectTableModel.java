@@ -70,6 +70,7 @@ public class JsonJackObjectTableModel extends AbstractJsonJackTableModel
 
     private List<FieldRow> rows = new ArrayList<>();
     private EditNodeObject currentObject;
+    private boolean currentObjectIsMap;
     private long focusedFieldEditId = -1;
     // the missing declared fields of a parsed owner: empty rows whose edit creates the child
     private List<ChildProposal> missingProposals = List.of();
@@ -123,6 +124,10 @@ public class JsonJackObjectTableModel extends AbstractJsonJackTableModel
 
     @Override
     public String getColumnName(int column) {
+        // a shown map container lists its keys in the first column - "Map keys" avoids the stumble over "Name"
+        if (column == 0 && currentObjectIsMap) {
+            return "Map keys";
+        }
         return columnNames[column];
     }
 
@@ -710,6 +715,11 @@ public class JsonJackObjectTableModel extends AbstractJsonJackTableModel
         this.focusedFieldEditId = focusId;
         missingProposals = List.of();
         firstMissingRowIndex = -1;
+        // the first column header changes with the shown object (Name <-> Map keys): repaint the header too
+        final boolean mapNow = owner != null
+                && de.jare.jsoncasted.editor.command.SortNodesCommand.isMapContainer(owner);
+        final boolean headerChanges = mapNow != currentObjectIsMap;
+        currentObjectIsMap = mapNow;
 
         List<FieldRow> newRows = new ArrayList<>();
         if (owner != null) {
@@ -740,7 +750,11 @@ public class JsonJackObjectTableModel extends AbstractJsonJackTableModel
             }
         }
         rows = newRows;
-        fireTableDataChanged();
+        if (headerChanges) {
+            fireTableStructureChanged();
+        } else {
+            fireTableDataChanged();
+        }
     }
 
     /**

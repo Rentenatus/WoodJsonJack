@@ -16,6 +16,7 @@
     <class name="de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest"/>
     <class name="de.jare.tree.ui.JsonJackHardRenameGuardNGTest"/>
     <class name="de.jare.tree.ui.JsonJackObjectTableModelNGTest"/>
+    <class name="de.jare.tree.ui.JsonJackNodePathsNGTest"/>
     <class name="de.jare.tree.ui.JsonJackPaneEditorGuardNGTest"/>
     <class name="de.jare.tree.ui.JsonJackTableButtonRendererNGTest"/>
     <class name="de.jare.tree.ui.JsonJackTreeCellEditorNGTest"/>

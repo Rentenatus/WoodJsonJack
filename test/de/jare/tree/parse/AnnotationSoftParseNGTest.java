@@ -17,6 +17,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import static org.testng.Assert.*;
+import static de.jare.tree.EditTreeTestSupport.*;
 import org.testng.annotations.Test;
 
 /**
@@ -120,28 +121,6 @@ public class AnnotationSoftParseNGTest {
         return tree;
     }
 
-    private File findAsset(String fileName) {
-        File dir = new File(System.getProperty("user.dir"));
-        for (int i = 0; i < 4 && dir != null; i++) {
-            File candidate = new File(dir, "test_assets/assets/parse/" + fileName);
-            if (candidate.exists()) {
-                return candidate;
-            }
-            dir = dir.getParentFile();
-        }
-        throw new AssertionError("Test asset not found: test_assets/assets/parse/" + fileName
-                + " (working dir: " + System.getProperty("user.dir") + ")");
-    }
-
-    private static EditNodeAbstract findChild(EditNode parent, String name) {
-        for (int i = 0; i < parent.getChildCount(); i++) {
-            if (parent.getChildAt(i).getName().equals(name)) {
-                return (EditNodeAbstract) parent.getChildAt(i);
-            }
-        }
-        return null;
-    }
-
     private static List<EditNodeAbstract> collectNotOkay(EditNode node, List<EditNodeAbstract> out) {
         if (node instanceof EditNodeAbstract abs && abs.getEditStatus() != EditStatus.OKAY) {
             out.add(abs);
@@ -159,16 +138,4 @@ public class AnnotationSoftParseNGTest {
         return node.getName() + " -> " + node.getEditStatus() + ": " + node.getEditMessage();
     }
 
-    private static void waitForParser(EditTree tree) throws InterruptedException {
-        for (int i = 0; i < 100; i++) {
-            if (tree.getParseQueue().isEmpty() && tree.getPendingNodes().isEmpty()) {
-                Thread.sleep(150);
-                if (tree.getParseQueue().isEmpty() && tree.getPendingNodes().isEmpty()) {
-                    return;
-                }
-            }
-            Thread.sleep(100);
-        }
-        throw new AssertionError("Parser did not settle within the timeout");
-    }
 }

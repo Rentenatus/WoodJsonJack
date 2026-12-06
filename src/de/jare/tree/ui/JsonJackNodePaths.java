@@ -7,6 +7,8 @@
 package de.jare.tree.ui;
 
 import de.jare.jsoncasted.editor.core.EditNode;
+import de.jare.jsoncasted.editor.core.EditNodeObject;
+import de.jare.jsoncasted.editor.core.EditStringEvaluator;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +18,27 @@ import java.util.List;
 public final class JsonJackNodePaths {
 
     private JsonJackNodePaths() {
+    }
+
+    /**
+     * The display name of a node: for object nodes the editString display text of their type (e.g. a
+     * describedTypes entry shows its typeName, a map container "map::&lt;size&gt;"), falling back to the plain
+     * node name; for all other nodes the plain name.
+     *
+     * @param node the node, may be null
+     * @return the display name, or an empty string when the node is null
+     */
+    public static String displayNameOf(EditNode node) {
+        if (node == null) {
+            return "";
+        }
+        if (node instanceof EditNodeObject obj) {
+            final String text = EditStringEvaluator.displayText(obj);
+            if (text != null && !text.isBlank()) {
+                return text;
+            }
+        }
+        return node.getName() == null ? "" : node.getName();
     }
 
     /**
@@ -32,8 +55,7 @@ public final class JsonJackNodePaths {
         List<String> names = new ArrayList<>();
         EditNode current = node;
         while (current != null) {
-            String name = current.getName();
-            names.add(name == null ? "" : name);
+            names.add(displayNameOf(current));
             current = current.getParent();
         }
         StringBuilder sb = new StringBuilder();

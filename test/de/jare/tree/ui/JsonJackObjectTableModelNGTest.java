@@ -1,5 +1,6 @@
 package de.jare.tree.ui;
 
+import de.jare.jsoncasted.editor.core.EditNode;
 import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditTree;
@@ -18,6 +19,7 @@ import java.util.List;
 import javax.swing.tree.DefaultMutableTreeNode;
 import org.testng.annotations.Test;
 import static org.testng.Assert.*;
+import static de.jare.tree.EditTreeTestSupport.*;
 
 /**
  * Model tests for the Fields pane: row construction from the selected object,
@@ -71,14 +73,45 @@ public class JsonJackObjectTableModelNGTest {
         };
     }
 
-    private static EditNodeProperty findProperty(EditTree tree, String name) {
-        for (int i = 0; i < tree.getRoot().getChildCount(); i++) {
-            if (tree.getRoot().getChildAt(i) instanceof EditNodeProperty prop
-                    && name.equals(prop.getName())) {
-                return prop;
+    /**
+     * The first column of the Object pane is titled "Map keys" when the shown object is a map container
+     * (e.g. describedTypes of a description), and "Name" for a normal object.
+     */
+    @Test
+    public void testMapContainerShowsMapKeysColumn() throws Exception {
+        final String descJson = "{\n"
+                + "  \"modelName\": \"Mini\",\n"
+                + "  \"describedTypes\": {\n"
+                + "    \"profile\": { \"typeName\": \"profile\", \"nodeType\": \"OBJECT\" }\n"
+                + "  }\n"
+                + "}\n";
+        final EditTree tree = JsonTreeConverter.fromJsonString(descJson, "model");
+        assertNotNull(tree.getJsonModelDescriptor(), "meta model adopted for the description");
+        waitForParser(tree);
+
+        // find the describedTypes map container
+        EditNodeObject mapContainer = null;
+        for (EditNode c : tree.getRoot().getChildren()) {
+            if (c instanceof EditNodeProperty p && "describedTypes".equals(p.getName())) {
+                for (EditNode m : p.getChildren()) {
+                    if (m instanceof EditNodeObject obj
+                            && de.jare.jsoncasted.editor.command.SortNodesCommand.isMapContainer(obj)) {
+                        mapContainer = obj;
+                    }
+                }
             }
         }
-        return null;
+        assertNotNull(mapContainer, "the describedTypes map container");
+
+        final JsonJackObjectTableModel model = new JsonJackObjectTableModel();
+        model.onEditorSelected(componentOf(tree), null);
+
+        model.onNodeSelected(new DefaultMutableTreeNode(tree.getRoot()), null, false);
+        assertEquals(model.getColumnName(0), "Name", "a normal object keeps the Name column");
+
+        model.onNodeSelected(new DefaultMutableTreeNode(mapContainer), null, false);
+        assertEquals(model.getColumnName(0), "Map keys", "a map container shows Map keys in the first column");
+        assertEquals(model.getValueAt(1, 0), "profile", "the key row below the jsonType header");
     }
 
     @Test
@@ -103,7 +136,7 @@ public class JsonJackObjectTableModelNGTest {
         JsonJackObjectTableModel model = new JsonJackObjectTableModel();
         model.onEditorSelected(componentOf(tree), null);
 
-        EditNodeProperty fieldA = findProperty(tree, "a");
+        EditNodeProperty fieldA = childProperty(tree.getRoot(), "a");
         assertNotNull(fieldA);
         model.onNodeSelected(new DefaultMutableTreeNode(fieldA), null, false);
 
@@ -119,7 +152,7 @@ public class JsonJackObjectTableModelNGTest {
         model.onEditorSelected(componentOf(tree), null);
         model.onNodeSelected(new DefaultMutableTreeNode(tree.getRoot()), null, false);
 
-        EditNodeProperty count = findProperty(tree, "count");
+        EditNodeProperty count = childProperty(tree.getRoot(), "count");
         assertNotNull(count);
         assertEquals(count.getType(), JsonNodeType.LONG);
         assertTrue(model.isComboBoxCell(3, 1), "an unparsed primitive field offers the node type candidates");
@@ -143,8 +176,8 @@ public class JsonJackObjectTableModelNGTest {
         JsonModelDescriptor descriptor = new JsonModelDescriptor("sceneModel");
         JsonTypeDescriptor sceneType = new JsonTypeDescriptor("Scene");
         descriptor.addType(sceneType);
-        findProperty(tree, "target").setJsonField(new JsonFieldDescriptor("target", "Scene"));
-        EditNodeObject targetObject = (EditNodeObject) findProperty(tree, "target").getChildAt(0);
+        childProperty(tree.getRoot(), "target").setJsonField(new JsonFieldDescriptor("target", "Scene"));
+        EditNodeObject targetObject = (EditNodeObject) childProperty(tree.getRoot(), "target").getChildAt(0);
         targetObject.setJsonType(sceneType);
 
         JsonJackObjectTableModel model = new JsonJackObjectTableModel();
@@ -178,7 +211,7 @@ public class JsonJackObjectTableModelNGTest {
             }
         }));
 
-        EditNodeProperty fieldA = findProperty(tree, "a");
+        EditNodeProperty fieldA = childProperty(tree.getRoot(), "a");
         assertNotNull(fieldA);
         model.onNodeSelected(new DefaultMutableTreeNode(fieldA), null, false);
         java.awt.EventQueue.invokeAndWait(() -> { });
@@ -231,7 +264,7 @@ public class JsonJackObjectTableModelNGTest {
         EditTree tree = JsonTreeConverter.convertRessourceToEditTree(resource, "root");
 
         // the first array row is a primitive object
-        EditNodeProperty values = findProperty(tree, "values");
+        EditNodeProperty values = childProperty(tree.getRoot(), "values");
         assertNotNull(values);
         assertTrue(values.getChildAt(0) instanceof EditNodeObject);
         EditNodeObject rowObject = (EditNodeObject) values.getChildAt(0);
@@ -368,8 +401,8 @@ public class JsonJackObjectTableModelNGTest {
         JsonTypeDescriptor sceneType = new JsonTypeDescriptor("Scene");
         descriptor.addType(sceneType);
 
-        EditNodeProperty scenesField = findProperty(tree, "scenes");
-        EditNodeProperty spareField = findProperty(tree, "spare");
+        EditNodeProperty scenesField = childProperty(tree.getRoot(), "scenes");
+        EditNodeProperty spareField = childProperty(tree.getRoot(), "spare");
         assertNotNull(scenesField);
         assertNotNull(spareField);
         scenesField.setJsonField(new JsonFieldDescriptor("scenes", "Scene"));
@@ -444,8 +477,8 @@ public class JsonJackObjectTableModelNGTest {
         JsonTypeDescriptor sceneType = new JsonTypeDescriptor("Scene");
         descriptor.addType(sceneType);
 
-        EditNodeProperty linkField = findProperty(tree, "link");
-        EditNodeProperty refField = findProperty(tree, "ref");
+        EditNodeProperty linkField = childProperty(tree.getRoot(), "link");
+        EditNodeProperty refField = childProperty(tree.getRoot(), "ref");
         assertNotNull(linkField);
         assertNotNull(refField);
         linkField.setJsonField(new JsonFieldDescriptor("link", "Scene"));
@@ -493,8 +526,8 @@ public class JsonJackObjectTableModelNGTest {
         JsonTypeDescriptor sceneType = new JsonTypeDescriptor("Scene");
         sceneType.addAnnotation(de.jare.jsoncasted.model.item.JsonAnnotation.editString("${name} #${woodId}"));
         descriptor.addType(sceneType);
-        findProperty(tree, "target").setJsonField(new JsonFieldDescriptor("target", "Scene"));
-        EditNodeObject targetObject = (EditNodeObject) findProperty(tree, "target").getChildAt(0);
+        childProperty(tree.getRoot(), "target").setJsonField(new JsonFieldDescriptor("target", "Scene"));
+        EditNodeObject targetObject = (EditNodeObject) childProperty(tree.getRoot(), "target").getChildAt(0);
         targetObject.setJsonType(sceneType);
 
         JsonJackObjectTableModel model = new JsonJackObjectTableModel();
@@ -517,8 +550,8 @@ public class JsonJackObjectTableModelNGTest {
         JsonModelDescriptor descriptor = new JsonModelDescriptor("sceneModel");
         JsonTypeDescriptor sceneType = new JsonTypeDescriptor("Scene");
         descriptor.addType(sceneType);
-        findProperty(tree, "target").setJsonField(new JsonFieldDescriptor("target", "Scene"));
-        EditNodeObject targetObject = (EditNodeObject) findProperty(tree, "target").getChildAt(0);
+        childProperty(tree.getRoot(), "target").setJsonField(new JsonFieldDescriptor("target", "Scene"));
+        EditNodeObject targetObject = (EditNodeObject) childProperty(tree.getRoot(), "target").getChildAt(0);
         targetObject.setJsonType(sceneType);
 
         JsonJackObjectTableModel model = new JsonJackObjectTableModel();
@@ -552,8 +585,8 @@ public class JsonJackObjectTableModelNGTest {
         JsonTypeDescriptor sceneType = new JsonTypeDescriptor("Scene");
         descriptor.addType(sceneType);
 
-        EditNodeProperty leftField = findProperty(tree, "left");
-        EditNodeProperty rightField = findProperty(tree, "right");
+        EditNodeProperty leftField = childProperty(tree.getRoot(), "left");
+        EditNodeProperty rightField = childProperty(tree.getRoot(), "right");
         assertNotNull(leftField);
         assertNotNull(rightField);
         assertEquals(leftField.getObjektId(), "7", "the array identity must sit on the property");
@@ -642,7 +675,7 @@ public class JsonJackObjectTableModelNGTest {
 
         assertEquals(model.getValueAt(3, 1), "5", "the count row shows the current value");
         undoMan.executeCommand(
-                new de.jare.jsoncasted.editor.command.SetNodeValueCommand(findProperty(tree, "count"), "42"));
+                new de.jare.jsoncasted.editor.command.SetNodeValueCommand(childProperty(tree.getRoot(), "count"), "42"));
         assertEquals(model.getValueAt(3, 1), "42", "the pane follows a value command from outside");
         undoMan.undo();
         assertEquals(model.getValueAt(3, 1), "5", "the pane follows the undo");
@@ -667,17 +700,17 @@ public class JsonJackObjectTableModelNGTest {
         // dialog path) runs through. The row shows the primitive fallback combo - inline
         // editing stays blocked for combo cells, the value write is the model contract.
         model.setValueAt("42", 3, 1);
-        assertEquals(findProperty(tree, "count").getValue(), "42",
+        assertEquals(childProperty(tree.getRoot(), "count").getValue(), "42",
                 "a primitive value edit reaches the node from the fields pane");
         assertEquals(model.getValueAt(3, 1), "42", "the pane shows the change");
 
         undoMan.undo();
-        assertEquals(findProperty(tree, "count").getValue(), "5", "the value edit is undoable");
+        assertEquals(childProperty(tree.getRoot(), "count").getValue(), "5", "the value edit is undoable");
 
         // an object field stays sandbox: its edit never leaves the pane
         model.setValueAt("sandbox", 2, 1);
         assertEquals(model.getValueAt(2, 1), "sandbox", "the pane shows the object edit locally");
-        assertEquals(findProperty(tree, "a").getChildCount(), 1,
+        assertEquals(childProperty(tree.getRoot(), "a").getChildCount(), 1,
                 "the object field node is untouched");
     }
 
@@ -691,7 +724,7 @@ public class JsonJackObjectTableModelNGTest {
                 = JsonParserService.parse("{ \"values\": [ \"alpha\", \"beta\" ] }", JsonDebugLevel.SIMPLE);
         assertNotNull(resource);
         EditTree tree = JsonTreeConverter.convertRessourceToEditTree(resource, "root");
-        EditNodeProperty values = findProperty(tree, "values");
+        EditNodeProperty values = childProperty(tree.getRoot(), "values");
         EditNodeObject rowObject = (EditNodeObject) values.getChildAt(0);
 
         final JackTreeModel treeModel = new JackTreeModel(tree);
@@ -727,7 +760,7 @@ public class JsonJackObjectTableModelNGTest {
         model.setValueAt("sandbox", 2, 1);
         assertEquals(model.getValueAt(2, 1), "sandbox", "the pane shows the local change");
 
-        final EditNodeProperty fieldA = findProperty(tree, "a");
+        final EditNodeProperty fieldA = childProperty(tree.getRoot(), "a");
         assertNotNull(fieldA);
         assertEquals(fieldA.getChildCount(), 1, "the edit node keeps its child");
 
@@ -740,7 +773,7 @@ public class JsonJackObjectTableModelNGTest {
         assertEquals(model.getValueAt(2, 1), "sandbox", "the change survives a manual refresh");
 
         // another object drops the sandbox
-        final EditNodeObject targetObject = (EditNodeObject) findProperty(tree, "target").getChildAt(0);
+        final EditNodeObject targetObject = (EditNodeObject) childProperty(tree.getRoot(), "target").getChildAt(0);
         model.onNodeSelected(new DefaultMutableTreeNode(targetObject), null, false);
         model.onNodeSelected(new DefaultMutableTreeNode(tree.getRoot()), null, false);
         assertNotEquals(model.getValueAt(2, 1), "sandbox", "another object selection drops the sandbox");
@@ -855,13 +888,13 @@ public class JsonJackObjectTableModelNGTest {
 
         assertEquals(tree.getRoot().getChildCount(), childrenBefore + 1,
                 "the edit created the child node");
-        final EditNodeProperty spare = findProperty(tree, "spare");
+        final EditNodeProperty spare = childProperty(tree.getRoot(), "spare");
         assertNotNull(spare, "the child exists under the object");
         assertEquals(spare.getValue(), "hello", "the created child carries the typed value");
         assertEquals(spare.getType(), JsonNodeType.STRING, "the model typed the child");
 
         undoMan.undo();
-        assertNull(findProperty(tree, "spare"), "the creation is undoable");
+        assertNull(childProperty(tree.getRoot(), "spare"), "the creation is undoable");
     }
 
     /**
