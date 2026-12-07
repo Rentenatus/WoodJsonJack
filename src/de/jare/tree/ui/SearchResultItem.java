@@ -12,7 +12,7 @@ import java.util.List;
 import javax.swing.tree.DefaultMutableTreeNode;
 
 /**
- * One row of a {@link SearchResults} list (concept docs/koncepts/CONCEPT_SearchScopes.md §2):
+ * One row of a {@link SearchResults} list (concept docs/concepts/CONCEPT_SearchScopes.md §2):
  * the matching swing node plus its per-row navigation target and message. The per-row fields
  * override the result-wide defaults — fallback chain: item.source, else results.defaultSource;
  * item.file + item.jsonPath for hits in not-yet-open files.

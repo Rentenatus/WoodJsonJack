@@ -68,7 +68,7 @@ public class JackEditTreeContainer extends JPanel {
     private JLabel dependenciesStatusLabel;
     private JLayeredPane layeredPane;
     private DependenciesLinkOverlay linkOverlay;
-    // Model mode (concept docs/koncepts/CONCEPT_ModelView.md): the right pane as model viewer;
+    // Model mode (concept docs/concepts/CONCEPT_ModelView.md): the right pane as model viewer;
     // exclusive with DIFF - opening one closes the other, closing MODEL restores lastMode
     private boolean modelOpen;
     private PaneMode lastMode = PaneMode.DEPENDENCIES;
@@ -97,12 +97,12 @@ public class JackEditTreeContainer extends JPanel {
                 e -> { if (!syncingToggles) toggleLinkView(this.rightTree.getLinkCheckBox().isSelected()); }
         );
 
-        // The diff segment of the right pane mode (concept docs/koncepts/CONCEPT_TreeDiffView.md): geometry is the role, this
+        // The diff segment of the right pane mode (concept docs/concepts/CONCEPT_TreeDiffView.md): geometry is the role, this
         // container's live left tree is ours, the remembered side freezes as theirs. Selecting Dependencies or
         // deselecting Diff closes the diff view.
         TreeDiffSides.addChangeListener(this::refreshDiffSegments);
 
-        // The model segment of the right pane mode (concept docs/koncepts/CONCEPT_ModelView.md): MODEL is
+        // The model segment of the right pane mode (concept docs/concepts/CONCEPT_ModelView.md): MODEL is
         // exclusive with DIFF - opening MODEL closes an open diff (the remembered side stays marked, the
         // Diff checkbox reopens it), opening DIFF closes MODEL.
 
@@ -344,7 +344,7 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Runs the take-all of the open W3 view and reports the outcome (concept docs/koncepts/CONCEPT_TreeDiffView.md section 7):
+     * Runs the take-all of the open W3 view and reports the outcome (concept docs/concepts/CONCEPT_TreeDiffView.md section 7):
      * the batch applies as one undo step; radiating changes wait for individual picks.
      */
     private void takeAllIncoming() {
@@ -428,7 +428,7 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Updates the staleness summary of the open view's banner (concept docs/koncepts/CONCEPT_TreeDiffView.md section 5): the
+     * Updates the staleness summary of the open view's banner (concept docs/concepts/CONCEPT_TreeDiffView.md section 5): the
      * left tree's tick counts its stale marks and hands the numbers over; the banner recomputes its line from the
      * controller state. Re-diff clears the line by itself (fresh marks).
      *
@@ -442,7 +442,7 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Handles the Model segment of the pane mode (concept docs/koncepts/CONCEPT_ModelView.md): selected opens
+     * Handles the Model segment of the pane mode (concept docs/concepts/CONCEPT_ModelView.md): selected opens
      * the model view of this container (closing an open diff - the remembered side stays marked, so the Diff
      * checkbox reopens the pair); deselected closes the model view and restores {@link #lastMode}.
      *

@@ -25,7 +25,7 @@ import javax.swing.SwingWorker;
 import javax.swing.tree.DefaultMutableTreeNode;
 
 /**
- * Background worker of the project-wide search (concept docs/koncepts/CONCEPT_SearchScopes.md §4):
+ * Background worker of the project-wide search (concept docs/concepts/CONCEPT_SearchScopes.md §4):
  * iterates the project's JSON files; files with an open tab are searched live (their edits
  * included), closed files via a transient parse-DOM scan (the DOM is discarded after the file —
  * no EditTree, no sidecar). Hits are collected and published row by row; the result table is

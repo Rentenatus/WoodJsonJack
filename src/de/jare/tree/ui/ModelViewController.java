@@ -29,7 +29,7 @@ import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
 /**
- * Controller of the Model pane mode (concept docs/koncepts/CONCEPT_ModelView.md): the right pane shows
+ * Controller of the Model pane mode (concept docs/concepts/CONCEPT_ModelView.md): the right pane shows
  * the model description file as its own read-only {@link EditTree}. {@link #activate()} loads (or reuses
  * from the cache) the description of the left tree and swaps it into the right tree; the model banner
  * names the file. Selection sync (left click &rarr; declaration right) is the next step.

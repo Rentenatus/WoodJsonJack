@@ -8,7 +8,7 @@ package de.jare.tree.ui;
 
 /**
  * Right pane modes of a {@link JackEditTreeContainer}, per tab
- * (concept docs/koncepts/CONCEPT_ModelView.md section 3).
+ * (concept docs/concepts/CONCEPT_ModelView.md section 3).
  *
  * <p>DEPENDENCIES is the default (link-target viewer). DIFF and MODEL are overlay modes and
  * mutually exclusive: opening one closes the other. Closing MODEL restores the last mode -

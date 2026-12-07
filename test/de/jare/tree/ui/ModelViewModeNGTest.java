@@ -18,7 +18,7 @@ import org.testng.annotations.Test;
 import static org.testng.Assert.*;
 
 /**
- * Mode tests for the Model view of the right pane (concept docs/koncepts/CONCEPT_ModelView.md
+ * Mode tests for the Model view of the right pane (concept docs/concepts/CONCEPT_ModelView.md
  * section 3): the Model checkbox opens MODEL (banner on, right pane visible, Dependencies paused),
  * closing restores the last mode, MODEL and DIFF are mutually exclusive, and after MODEL closed
  * with lastMode=DIFF the marked diff pair reopens (back to diffing).

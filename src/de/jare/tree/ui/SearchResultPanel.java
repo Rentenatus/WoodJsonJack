@@ -32,8 +32,8 @@ import javax.swing.tree.TreePath;
 /**
  * Panel for displaying search results in a table with navigation history.
  * Columns: Name, Value, Type, Status, Path, Message (e.g. validation diagnostics,
- * concept docs/koncepts/CONCEPT_ValidationMarkers.md) and File (multi-scope searches,
- * concept docs/koncepts/CONCEPT_SearchScopes.md). Double-click navigates to the row's
+ * concept docs/concepts/CONCEPT_ValidationMarkers.md) and File (multi-scope searches,
+ * concept docs/concepts/CONCEPT_SearchScopes.md). Double-click navigates to the row's
  * target: node hits via the per-row source (fallback: the result-wide source), pure
  * file hits (node == null) via the {@link FileNavigationHandler} (open-or-reuse tab,
  * then select by jsonPath).

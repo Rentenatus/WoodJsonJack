@@ -115,7 +115,7 @@ public class JackMainActions {
 
     /**
      * Opens a bundle session with the main tree's editability decided by the caller: an
-     * ISOLATED source (concept docs/koncepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
+     * ISOLATED source (concept docs/concepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
      * opens completely read-only, no editor action writes into it.
      *
      * @param file the bundle's main resource file

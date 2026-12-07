@@ -27,7 +27,7 @@ import javax.swing.tree.TreePath;
 
 /**
  * Controller of the {@code Dependencies} pane mode (concept
- * docs/koncepts/CONCEPT_ObjectPane_WoodLinks.md §11): while the right pane is visible and no
+ * docs/concepts/CONCEPT_ObjectPane_WoodLinks.md §11): while the right pane is visible and no
  * diff view is open, a simple click on a link reference stub in the left tree (this) selects
  * the link target in the right tree (theirs). A link into another file switches the right
  * tree's model to that file's tree.

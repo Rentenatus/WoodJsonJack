@@ -30,7 +30,7 @@ import javax.swing.tree.DefaultMutableTreeNode;
 
 /**
  * Bridge between the edit layer's validation engine and the search result view (concept
- * docs/koncepts/CONCEPT_ValidationMarkers.md): validation markers ARE a search result view -
+ * docs/concepts/CONCEPT_ValidationMarkers.md): validation markers ARE a search result view -
  * the "query" is "has diagnostic", the rows carry the diagnostic in the Message column, and a
  * click navigates to the node (via the existing {@code selectNodeInTree} rails, including the
  * tab switch for bundle tabs).

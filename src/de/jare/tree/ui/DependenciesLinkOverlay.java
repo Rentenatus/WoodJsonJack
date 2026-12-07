@@ -17,7 +17,7 @@ import javax.swing.JComponent;
 
 /**
  * Transparent overlay on top of the editor container's split pane (concept
- * docs/koncepts/CONCEPT_ObjectPane_WoodLinks.md §11.5): in the {@code Dependencies} mode it
+ * docs/concepts/CONCEPT_ObjectPane_WoodLinks.md §11.5): in the {@code Dependencies} mode it
  * renders a soft connection line between the link stub in the left tree and its target in the
  * right tree. The line endpoints come from {@link DependenciesPaneController#linkLineEndpoints}.
  * Inactive (diff mode, pane hidden, no link selected) it paints nothing.

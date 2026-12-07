@@ -135,7 +135,7 @@ java -cp "out_wjj;$CP" org.testng.TestNG test_assets/wjj_testng.xml -usedefaultl
 
 ## Docs (read on demand, paths relative to this skill dir)
 
-- `../../../docs/koncepts/CONCEPT_Harness.md` — the concept (§2 provider, §3 layering/task tree,
+- `../../../docs/concepts/CONCEPT_Harness.md` — the concept (§2 provider, §3 layering/task tree,
   §11 RAG, §15.6 loops, §17 project memory)
 - `../../../docs/working/PROGRESS_Harness.md` — progress log incl. open items (§10.x)
 - `../../../docs/working/DESIGN_Loops.md`, `DESIGN_Quest_WorkOrder.md`, `DESIGN_Calculator_Factory_Builder.md`

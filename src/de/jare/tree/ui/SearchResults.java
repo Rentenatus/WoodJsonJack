@@ -19,7 +19,7 @@ import javax.swing.tree.DefaultMutableTreeNode;
 /**
  * Immutable container for search results, including the search text/description
  * and the matching tree nodes. Optionally carries one message per result node
- * (concept docs/koncepts/CONCEPT_ValidationMarkers.md §2) - validation runs put
+ * (concept docs/concepts/CONCEPT_ValidationMarkers.md §2) - validation runs put
  * their diagnostics there, plain text searches leave it empty; the result panel
  * renders it as the "Message" column.
  */
