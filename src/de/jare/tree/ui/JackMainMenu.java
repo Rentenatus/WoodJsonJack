@@ -90,16 +90,19 @@ public class JackMainMenu extends JMenuBar {
         JMenuItem closeBundleItem = new JMenuItem("Close Bundle");
         JMenuItem showResourceItem = new JMenuItem("Show Bundle Resource...");
         JMenuItem duplicateBundleItem = new JMenuItem("Duplicate Bundle...");
+        JMenuItem renameItemItem = new JMenuItem("Rename Bundle Item...");
 
         openBundleItem.addActionListener(e -> openJsonBundle());
         closeBundleItem.addActionListener(e -> woodWindow.closeBundle());
         showResourceItem.addActionListener(e -> showBundleResource());
         duplicateBundleItem.addActionListener(e -> mainActions.duplicateActiveBundle());
+        renameItemItem.addActionListener(e -> mainActions.renameBundleItem());
 
         bundleMenu.add(openBundleItem);
         bundleMenu.add(closeBundleItem);
         bundleMenu.add(showResourceItem);
         bundleMenu.add(duplicateBundleItem);
+        bundleMenu.add(renameItemItem);
 
         // Project menu: the .wood/project.json scope (concept docs/concepts/CONCEPT_ProjectView.md, sections 1 and 8)
         JMenu projectMenu = new JMenu("Project");
