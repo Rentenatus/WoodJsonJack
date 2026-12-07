@@ -311,7 +311,13 @@ row.x - 24). The overlay is active in all three pane modes:
 ### 13.2 Tests
 
 - Line drawn when `|dy| > row height`, none when the trees are parallel; both-ends-visible
-  rule; cross-file stub always draws; multi-selection bundle.
+  rule; multi-selection bundle; unmapped selections draw nothing - cross-file stubs included
+  (no visible end point in diff mode, see the deviation note above).
 - Debounce: injectable delay + `flush()` for determinism (same pattern as
   `DependenciesPaneControllerNGTest` with `setSyncDelayMs` + `flush`).
 - Inactive tab paints nothing; activation repaints once.
+### 13.3 Open questions
+
+1. Lines for a theirs-side selection (right to left)? Currently only ours -> theirs draws
+   (the selection coupler is bidirectional, the lines are not). Symmetric drawing would use
+   `counterpartToOurs` the same way - decide after daily use.
