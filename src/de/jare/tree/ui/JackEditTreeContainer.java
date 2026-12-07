@@ -44,6 +44,7 @@ public class JackEditTreeContainer extends JPanel {
     private final JackEditTree leftTree;
     private final JackEditTree rightTree;
     private final JSplitPane splitPane;
+    private final javax.swing.JCheckBox depsToggle = new javax.swing.JCheckBox("Deps");
     private final javax.swing.JCheckBox diffToggle = new javax.swing.JCheckBox("Diff");
     private final javax.swing.JCheckBox modelToggle = new javax.swing.JCheckBox("Model");
 
@@ -53,6 +54,10 @@ public class JackEditTreeContainer extends JPanel {
 
     javax.swing.JCheckBox getModelCheckBox() {
         return modelToggle;
+    }
+
+    javax.swing.JCheckBox getDepsCheckBox() {
+        return depsToggle;
     }
     private final JPanel diffBanner;
     private final JLabel bannerKindLabel;
@@ -184,8 +189,10 @@ public class JackEditTreeContainer extends JPanel {
         final JPanel north = new JPanel();
         north.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 2));
         final JPanel modeTogglePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        modeTogglePanel.add(depsToggle);
         modeTogglePanel.add(diffToggle);
         modeTogglePanel.add(modelToggle);
+        depsToggle.addActionListener(e -> { if (!syncingToggles) onDepsToggle(depsToggle.isSelected()); });
         diffToggle.addActionListener(e -> { if (!syncingToggles) onDiffToggle(diffToggle.isSelected()); });
         modelToggle.addActionListener(e -> { if (!syncingToggles) onModelToggle(modelToggle.isSelected()); });
         north.add(modeTogglePanel);
@@ -342,6 +349,7 @@ public class JackEditTreeContainer extends JPanel {
      * visible and no diff view is open (the diff mode stays exclusive, §11.1).
      */
     void updateDependenciesMode() {
+        refreshDepsSegments();
         if (dependenciesController == null) {
             return;
         }
@@ -603,6 +611,48 @@ public class JackEditTreeContainer extends JPanel {
         }
         toggleLinkView(true);
         updateDependenciesMode();
+    }
+
+    /**
+     * Handles the Deps segment of the pane mode: selected switches the right pane to the dependencies
+     * view - an open model view or diff is closed first, then the pane expands; deselected collapses
+     * the right pane (the dependencies mode IS the visible right pane without diff/model).
+     *
+     * @param selected when true, the dependencies view shows.
+     */
+    private void onDepsToggle(boolean selected) {
+        if (syncingToggles) {
+            return;
+        }
+        if (selected) {
+            if (modelOpen) {
+                closeModelView(false);
+            }
+            if (getDiffController().isOpen()) {
+                getDiffController().close();
+            }
+            lastMode = PaneMode.DEPENDENCIES;
+            toggleLinkView(true);
+        } else {
+            toggleLinkView(false);
+        }
+        updateDependenciesMode();
+    }
+
+    /**
+     * Refreshes the Deps segment of the mode toggle row from the pane state: checked while the right pane
+     * is visible and neither a diff nor the model view is open - exactly the dependencies mode.
+     */
+    private void refreshDepsSegments() {
+        final boolean diffOpen = diffController != null && diffController.isOpen();
+        final boolean deps = rightTree.isVisible() && rightTree.getLinkCheckBox().isSelected()
+                && !diffOpen && !modelOpen;
+        syncingToggles = true;
+        depsToggle.setSelected(deps);
+        depsToggle.setToolTipText(deps
+                ? "Dependencies view active - the right pane shows the link targets of the left tree"
+                : "Show the link targets of the left tree in the right pane (Dependencies view)");
+        syncingToggles = false;
     }
 
     /**
