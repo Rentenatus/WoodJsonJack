@@ -7,6 +7,7 @@
 package de.jare.tree.ui;
 
 import de.jare.jsoncasted.editor.core.EditNode;
+import de.jare.jsoncasted.editor.core.BundleDuplicator;
 import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.EditTreeWriter;
@@ -131,6 +132,41 @@ public class JackMainActions {
         } catch (IOException | JsonParseException e) {
             master.getFastLog().tryWrite("io", "Bundle load failed: " + file.getName() + " - " + e.getMessage());
             woodWindow.showErrorDialog("Error opening bundle: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Duplicates the currently open bundle session (feature: bundle duplicate): the dialog lists the bundle
+     * main and all resources with copy checkbox, old name, editable new name and new full path; on
+     * "Duplicate" the files are copied with all references rewritten ({@link BundleDuplicator#duplicate})
+     * and the new bundle opens as the session.
+     */
+    public void duplicateActiveBundle() {
+        final EditBundle bundle = woodWindow.getEditBundle();
+        if (bundle == null) {
+            woodWindow.showErrorDialog("No bundle is open - open a bundle first.");
+            return;
+        }
+        final List<BundleDuplicator.Entry> entries;
+        try {
+            entries = BundleDuplicateDialog.showDialog(woodWindow, BundleDuplicator.plan(bundle));
+        } catch (JsonParseException e) {
+            woodWindow.showErrorDialog("Cannot read the bundle: " + e.getMessage());
+            return;
+        }
+        if (entries == null) {
+            return; // cancelled
+        }
+        try {
+            final EditBundle copy = BundleDuplicator.duplicate(bundle, entries);
+            final BundleDuplicator.Entry mainEntry = BundleDuplicateDialog.mainEntryOf(entries);
+            final File mainFile = new File(mainEntry.newPath());
+            woodWindow.openBundle(mainFile, copy, false);
+            master.getFastLog().tryWrite("io", "Duplicated bundle -> " + mainFile.getName()
+                    + " (" + copy.getSortedSynonyms().size() + " resources)");
+        } catch (IOException | JsonParseException | RuntimeException e) {
+            master.getFastLog().tryWrite("io", "Bundle duplicate failed: " + e.getMessage());
+            woodWindow.showErrorDialog("Error duplicating bundle: " + e.getMessage());
         }
     }
 
