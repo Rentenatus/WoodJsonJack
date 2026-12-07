@@ -32,6 +32,18 @@ Switch between the modes at any time; the hard mode accepts only a fully verifie
 
 ---
 
+## Three View Modes: Tree, Diff, Model
+
+Next to the soft/hard *edit* modes, the main pane has three *view* modes (exactly one active at a time — Diff and Model replace the plain view and can be switched back at any time):
+
+- **Tree** — the default single-tree view.
+- **Diff** — two trees side by side (left/right) with a unified diff of the two documents; changed regions are highlighted.
+- **Model** — the left tree stays, and the right pane shows the file's model description (the `_woodModel` description as its own editable tree). Selecting a type or field on the left selects its declaration on the right, and vice versa; matching declarations are connected by link lines drawn on an overlay above the split pane (lines are clamped to the visible tree area and to the right pane's start, so long labels never get overdrawn). Bundle models (a model opened from a description file) get an in-memory meta-model, so the right pane works without a separate file.
+
+The mode toggles (Diff / Model) live once in the header row of the pane, next to the close button.
+
+---
+
 ## Wood Json Jack vs. the Eclipse EMF Editor
 
 The generic Eclipse EMF tree editor is the classic reference point for model-driven editing:
