@@ -282,9 +282,11 @@ carries information:
   exceeds one row height (`|y_ours - y_theirs| > rowHeight`) AND both ends are inside the
   visible viewport. In parallel trees the counterpart sits on the same row - selection plus
   diff marks already say it, a line would only cover text (noise).
-- **Cross-file link stubs are the exception.** A selected link reference stub in ours has no
-  counterpart in theirs; the line to the resolved target resource (right pane) is the only
-  coupling - always draw it. Dangling links draw nothing (status label only).
+- **Cross-file link stubs: Umsetzungsabweichung.** Planned as "always draw the line to the
+  resolved target resource" - but the diff pane shows theirs, never the foreign file, so a
+  cross-file stub has no visible end point and draws NO line in diff mode (it still resolves
+  in the dependencies mode, where the right pane does switch files). A stub whose counterpart
+  exists in theirs is treated like any other node. Dangling/unmapped selections draw nothing.
 - **Multi-selection draws a bundle** of lines (all counterparts), same as the model view.
 
 Endpoints come from `DiffViewController.diffLinePairs(host)` (analogue to

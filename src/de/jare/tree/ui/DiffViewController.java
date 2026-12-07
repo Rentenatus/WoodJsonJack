@@ -19,6 +19,7 @@ import de.jare.jsoncasted.editor.merge.EditTreeMerger;
 import de.jare.jsoncasted.editor.merge.MergeOutcome;
 import de.jare.tree.control.model.JackTreeModel;
 import java.awt.Component;
+import java.awt.Rectangle;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,6 +28,7 @@ import java.util.Map;
 import javax.swing.JTabbedPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTree;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
 import javax.swing.event.TreeSelectionListener;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -164,6 +166,7 @@ public final class DiffViewController {
         this.kind = kind;
         this.pickTranslation = pickTranslation;
         buildView();
+        container.updateDependenciesMode(); // §13: the overlay also paints in diff mode
     }
 
     /**
@@ -234,6 +237,7 @@ public final class DiffViewController {
         plan = null;
         open = false;
         container.refreshDiffSegments();
+        container.updateDependenciesMode(); // §13: back to dependencies overlay
     }
 
     private void buildView() {
@@ -469,6 +473,96 @@ public final class DiffViewController {
         final DefaultMutableTreeNode swingNode = tree.getModel().findNodeByIdAndRange(
                 node.getEditId(), node.getLeftRange(), node.getTimesRange());
         return swingNode == null ? null : new TreePath(swingNode.getPath());
+    }
+
+    /**
+     * Computes the counterpart line pairs for the link overlay in diff mode (concept
+     * docs/concepts/CONCEPT_TreeDiffView.md §13): for each selected ours node (left tree) whose counterpart
+     * in theirs (right tree) sits more than one row height away vertically, one pair - a line only carries
+     * information in shifted trees, in parallel trees selection plus diff marks already say it. Both ends
+     * must lie inside the visible viewport. Endpoints are returned in the host component's coordinates.
+     *
+     * @param host the overlay host component
+     * @return the line pairs, possibly empty
+     */
+    public List<Rectangle[]> diffLinePairs(Component host) {
+        final List<Rectangle[]> pairs = new ArrayList<>();
+        if (!open || host == null) {
+            return pairs;
+        }
+        final JTree left = container.getLeftTree().getTree();
+        final JTree right = container.getRightTree().getTree();
+        final int rowHeight = left.getRowHeight() > 0 ? left.getRowHeight() : 16;
+        final TreePath[] selected = left.getSelectionPaths();
+        if (selected == null) {
+            return pairs;
+        }
+        for (TreePath path : selected) {
+            if (path.getLastPathComponent() instanceof DefaultMutableTreeNode dmtn
+                    && dmtn.getUserObject() instanceof EditNodeAbstract node) {
+                final EditNodeAbstract counterpart = counterpartToTheirs.get(node);
+                if (counterpart == null) {
+                    continue;
+                }
+                final Rectangle a = labelBoundsOf(left, node);
+                final Rectangle b = labelBoundsOf(right, counterpart);
+                if (a == null || b == null
+                        || !visibleInViewport(left, a) || !visibleInViewport(right, b)) {
+                    continue;
+                }
+                if (Math.abs((a.y + a.height / 2) - (b.y + b.height / 2)) <= rowHeight) {
+                    continue; // parallel trees: a line would only cover text
+                }
+                pairs.add(new Rectangle[]{
+                        SwingUtilities.convertRectangle(left, a, host),
+                        SwingUtilities.convertRectangle(right, b, host)
+                });
+                if (pairs.size() >= 100) {
+                    break;
+                }
+            }
+        }
+        return pairs;
+    }
+
+    private static boolean visibleInViewport(JTree tree, Rectangle row) {
+        if (tree.getParent() instanceof JViewport vp && vp.getWidth() > 0 && vp.getHeight() > 0) {
+            return row.intersects(vp.getViewRect());
+        }
+        return true; // not laid out yet (headless tests): treat as visible
+    }
+
+    /**
+     * Row bounds of an edit node's label, clamped to the visible width (same rule as the dependencies
+     * overlay: the line starts after the rendered label, never over text).
+     */
+    private static Rectangle labelBoundsOf(JTree tree, EditNodeAbstract node) {
+        if (!(tree.getModel() instanceof JackTreeModel model)) {
+            return null;
+        }
+        final DefaultMutableTreeNode swingNode = model.findNodeByIdAndRange(
+                node.getEditId(), node.getLeftRange(), node.getTimesRange());
+        if (swingNode == null) {
+            return null;
+        }
+        final TreePath path = new TreePath(swingNode.getPath());
+        final Rectangle row = tree.getPathBounds(path);
+        if (row == null) {
+            return null;
+        }
+        final javax.swing.tree.TreeCellRenderer renderer = tree.getCellRenderer();
+        if (renderer != null) {
+            final Component c = renderer.getTreeCellRendererComponent(tree, swingNode,
+                    tree.isPathSelected(path), tree.isExpanded(path),
+                    tree.getModel().isLeaf(swingNode), tree.getRowForPath(path), false);
+            final int w = (int) Math.ceil(c.getPreferredSize().getWidth());
+            if (w > 0) {
+                final int visibleW = tree.getParent() instanceof JViewport vp ? vp.getWidth() : tree.getWidth();
+                final int maxW = Math.max(1, visibleW - row.x - 24);
+                return new Rectangle(row.x, row.y, Math.min(w, maxW), row.height);
+            }
+        }
+        return row;
     }
 
     /**

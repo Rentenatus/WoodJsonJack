@@ -341,7 +341,7 @@ public class JackEditTreeContainer extends JPanel {
      * Switches the Dependencies mode on/off with the pane state: active while the right pane is
      * visible and no diff view is open (the diff mode stays exclusive, §11.1).
      */
-    private void updateDependenciesMode() {
+    void updateDependenciesMode() {
         if (dependenciesController == null) {
             return;
         }
@@ -357,8 +357,9 @@ public class JackEditTreeContainer extends JPanel {
             dependenciesStatusLabel.setVisible(dependencies);
         }
         if (linkOverlay != null) {
-            // the soft connection line is shared by the overlay modes: DEPENDENCIES and MODEL
-            linkOverlay.setActive(dependencies || modelOpen);
+            // the soft connection line is shared by the overlay modes: DEPENDENCIES, MODEL and DIFF
+            // (concept docs/concepts/CONCEPT_TreeDiffView.md §13: counterpart lines in the diff view)
+            linkOverlay.setActive(dependencies || modelOpen || diffOpen);
         }
     }
 
