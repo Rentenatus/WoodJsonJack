@@ -33,7 +33,7 @@ public class JackEditTreeContainer extends JPanel {
     private static final int COLLAPSED_RIGHT_PANE_PX = 24;
     private static final Dimension EXPANDED_MIN_SIZE = new Dimension(50, 50);
     /** Default trailing debounce of the link-overlay repaint (concept CONCEPT_TreeDiffView.md §13.1). */
-    public static final int DEFAULT_OVERLAY_REPAINT_DELAY_MS = 400;
+    static final int DEFAULT_OVERLAY_REPAINT_DELAY_MS = 400;
     /**
      * The size this container may demand before the tab scroll pane switches on its fallback scroll bars: the
      * trees scroll in their own panes, the outer bar is only for genuinely small windows. The natural preferred
@@ -289,7 +289,7 @@ public class JackEditTreeContainer extends JPanel {
      *
      * @param active true while this container's tab is the selected one
      */
-    public void setOverlayRefreshActive(boolean active) {
+    void setOverlayRefreshActive(boolean active) {
         if (overlayRefreshActive == active) {
             return;
         }
@@ -304,7 +304,7 @@ public class JackEditTreeContainer extends JPanel {
     /**
      * @return true while the overlay repaint refresh is armed (tab shown)
      */
-    public boolean isOverlayRefreshActive() {
+    boolean isOverlayRefreshActive() {
         return overlayRefreshActive;
     }
 
@@ -314,14 +314,14 @@ public class JackEditTreeContainer extends JPanel {
      *
      * @param delayMs delay in ms (0 = immediate on flush)
      */
-    public void setOverlayRepaintDelayMs(int delayMs) {
+    void setOverlayRepaintDelayMs(int delayMs) {
         this.overlayRepaintDelayMs = Math.max(0, delayMs);
     }
 
     /**
      * Forces a pending debounced overlay repaint immediately (tests, activation).
      */
-    public void flushOverlayRepaint() {
+    void flushOverlayRepaint() {
         if (overlayRepaintTimer != null) {
             overlayRepaintTimer.stop();
         }
@@ -333,7 +333,7 @@ public class JackEditTreeContainer extends JPanel {
     /**
      * @return how many overlay repaints actually ran (test probe for the debounce)
      */
-    public int getOverlayRepaintCount() {
+    int getOverlayRepaintCount() {
         return overlayRepaintCount;
     }
 
