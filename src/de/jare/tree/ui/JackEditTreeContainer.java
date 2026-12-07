@@ -32,6 +32,8 @@ public class JackEditTreeContainer extends JPanel {
     /** The collapsed right pane stays minimized to this many pixels (divider at width - 24). */
     private static final int COLLAPSED_RIGHT_PANE_PX = 24;
     private static final Dimension EXPANDED_MIN_SIZE = new Dimension(50, 50);
+    /** Default trailing debounce of the link-overlay repaint (concept CONCEPT_TreeDiffView.md §13.1). */
+    public static final int DEFAULT_OVERLAY_REPAINT_DELAY_MS = 400;
     /**
      * The size this container may demand before the tab scroll pane switches on its fallback scroll bars: the
      * trees scroll in their own panes, the outer bar is only for genuinely small windows. The natural preferred
@@ -68,6 +70,13 @@ public class JackEditTreeContainer extends JPanel {
     private JLabel dependenciesStatusLabel;
     private JLayeredPane layeredPane;
     private DependenciesLinkOverlay linkOverlay;
+    // Overlay repaint economy (concept docs/concepts/CONCEPT_TreeDiffView.md §13.1): the overlay repaint is
+    // debounced (trailing) and only armed while this container's tab is shown - an inactive tab cannot be
+    // scrolled, so it must not repaint. WoodWindow arms/disarms via setOverlayRefreshActive on tab change.
+    private boolean overlayRefreshActive = true;
+    private int overlayRepaintDelayMs = DEFAULT_OVERLAY_REPAINT_DELAY_MS;
+    private javax.swing.Timer overlayRepaintTimer;
+    private int overlayRepaintCount;
     // Model mode (concept docs/concepts/CONCEPT_ModelView.md): the right pane as model viewer;
     // exclusive with DIFF - opening one closes the other, closing MODEL restores lastMode
     private boolean modelOpen;
@@ -246,9 +255,83 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Repaints the link-line overlay (called by the dependencies controller after each sync).
+     * Schedules a link-line overlay repaint (called by the dependencies/model/diff controllers after each sync
+     * and by the repaint hooks). Debounced trailing (concept CONCEPT_TreeDiffView.md §13.1): a burst of scroll or
+     * resize events collapses into one repaint. Does nothing while the tab refresh is disarmed (inactive tab)
+     * or - when the container lives in a window at all - while it is not showing.
      */
     void repaintOverlay() {
+        if (!overlayRefreshActive || linkOverlay == null) {
+            return;
+        }
+        if (isDisplayable() && !isShowing()) {
+            return;
+        }
+        if (overlayRepaintTimer == null) {
+            overlayRepaintTimer = new javax.swing.Timer(overlayRepaintDelayMs, e -> paintOverlayNow());
+        }
+        overlayRepaintTimer.setDelay(overlayRepaintDelayMs);
+        overlayRepaintTimer.setRepeats(false);
+        overlayRepaintTimer.restart();
+    }
+
+    /**
+     * Arms or disarms the overlay repaint refresh (concept §13.1): called by the tab change listener in
+     * {@code WoodWindow} - an inactive tab cannot be scrolled, so it must not repaint. Arming paints once
+     * immediately so the lines align right after the tab switch.
+     *
+     * @param active true while this container's tab is the selected one
+     */
+    public void setOverlayRefreshActive(boolean active) {
+        if (overlayRefreshActive == active) {
+            return;
+        }
+        overlayRefreshActive = active;
+        if (active) {
+            paintOverlayNow();
+        } else if (overlayRepaintTimer != null) {
+            overlayRepaintTimer.stop();
+        }
+    }
+
+    /**
+     * @return true while the overlay repaint refresh is armed (tab shown)
+     */
+    public boolean isOverlayRefreshActive() {
+        return overlayRefreshActive;
+    }
+
+    /**
+     * Sets the trailing debounce delay of the overlay repaint (tests use a long delay plus
+     * {@link #flushOverlayRepaint()} for determinism).
+     *
+     * @param delayMs delay in ms (0 = immediate on flush)
+     */
+    public void setOverlayRepaintDelayMs(int delayMs) {
+        this.overlayRepaintDelayMs = Math.max(0, delayMs);
+    }
+
+    /**
+     * Forces a pending debounced overlay repaint immediately (tests, activation).
+     */
+    public void flushOverlayRepaint() {
+        if (overlayRepaintTimer != null) {
+            overlayRepaintTimer.stop();
+        }
+        if (overlayRefreshActive && linkOverlay != null) {
+            paintOverlayNow();
+        }
+    }
+
+    /**
+     * @return how many overlay repaints actually ran (test probe for the debounce)
+     */
+    public int getOverlayRepaintCount() {
+        return overlayRepaintCount;
+    }
+
+    private void paintOverlayNow() {
+        overlayRepaintCount++;
         if (linkOverlay != null) {
             linkOverlay.repaint();
         }
