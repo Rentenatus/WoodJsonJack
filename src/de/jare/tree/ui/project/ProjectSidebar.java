@@ -6,12 +6,15 @@
  */
 package de.jare.tree.ui.project;
 
+import de.jare.jsoncasted.editor.core.BundleRenamer;
+import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.io.JsonParseException;
 import de.jare.jsoncasted.model.JsonBuildException;
 import de.jare.jsoncasted.project.Partition;
 import de.jare.jsoncasted.project.PartitionType;
 import de.jare.jsoncasted.project.ProjectDocument;
 import de.jare.jsoncasted.project.ProjectFileService;
+import de.jare.tree.ui.BundleRenameDialog;
 import de.jare.tree.ui.UiIcons;
 import de.jare.tree.ui.WoodWindow;
 import java.awt.BorderLayout;
@@ -583,6 +586,12 @@ public class ProjectSidebar extends JPanel {
                 cloneItem.addActionListener(ev -> BundleCloneDialog.show(window, node.getFile(),
                         (source, deep) -> cloneBundle(node, source, deep)));
                 popup.add(cloneItem);
+                // rename works on the closed bundle too: it is only a folder of JSON files,
+                // the open project can process it without a bundle session (feature: bundle rename)
+                JMenuItem renameItem = new JMenuItem("Rename bundle item...");
+                renameItem.setToolTipText("Rename one resource of this bundle in all its files - straight on disk");
+                renameItem.addActionListener(ev -> renameBundleItem(node));
+                popup.add(renameItem);
             }
             if (hasProject() && projectRoot != null) {
                 JMenuItem importsItem = new JMenuItem("Imports...");
@@ -662,6 +671,65 @@ public class ProjectSidebar extends JPanel {
                 parent.ensureLoaded(model);
                 tree.expandPath(new TreePath(parent.getPath()));
             }
+        }
+    }
+
+    /**
+     * Renames ONE resource of a bundle straight from disk, no open session needed (feature:
+     * bundle item rename): the bundle is only a folder of JSON files and the project is open,
+     * so the project can process it - {@link EditBundle#open} reads it, the dialog picks the
+     * item, {@link BundleRenamer#rename} rewrites all references in the bundle files on disk.
+     * When this very bundle is the active open session, the call is delegated to the session
+     * path so the open trees are relabeled too.
+     *
+     * @param node the bundle node
+     */
+    private void renameBundleItem(ProjectTreeNode node) {
+        final File mainFile = node.getMainFile();
+        if (mainFile == null) {
+            window.showErrorDialog("This bundle has no readable main file.");
+            return;
+        }
+        final EditBundle open = window.getEditBundle();
+        if (open != null && open.getMainTree() != null
+                && sameFile(open.getMainTree().getOriginFile(), mainFile)) {
+            // the bundle is open as the active session - the menu path relabels the session
+            window.getMainActions().renameBundleItem();
+            return;
+        }
+        final EditBundle bundle;
+        try {
+            bundle = EditBundle.open(mainFile);
+        } catch (IOException | JsonParseException | RuntimeException ex) {
+            window.showErrorDialog("Could not read the bundle:\n\n" + ex.getMessage());
+            return;
+        }
+        final BundleRenameDialog.Result result = BundleRenameDialog.showDialog(window, bundle);
+        if (result == null) {
+            return; // cancelled - nothing was written
+        }
+        try {
+            BundleRenamer.rename(bundle, result.oldSynonym(), result.newSynonym(), result.newPath());
+        } catch (IOException | JsonParseException | RuntimeException ex) {
+            window.showErrorDialog("Could not rename the bundle item:\n\n" + ex.getMessage());
+            return;
+        }
+        // files and references changed on disk - re-project so the tree shows truth
+        reloadSubtree(node);
+    }
+
+    /**
+     * Canonical file comparison, falling back to the absolute path when the canonical form
+     * cannot be resolved.
+     */
+    private static boolean sameFile(String path, File file) {
+        if (path == null || file == null) {
+            return false;
+        }
+        try {
+            return new File(path).getCanonicalFile().equals(file.getCanonicalFile());
+        } catch (IOException ex) {
+            return new File(path).getAbsoluteFile().equals(file.getAbsoluteFile());
         }
     }
 

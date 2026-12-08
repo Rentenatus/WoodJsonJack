@@ -145,7 +145,8 @@ public class JackMainActions {
     public void duplicateActiveBundle() {
         final EditBundle bundle = woodWindow.getEditBundle();
         if (bundle == null) {
-            woodWindow.showErrorDialog("No bundle is open - open a bundle first.");
+            woodWindow.showErrorDialog("No bundle is open - open a bundle first,\n"
+                    + "or right-click a bundle in the project sidebar.");
             return;
         }
         final List<BundleDuplicator.Entry> entries;
@@ -180,7 +181,8 @@ public class JackMainActions {
     public void renameBundleItem() {
         final EditBundle bundle = woodWindow.getEditBundle();
         if (bundle == null) {
-            woodWindow.showErrorDialog("No bundle is open - open a bundle first.");
+            woodWindow.showErrorDialog("No bundle is open - open a bundle first,\n"
+                    + "or right-click a bundle in the project sidebar.");
             return;
         }
         final BundleRenameDialog.Result result = BundleRenameDialog.showDialog(woodWindow, bundle);

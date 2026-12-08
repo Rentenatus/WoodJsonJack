@@ -102,7 +102,6 @@ public class BundleCloneDialog extends JDialog {
         previewArea.setEditable(false);
         form.add(previewArea, gbc);
 
-        updatePreview();
         deepButton.addActionListener(e -> updatePreview());
         shallowButton.addActionListener(e -> updatePreview());
 
@@ -119,6 +118,8 @@ public class BundleCloneDialog extends JDialog {
 
         add(form, BorderLayout.CENTER);
         add(buttonRow, BorderLayout.SOUTH);
+        // the first preview only after cloneButton exists - updatePreview() toggles it
+        updatePreview();
         pack();
         setLocationRelativeTo(parentWindow);
     }
