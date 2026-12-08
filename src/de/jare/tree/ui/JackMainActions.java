@@ -25,6 +25,7 @@ import de.jare.jsoncasted.project.ProjectDocument;
 import de.jare.jsoncasted.project.ProjectFileService;
 import de.jare.tree.control.JackMasterControl;
 import de.jare.tree.control.model.JackTreeModel;
+import de.jare.tree.ui.project.ProjectTreeNode;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -197,6 +198,36 @@ public class JackMainActions {
             master.getFastLog().tryWrite("io", "Bundle item rename failed: " + e.getMessage());
             woodWindow.showErrorDialog("Error renaming bundle item: " + e.getMessage());
         }
+    }
+
+    /**
+     * "Copy as Path" of the Bundle menu: the physical path of the active bundle folder goes to
+     * the clipboard; without an open bundle the sidebar-selected bundle/item node is used.
+     */
+    public void copyBundleAsPath() {
+        DesktopSupport.copyAsPath(woodWindow, bundleMenuTarget());
+    }
+
+    /**
+     * "Show in Explorer" of the Bundle menu: the active bundle folder (or the sidebar-selected
+     * bundle/item) opens in the desktop's file manager.
+     */
+    public void showBundleInExplorer() {
+        DesktopSupport.showInExplorer(woodWindow, bundleMenuTarget());
+    }
+
+    /**
+     * The target of the Bundle menu's explorer helpers: the folder of the open bundle session,
+     * otherwise the file of the node selected in the project sidebar.
+     */
+    private File bundleMenuTarget() {
+        final EditBundle bundle = woodWindow.getEditBundle();
+        if (bundle != null && bundle.getMainTree() != null
+                && bundle.getMainTree().getOriginFile() != null) {
+            return new File(bundle.getMainTree().getOriginFile()).getParentFile();
+        }
+        final ProjectTreeNode selected = woodWindow.getProjectSidebar().getSelectedNode();
+        return selected != null ? selected.getFile() : null;
     }
 
 

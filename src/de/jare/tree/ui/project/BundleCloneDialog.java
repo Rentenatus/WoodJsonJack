@@ -12,7 +12,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.io.File;
-import java.util.function.BiConsumer;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -20,42 +19,61 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.WindowConstants;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 /**
  * The clone dialog (concept: docs/concepts/CONCEPT_ProjectView.md, section 5 - implementation plan phase 6):
- * shows the source, the sibling-convention destination and the two copy modes with their effects;
- * the preview follows the mode choice live. Cloning executes through the caller's action - the
- * dialog holds no io of its own.
+ * shows the source, the destination and the two copy modes with their effects; the target name is
+ * editable (default: the sibling convention's first candidate) and the preview follows mode and
+ * name live. Cloning executes through the caller's action - the dialog holds no io of its own.
  *
  * @author Janusch Rentenatus
  */
 public class BundleCloneDialog extends JDialog {
 
+    /**
+     * The clone execution callback: source folder, mode and the desired target folder name.
+     */
+    public interface CloneHandler {
+
+        /**
+         * @param source the source bundle folder
+         * @param deep true for the deep mode, false for the shallow mode
+         * @param targetName the desired target folder name as typed, null/blank for the sibling
+         * convention's first free name
+         */
+        void onClone(File source, boolean deep, String targetName);
+    }
+
     private final File sourceFolder;
-    private final BiConsumer<File, Boolean> onClone;
+    private final CloneHandler onClone;
     private final JRadioButton deepButton;
     private final JRadioButton shallowButton;
     private final JLabel targetLabel;
+    private final JTextField targetField;
     private final JTextArea previewArea;
     private final JButton cloneButton;
+    private boolean targetEdited;
 
     /**
      * Shows the clone dialog for the given bundle folder.
      *
      * @param parentWindow the window the dialog belongs to (modal anchor).
      * @param sourceFolder the bundle folder to clone.
-     * @param onClone executes the clone (source folder, deep mode) - called on the Clone button;
-     * the dialog closes itself right after and holds no state of the io.
+     * @param onClone executes the clone (source folder, mode, target name) - called on the Clone
+     * button; the dialog closes itself right after and holds no state of the io.
      */
     public static void show(java.awt.Window parentWindow, File sourceFolder,
-            BiConsumer<File, Boolean> onClone) {
+            CloneHandler onClone) {
         BundleCloneDialog dialog = new BundleCloneDialog(parentWindow, sourceFolder, onClone);
         dialog.setVisible(true);
     }
 
     private BundleCloneDialog(java.awt.Window parentWindow, File sourceFolder,
-            BiConsumer<File, Boolean> onClone) {
+            CloneHandler onClone) {
         super(parentWindow, "Clone bundle", ModalityType.APPLICATION_MODAL);
         this.sourceFolder = sourceFolder;
         this.onClone = onClone;
@@ -74,10 +92,39 @@ public class BundleCloneDialog extends JDialog {
 
         gbc.gridx = 0;
         gbc.gridy++;
-        form.add(new JLabel("Destination (sibling convention):"), gbc);
+        form.add(new JLabel("Destination:"), gbc);
         gbc.gridx = 1;
         targetLabel = new JLabel();
         form.add(targetLabel, gbc);
+
+        // the rename extra: the target name is editable, the default is the sibling convention's
+        // first candidate - an untouched field keeps the auto-chaining, an edited name is used
+        // as typed and refused when taken
+        gbc.gridx = 0;
+        gbc.gridy++;
+        form.add(new JLabel("Target name:"), gbc);
+        gbc.gridx = 1;
+        targetField = new JTextField(sourceFolder.getName() + BundleClonePlanner.COPY_SUFFIX, 30);
+        form.add(targetField, gbc);
+        targetField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                targetEdited = true;
+                updatePreview();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                targetEdited = true;
+                updatePreview();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                targetEdited = true;
+                updatePreview();
+            }
+        });
 
         gbc.gridx = 0;
         gbc.gridy++;
@@ -107,8 +154,9 @@ public class BundleCloneDialog extends JDialog {
 
         cloneButton = new JButton("Clone");
         cloneButton.addActionListener(e -> {
+            final String targetName = targetEdited ? targetField.getText().trim() : null;
             dispose();
-            onClone.accept(sourceFolder, deepButton.isSelected());
+            onClone.onClone(sourceFolder, deepButton.isSelected(), targetName);
         });
         JButton cancelButton = new JButton("Cancel");
         cancelButton.addActionListener(e -> dispose());
@@ -125,7 +173,8 @@ public class BundleCloneDialog extends JDialog {
     }
 
     private void updatePreview() {
-        BundleClonePlanner.ClonePlan plan = BundleClonePlanner.plan(sourceFolder, deepButton.isSelected());
+        final String desired = targetEdited ? targetField.getText().trim() : null;
+        BundleClonePlanner.ClonePlan plan = BundleClonePlanner.plan(sourceFolder, deepButton.isSelected(), desired);
         targetLabel.setText(plan.getTargetFolder() != null
                 ? plan.getTargetFolder().getAbsolutePath() : "-");
         StringBuilder text = new StringBuilder();

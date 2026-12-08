@@ -70,11 +70,27 @@ public final class BundleCloner {
      * cannot be rewritten or a deep relocation collides - the partial copy is rolled back.
      */
     public static File clone(File sourceFolder, boolean deep) throws IOException {
+        return clone(sourceFolder, deep, null);
+    }
+
+    /**
+     * Clones the bundle folder into the target sibling (concept section 5): the desired name as
+     * typed, or the first free name of the sibling convention when null/blank.
+     *
+     * @param sourceFolder the bundle folder to clone, not null.
+     * @param deep true for the deep mode (linked files copied into the clone, references
+     * rewritten), false for the shallow mode (referenced in place).
+     * @param desiredName the desired target folder name, or null/blank for the sibling convention.
+     * @return the new bundle folder.
+     * @throws IOException when the destination is taken, a file cannot be copied, the descriptor
+     * cannot be rewritten or a deep relocation collides - the partial copy is rolled back.
+     */
+    public static File clone(File sourceFolder, boolean deep, String desiredName) throws IOException {
         Objects.requireNonNull(sourceFolder, "sourceFolder must not be null");
         if (!sourceFolder.isDirectory()) {
             throw new IOException("Not a bundle folder: " + sourceFolder.getAbsolutePath());
         }
-        final BundleClonePlanner.ClonePlan plan = BundleClonePlanner.plan(sourceFolder, deep);
+        final BundleClonePlanner.ClonePlan plan = BundleClonePlanner.plan(sourceFolder, deep, desiredName);
         if (plan.isRefused()) {
             throw new IOException(plan.refusalReason());
         }

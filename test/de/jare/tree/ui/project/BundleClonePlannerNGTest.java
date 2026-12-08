@@ -73,6 +73,29 @@ public class BundleClonePlannerNGTest {
     }
 
     /**
+     * A desired target name is used as typed and refused when taken - the sibling convention's
+     * auto-chaining only applies when no name was edited (null/blank).
+     */
+    @Test
+    public void testPlanWithDesiredName() throws Exception {
+        File original = newFolder("config1");
+
+        BundleClonePlanner.ClonePlan named = BundleClonePlanner.plan(original, true, "my_variant");
+        assertEquals(named.getTargetFolder().getName(), "my_variant");
+        assertFalse(named.isRefused());
+        assertFalse(new File(tempRoot, "my_variant").exists(), "planning stays dry");
+
+        newFolder("my_variant");
+        BundleClonePlanner.ClonePlan taken = BundleClonePlanner.plan(original, false, "my_variant");
+        assertTrue(taken.isRefused());
+        assertTrue(taken.refusalReason().contains("my_variant"));
+
+        BundleClonePlanner.ClonePlan blank = BundleClonePlanner.plan(original, false, "  ");
+        assertEquals(blank.getTargetFolder().getName(), "config1_copy",
+                "blank falls back to the sibling convention");
+    }
+
+    /**
      * A plan whose destination exists is refused with a reason - no silent overwrite, the
      * first free name logic and the guard know the same folder.
      */

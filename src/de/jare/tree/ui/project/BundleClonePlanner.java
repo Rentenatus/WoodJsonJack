@@ -103,7 +103,33 @@ public final class BundleClonePlanner {
      * @return the dry plan of the clone
      */
     public static ClonePlan plan(File sourceFolder, boolean deep) {
-        return new ClonePlan(sourceFolder, findFreeSiblingFolder(sourceFolder), deep);
+        return plan(sourceFolder, deep, null);
+    }
+
+    /**
+     * Plans the clone with an explicit target name (dry - no file system write): a desired name
+     * is used as typed and refused when taken - no silent chaining; null/blank falls back to the
+     * sibling convention's first free name.
+     *
+     * @param sourceFolder the bundle to clone
+     * @param deep true for the deep mode (default), false for the shallow mode
+     * @param desiredName the desired target folder name, or null/blank for the sibling convention
+     * @return the dry plan of the clone
+     */
+    public static ClonePlan plan(File sourceFolder, boolean deep, String desiredName) {
+        return new ClonePlan(sourceFolder, findTargetFolder(sourceFolder, desiredName), deep);
+    }
+
+    /**
+     * The target folder of a plan: the desired name as typed when given, otherwise the sibling
+     * convention's first free name.
+     */
+    private static File findTargetFolder(File sourceFolder, String desiredName) {
+        if (desiredName != null && !desiredName.isBlank()) {
+            final File parent = sourceFolder.getParentFile();
+            return parent == null ? null : new File(parent, desiredName.trim());
+        }
+        return findFreeSiblingFolder(sourceFolder);
     }
 
     /**

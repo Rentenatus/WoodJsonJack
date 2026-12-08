@@ -15,6 +15,7 @@ import de.jare.jsoncasted.project.PartitionType;
 import de.jare.jsoncasted.project.ProjectDocument;
 import de.jare.jsoncasted.project.ProjectFileService;
 import de.jare.tree.ui.BundleRenameDialog;
+import de.jare.tree.ui.DesktopSupport;
 import de.jare.tree.ui.UiIcons;
 import de.jare.tree.ui.WoodWindow;
 import java.awt.BorderLayout;
@@ -584,7 +585,7 @@ public class ProjectSidebar extends JPanel {
                 JMenuItem cloneItem = new JMenuItem("Clone bundle...");
                 cloneItem.setToolTipText("Duplicate this bundle next to the original (concept section 5)");
                 cloneItem.addActionListener(ev -> BundleCloneDialog.show(window, node.getFile(),
-                        (source, deep) -> cloneBundle(node, source, deep)));
+                        (source, deep, targetName) -> cloneBundle(node, source, deep, targetName)));
                 popup.add(cloneItem);
                 // rename works on the closed bundle too: it is only a folder of JSON files,
                 // the open project can process it without a bundle session (feature: bundle rename)
@@ -634,28 +635,58 @@ public class ProjectSidebar extends JPanel {
             }
         });
         popup.add(refresh);
+        popup.addSeparator();
 
-        JMenuItem reveal = new JMenuItem("Reveal in explorer");
-        reveal.setToolTipText("Show the physical location on disk");
-        reveal.addActionListener(ev -> revealInExplorer(node));
-        popup.add(reveal);
+        // the two explorer helpers of a bundle or an item (same entries as the Bundle menu)
+        JMenuItem copyPathItem = new JMenuItem("Copy as Path");
+        copyPathItem.setToolTipText("Copy the physical path of this bundle/item to the clipboard");
+        copyPathItem.addActionListener(ev -> DesktopSupport.copyAsPath(this, nodeFile(node)));
+        popup.add(copyPathItem);
+        JMenuItem showInExplorerItem = new JMenuItem("Show in Explorer");
+        showInExplorerItem.setToolTipText("Show the physical location in the file manager");
+        showInExplorerItem.addActionListener(ev -> DesktopSupport.showInExplorer(this, nodeFile(node)));
+        popup.add(showInExplorerItem);
 
         popup.show(tree, e.getX(), e.getY());
     }
 
     /**
-     * The clone execution (concept section 5, phase 6): folder copy into the first free sibling,
-     * descriptor relabel, deep relocation on demand - the result re-projects on the spot, the
-     * new bundle appears next to the original exactly where the tree shows it.
+     * @return the currently selected tree node, or null when nothing is selected
+     */
+    public ProjectTreeNode getSelectedNode() {
+        final TreePath path = tree.getSelectionPath();
+        if (path != null && path.getLastPathComponent() instanceof ProjectTreeNode node) {
+            return node;
+        }
+        return null;
+    }
+
+    /**
+     * The physical location of a node: its own file, falling back to the project root for the
+     * project node itself.
+     */
+    private File nodeFile(ProjectTreeNode node) {
+        if (node.getFile() != null) {
+            return node.getFile();
+        }
+        return projectRoot != null && projectRoot.isDirectory() ? projectRoot : null;
+    }
+
+    /**
+     * The clone execution (concept section 5, phase 6): folder copy into the target sibling
+     * (the dialog's name, or the first free name of the sibling convention), descriptor relabel,
+     * deep relocation on demand - the result re-projects on the spot, the new bundle appears
+     * next to the original exactly where the tree shows it.
      *
      * @param node the cloned bundle node (its parent re-projects).
      * @param sourceFolder the bundle folder of the node.
      * @param deep deep or shallow mode of the dialog.
+     * @param targetName the desired target folder name, null/blank for the sibling convention.
      */
-    private void cloneBundle(ProjectTreeNode node, File sourceFolder, boolean deep) {
+    private void cloneBundle(ProjectTreeNode node, File sourceFolder, boolean deep, String targetName) {
         final File target;
         try {
-            target = BundleCloner.clone(sourceFolder, deep);
+            target = BundleCloner.clone(sourceFolder, deep, targetName);
         } catch (IOException ex) {
             window.showErrorDialog("Could not clone the bundle:\n\n" + ex.getMessage());
             return;
@@ -777,28 +808,6 @@ public class ProjectSidebar extends JPanel {
                 && node.enclosingPartitionType() == PartitionType.JSON
                 && node.isDirectlyBelowPartition()
                 && !node.isReadonlyMount();
-    }
-
-    private void revealInExplorer(ProjectTreeNode node) {
-        File target = node.getFile();
-        if (target == null) {
-            if (projectRoot != null && projectRoot.isDirectory()) {
-                target = projectRoot;
-            }
-        }
-        if (target == null) {
-            window.showErrorDialog("This node has no physical location to reveal.");
-            return;
-        }
-        try {
-            if (Desktop.getDesktop().isSupported(Desktop.Action.BROWSE_FILE_DIR)) {
-                Desktop.getDesktop().browseFileDirectory(target.isDirectory() ? target : target.getParentFile());
-            } else {
-                Desktop.getDesktop().open(target.isDirectory() ? target : target.getParentFile());
-            }
-        } catch (IOException | SecurityException ex) {
-            window.showErrorDialog("Could not reveal in explorer: " + ex.getMessage());
-        }
     }
 
     private void openExternal(File file) {

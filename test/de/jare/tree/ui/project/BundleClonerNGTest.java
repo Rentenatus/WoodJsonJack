@@ -224,6 +224,31 @@ public class BundleClonerNGTest {
         assertEquals(deepDescriptor.getMain(), "main.json", "deep rewrites the descriptor main as well");
     }
 
+    /**
+     * A desired target name lands as typed (the descriptor is relabeled to it); a taken name
+     * refuses the clone - no silent chaining for a typed name, and nothing is left behind.
+     */
+    @Test
+    public void testCloneWithDesiredTargetName() throws Exception {
+        buildFixture();
+        File source = new File(tempRoot, "config1");
+
+        File named = BundleCloner.clone(source, false, "my_variant");
+        assertEquals(named.getName(), "my_variant");
+        BundleDescriptor descriptor = SERVICE.loadBundleDescriptor(named);
+        assertEquals(descriptor.getName(), "my_variant", "the descriptor name follows the target name");
+        assertTrue(new File(named, "config1.json").isFile(), "the content copied as usual");
+
+        try {
+            BundleCloner.clone(source, true, "my_variant");
+            fail("Expected a refusal for the taken target name");
+        } catch (IOException expected) {
+            assertFalse(new File(tempRoot, "my_variant_2").exists(),
+                    "a typed name is refused when taken, not chained");
+        }
+        assertTrue(new File(source, "config1.json").isFile(), "the original survives everything");
+    }
+
     //
     // helpers
     //
