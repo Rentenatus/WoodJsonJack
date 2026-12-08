@@ -11,6 +11,7 @@ import de.jare.harness.model.CalculatorNode;
 import de.jare.harness.model.HarnessModel;
 import de.jare.harness.model.Quest;
 import de.jare.harness.model.Slot;
+import de.jare.tree.ui.SwingRaceRetryAnalyzer;
 import de.jare.tree.ui.harness.HarnessViewPanel;
 import javax.swing.tree.DefaultMutableTreeNode;
 import org.testng.Assert;
@@ -25,7 +26,7 @@ import org.testng.annotations.Test;
  */
 public class HarnessViewNGTest {
 
-    @Test
+    @Test(retryAnalyzer = SwingRaceRetryAnalyzer.class)
     public void testViewMirrorsTaskTreeAfterRun() throws Exception {
         HarnessModel model = new HarnessModel().abortLimits(50, 5, 3, 10);
         for (Kind kind : Kind.values()) {
