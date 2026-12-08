@@ -216,7 +216,11 @@ Two modes, chosen in the clone dialog (both build on the same machinery):
 | Mode | Linked files | Links inside the clone | Use case |
 |------|--------------|------------------------|----------|
 | **Deep (default)** | copied into the clone folder | rewritten to the copied files | "clone = make independent" |
-| **Shallow** | referenced in place, not copied | unchanged (still point at the original's files) | "clone = variant on the same scaffold" |
+| **Shallow** | referenced in place, not copied — **except the main file, always copied** | unchanged (still point at the original's files); the main follows the copy | "clone = variant on the same scaffold" |
+
+The main file is the one exception in both modes: when the declared `main` resolves outside the
+bundle folder, it is copied into the clone root even in shallow mode, and the clone's descriptor
+`main` plus every reference to it are rewritten to the copy — a clone always owns its main JSON.
 
 Cloning a bundle and importing a bundle (section 6) are the same physics in two directions:
 **distance decides copy depth.** Near things (own project) are referenced; far things (repository)

@@ -14,8 +14,9 @@ import java.util.List;
  * The dry planning of a bundle clone (concept: docs/concepts/CONCEPT_ProjectView.md, section 5): new sibling
  * under the sibling convention with the first free name suffix, the descriptor travels with
  * the copy and its {@code name} is rewritten. Two modes: deep (default) copies the linked
- * files into the clone and rewrites the links, shallow references them in place. This class
- * only plans - the execution follows with phase 6 of the implementation plan.
+ * files into the clone and rewrites the links, shallow references them in place - except the
+ * main file, which is always copied into the clone. This class only plans - the execution
+ * follows with phase 6 of the implementation plan.
  *
  * @author Janusch Rentenatus
  */
@@ -50,6 +51,7 @@ public final class BundleClonePlanner {
                 notes.add("Deep: linked files are copied into the clone, the links are rewritten to the copies.");
             } else {
                 notes.add("Shallow: linked files stay referenced in place - the links keep pointing at the original.");
+                notes.add("Exception: the main file is always copied into the clone - the clone owns its main JSON.");
             }
         }
 

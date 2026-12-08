@@ -173,6 +173,57 @@ public class BundleClonerNGTest {
                 "the dangling reference stays as it was - the validator's case");
     }
 
+    /**
+     * The main file is the one exception of the shallow mode (concept section 5): when the
+     * declared main resolves outside the bundle folder, even a shallow clone copies it into the
+     * clone root and rewrites the descriptor's main plus every provider reference to it - while
+     * all other external links stay in place. The deep mode relocates everything as before.
+     */
+    @Test
+    public void testMainFileIsAlwaysDeepCopiedEvenInShallowMode() throws Exception {
+        newFolder("config1");
+        write("config1/config1.json", "{\"_woodProviders\": ["
+                + "{\"synonym\": \"mainRef\", \"filename\": \"../sharednode/main.json\"},"
+                + "{\"synonym\": \"shared\", \"filename\": \"../sharednode/x.json\"}]}");
+        newFolder("sharednode");
+        write("sharednode/main.json", "{\"main\": true}");
+        write("sharednode/x.json", "{\"shared\": {\"_woodObjectId\": \"5\"}}");
+        File config1 = new File(tempRoot, "config1");
+        BundleDescriptor descriptor = new BundleDescriptor("config1", "../sharednode/main.json");
+        descriptor.getFiles().add("config1.json");
+        SERVICE.saveBundleDescriptor(config1, descriptor);
+
+        File source = new File(tempRoot, "config1");
+        File externalMain = new File(tempRoot, "sharednode/main.json");
+
+        // shallow: only the main moves, the other external link stays in place
+        File shallow = BundleCloner.clone(source, false);
+        assertEquals(shallow.getName(), "config1_copy");
+        File relocatedMain = new File(shallow, "main.json");
+        assertTrue(relocatedMain.isFile(), "the external main is copied into the clone even in shallow mode");
+        assertEquals(Files.readAllBytes(relocatedMain.toPath()),
+                Files.readAllBytes(externalMain.toPath()), "the copy is byte-identical");
+        assertTrue(externalMain.isFile(), "the original main stays in place, untouched");
+        BundleDescriptor shallowDescriptor = SERVICE.loadBundleDescriptor(shallow);
+        assertEquals(shallowDescriptor.getName(), "config1_copy");
+        assertEquals(shallowDescriptor.getMain(), "main.json", "the clone's descriptor main follows the copy");
+        JsonNode shallowRoot = JsonParserService.parse(new File(shallow, "config1.json"),
+                JsonDebugLevel.SIMPLE).getRoot();
+        JsonNode providers = shallowRoot.asObjectValues().get("_woodProviders");
+        assertEquals(providers.asArray().get(0).asObjectValues().get("filename").asText(), "main.json",
+                "the reference to the original main is rewritten to the copy");
+        assertEquals(providers.asArray().get(1).asObjectValues().get("filename").asText(),
+                "../sharednode/x.json", "the other external link stays in place in shallow mode");
+
+        // deep: main and the remaining external provider both move
+        File deep = BundleCloner.clone(source, true);
+        assertEquals(deep.getName(), "config1_2");
+        assertTrue(new File(deep, "main.json").isFile(), "deep copies the main too");
+        assertTrue(new File(deep, "x.json").isFile(), "deep relocates the other external provider");
+        BundleDescriptor deepDescriptor = SERVICE.loadBundleDescriptor(deep);
+        assertEquals(deepDescriptor.getMain(), "main.json", "deep rewrites the descriptor main as well");
+    }
+
     //
     // helpers
     //

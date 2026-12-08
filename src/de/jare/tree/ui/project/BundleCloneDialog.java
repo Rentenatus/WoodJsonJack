@@ -87,7 +87,7 @@ public class BundleCloneDialog extends JDialog {
         form.add(deepButton, gbc);
 
         gbc.gridy++;
-        shallowButton = new JRadioButton("Shallow copy - linked files stay referenced in place");
+        shallowButton = new JRadioButton("Shallow copy - linked files stay referenced in place (except the main file, always copied)");
         form.add(shallowButton, gbc);
 
         ButtonGroup modes = new ButtonGroup();

@@ -68,6 +68,8 @@ public class BundleClonePlannerNGTest {
         assertFalse(shallow.isDeep());
         assertTrue(joined(shallow).contains("Shallow"));
         assertTrue(joined(shallow).contains("rewritten to \"config1_copy\""));
+        assertTrue(joined(shallow).contains("main"),
+                "the shallow plan names the main-file exception - the main is always copied");
     }
 
     /**
