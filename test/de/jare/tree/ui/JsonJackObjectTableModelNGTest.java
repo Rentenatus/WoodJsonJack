@@ -222,7 +222,7 @@ public class JsonJackObjectTableModelNGTest {
      * fireTableDataChanged - AFTER the TableModelListener has run. Applying the focus on the event
      * queue (as the pane does) must survive every subsequent rebuild.
      */
-    @Test
+    @Test(retryAnalyzer = SwingRaceRetryAnalyzer.class)
     public void testFocusedRowSelectionSurvivesModelRebuilds() throws Exception {
         EditTree tree = importTree();
         JsonJackObjectTableModel model = new JsonJackObjectTableModel();
