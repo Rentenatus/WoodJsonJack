@@ -198,14 +198,23 @@ public class JsonJackObjectTableModelNGTest {
      * new events while waiting - hence the bounded loop, not an endless wait.
      */
     private static void awaitEdtIdle() throws Exception {
-        for (int i = 0; i < 200; i++) {
+        // two consecutive idle observations spaced wider than the 200 ms parse-refresh timer:
+        // a timer event only becomes visible to peekEvent() when it is due, so a single
+        // peekEvent()==null right after a tick would report idle too early
+        int idle = 0;
+        for (int i = 0; i < 400 && idle < 2; i++) {
             java.awt.EventQueue.invokeAndWait(() -> { });
             if (java.awt.Toolkit.getDefaultToolkit().getSystemEventQueue().peekEvent() == null) {
-                return;
+                idle++;
+                Thread.sleep(250);
+            } else {
+                idle = 0;
+                Thread.sleep(5);
             }
-            Thread.sleep(5);
         }
-        throw new AssertionError("EDT did not become idle");
+        if (idle < 2) {
+            throw new AssertionError("EDT did not become idle");
+        }
     }
 
     /**
