@@ -217,6 +217,8 @@ public class ModelViewControllerNGTest {
             assertEquals(controller.getModelFileName(), "bundle-model (in-memory)",
                     "the bundle document shows the bundle structure model, not the main's modelDesc.json");
             assertTrue(container.getModelBannerLabel().getText().contains("bundle-model"));
+            assertTrue(controller.getModelTree().getRoot().getChildCount() > 0,
+                    "the generated bundle model expands below the root (describe(), no disk file)");
         } finally {
             bundle.close();
         }

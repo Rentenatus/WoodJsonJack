@@ -622,9 +622,15 @@ public class ModelViewController {
      */
     private boolean openBundleModel() {
         try {
+            // the bundle model lives in the WoodProject model as bundleRoot (BundleDescriptor class);
+            // getOrCreateDescriptor() runs describe() - the generation step, there is no model file
+            // on disk. A JsonModelDescriptor instance serializes through the META definition, the
+            // same lane as openMetaModel - written against the WoodProject root class the writer
+            // emits only an empty root shell.
             final WoodProjectDefinition def = WoodProjectDefinition.getInstance();
             final JsonModelDescriptor bundleModel = def.getModel().getOrCreateDescriptor();
-            final String json = JsonObjectWriter.writeToString(bundleModel, def, def.getBundleRoot());
+            final JsonModelDescriptorDefinition metaDef = JsonModelDescriptorDefinition.getInstance();
+            final String json = JsonObjectWriter.writeToString(bundleModel, metaDef, metaDef.getRootClass());
             modelTree = JsonTreeConverter.fromJsonString(json, "bundle-model");
             modelFileName = "bundle-model (in-memory)";
             container.getRightTree().getTree().setModel(new JackTreeModel(modelTree));
