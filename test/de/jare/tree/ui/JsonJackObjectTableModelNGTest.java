@@ -193,6 +193,22 @@ public class JsonJackObjectTableModelNGTest {
     }
 
     /**
+     * Drains the EDT: waits until the system event queue is idle (peekEvent() == null), so every
+     * invokeLater cascade posted by rebuilds has run before the next assert. Swing timers may post
+     * new events while waiting - hence the bounded loop, not an endless wait.
+     */
+    private static void awaitEdtIdle() throws Exception {
+        for (int i = 0; i < 200; i++) {
+            java.awt.EventQueue.invokeAndWait(() -> { });
+            if (java.awt.Toolkit.getDefaultToolkit().getSystemEventQueue().peekEvent() == null) {
+                return;
+            }
+            Thread.sleep(5);
+        }
+        throw new AssertionError("EDT did not become idle");
+    }
+
+    /**
      * Regression for the lost field focus: JTable clears the selection model while processing
      * fireTableDataChanged - AFTER the TableModelListener has run. Applying the focus on the event
      * queue (as the pane does) must survive every subsequent rebuild.
@@ -214,20 +230,20 @@ public class JsonJackObjectTableModelNGTest {
         EditNodeProperty fieldA = childProperty(tree.getRoot(), "a");
         assertNotNull(fieldA);
         model.onNodeSelected(new DefaultMutableTreeNode(fieldA), null, false);
-        java.awt.EventQueue.invokeAndWait(() -> { });
+        awaitEdtIdle();
         assertEquals(table.getSelectedRow(), 2, "the field row is selected after the click");
 
         // the cascade after a click rebuilds the model twice: content command and parse problems
         model.onCommand("EDIT_ANY", null);
-        java.awt.EventQueue.invokeAndWait(() -> { });
+        awaitEdtIdle();
         assertEquals(table.getSelectedRow(), 2, "the selection survives the content command rebuild");
 
         model.onParseProblems(null, null);
-        java.awt.EventQueue.invokeAndWait(() -> { });
+        awaitEdtIdle();
         assertEquals(table.getSelectedRow(), 2, "the selection survives the parse problems rebuild");
 
         model.refresh();
-        java.awt.EventQueue.invokeAndWait(() -> { });
+        awaitEdtIdle();
         assertEquals(table.getSelectedRow(), 2, "the selection survives a manual refresh");
     }
 
