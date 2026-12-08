@@ -282,9 +282,11 @@ carries information:
   exceeds one row height (`|y_ours - y_theirs| > rowHeight`) AND both ends are inside the
   visible viewport. In parallel trees the counterpart sits on the same row - selection plus
   diff marks already say it, a line would only cover text (noise).
-- **Cross-file link stubs are the exception.** A selected link reference stub in ours has no
-  counterpart in theirs; the line to the resolved target resource (right pane) is the only
-  coupling - always draw it. Dangling links draw nothing (status label only).
+- **Cross-file link stubs: Umsetzungsabweichung.** Planned as "always draw the line to the
+  resolved target resource" - but the diff pane shows theirs, never the foreign file, so a
+  cross-file stub has no visible end point and draws NO line in diff mode (it still resolves
+  in the dependencies mode, where the right pane does switch files). A stub whose counterpart
+  exists in theirs is treated like any other node. Dangling/unmapped selections draw nothing.
 - **Multi-selection draws a bundle** of lines (all counterparts), same as the model view.
 
 Endpoints come from `DiffViewController.diffLinePairs(host)` (analogue to
@@ -309,7 +311,13 @@ row.x - 24). The overlay is active in all three pane modes:
 ### 13.2 Tests
 
 - Line drawn when `|dy| > row height`, none when the trees are parallel; both-ends-visible
-  rule; cross-file stub always draws; multi-selection bundle.
+  rule; multi-selection bundle; unmapped selections draw nothing - cross-file stubs included
+  (no visible end point in diff mode, see the deviation note above).
 - Debounce: injectable delay + `flush()` for determinism (same pattern as
   `DependenciesPaneControllerNGTest` with `setSyncDelayMs` + `flush`).
 - Inactive tab paints nothing; activation repaints once.
+### 13.3 Open questions
+
+1. Lines for a theirs-side selection (right to left)? Currently only ours -> theirs draws
+   (the selection coupler is bidirectional, the lines are not). Symmetric drawing would use
+   `counterpartToOurs` the same way - decide after daily use.

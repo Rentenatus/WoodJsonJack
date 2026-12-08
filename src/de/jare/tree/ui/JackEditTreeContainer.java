@@ -32,6 +32,8 @@ public class JackEditTreeContainer extends JPanel {
     /** The collapsed right pane stays minimized to this many pixels (divider at width - 24). */
     private static final int COLLAPSED_RIGHT_PANE_PX = 24;
     private static final Dimension EXPANDED_MIN_SIZE = new Dimension(50, 50);
+    /** Default trailing debounce of the link-overlay repaint (concept CONCEPT_TreeDiffView.md §13.1). */
+    static final int DEFAULT_OVERLAY_REPAINT_DELAY_MS = 400;
     /**
      * The size this container may demand before the tab scroll pane switches on its fallback scroll bars: the
      * trees scroll in their own panes, the outer bar is only for genuinely small windows. The natural preferred
@@ -42,6 +44,7 @@ public class JackEditTreeContainer extends JPanel {
     private final JackEditTree leftTree;
     private final JackEditTree rightTree;
     private final JSplitPane splitPane;
+    private final javax.swing.JCheckBox depsToggle = new javax.swing.JCheckBox("Deps");
     private final javax.swing.JCheckBox diffToggle = new javax.swing.JCheckBox("Diff");
     private final javax.swing.JCheckBox modelToggle = new javax.swing.JCheckBox("Model");
 
@@ -51,6 +54,10 @@ public class JackEditTreeContainer extends JPanel {
 
     javax.swing.JCheckBox getModelCheckBox() {
         return modelToggle;
+    }
+
+    javax.swing.JCheckBox getDepsCheckBox() {
+        return depsToggle;
     }
     private final JPanel diffBanner;
     private final JLabel bannerKindLabel;
@@ -68,6 +75,13 @@ public class JackEditTreeContainer extends JPanel {
     private JLabel dependenciesStatusLabel;
     private JLayeredPane layeredPane;
     private DependenciesLinkOverlay linkOverlay;
+    // Overlay repaint economy (concept docs/concepts/CONCEPT_TreeDiffView.md §13.1): the overlay repaint is
+    // debounced (trailing) and only armed while this container's tab is shown - an inactive tab cannot be
+    // scrolled, so it must not repaint. WoodWindow arms/disarms via setOverlayRefreshActive on tab change.
+    private boolean overlayRefreshActive = true;
+    private int overlayRepaintDelayMs = DEFAULT_OVERLAY_REPAINT_DELAY_MS;
+    private javax.swing.Timer overlayRepaintTimer;
+    private int overlayRepaintCount;
     // Model mode (concept docs/concepts/CONCEPT_ModelView.md): the right pane as model viewer;
     // exclusive with DIFF - opening one closes the other, closing MODEL restores lastMode
     private boolean modelOpen;
@@ -175,8 +189,10 @@ public class JackEditTreeContainer extends JPanel {
         final JPanel north = new JPanel();
         north.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 2));
         final JPanel modeTogglePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        modeTogglePanel.add(depsToggle);
         modeTogglePanel.add(diffToggle);
         modeTogglePanel.add(modelToggle);
+        depsToggle.addActionListener(e -> { if (!syncingToggles) onDepsToggle(depsToggle.isSelected()); });
         diffToggle.addActionListener(e -> { if (!syncingToggles) onDiffToggle(diffToggle.isSelected()); });
         modelToggle.addActionListener(e -> { if (!syncingToggles) onModelToggle(modelToggle.isSelected()); });
         north.add(modeTogglePanel);
@@ -246,9 +262,83 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Repaints the link-line overlay (called by the dependencies controller after each sync).
+     * Schedules a link-line overlay repaint (called by the dependencies/model/diff controllers after each sync
+     * and by the repaint hooks). Debounced trailing (concept CONCEPT_TreeDiffView.md §13.1): a burst of scroll or
+     * resize events collapses into one repaint. Does nothing while the tab refresh is disarmed (inactive tab)
+     * or - when the container lives in a window at all - while it is not showing.
      */
     void repaintOverlay() {
+        if (!overlayRefreshActive || linkOverlay == null) {
+            return;
+        }
+        if (isDisplayable() && !isShowing()) {
+            return;
+        }
+        if (overlayRepaintTimer == null) {
+            overlayRepaintTimer = new javax.swing.Timer(overlayRepaintDelayMs, e -> paintOverlayNow());
+        }
+        overlayRepaintTimer.setDelay(overlayRepaintDelayMs);
+        overlayRepaintTimer.setRepeats(false);
+        overlayRepaintTimer.restart();
+    }
+
+    /**
+     * Arms or disarms the overlay repaint refresh (concept §13.1): called by the tab change listener in
+     * {@code WoodWindow} - an inactive tab cannot be scrolled, so it must not repaint. Arming paints once
+     * immediately so the lines align right after the tab switch.
+     *
+     * @param active true while this container's tab is the selected one
+     */
+    void setOverlayRefreshActive(boolean active) {
+        if (overlayRefreshActive == active) {
+            return;
+        }
+        overlayRefreshActive = active;
+        if (active) {
+            paintOverlayNow();
+        } else if (overlayRepaintTimer != null) {
+            overlayRepaintTimer.stop();
+        }
+    }
+
+    /**
+     * @return true while the overlay repaint refresh is armed (tab shown)
+     */
+    boolean isOverlayRefreshActive() {
+        return overlayRefreshActive;
+    }
+
+    /**
+     * Sets the trailing debounce delay of the overlay repaint (tests use a long delay plus
+     * {@link #flushOverlayRepaint()} for determinism).
+     *
+     * @param delayMs delay in ms (0 = immediate on flush)
+     */
+    void setOverlayRepaintDelayMs(int delayMs) {
+        this.overlayRepaintDelayMs = Math.max(0, delayMs);
+    }
+
+    /**
+     * Forces a pending debounced overlay repaint immediately (tests, activation).
+     */
+    void flushOverlayRepaint() {
+        if (overlayRepaintTimer != null) {
+            overlayRepaintTimer.stop();
+        }
+        if (overlayRefreshActive && linkOverlay != null) {
+            paintOverlayNow();
+        }
+    }
+
+    /**
+     * @return how many overlay repaints actually ran (test probe for the debounce)
+     */
+    int getOverlayRepaintCount() {
+        return overlayRepaintCount;
+    }
+
+    private void paintOverlayNow() {
+        overlayRepaintCount++;
         if (linkOverlay != null) {
             linkOverlay.repaint();
         }
@@ -258,7 +348,8 @@ public class JackEditTreeContainer extends JPanel {
      * Switches the Dependencies mode on/off with the pane state: active while the right pane is
      * visible and no diff view is open (the diff mode stays exclusive, §11.1).
      */
-    private void updateDependenciesMode() {
+    void updateDependenciesMode() {
+        refreshDepsSegments();
         if (dependenciesController == null) {
             return;
         }
@@ -274,8 +365,9 @@ public class JackEditTreeContainer extends JPanel {
             dependenciesStatusLabel.setVisible(dependencies);
         }
         if (linkOverlay != null) {
-            // the soft connection line is shared by the overlay modes: DEPENDENCIES and MODEL
-            linkOverlay.setActive(dependencies || modelOpen);
+            // the soft connection line is shared by the overlay modes: DEPENDENCIES, MODEL and DIFF
+            // (concept docs/concepts/CONCEPT_TreeDiffView.md §13: counterpart lines in the diff view)
+            linkOverlay.setActive(dependencies || modelOpen || diffOpen);
         }
     }
 
@@ -519,6 +611,48 @@ public class JackEditTreeContainer extends JPanel {
         }
         toggleLinkView(true);
         updateDependenciesMode();
+    }
+
+    /**
+     * Handles the Deps segment of the pane mode: selected switches the right pane to the dependencies
+     * view - an open model view or diff is closed first, then the pane expands; deselected collapses
+     * the right pane (the dependencies mode IS the visible right pane without diff/model).
+     *
+     * @param selected when true, the dependencies view shows.
+     */
+    private void onDepsToggle(boolean selected) {
+        if (syncingToggles) {
+            return;
+        }
+        if (selected) {
+            if (modelOpen) {
+                closeModelView(false);
+            }
+            if (getDiffController().isOpen()) {
+                getDiffController().close();
+            }
+            lastMode = PaneMode.DEPENDENCIES;
+            toggleLinkView(true);
+        } else {
+            toggleLinkView(false);
+        }
+        updateDependenciesMode();
+    }
+
+    /**
+     * Refreshes the Deps segment of the mode toggle row from the pane state: checked while the right pane
+     * is visible and neither a diff nor the model view is open - exactly the dependencies mode.
+     */
+    private void refreshDepsSegments() {
+        final boolean diffOpen = diffController != null && diffController.isOpen();
+        final boolean deps = rightTree.isVisible() && rightTree.getLinkCheckBox().isSelected()
+                && !diffOpen && !modelOpen;
+        syncingToggles = true;
+        depsToggle.setSelected(deps);
+        depsToggle.setToolTipText(deps
+                ? "Dependencies view active - the right pane shows the link targets of the left tree"
+                : "Show the link targets of the left tree in the right pane (Dependencies view)");
+        syncingToggles = false;
     }
 
     /**

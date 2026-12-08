@@ -159,6 +159,8 @@ public class WoodWindow extends JFrame {
                 boolean active = (i == idx);
                 container.getLeftTree().setParseTimerActive(active);
                 container.getRightTree().setParseTimerActive(active);
+                // concept CONCEPT_TreeDiffView.md §13.1: the link overlay only repaints on the shown tab
+                container.setOverlayRefreshActive(active);
             }
             if (idx >= 0 && idx < editorTrees.size()) {
                 JackEditTreeContainer container = editorTrees.get(idx);
