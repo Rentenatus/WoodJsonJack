@@ -185,6 +185,43 @@ public class ModelViewControllerNGTest {
         }
     }
 
+    /**
+     * The bundle document tab (.woodbundle.json as origin file, no own description path): the model
+     * view shows the model of the bundle STRUCTURE itself (in-memory bundle model from
+     * WoodProjectDefinition) - not the bundle main's description (regression: the fallback to the
+     * main's model showed the wrong model).
+     */
+    @Test
+    public void bundleDocumentTabShowsBundleStructureModelNotMainModel() throws Exception {
+        final Path dir = tempDir.resolve("zzz-doc");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("modelDesc.json"),
+                "{\"_woodObjectId\":1, \"modelName\":\"M\", \"describedTypes\":{\"Person\":{\"typeName\":\"Person\",\"fields\":[]}}}",
+                StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("main.json"),
+                "{\"_woodModel\":{\"fileName\":\"modelDesc.json\"}}", StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve(".woodbundle.json"),
+                "{\"name\":\"b\",\"main\":\"main.json\",\"files\":[\"main.json\"]}", StandardCharsets.UTF_8);
+        final EditBundle bundle = EditBundle.open(dir.resolve("main.json").toFile());
+        try {
+            final EditTree left = importTree("{\"name\":\"b\"}");
+            setOriginFile(left, dir.resolve(".woodbundle.json").toString());
+            assertNull(left.getDescriptionFilePath());
+
+            final JackEditTreeContainer container = newContainer(left);
+            final ModelViewController controller = container.getModelController();
+            controller.setBundle(bundle);
+            container.getModelCheckBox().doClick();
+
+            assertNotNull(controller.getModelTree());
+            assertEquals(controller.getModelFileName(), "bundle-model (in-memory)",
+                    "the bundle document shows the bundle structure model, not the main's modelDesc.json");
+            assertTrue(container.getModelBannerLabel().getText().contains("bundle-model"));
+        } finally {
+            bundle.close();
+        }
+    }
+
     @Test
     public void modelLoadsDescriptionIntoRightPaneReadonly() throws Exception {
         final Path descr = tempDir.resolve("model.json");

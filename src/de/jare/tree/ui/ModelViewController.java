@@ -14,6 +14,8 @@ import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.JsonTreeConverter;
 import de.jare.jsoncasted.io.JsonObjectWriter;
 import de.jare.jsoncasted.io.convertservice.WoodElementResolver;
+import de.jare.jsoncasted.project.ProjectFileService;
+import de.jare.jsoncasted.project.WoodProjectDefinition;
 import de.jare.jsoncasted.model.descriptor.JsonFieldDescriptor;
 import de.jare.jsoncasted.model.descriptor.JsonModelDescriptor;
 import de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor;
@@ -469,6 +471,11 @@ public class ModelViewController {
                 // descriptor adopted, no file path) - show the file-less model-model in memory
                 return openMetaModel();
             }
+            if (origin != null && ProjectFileService.BUNDLE_FILE.equals(origin.getName())) {
+                // the left tab IS the bundle document (.woodbundle.json) - show the model of the
+                // bundle structure itself, not the bundle main's model
+                return openBundleModel();
+            }
             if (bundle != null) {
                 // bundle lane without own file: a sub-resource tab carries no _woodModel of its own -
                 // the model description comes from the bundle's main resource
@@ -601,6 +608,32 @@ public class ModelViewController {
             return true;
         } catch (Exception ex) {
             setBanner(" MODEL (Meta-Fehler)");
+            return false;
+        }
+    }
+
+    /**
+     * Shows the file-less bundle model (the meta description of {@link WoodProjectDefinition}'s
+     * bundle root, i.e. the model that describes {@code .woodbundle.json} itself) in the right
+     * pane: serialized in memory via {@link JsonObjectWriter} and parsed back into an EditTree -
+     * no description file involved.
+     *
+     * @return true when the bundle model tree is shown.
+     */
+    private boolean openBundleModel() {
+        try {
+            final WoodProjectDefinition def = WoodProjectDefinition.getInstance();
+            final JsonModelDescriptor bundleModel = def.getModel().getOrCreateDescriptor();
+            final String json = JsonObjectWriter.writeToString(bundleModel, def, def.getBundleRoot());
+            modelTree = JsonTreeConverter.fromJsonString(json, "bundle-model");
+            modelFileName = "bundle-model (in-memory)";
+            container.getRightTree().getTree().setModel(new JackTreeModel(modelTree));
+            container.getRightTree().setReadonly(true);
+            container.getRightTree().refreshResourceInfo();
+            setBanner(" MODEL: bundle-model (in-memory) ");
+            return true;
+        } catch (Exception ex) {
+            setBanner(" MODEL (Bundle-Modell-Fehler)");
             return false;
         }
     }
