@@ -26,6 +26,7 @@ import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -585,7 +586,7 @@ public class ProjectSidebar extends JPanel {
                 JMenuItem cloneItem = new JMenuItem("Clone bundle...");
                 cloneItem.setToolTipText("Duplicate this bundle next to the original (concept section 5)");
                 cloneItem.addActionListener(ev -> BundleCloneDialog.show(window, node.getFile(),
-                        (source, deep, targetName) -> cloneBundle(node, source, deep, targetName)));
+                        (source, mode, targetName, relocs) -> cloneBundle(node, source, mode, targetName, relocs)));
                 popup.add(cloneItem);
                 // rename works on the closed bundle too: it is only a folder of JSON files,
                 // the open project can process it without a bundle session (feature: bundle rename)
@@ -675,18 +676,23 @@ public class ProjectSidebar extends JPanel {
     /**
      * The clone execution (concept section 5, phase 6): folder copy into the target sibling
      * (the dialog's name, or the first free name of the sibling convention), descriptor relabel,
-     * deep relocation on demand - the result re-projects on the spot, the new bundle appears
-     * next to the original exactly where the tree shows it.
+     * relocation per mode - deep copies all external links, shallow only the main, mixed the
+     * items chosen in the dialog's table. The result re-projects on the spot, the new bundle
+     * appears next to the original exactly where the tree shows it.
      *
      * @param node the cloned bundle node (its parent re-projects).
      * @param sourceFolder the bundle folder of the node.
-     * @param deep deep or shallow mode of the dialog.
+     * @param mode the dialog's clone mode.
      * @param targetName the desired target folder name, null/blank for the sibling convention.
+     * @param deepRelocations mixed mode only: external file -> new plain name in the clone.
      */
-    private void cloneBundle(ProjectTreeNode node, File sourceFolder, boolean deep, String targetName) {
+    private void cloneBundle(ProjectTreeNode node, File sourceFolder, BundleCloneDialog.Mode mode,
+            String targetName, Map<File, String> deepRelocations) {
         final File target;
         try {
-            target = BundleCloner.clone(sourceFolder, deep, targetName);
+            target = mode == BundleCloneDialog.Mode.MIXED
+                    ? BundleCloner.cloneMixed(sourceFolder, targetName, deepRelocations)
+                    : BundleCloner.clone(sourceFolder, mode == BundleCloneDialog.Mode.DEEP, targetName);
         } catch (IOException ex) {
             window.showErrorDialog("Could not clone the bundle:\n\n" + ex.getMessage());
             return;

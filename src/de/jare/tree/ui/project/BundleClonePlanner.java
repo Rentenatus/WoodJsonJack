@@ -6,9 +6,13 @@
  */
 package de.jare.tree.ui.project;
 
+import de.jare.jsoncasted.project.BundleDescriptor;
+import de.jare.jsoncasted.project.ProjectFileService;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The dry planning of a bundle clone (concept: docs/concepts/CONCEPT_ProjectView.md, section 5): new sibling
@@ -27,8 +31,101 @@ public final class BundleClonePlanner {
      */
     public static final String COPY_SUFFIX = "_copy";
 
+    private static final ProjectFileService PROJECT_SERVICE = new ProjectFileService();
+
     private BundleClonePlanner() {
         // static helper - no instances
+    }
+
+    /**
+     * One row of the mixed clone dialog's item table: the bundle itself, its main file, or one
+     * external provider file with the synonym of its first reference.
+     */
+    public static class CloneItem {
+
+        /**
+         * The row kind: the bundle folder itself, its main file, or an external provider.
+         */
+        public enum Kind {
+            BUNDLE, MAIN, PROVIDER
+        }
+
+        private final Kind kind;
+        private final String label;
+        private final String oldName;
+        private final File external;
+
+        private CloneItem(Kind kind, String label, String oldName, File external) {
+            this.kind = kind;
+            this.label = label;
+            this.oldName = oldName;
+            this.external = external;
+        }
+
+        public Kind getKind() {
+            return kind;
+        }
+
+        /**
+         * @return the display label: "bundle", "main" or the provider synonym
+         */
+        public String getLabel() {
+            return label;
+        }
+
+        /**
+         * @return the old name: the folder name, the main file name or the external file name
+         */
+        public String getOldName() {
+            return oldName;
+        }
+
+        /**
+         * @return the external file to relocate, or null for the bundle row and for a main inside
+         * the bundle folder (the folder copy carries it)
+         */
+        public File getExternal() {
+            return external;
+        }
+
+        /**
+         * @return true when the row must be deep copied: the bundle itself and the main always are
+         */
+        public boolean isForcedDeep() {
+            return kind != Kind.PROVIDER;
+        }
+    }
+
+    /**
+     * Lists the items of the mixed clone dialog (dry - no file system write): row 0 is the bundle
+     * itself, then the main file, then every distinct external provider file of the bundle's JSON
+     * references.
+     *
+     * @param sourceFolder the bundle to clone
+     * @return the table rows, never null
+     */
+    public static List<CloneItem> planItems(File sourceFolder) throws IOException {
+        final List<CloneItem> items = new ArrayList<>();
+        items.add(new CloneItem(CloneItem.Kind.BUNDLE, "bundle", sourceFolder.getName(), null));
+        final File externalMain = BundleCloner.externalMainFile(sourceFolder);
+        items.add(new CloneItem(CloneItem.Kind.MAIN, "main", mainNameOf(sourceFolder), externalMain));
+        for (Map.Entry<File, String> e : BundleCloner.externalProviderEntries(sourceFolder).entrySet()) {
+            items.add(new CloneItem(CloneItem.Kind.PROVIDER, e.getValue(), e.getKey().getName(), e.getKey()));
+        }
+        return items;
+    }
+
+    /**
+     * The declared main name of the bundle's descriptor (the plain name, not the resolved file).
+     */
+    private static String mainNameOf(File sourceFolder) throws IOException {
+        try {
+            final BundleDescriptor descriptor = PROJECT_SERVICE.loadBundleDescriptor(sourceFolder);
+            final String main = descriptor.getMain();
+            return main != null ? new File(main).getName() : "-";
+        } catch (Exception e) {
+            throw new IOException("The source bundle descriptor could not be read: " + e.getMessage(), e);
+        }
     }
 
     /**

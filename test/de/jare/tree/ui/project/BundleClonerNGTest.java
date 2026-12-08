@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import static org.testng.Assert.*;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -247,6 +249,51 @@ public class BundleClonerNGTest {
                     "a typed name is refused when taken, not chained");
         }
         assertTrue(new File(source, "config1.json").isFile(), "the original survives everything");
+    }
+
+    /**
+     * Mixed mode: the caller chooses per external item - the chosen ones are relocated (with an
+     * optional new name), the rest stay referenced in place. The main is always deep copied and
+     * the descriptor's main follows its renamed copy.
+     */
+    @Test
+    public void testMixedCloneRelocatesOnlyChosenItems() throws Exception {
+        newFolder("config1");
+        write("config1/config1.json", "{\"_woodProviders\": ["
+                + "{\"synonym\": \"mainRef\", \"filename\": \"../sharednode/main.json\"},"
+                + "{\"synonym\": \"x\", \"filename\": \"../sharednode/x.json\"},"
+                + "{\"synonym\": \"y\", \"filename\": \"../sharednode/y.json\"}]}");
+        newFolder("sharednode");
+        write("sharednode/main.json", "{\"main\": true}");
+        write("sharednode/x.json", "{\"x\": 1}");
+        write("sharednode/y.json", "{\"y\": 2}");
+        File config1 = new File(tempRoot, "config1");
+        BundleDescriptor descriptor = new BundleDescriptor("config1", "../sharednode/main.json");
+        descriptor.getFiles().add("config1.json");
+        SERVICE.saveBundleDescriptor(config1, descriptor);
+
+        File source = new File(tempRoot, "config1");
+        Map<File, String> chosen = new LinkedHashMap<>();
+        chosen.put(new File(tempRoot, "sharednode/main.json"), "main2.json");
+        chosen.put(new File(tempRoot, "sharednode/x.json"), "x2.json");
+        // y is not chosen - it stays referenced in place
+
+        File mixed = BundleCloner.cloneMixed(source, "mix", chosen);
+        assertEquals(mixed.getName(), "mix", "the desired target name lands as typed");
+        assertTrue(new File(mixed, "main2.json").isFile(), "the main is always deep copied, renamed");
+        assertTrue(new File(mixed, "x2.json").isFile(), "the chosen provider relocated, renamed");
+        assertFalse(new File(mixed, "y.json").exists(), "the unchosen provider stays in place");
+        BundleDescriptor mixedDescriptor = SERVICE.loadBundleDescriptor(mixed);
+        assertEquals(mixedDescriptor.getName(), "mix");
+        assertEquals(mixedDescriptor.getMain(), "main2.json", "the descriptor main follows the renamed copy");
+        JsonNode root = JsonParserService.parse(new File(mixed, "config1.json"),
+                JsonDebugLevel.SIMPLE).getRoot();
+        JsonNode providers = root.asObjectValues().get("_woodProviders");
+        assertEquals(providers.asArray().get(0).asObjectValues().get("filename").asText(), "main2.json");
+        assertEquals(providers.asArray().get(1).asObjectValues().get("filename").asText(), "x2.json");
+        assertEquals(providers.asArray().get(2).asObjectValues().get("filename").asText(),
+                "../sharednode/y.json", "the shallow reference is unchanged");
+        assertTrue(new File(tempRoot, "sharednode/y.json").isFile(), "the original stays untouched");
     }
 
     //

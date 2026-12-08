@@ -1,7 +1,12 @@
 package de.jare.tree.ui.project;
 
+import de.jare.jsoncasted.project.BundleDescriptor;
+import de.jare.jsoncasted.project.ProjectFileService;
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.List;
 import static org.testng.Assert.*;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -114,12 +119,50 @@ public class BundleClonePlannerNGTest {
         assertEquals(plan.getTargetFolder().getName(), "config1_6");
     }
 
+    /**
+     * The mixed mode's item table (dry - no file system write): row 0 is the bundle itself, then
+     * the main file, then every distinct external provider - bundle and main are forced deep,
+     * a provider row is free to choose.
+     */
+    @Test
+    public void testPlanItemsListsBundleMainAndExternalProviders() throws Exception {
+        File original = newFolder("config1");
+        write("config1/config1.json", "{\"_woodProviders\": ["
+                + "{\"synonym\": \"shared\", \"filename\": \"../sharednode/x.json\"}]}");
+        newFolder("sharednode");
+        write("sharednode/x.json", "{\"x\": 1}");
+        new ProjectFileService().saveBundleDescriptor(original, new BundleDescriptor("config1", "config1.json"));
+
+        List<BundleClonePlanner.CloneItem> rows = BundleClonePlanner.planItems(original);
+
+        assertEquals(rows.size(), 3);
+        assertEquals(rows.get(0).getKind(), BundleClonePlanner.CloneItem.Kind.BUNDLE);
+        assertEquals(rows.get(0).getOldName(), "config1");
+        assertNull(rows.get(0).getExternal());
+        assertTrue(rows.get(0).isForcedDeep(), "the bundle itself is always copied");
+        assertEquals(rows.get(1).getKind(), BundleClonePlanner.CloneItem.Kind.MAIN);
+        assertEquals(rows.get(1).getOldName(), "config1.json");
+        assertNull(rows.get(1).getExternal(), "an internal main is carried by the folder copy");
+        assertTrue(rows.get(1).isForcedDeep(), "the main is always deep copied");
+        assertEquals(rows.get(2).getKind(), BundleClonePlanner.CloneItem.Kind.PROVIDER);
+        assertEquals(rows.get(2).getLabel(), "shared");
+        assertEquals(rows.get(2).getOldName(), "x.json");
+        assertEquals(rows.get(2).getExternal(),
+                new File(tempRoot, "sharednode/x.json").getCanonicalFile());
+        assertFalse(rows.get(2).isForcedDeep(), "a provider row chooses its mode in the dialog");
+        assertFalse(new File(tempRoot, "config1_copy").exists(), "planning stays dry");
+    }
+
     //
     // helpers
     //
 
     private String joined(BundleClonePlanner.ClonePlan plan) {
         return String.join("\n", plan.getNotes());
+    }
+
+    private void write(String relativePath, String content) throws IOException {
+        Files.write(new File(tempRoot, relativePath).toPath(), content.getBytes(StandardCharsets.UTF_8));
     }
 
     private File newFolder(String relativePath) {

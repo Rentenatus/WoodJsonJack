@@ -217,8 +217,9 @@ Two modes, chosen in the clone dialog (both build on the same machinery):
 |------|--------------|------------------------|----------|
 | **Deep (default)** | copied into the clone folder | rewritten to the copied files | "clone = make independent" |
 | **Shallow** | referenced in place, not copied — **except the main file, always copied** | unchanged (still point at the original's files); the main follows the copy | "clone = variant on the same scaffold" |
+| **Mixed** | per item, chosen in the dialog's table (bundle + main always copied, each with a new name; providers free deep/shallow, new name editable only on deep) | rewritten only for the deep-chosen items | "clone = pick per item" |
 
-The main file is the one exception in both modes: when the declared `main` resolves outside the
+The main file is the one exception in every mode: when the declared `main` resolves outside the
 bundle folder, it is copied into the clone root even in shallow mode, and the clone's descriptor
 `main` plus every reference to it are rewritten to the copy — a clone always owns its main JSON.
 
