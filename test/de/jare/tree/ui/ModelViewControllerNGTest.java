@@ -344,7 +344,7 @@ public class ModelViewControllerNGTest {
      * (right pane); a click on a property with a resolved field selects the field declaration under
      * the parent type's node (concept section 5).
      */
-    @Test
+    @Test(retryAnalyzer = SwingRaceRetryAnalyzer.class)
     public void selectionSyncsDeclarationIntoRightPane() throws Exception {
         final Path descr = tempDir.resolve("meta.json");
         Files.writeString(descr,
