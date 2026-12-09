@@ -331,6 +331,16 @@ public class ModelViewControllerNGTest {
         return paths;
     }
 
+    /**
+     * Flushes the controller's pending sync and then settles the EDT for 60 ms, so the right pane
+     * selection is really applied before the assertions read it (the selection sync runs on the
+     * EDT - without the settle the test races the event queue).
+     */
+    private static void flushAndSettle(ModelViewController controller) throws InterruptedException {
+        controller.flush();
+        Thread.sleep(60);
+    }
+
     private static EditNodeAbstract selectedNode(JTree tree) {
         final TreePath[] paths = tree.getSelectionPaths();
         if (paths == null || paths.length == 0) {
@@ -366,7 +376,7 @@ public class ModelViewControllerNGTest {
 
         // object click -> type declaration "Person" in the right pane
         select(container.getLeftTree().getTree(), person);
-        controller.flush();
+        flushAndSettle(controller);
         assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person");
         // the soft glass-pane line runs from the left instance node to the right declaration
         assertSame(controller.getCurrentLeft(), person);
@@ -374,7 +384,7 @@ public class ModelViewControllerNGTest {
 
         // property click -> field declaration "name" under the Person type node
         select(container.getLeftTree().getTree(), nameProp);
-        controller.flush();
+        flushAndSettle(controller);
         final EditNodeAbstract sel = selectedNode(container.getRightTree().getTree());
         assertEquals(sel.getName(), "name");
     }
@@ -397,11 +407,11 @@ public class ModelViewControllerNGTest {
         assertNotNull(person);
         person.setJsonType(new JsonTypeDescriptor("Person"));
         select(container.getLeftTree().getTree(), person);
-        controller.flush();
+        flushAndSettle(controller);
         assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person");
 
         select(container.getLeftTree().getTree(), left.getRoot());
-        controller.flush();
+        flushAndSettle(controller);
         assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person");
     }
 
