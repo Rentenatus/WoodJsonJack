@@ -1,0 +1,11 @@
+{
+  "_woodObjectId": 1,
+  "name": "otherBundle",
+  "main": "test_write_5args.json",
+  "files": [
+    "test_write_5args.json", "test_write_5args_4.json", "test_write_5args_model.json"],
+  "protected": [
+    ],
+  "imports": [
+    ]
+}

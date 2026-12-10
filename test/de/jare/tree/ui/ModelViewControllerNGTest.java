@@ -390,6 +390,78 @@ public class ModelViewControllerNGTest {
     }
 
     /**
+     * Mode switched on with a node already selected: activate() must schedule the current selection
+     * itself (an unchanged selection fires no event, so no listener callback comes) - the right pane
+     * syncs and the overlay line is drawn without a second click.
+     */
+    @Test
+    public void activateWithAlreadySelectedNodeSyncsRightPane() throws Exception {
+        final Path descr = tempDir.resolve("meta3b.json");
+        Files.writeString(descr,
+                "{\"describedTypes\": {\"Person\": {\"fields\": {\"name\": {\"type\": \"String\"}}}}}",
+                StandardCharsets.UTF_8);
+        final EditTree left = importTree("{\"person\": {\"name\": \"Alice\"}}");
+        setDescriptionFilePath(left, descr.toString());
+        final JackEditTreeContainer container = newContainer(left);
+        final ModelViewController controller = container.getModelController();
+        controller.setSyncDelayMs(0);
+
+        final EditNodeObject person = findObjectUnder(left.getRoot(), "person");
+        assertNotNull(person);
+        person.setJsonType(new JsonTypeDescriptor("Person"));
+
+        // select FIRST, activate AFTER - the "model checkbox on with node selected" scenario
+        select(container.getLeftTree().getTree(), person);
+        container.getModelCheckBox().doClick();
+        flushAndSettle(controller);
+        controller.flush(); // the invokeLater-scheduled sync may have landed during the settle
+
+        assertSame(controller.getCurrentLeft(), person,
+                "activate() scheduled the already selected node via invokeLater");
+        assertNotNull(controller.getCurrentDecl(), "declaration resolved without a second click");
+        assertEquals(selectedNode(container.getRightTree().getTree()).getName(), "Person",
+                "the right pane selects the declaration immediately");
+    }
+
+    /**
+     * Real-world model shape: "fields" is an ARRAY of descriptor objects, so no model-tree node is
+     * named after the field - the entry object carrying the child property fieldName=<name> is the
+     * declaration. Field sync left->right must find it (regression: fields never synced).
+     */
+    @Test
+    public void fieldDeclarationSyncsWhenFieldsAreAnArray() throws Exception {
+        final Path dir = tempDir.resolve("fieldarray");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("model.json"),
+                "{\"modelName\": \"M\", \"rootNodeCast\": \"Person\", \"describedTypes\": {\"Person\": {\"typeName\": \"Person\", "
+                + "\"nodeType\": \"OBJECT\", \"primitive\": false, \"reflective\": false, "
+                + "\"fields\": [{\"fieldName\": \"name\", \"typeName\": \"String\", \"collectionType\": \"none\", "
+                + "\"required\": false, \"constructorParam\": false, \"getter\": \"getName\", \"setter\": \"setName\"}]}}}",
+                StandardCharsets.UTF_8);
+        final Path config = dir.resolve("config.json");
+        Files.writeString(config,
+                "{\"_woodModel\": {\"fileName\": \"" + dir.resolve("model.json").toAbsolutePath().toString().replace("\\", "\\\\") + "\"}, \"person\": {\"name\": \"Alice\"}}",
+                StandardCharsets.UTF_8);
+        final EditTree left = JsonTreeConverter.fromJsonFile(config.toFile());
+        Thread.sleep(800); // let the soft parser assign types/fields
+        final JackEditTreeContainer container = newContainer(left);
+        final ModelViewController controller = container.getModelController();
+        controller.setSyncDelayMs(0);
+        container.getModelCheckBox().doClick();
+        assertNotNull(controller.getModelTree());
+
+        final EditNodeAbstract nameProp = findChild(left.getRoot(), "name");
+        assertNotNull(nameProp, "field node in the left tree");
+        select(container.getLeftTree().getTree(), nameProp);
+        flushAndSettle(controller);
+        controller.flush();
+
+        assertNotNull(controller.getCurrentDecl(), "field declaration found although fields is an array");
+        assertSame(selectedNode(container.getRightTree().getTree()), controller.getCurrentDecl(),
+                "the right pane selects the field declaration");
+    }
+
+    /**
      * A node without a resolved type/field (here: the root) does not change the right pane selection.
      */
     @Test
@@ -420,6 +492,92 @@ public class ModelViewControllerNGTest {
      * all matching instances in the left pane - the type declaration selects all objects of that
      * type, the field declaration selects all properties with that field.
      */
+    /**
+     * Right->left via a clicked MAP KEY: the key property of describedTypes is clicked - its VALUE
+     * (the type descriptor object) is what maps, matched through the descriptor-level reverse
+     * index. No node-name string compare anywhere.
+     */
+    @Test
+    public void rightMapKeySelectsValueInstancesLeft() throws Exception {
+        final Path dir = tempDir.resolve("mapkey");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("model.json"),
+                "{\"modelName\": \"M\", \"rootNodeCast\": \"Root\", \"describedTypes\": {"
+                + "\"Root\": {\"typeName\": \"Root\", \"nodeType\": \"OBJECT\", \"primitive\": false, \"reflective\": false, "
+                + "\"fields\": [{\"fieldName\": \"friends\", \"typeName\": \"Person\", \"collectionType\": \"list\", "
+                + "\"required\": false, \"constructorParam\": false, \"getter\": \"getFriends\", \"setter\": \"setFriends\"}]}, "
+                + "\"Person\": {\"typeName\": \"Person\", \"nodeType\": \"OBJECT\", \"primitive\": false, \"reflective\": false, "
+                + "\"fields\": [{\"fieldName\": \"name\", \"typeName\": \"String\", \"collectionType\": \"none\", "
+                + "\"required\": false, \"constructorParam\": false, \"getter\": \"getName\", \"setter\": \"setName\"}]}}}",
+                StandardCharsets.UTF_8);
+        final Path config = dir.resolve("config.json");
+        Files.writeString(config,
+                "{\"_woodModel\": {\"fileName\": \"" + dir.resolve("model.json").toAbsolutePath().toString().replace("\\", "\\\\") + "\"}, "
+                + "\"friends\": [{\"name\": \"Alice\"}, {\"name\": \"Bob\"}]}",
+                StandardCharsets.UTF_8);
+        final EditTree left = JsonTreeConverter.fromJsonFile(config.toFile());
+        Thread.sleep(800); // soft parser assigns types/fields
+        final JackEditTreeContainer container = newContainer(left);
+        final ModelViewController controller = container.getModelController();
+        controller.setSyncDelayMs(0);
+        container.getModelCheckBox().doClick();
+        assertNotNull(controller.getModelTree());
+
+        // click the MAP KEY property "Person" in describedTypes (not the value object)
+        final EditNodeAbstract keyProp = findChild(controller.getModelTree().getRoot(), "Person");
+        assertNotNull(keyProp, "the describedTypes map key");
+        select(container.getRightTree().getTree(), keyProp);
+        controller.syncRightNow();
+
+        assertEquals(controller.getCurrentLefts().size(), 2,
+                "the key's value mapped to both Person instances on the left");
+        assertNotNull(controller.getCurrentDecl());
+    }
+
+    /**
+     * Right->left on a node that is NOT a type/field declaration (here: the "modelName" scalar
+     * property): nothing maps, the left selection stays - and never via a name string fallback.
+     */
+    @Test
+    public void rightNonDeclarationNodeKeepsLeftSelection() throws Exception {
+        final Path dir = tempDir.resolve("nondecl");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("model.json"),
+                "{\"modelName\": \"M\", \"rootNodeCast\": \"Person\", \"describedTypes\": {\"Person\": {\"typeName\": \"Person\", "
+                + "\"nodeType\": \"OBJECT\", \"primitive\": false, \"reflective\": false, "
+                + "\"fields\": [{\"fieldName\": \"name\", \"typeName\": \"String\", \"collectionType\": \"none\", "
+                + "\"required\": false, \"constructorParam\": false, \"getter\": \"getName\", \"setter\": \"setName\"}]}}}",
+                StandardCharsets.UTF_8);
+        final Path config = dir.resolve("config.json");
+        Files.writeString(config,
+                "{\"_woodModel\": {\"fileName\": \"" + dir.resolve("model.json").toAbsolutePath().toString().replace("\\", "\\\\") + "\"}, "
+                + "\"a\": {\"name\": \"Alice\"}}",
+                StandardCharsets.UTF_8);
+        final EditTree left = JsonTreeConverter.fromJsonFile(config.toFile());
+        Thread.sleep(800);
+        final JackEditTreeContainer container = newContainer(left);
+        final ModelViewController controller = container.getModelController();
+        controller.setSyncDelayMs(0);
+        container.getModelCheckBox().doClick();
+        assertNotNull(controller.getModelTree());
+
+        // select something on the left first
+        final EditNodeAbstract a = findObjectUnder(left.getRoot(), "a");
+        assertNotNull(a);
+        select(container.getLeftTree().getTree(), a);
+        flushAndSettle(controller);
+        controller.flush();
+
+        // click "modelName" on the right - a scalar, not a declaration
+        final EditNodeAbstract modelName = findChild(controller.getModelTree().getRoot(), "modelName");
+        assertNotNull(modelName);
+        select(container.getRightTree().getTree(), modelName);
+        controller.syncRightNow();
+
+        assertSame(selectedNode(container.getLeftTree().getTree()), a,
+                "a non-declaration node on the right does not touch the left selection");
+    }
+
     @Test
     public void rightClickHighlightsAllInstancesLeft() throws Exception {
         final Path descr = tempDir.resolve("meta3.json");
@@ -439,8 +597,8 @@ public class ModelViewControllerNGTest {
         objB.setJsonType(new JsonTypeDescriptor("Person"));
         ((EditNodeProperty) findChild(objA, "name")).setJsonField(new JsonFieldDescriptor("name", "String"));
         ((EditNodeProperty) findChild(objB, "name")).setJsonField(new JsonFieldDescriptor("name", "String"));
-        assertEquals(controller.instancesOf("Person").size(), 2);
-        assertEquals(controller.instancesOf("name").size(), 2);
+        assertEquals(controller.instancesOfType("Person").size(), 2);
+        assertEquals(controller.instancesOfField("Person#name").size(), 2);
         select(container.getRightTree().getTree(),
                 findChild(controller.getModelTree().getRoot(), "Person"));
         controller.syncRightNow();

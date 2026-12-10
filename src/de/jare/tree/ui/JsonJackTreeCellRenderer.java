@@ -113,6 +113,10 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                 if (template != null && !template.isBlank()) {
                     label = EditStringEvaluator.displayText(objNode);
                 }
+                // a link reference stub shows its target next to the label (-> syn::id)
+                if (objNode.getLinkTarget() != null && !objNode.getLinkTarget().isEmpty()) {
+                    label = label + " \u2192 " + objNode.getLinkTarget();
+                }
             }
             editLabel.setText(prefix + label);
             infoLabel.setText(data.rightString() + " ");
@@ -134,13 +138,14 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
             if (data != null) {
                 plain = WoodSettings.INSTANCE.getShownTheme().getColor(
                         WoodSettings.INSTANCE.getColorPrefix() + data.getTypeKey());
-                // link reference stubs (|linkTarget with syn::id) get the link color - a plain text
-                // color like the type key colors, not a signal: no selection bar inversion, no gradient
+                // link reference stubs (|linkTarget with syn::id) are a signal in the link color:
+                // text color plus selection bar inversion and background gradient, like error/warning
                 if (data instanceof EditNodeObject linkObj && linkObj.getLinkTarget() != null
                         && !linkObj.getLinkTarget().isEmpty()) {
                     final Color linkColor = WoodSettings.INSTANCE.getShownTheme().getColor(
                             WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
                     plain = linkColor != null ? linkColor : LINK_COLOR;
+                    special = plain;
                 }
                 // the status color overlays the type key color - but only in edit mode: a tree in diff mode
                 // shows ONLY the diff colors, a parse red would read as a REMOVE mark.
