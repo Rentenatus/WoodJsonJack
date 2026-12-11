@@ -1,6 +1,6 @@
 # PROGRESS_Harness — Fortschrittsdokument zur Harness-Implementierung
 
-**Stand:** 2026-12-06, Branch `develop` @ `bcc6add` — alles committet (`787b24e` hat `feature/harness-impl` nach `develop` UND `main` gebracht)
+**Stand:** 2026-12-11, Branch `develop` — aktualisiert nach den Merges `e359453`/`ae961a4` (`feature/harness-impl` längst in develop UND main, `787b24e`); wjj-Suite aktuell **309/309 grün** (die 272/272 von 2026-12-06 @ `bcc6add` waren der Stand damals)
 **Produktname:** WoodHarness — Architektur `jsonCasted → jsonCasted_edit → WoodHarness (src_jh/) → WoodJsonJack (src/)`
 **Konzept:** `docs/concepts/CONCEPT_Harness.md` (18 Abschnitte)
 **Verifikation:** frischer Build (javac, WJJ + jsonCasted + jsonCasted_edit + ndimcol) und

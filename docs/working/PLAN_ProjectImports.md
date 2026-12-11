@@ -1,6 +1,6 @@
 # Plan: Umsetzung Projekt-Imports (Bundle-Imports als echte Wiring)
 
-**Branch:** `feature/project-imports` (ab develop).
+**Branch:** `feature/project-imports` — **in develop gemergt** (Merge `e359453`); dieser Plan ist abgeschlossen (alle Phasen erledigt, siehe §2).
 **Konzeptbasis:** `docs/concepts/CONCEPT_ProjectImports.md` (Entwurf, Entscheidungen §0-§7 festgelegt).
 **Regel:** schrittweise pro Phase — Code, Tests grün, Commit; dann nächste Phase. Vor jedem Commit `git diff` prüfen.
 **Build-Reihenfolge (Snapshot-Kette):** jc `mvn clean test` + `mvn install -DskipTests` → jce `mvn clean test` + `mvn install -DskipTests` → wjj `mvn clean test`. Neue Testklassen in `test_assets/jce_testng.xml` bzw. `test_assets/wjj_testng.xml` eintragen.

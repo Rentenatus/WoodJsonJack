@@ -44,6 +44,20 @@ The mode toggles (Deps / Diff / Model) live once in the header row of the pane, 
 
 ---
 
+## Projects and Bundles
+
+A project (`.wood/project.json`) groups JSON files into **bundles** (a folder with a `.woodbundle.json` descriptor: `name`, `main`, `files`, `imports`). The project sidebar (left of the tabs) lists bundles and their files; double-clicking an entry selects the already-open tab instead of parsing a second copy, and an explicit re-open warns and opens an **ISOLATED** read-only copy that does not participate in import wiring.
+
+- **Cross-bundle links by name, not by path:** a bundle declares `imports` in its descriptor (`{ "bundle": "base", "item": "x.json"? }`). On open inside a project, the `BundleResolver` resolves them by bundle name, wires the imported namespaces, and `syn::id` links resolve across bundle boundaries (`bundleName::id`, item base name for non-main files). Unresolved imports stay soft: warning + guidance in the imports dialog, never data loss.
+- **Clone / Duplicate dialog:** a bundle (open or closed) can be duplicated deep, shallow, or mixed (per-item choice in a table; the main file is always deep-copied with an editable target name). Shallow copies convert bundle-owned external references into `imports` instead of `../` paths; loose external files stay file-relative. Ambiguous wiring is refused with rollback.
+- **Rename** of a bundle or a single bundle item rewrites all references on disk (session-delegated when the bundle is the active open session).
+- **BAK snapshots:** "Snapshot (BAK) now" freezes a self-contained copy of the whole bundle below `.wood/bak/<bundle>/<contentHash>/` (dedupe by hash, prune to newest 20); "BAK stands..." lists them and opens one as ISOLATED for diffing against the working tree.
+- Helpers in the bundle/item menus: **Copy as Path**, **Show in Explorer**.
+
+See `docs/concepts/CONCEPT_ProjectImports.md` and `docs/concepts/CONCEPT_ProjectView.md` for the concepts.
+
+---
+
 ## Wood Json Jack vs. the Eclipse EMF Editor
 
 The generic Eclipse EMF tree editor is the classic reference point for model-driven editing:
