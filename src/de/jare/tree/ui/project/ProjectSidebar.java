@@ -6,12 +6,16 @@
  */
 package de.jare.tree.ui.project;
 
+import de.jare.jsoncasted.editor.core.BundleRenamer;
+import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.io.JsonParseException;
 import de.jare.jsoncasted.model.JsonBuildException;
 import de.jare.jsoncasted.project.Partition;
 import de.jare.jsoncasted.project.PartitionType;
 import de.jare.jsoncasted.project.ProjectDocument;
 import de.jare.jsoncasted.project.ProjectFileService;
+import de.jare.tree.ui.BundleRenameDialog;
+import de.jare.tree.ui.DesktopSupport;
 import de.jare.tree.ui.UiIcons;
 import de.jare.tree.ui.WoodWindow;
 import java.awt.BorderLayout;
@@ -22,6 +26,7 @@ import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -591,8 +596,14 @@ public class ProjectSidebar extends JPanel {
                 JMenuItem cloneItem = new JMenuItem("Clone bundle...");
                 cloneItem.setToolTipText("Duplicate this bundle next to the original (concept section 5)");
                 cloneItem.addActionListener(ev -> BundleCloneDialog.show(window, node.getFile(),
-                        (source, deep) -> cloneBundle(node, source, deep)));
+                        (source, mode, targetName, relocs) -> cloneBundle(node, source, mode, targetName, relocs)));
                 popup.add(cloneItem);
+                // rename works on the closed bundle too: it is only a folder of JSON files,
+                // the open project can process it without a bundle session (feature: bundle rename)
+                JMenuItem renameItem = new JMenuItem("Rename bundle item...");
+                renameItem.setToolTipText("Rename one resource of this bundle in all its files - straight on disk");
+                renameItem.addActionListener(ev -> renameBundleItem(node));
+                popup.add(renameItem);
             }
             if (hasProject() && projectRoot != null) {
                 JMenuItem importsItem = new JMenuItem("Imports...");
@@ -645,28 +656,63 @@ public class ProjectSidebar extends JPanel {
             }
         });
         popup.add(refresh);
+        popup.addSeparator();
 
-        JMenuItem reveal = new JMenuItem("Reveal in explorer");
-        reveal.setToolTipText("Show the physical location on disk");
-        reveal.addActionListener(ev -> revealInExplorer(node));
-        popup.add(reveal);
+        // the two explorer helpers of a bundle or an item (same entries as the Bundle menu)
+        JMenuItem copyPathItem = new JMenuItem("Copy as Path");
+        copyPathItem.setToolTipText("Copy the physical path of this bundle/item to the clipboard");
+        copyPathItem.addActionListener(ev -> DesktopSupport.copyAsPath(this, nodeFile(node)));
+        popup.add(copyPathItem);
+        JMenuItem showInExplorerItem = new JMenuItem("Show in Explorer");
+        showInExplorerItem.setToolTipText("Show the physical location in the file manager");
+        showInExplorerItem.addActionListener(ev -> DesktopSupport.showInExplorer(this, nodeFile(node)));
+        popup.add(showInExplorerItem);
 
         popup.show(tree, e.getX(), e.getY());
     }
 
     /**
-     * The clone execution (concept section 5, phase 6): folder copy into the first free sibling,
-     * descriptor relabel, deep relocation on demand - the result re-projects on the spot, the
-     * new bundle appears next to the original exactly where the tree shows it.
+     * @return the currently selected tree node, or null when nothing is selected
+     */
+    public ProjectTreeNode getSelectedNode() {
+        final TreePath path = tree.getSelectionPath();
+        if (path != null && path.getLastPathComponent() instanceof ProjectTreeNode node) {
+            return node;
+        }
+        return null;
+    }
+
+    /**
+     * The physical location of a node: its own file, falling back to the project root for the
+     * project node itself.
+     */
+    private File nodeFile(ProjectTreeNode node) {
+        if (node.getFile() != null) {
+            return node.getFile();
+        }
+        return projectRoot != null && projectRoot.isDirectory() ? projectRoot : null;
+    }
+
+    /**
+     * The clone execution (concept section 5, phase 6): folder copy into the target sibling
+     * (the dialog's name, or the first free name of the sibling convention), descriptor relabel,
+     * relocation per mode - deep copies all external links, shallow only the main, mixed the
+     * items chosen in the dialog's table. The result re-projects on the spot, the new bundle
+     * appears next to the original exactly where the tree shows it.
      *
      * @param node the cloned bundle node (its parent re-projects).
      * @param sourceFolder the bundle folder of the node.
-     * @param deep deep or shallow mode of the dialog.
+     * @param mode the dialog's clone mode.
+     * @param targetName the desired target folder name, null/blank for the sibling convention.
+     * @param deepRelocations mixed mode only: external file -> new plain name in the clone.
      */
-    private void cloneBundle(ProjectTreeNode node, File sourceFolder, boolean deep) {
+    private void cloneBundle(ProjectTreeNode node, File sourceFolder, BundleCloneDialog.Mode mode,
+            String targetName, Map<File, String> deepRelocations) {
         final File target;
         try {
-            target = BundleCloner.clone(sourceFolder, deep);
+            target = mode == BundleCloneDialog.Mode.MIXED
+                    ? BundleCloner.cloneMixed(sourceFolder, targetName, deepRelocations)
+                    : BundleCloner.clone(sourceFolder, mode == BundleCloneDialog.Mode.DEEP, targetName);
         } catch (IOException ex) {
             window.showErrorDialog("Could not clone the bundle:\n\n" + ex.getMessage());
             return;
@@ -708,6 +754,65 @@ public class ProjectSidebar extends JPanel {
                 "BAK stand frozen:\n" + stand.getAbsolutePath()
                         + "\n\nOpen it via \"BAK stands...\" as an ISOLATED (read-only) view.",
                 "Snapshot (BAK)", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    /**
+     * Renames ONE resource of a bundle straight from disk, no open session needed (feature:
+     * bundle item rename): the bundle is only a folder of JSON files and the project is open,
+     * so the project can process it - {@link EditBundle#open} reads it, the dialog picks the
+     * item, {@link BundleRenamer#rename} rewrites all references in the bundle files on disk.
+     * When this very bundle is the active open session, the call is delegated to the session
+     * path so the open trees are relabeled too.
+     *
+     * @param node the bundle node
+     */
+    private void renameBundleItem(ProjectTreeNode node) {
+        final File mainFile = node.getMainFile();
+        if (mainFile == null) {
+            window.showErrorDialog("This bundle has no readable main file.");
+            return;
+        }
+        final EditBundle open = window.getEditBundle();
+        if (open != null && open.getMainTree() != null
+                && sameFile(open.getMainTree().getOriginFile(), mainFile)) {
+            // the bundle is open as the active session - the menu path relabels the session
+            window.getMainActions().renameBundleItem();
+            return;
+        }
+        final EditBundle bundle;
+        try {
+            bundle = EditBundle.open(mainFile);
+        } catch (IOException | JsonParseException | RuntimeException ex) {
+            window.showErrorDialog("Could not read the bundle:\n\n" + ex.getMessage());
+            return;
+        }
+        final BundleRenameDialog.Result result = BundleRenameDialog.showDialog(window, bundle);
+        if (result == null) {
+            return; // cancelled - nothing was written
+        }
+        try {
+            BundleRenamer.rename(bundle, result.oldSynonym(), result.newSynonym(), result.newPath());
+        } catch (IOException | JsonParseException | RuntimeException ex) {
+            window.showErrorDialog("Could not rename the bundle item:\n\n" + ex.getMessage());
+            return;
+        }
+        // files and references changed on disk - re-project so the tree shows truth
+        reloadSubtree(node);
+    }
+
+    /**
+     * Canonical file comparison, falling back to the absolute path when the canonical form
+     * cannot be resolved.
+     */
+    private static boolean sameFile(String path, File file) {
+        if (path == null || file == null) {
+            return false;
+        }
+        try {
+            return new File(path).getCanonicalFile().equals(file.getCanonicalFile());
+        } catch (IOException ex) {
+            return new File(path).getAbsoluteFile().equals(file.getAbsoluteFile());
+        }
     }
 
     /**
@@ -754,28 +859,6 @@ public class ProjectSidebar extends JPanel {
                 && node.enclosingPartitionType() == PartitionType.JSON
                 && node.isDirectlyBelowPartition()
                 && !node.isReadonlyMount();
-    }
-
-    private void revealInExplorer(ProjectTreeNode node) {
-        File target = node.getFile();
-        if (target == null) {
-            if (projectRoot != null && projectRoot.isDirectory()) {
-                target = projectRoot;
-            }
-        }
-        if (target == null) {
-            window.showErrorDialog("This node has no physical location to reveal.");
-            return;
-        }
-        try {
-            if (Desktop.getDesktop().isSupported(Desktop.Action.BROWSE_FILE_DIR)) {
-                Desktop.getDesktop().browseFileDirectory(target.isDirectory() ? target : target.getParentFile());
-            } else {
-                Desktop.getDesktop().open(target.isDirectory() ? target : target.getParentFile());
-            }
-        } catch (IOException | SecurityException ex) {
-            window.showErrorDialog("Could not reveal in explorer: " + ex.getMessage());
-        }
     }
 
     private void openExternal(File file) {

@@ -1,0 +1,11 @@
+{
+  "_woodObjectId": 1,
+  "name": "freshBundle_01",
+  "main": "_____ConfigTemplate.json",
+  "files": [
+    "freshBundle_01.json", "freshBundle_01.json", "_____configDesc.json", "_____ConfigTemplate.json"],
+  "protected": [
+    "_____configDesc.json"],
+  "imports": [
+    ]
+}

@@ -12,21 +12,25 @@ import de.jare.jsoncasted.io.JsonParseException;
 import de.jare.jsoncasted.io.JsonWriteException;
 import de.jare.jsoncasted.io.parserservice.JsonParserService;
 import de.jare.jsoncasted.lang.JsonNode;
+import static de.jare.jsoncasted.lang.JsonTerms.TERM_WOOD_LINK;
 import static de.jare.jsoncasted.lang.JsonTerms.TERM_WOOD_PROVIDERS;
 import de.jare.jsoncasted.model.JsonBuildException;
 import de.jare.jsoncasted.project.BundleDescriptor;
 import de.jare.jsoncasted.project.BundleImport;
 import de.jare.jsoncasted.project.ProjectFileService;
-import static de.jare.jsoncasted.lang.JsonTerms.TERM_WOOD_LINK;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Executes the bundle clone (concept: docs/concepts/CONCEPT_ProjectView.md, section 5 - implementation plan
@@ -41,6 +45,18 @@ import java.util.Objects;
  * <b>deep</b> relocations every external provider file into the clone folder and rewrites the
  * references to the copies - "clone = make independent". A failure rolls the partial copy back -
  * no half clone survives.
+ * </p>
+ *
+ * <p>
+ * One exception in both modes: the <b>main file is always deep copied</b> (concept section 5).
+ * When the declared main lives outside the bundle folder, it is copied into the clone root in
+ * shallow mode too, and the clone's descriptor {@code main} plus all references to it follow the
+ * copy - a clone always owns its main JSON.
+ * </p>
+ *
+ * <p>
+ * The <b>mixed mode</b> ({@link #cloneMixed}) lets the caller choose per external item: the chosen
+ * files are relocated with an optional new name, the rest stay referenced in place.
  * </p>
  *
  * @author Janusch Rentenatus
@@ -66,21 +82,90 @@ public final class BundleCloner {
      * cannot be rewritten or a deep relocation collides - the partial copy is rolled back.
      */
     public static File clone(File sourceFolder, boolean deep) throws IOException {
+        return clone(sourceFolder, deep, null);
+    }
+
+    /**
+     * Clones the bundle folder into the target sibling (concept section 5): the desired name as
+     * typed, or the first free name of the sibling convention when null/blank.
+     *
+     * @param sourceFolder the bundle folder to clone, not null.
+     * @param deep true for the deep mode (all external linked files copied into the clone,
+     * references rewritten), false for the shallow mode (only the main file is copied, all other
+     * links stay in place).
+     * @param desiredName the desired target folder name, or null/blank for the sibling convention.
+     * @return the new bundle folder.
+     * @throws IOException when the destination is taken, a file cannot be copied, the descriptor
+     * cannot be rewritten or a relocation collides - the partial copy is rolled back.
+     */
+    public static File clone(File sourceFolder, boolean deep, String desiredName) throws IOException {
+        return cloneInternal(sourceFolder, desiredName, deep, null, Collections.emptyMap());
+    }
+
+    /**
+     * The mixed mode (concept section 5): the caller chose per external item whether it is deep
+     * copied into the clone (with an optional new plain name) or stays referenced in place. The
+     * main file is always deep copied - when it is external it must be a key of the map.
+     *
+     * @param sourceFolder the bundle folder to clone, not null.
+     * @param desiredName the desired target folder name, or null/blank for the sibling convention.
+     * @param deepRelocations external file -> new plain name in the clone (null/blank value keeps
+     * the plain name); the external main, when present, must be contained.
+     * @return the new bundle folder.
+     * @throws IOException when the destination is taken, a file cannot be copied, the descriptor
+     * cannot be rewritten or a relocation collides - the partial copy is rolled back.
+     */
+    public static File cloneMixed(File sourceFolder, String desiredName, Map<File, String> deepRelocations)
+            throws IOException {
+        Objects.requireNonNull(deepRelocations, "deepRelocations must not be null");
+        final Set<File> only = new HashSet<>();
+        final Map<File, String> names = new HashMap<>();
+        for (Map.Entry<File, String> e : deepRelocations.entrySet()) {
+            final File key = canonical(e.getKey());
+            only.add(key);
+            names.put(key, e.getValue() == null || e.getValue().isBlank()
+                    ? e.getKey().getName() : e.getValue().trim());
+        }
+        return cloneInternal(sourceFolder, desiredName, false, only, names);
+    }
+
+    /**
+     * The clone core of all modes: folder copy, main relocation (always, when external), descriptor
+     * relabel, then the provider relocation pass - all external files in deep mode (only == null),
+     * only the chosen ones otherwise (the main is always added to the chosen set).
+     */
+    private static File cloneInternal(File sourceFolder, String desiredName, boolean deep,
+            Set<File> only, Map<File, String> names) throws IOException {
         Objects.requireNonNull(sourceFolder, "sourceFolder must not be null");
         if (!sourceFolder.isDirectory()) {
             throw new IOException("Not a bundle folder: " + sourceFolder.getAbsolutePath());
         }
-        final BundleClonePlanner.ClonePlan plan = BundleClonePlanner.plan(sourceFolder, deep);
+        final BundleClonePlanner.ClonePlan plan = BundleClonePlanner.plan(sourceFolder, deep, desiredName);
         if (plan.isRefused()) {
             throw new IOException(plan.refusalReason());
         }
         final File target = plan.getTargetFolder();
         try {
             copyFolder(sourceFolder, target);
-            rewriteDescriptorName(target);
+            // the main file is always deep copied, in every mode (concept section 5): an external
+            // main moves into the clone root, the descriptor and references follow
+            final File mainFile = externalMainFile(sourceFolder);
+            final String mainNewName = mainFile != null ? names.get(canonical(mainFile)) : null;
+            final File relocatedMain = relocateMainFile(mainFile, target, mainNewName);
+            rewriteDescriptorName(target, relocatedMain);
+            final Set<File> effectiveOnly;
             if (deep) {
-                relocateExternalProviders(target);
+                effectiveOnly = null; // deep relocates every external provider
             } else {
+                effectiveOnly = only == null ? new HashSet<>() : new HashSet<>(only);
+                if (mainFile != null) {
+                    effectiveOnly.add(canonical(mainFile)); // the main always moves
+                }
+            }
+            relocateExternalProviders(target, effectiveOnly, names, mainFile != null ? canonical(mainFile) : null);
+            if (!deep) {
+                // shallow/mixed: bundle-owned externals become imports (CONCEPT_ProjectImports §6),
+                // after the chosen files were relocated into the clone
                 convertExternalBundleProvidersToImports(target);
             }
         } catch (IOException | RuntimeException e) {
@@ -114,12 +199,19 @@ public final class BundleCloner {
 
     /**
      * Relabel of the copied descriptor: {@code name} becomes the new folder name (concept section
-     * 5, the only rewrite besides the deep mode's references).
+     * 5), and when the main file was relocated, {@code main} becomes the local copy's name - the
+     * clone always owns its main JSON.
+     *
+     * @param target the clone folder
+     * @param relocatedMain the main file copy inside the clone, or null when the main stayed as it was
      */
-    private static void rewriteDescriptorName(File target) throws IOException {
+    private static void rewriteDescriptorName(File target, File relocatedMain) throws IOException {
         try {
             final BundleDescriptor descriptor = PROJECT_SERVICE.loadBundleDescriptor(target);
             descriptor.setName(target.getName());
+            if (relocatedMain != null) {
+                descriptor.setMain(relocatedMain.getName());
+            }
             PROJECT_SERVICE.saveBundleDescriptor(target, descriptor);
         } catch (JsonParseException | JsonWriteException | JsonBuildException e) {
             throw new IOException("The copied bundle descriptor could not be relabeled: "
@@ -128,13 +220,117 @@ public final class BundleCloner {
     }
 
     /**
-     * Deep mode: every external {@code _woodProviders} file (resolved against the referencing
-     * JSON it lies outside the clone folder) moves into the clone folder root - flat, under its
-     * plain name; the reference is rewritten to the copied file, so the clone is independent. A
-     * relocating file colliding with an existing clone file refuses the whole clone (strict - no
-     * silent overwrite); a dangling reference is left untouched (the validator's case).
+     * The external main file of a bundle, when the declared {@code main} resolves outside the
+     * bundle folder and exists there. A main inside the folder needs no relocation - the plain
+     * folder copy carries it; a dangling main is the validator's case and yields null.
+     *
+     * @return the external main file, or null
      */
-    private static void relocateExternalProviders(File target) throws IOException {
+    static File externalMainFile(File sourceFolder) throws IOException {
+        final BundleDescriptor sourceDescriptor;
+        try {
+            sourceDescriptor = PROJECT_SERVICE.loadBundleDescriptor(sourceFolder);
+        } catch (JsonParseException | JsonBuildException | RuntimeException e) {
+            throw new IOException("The source bundle descriptor could not be read: "
+                    + e.getMessage(), e);
+        }
+        final String main = sourceDescriptor.getMain();
+        if (main == null || main.isBlank()) {
+            return null; // no declared main - nothing to force
+        }
+        final File mainFile = new File(sourceFolder, main);
+        if (isInside(sourceFolder, mainFile) || !mainFile.isFile()) {
+            return null;
+        }
+        return mainFile;
+    }
+
+    /**
+     * The distinct external {@code _woodProviders} files of a bundle (resolved against the
+     * referencing JSON, lying outside the bundle folder), each mapped to the synonym of its first
+     * reference. Used by the mixed clone dialog to list the items.
+     *
+     * @return external file -> synonym, in first-seen order
+     */
+    static Map<File, String> externalProviderEntries(File bundleFolder) throws IOException {
+        final Map<File, String> out = new LinkedHashMap<>();
+        for (File json : jsonFilesUnder(bundleFolder)) {
+            final JsonNode root;
+            try {
+                root = parseRootOf(json);
+            } catch (JsonParseException e) {
+                throw new IOException("Could not parse " + json.getName() + ": " + e.getMessage(), e);
+            }
+            if (root == null) {
+                continue;
+            }
+            for (JsonNode providerArray : findProviderArrays(root)) {
+                for (JsonNode provider : arrayOf(providerArray)) {
+                    final Map<String, JsonNode> members = provider.asObjectValues();
+                    if (members == null) {
+                        continue;
+                    }
+                    final JsonNode filenameNode = members.get(PROVIDER_FILENAME_KEY);
+                    final JsonNode synonymNode = members.get(PROVIDER_SYNONYM_KEY);
+                    if (filenameNode == null || synonymNode == null) {
+                        continue;
+                    }
+                    final String filename = filenameNode.asText();
+                    if (filename == null || filename.isBlank()) {
+                        continue;
+                    }
+                    final File referenced = new File(json.getParentFile(), filename);
+                    if (isInside(bundleFolder, referenced) || !referenced.isFile()) {
+                        continue;
+                    }
+                    out.putIfAbsent(canonical(referenced), synonymNode.asText());
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The main file is always deep copied, in every mode (concept section 5): the external main is
+     * copied flat into the clone root under the new plain name (or its own when none given).
+     *
+     * @param mainFile the external main file, or null when there is none
+     * @param target the clone folder
+     * @param mainNewName the new plain name in the clone, or null/blank to keep the plain name
+     * @return the relocated main copy inside the clone, or null when nothing was relocated
+     */
+    private static File relocateMainFile(File mainFile, File target, String mainNewName) throws IOException {
+        if (mainFile == null) {
+            return null; // inside the folder (the folder copy carries it) or dangling
+        }
+        final String plain = mainNewName == null || mainNewName.isBlank()
+                ? mainFile.getName() : mainNewName.trim();
+        final File relocated = new File(target, plain);
+        if (relocated.exists()) {
+            throw new IOException("Main relocation collides: '" + plain
+                    + "' already exists in the clone - rename one side first");
+        }
+        Files.copy(mainFile.toPath(), relocated.toPath());
+        return relocated;
+    }
+
+    /**
+     * Relocates external {@code _woodProviders} files (resolved against the referencing JSON they
+     * lie outside the clone folder) into the clone folder root - flat, under the new plain name;
+     * the reference is rewritten to the copied file. Deep mode passes {@code only == null} and
+     * relocates every external file, so the clone is independent; shallow and mixed pass the
+     * chosen set (the main is always in it). The main file itself was already copied by
+     * {@link #relocateMainFile} - its references only move, no second copy. A relocating file
+     * colliding with an existing clone file refuses the whole clone (strict - no silent
+     * overwrite); a dangling reference is left untouched (the validator's case).
+     *
+     * @param target the clone folder
+     * @param only when not null, only references to these external files are relocated
+     * @param names external file (canonical) -> new plain name in the clone
+     * @param mainKey the canonical main file, or null - its copy already sits in the clone
+     */
+    private static void relocateExternalProviders(File target, Set<File> only, Map<File, String> names,
+            File mainKey) throws IOException {
         for (File json : jsonFilesUnder(target)) {
             final JsonNode root;
             try {
@@ -149,7 +345,7 @@ public final class BundleCloner {
             boolean changed = false;
             for (JsonNode providerArray : findProviderArrays(root)) {
                 for (JsonNode provider : arrayOf(providerArray)) {
-                    changed |= relocateOneProvider(provider, json, target);
+                    changed |= relocateOneProvider(provider, json, target, only, names, mainKey);
                 }
             }
             if (changed) {
@@ -169,8 +365,8 @@ public final class BundleCloner {
      *
      * @return true when the referencing JSON changed.
      */
-    private static boolean relocateOneProvider(JsonNode provider, File referencingJson, File target)
-            throws IOException {
+    private static boolean relocateOneProvider(JsonNode provider, File referencingJson, File target,
+            Set<File> only, Map<File, String> names, File mainKey) throws IOException {
         final Map<String, JsonNode> members = provider.asObjectValues();
         if (members == null) {
             return false;
@@ -191,17 +387,26 @@ public final class BundleCloner {
         if (!referenced.isFile()) {
             return false; // dangling reference - the validator's case, not the cloner's
         }
-        final File relocated = new File(target, referenced.getName());
-        if (relocated.exists()) {
-            throw new IOException("Deep relocation collides: '" + referenced.getName()
-                    + "' already exists in the clone - rename one side first");
+        final File key = canonical(referenced);
+        if (only != null && !only.contains(key)) {
+            return false; // not chosen for the deep copy - stays referenced in place
         }
-        Files.copy(referenced.toPath(), relocated.toPath());
+        final String plain = names.getOrDefault(key, referenced.getName());
+        final File relocated = new File(target, plain);
+        if (mainKey == null || !key.equals(mainKey)) {
+            // the main file itself was already copied by relocateMainFile - only its references move
+            if (relocated.exists()) {
+                throw new IOException("Deep relocation collides: '" + plain
+                        + "' already exists in the clone - rename one side first");
+            }
+            Files.copy(referenced.toPath(), relocated.toPath());
+        }
         provider.put(PROVIDER_FILENAME_KEY,
                 JsonNode.stringNode(relativeReference(referencingJson, relocated)));
         return true;
     }
 
+    //
     /**
      * Shallow mode, bundle-owned externals (concept CONCEPT_ProjectImports.md section 6): an
      * external {@code _woodProviders} file that lives inside ANOTHER bundle is not kept as a
@@ -387,6 +592,8 @@ public final class BundleCloner {
     //
     // helpers - parsing, traversal, path math, rollback
     //
+    // helpers - parsing, traversal, path math, rollback
+    //
 
     private static JsonNode parseRootOf(File json) throws IOException, JsonParseException {
         final de.jare.jsoncasted.lang.JsonResource resource
@@ -451,6 +658,18 @@ public final class BundleCloner {
     private static boolean isInside(File folder, File candidate) {
         final Path folderPath = folder.toPath().toAbsolutePath().normalize();
         return candidate.toPath().toAbsolutePath().normalize().startsWith(folderPath);
+    }
+
+    /**
+     * Canonical file form, falling back to the absolute path when the canonical form cannot be
+     * resolved - used as the key for the relocation sets and name maps.
+     */
+    private static File canonical(File file) {
+        try {
+            return file.getCanonicalFile();
+        } catch (IOException e) {
+            return file.getAbsoluteFile();
+        }
     }
 
     private static String relativeReference(File referencingJson, File referenced) {

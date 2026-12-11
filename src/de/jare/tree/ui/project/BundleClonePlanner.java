@@ -6,16 +6,21 @@
  */
 package de.jare.tree.ui.project;
 
+import de.jare.jsoncasted.project.BundleDescriptor;
+import de.jare.jsoncasted.project.ProjectFileService;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The dry planning of a bundle clone (concept: docs/concepts/CONCEPT_ProjectView.md, section 5): new sibling
  * under the sibling convention with the first free name suffix, the descriptor travels with
  * the copy and its {@code name} is rewritten. Two modes: deep (default) copies the linked
- * files into the clone and rewrites the links, shallow references them in place. This class
- * only plans - the execution follows with phase 6 of the implementation plan.
+ * files into the clone and rewrites the links, shallow references them in place - except the
+ * main file, which is always copied into the clone. This class only plans - the execution
+ * follows with phase 6 of the implementation plan.
  *
  * @author Janusch Rentenatus
  */
@@ -26,8 +31,101 @@ public final class BundleClonePlanner {
      */
     public static final String COPY_SUFFIX = "_copy";
 
+    private static final ProjectFileService PROJECT_SERVICE = new ProjectFileService();
+
     private BundleClonePlanner() {
         // static helper - no instances
+    }
+
+    /**
+     * One row of the mixed clone dialog's item table: the bundle itself, its main file, or one
+     * external provider file with the synonym of its first reference.
+     */
+    public static class CloneItem {
+
+        /**
+         * The row kind: the bundle folder itself, its main file, or an external provider.
+         */
+        public enum Kind {
+            BUNDLE, MAIN, PROVIDER
+        }
+
+        private final Kind kind;
+        private final String label;
+        private final String oldName;
+        private final File external;
+
+        private CloneItem(Kind kind, String label, String oldName, File external) {
+            this.kind = kind;
+            this.label = label;
+            this.oldName = oldName;
+            this.external = external;
+        }
+
+        public Kind getKind() {
+            return kind;
+        }
+
+        /**
+         * @return the display label: "bundle", "main" or the provider synonym
+         */
+        public String getLabel() {
+            return label;
+        }
+
+        /**
+         * @return the old name: the folder name, the main file name or the external file name
+         */
+        public String getOldName() {
+            return oldName;
+        }
+
+        /**
+         * @return the external file to relocate, or null for the bundle row and for a main inside
+         * the bundle folder (the folder copy carries it)
+         */
+        public File getExternal() {
+            return external;
+        }
+
+        /**
+         * @return true when the row must be deep copied: the bundle itself and the main always are
+         */
+        public boolean isForcedDeep() {
+            return kind != Kind.PROVIDER;
+        }
+    }
+
+    /**
+     * Lists the items of the mixed clone dialog (dry - no file system write): row 0 is the bundle
+     * itself, then the main file, then every distinct external provider file of the bundle's JSON
+     * references.
+     *
+     * @param sourceFolder the bundle to clone
+     * @return the table rows, never null
+     */
+    public static List<CloneItem> planItems(File sourceFolder) throws IOException {
+        final List<CloneItem> items = new ArrayList<>();
+        items.add(new CloneItem(CloneItem.Kind.BUNDLE, "bundle", sourceFolder.getName(), null));
+        final File externalMain = BundleCloner.externalMainFile(sourceFolder);
+        items.add(new CloneItem(CloneItem.Kind.MAIN, "main", mainNameOf(sourceFolder), externalMain));
+        for (Map.Entry<File, String> e : BundleCloner.externalProviderEntries(sourceFolder).entrySet()) {
+            items.add(new CloneItem(CloneItem.Kind.PROVIDER, e.getValue(), e.getKey().getName(), e.getKey()));
+        }
+        return items;
+    }
+
+    /**
+     * The declared main name of the bundle's descriptor (the plain name, not the resolved file).
+     */
+    private static String mainNameOf(File sourceFolder) throws IOException {
+        try {
+            final BundleDescriptor descriptor = PROJECT_SERVICE.loadBundleDescriptor(sourceFolder);
+            final String main = descriptor.getMain();
+            return main != null ? new File(main).getName() : "-";
+        } catch (Exception e) {
+            throw new IOException("The source bundle descriptor could not be read: " + e.getMessage(), e);
+        }
     }
 
     /**
@@ -50,6 +148,7 @@ public final class BundleClonePlanner {
                 notes.add("Deep: linked files are copied into the clone, the links are rewritten to the copies.");
             } else {
                 notes.add("Shallow: linked files stay referenced in place - the links keep pointing at the original.");
+                notes.add("Exception: the main file is always copied into the clone - the clone owns its main JSON.");
             }
         }
 
@@ -101,7 +200,33 @@ public final class BundleClonePlanner {
      * @return the dry plan of the clone
      */
     public static ClonePlan plan(File sourceFolder, boolean deep) {
-        return new ClonePlan(sourceFolder, findFreeSiblingFolder(sourceFolder), deep);
+        return plan(sourceFolder, deep, null);
+    }
+
+    /**
+     * Plans the clone with an explicit target name (dry - no file system write): a desired name
+     * is used as typed and refused when taken - no silent chaining; null/blank falls back to the
+     * sibling convention's first free name.
+     *
+     * @param sourceFolder the bundle to clone
+     * @param deep true for the deep mode (default), false for the shallow mode
+     * @param desiredName the desired target folder name, or null/blank for the sibling convention
+     * @return the dry plan of the clone
+     */
+    public static ClonePlan plan(File sourceFolder, boolean deep, String desiredName) {
+        return new ClonePlan(sourceFolder, findTargetFolder(sourceFolder, desiredName), deep);
+    }
+
+    /**
+     * The target folder of a plan: the desired name as typed when given, otherwise the sibling
+     * convention's first free name.
+     */
+    private static File findTargetFolder(File sourceFolder, String desiredName) {
+        if (desiredName != null && !desiredName.isBlank()) {
+            final File parent = sourceFolder.getParentFile();
+            return parent == null ? null : new File(parent, desiredName.trim());
+        }
+        return findFreeSiblingFolder(sourceFolder);
     }
 
     /**

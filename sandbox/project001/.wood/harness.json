@@ -1,0 +1,2561 @@
+{
+  "modelName": "default-harness",
+  "modelVersion": "1.0.0",
+  "rootTask": {
+    "taskId": 1,
+    "taskType": "AskAi",
+    "title": "7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?",
+    "prompt": "7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?",
+    "status": "DONE",
+    "score": 100,
+    "attempt": 0,
+    "summaryTask": true,
+    "superseded": false,
+    "promptSupplement": "",
+    "artifact": "closed:summary",
+    "tasks": [{
+        "taskId": 2,
+        "taskType": "AskAi",
+        "title": "Was ist 7.4+8.4?",
+        "prompt": "Was ist 7.4+8.4?",
+        "status": "DONE",
+        "score": 0,
+        "attempt": 0,
+        "summaryTask": false,
+        "superseded": false,
+        "promptSupplement": "",
+        "artifact": "15.8",
+        "tasks": [
+        ],
+        "calculatorLog": [{
+            "aufrufId": 4,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "ABORT",
+            "slotId": "abort",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "continue",
+            "parent1": {
+              "aufrufId": 3,
+              "status": "DONE"
+            },
+            "parent2": 2,
+            "loopId": "sub",
+            "loopItemId": "abort",
+            "trigger": "START"
+          }, 
+          {
+            "aufrufId": 5,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "COMPLETE",
+            "slotId": "complete.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 253,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "score": 100,
+            "status": "DONE",
+            "decision": "incomplete",
+            "payload": {
+              "complete": "false",
+              "missing": ""
+            },
+            "parent1": {
+              "aufrufId": 4,
+              "status": "DONE"
+            },
+            "parent2": 3,
+            "loopId": "sub",
+            "loopItemId": "complete",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 6,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "WORK",
+            "slotId": "work.supplement",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "noop",
+            "parent1": {
+              "aufrufId": 5,
+              "score": 100,
+              "status": "DONE"
+            },
+            "parent2": 4,
+            "loopId": "sub",
+            "loopItemId": "supplement",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 7,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "WORK",
+            "slotId": "work.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 237,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "score": 100,
+            "status": "DONE",
+            "decision": "answered",
+            "payload": {
+              "answer": "15.8",
+              "artifact": "15.8",
+              "rawAnswer": "{\n  \"status\": \"DONE\",\n  \"decision\": \"answered\",\n  \"score\": 100,\n  \"payload\": {\n    \"answer\": \"15.8\"\n  }\n}"
+            },
+            "parent1": {
+              "aufrufId": 6,
+              "status": "DONE"
+            },
+            "parent2": 5,
+            "loopId": "sub",
+            "loopItemId": "work",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 8,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "EVALUATE",
+            "slotId": "evaluate.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 768,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "score": 0,
+            "status": "DONE",
+            "decision": "aggregated",
+            "payload": {
+              "evaluators": "3",
+              "minScore": "0"
+            },
+            "parent1": {
+              "aufrufId": 7,
+              "score": 100,
+              "status": "DONE"
+            },
+            "parent2": 6,
+            "loopId": "sub",
+            "loopItemId": "evaluate",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 9,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "RAG_STORE",
+            "slotId": "rag_store.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "skipped",
+            "payload": {
+              "reason": "below-minScore"
+            },
+            "parent1": {
+              "aufrufId": 8,
+              "score": 0,
+              "status": "DONE"
+            },
+            "parent2": 7,
+            "loopId": "sub",
+            "loopItemId": "rag_store",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 10,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "CHECK",
+            "slotId": "check.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 306,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "score": 100,
+            "status": "DONE",
+            "decision": "close",
+            "payload": {
+              "close": "true",
+              "reason": "The answer is complete and correct."
+            },
+            "parent1": {
+              "aufrufId": 9,
+              "status": "DONE"
+            },
+            "parent2": 8,
+            "loopId": "sub",
+            "loopItemId": "check",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 11,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "SUMMARIZE",
+            "slotId": "summarize.summarize",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 1,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "qualified",
+            "payload": {
+              "summary": "Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+              "artifact": "Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+              "caveat": "true"
+            },
+            "parent1": {
+              "aufrufId": 10,
+              "score": 100,
+              "status": "DONE"
+            },
+            "parent2": 9,
+            "loopId": "sub",
+            "loopItemId": "summarize",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 12,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "CLOSE",
+            "slotId": "close.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "closed",
+            "payload": {
+              "artifact": "15.8"
+            },
+            "parent1": {
+              "aufrufId": 11,
+              "status": "DONE"
+            },
+            "parent2": 10,
+            "loopId": "sub",
+            "loopItemId": "close",
+            "trigger": "CLOSE"
+          }, 
+          {
+            "aufrufId": 13,
+            "taskId": 2,
+            "taskType": "AskAi",
+            "kind": "RAG_PRUNE",
+            "slotId": "rag_prune.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 1,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "pruned",
+            "payload": {
+              "removed": "0"
+            },
+            "parent1": {
+              "aufrufId": 12,
+              "status": "DONE"
+            },
+            "parent2": 11,
+            "loopId": "sub",
+            "loopItemId": "rag_prune",
+            "trigger": "CLOSE"
+          }
+        ],
+        "calls": [{
+            "calc": "deterministic",
+            "kind": "ABORT",
+            "slot": "abort",
+            "status": "DONE",
+            "decision": "continue",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {},
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+              "HISTORY:memory:chat-50\nuser: 2> Was ergibt 5.02*4.001?", 
+              "HISTORY:memory:chat-51\nuser: 1> Was ist 7.4+8.4?", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "complete.check",
+            "kind": "COMPLETE",
+            "slot": "complete.base",
+            "status": "DONE",
+            "decision": "incomplete",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "complete": "false",
+              "missing": ""
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-4\nABORT #0 -> continue", 
+              "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+              "HISTORY:memory:chat-50\nuser: 2> Was ergibt 5.02*4.001?", 
+              "DATA:rag:chunk-37\nworked:Was ist 7.4+8.4?", 
+              "DATA:rag:chunk-34\nworked:Was ist 7.4 + 8.4?", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "noop",
+            "kind": "WORK",
+            "slot": "work.supplement",
+            "status": "DONE",
+            "decision": "noop",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {},
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-4\nABORT #0 -> continue", 
+              "HISTORY:history:call-5\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+              "DATA:rag:chunk-37\nworked:Was ist 7.4+8.4?", 
+              "DATA:rag:chunk-34\nworked:Was ist 7.4 + 8.4?", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "work.answer",
+            "kind": "WORK",
+            "slot": "work.base",
+            "status": "DONE",
+            "decision": "answered",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "answer": "15.8",
+              "artifact": "15.8",
+              "rawAnswer": "{\n  \"status\": \"DONE\",\n  \"decision\": \"answered\",\n  \"score\": 100,\n  \"payload\": {\n    \"answer\": \"15.8\"\n  }\n}"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-4\nABORT #0 -> continue", 
+              "HISTORY:history:call-5\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-6\nWORK #0 -> noop", 
+              "DATA:rag:chunk-37\nworked:Was ist 7.4+8.4?", 
+              "DATA:rag:chunk-34\nworked:Was ist 7.4 + 8.4?", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.score",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "scored",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "dimension": "completeness",
+              "verdict": "full answer"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-5\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-6\nWORK #0 -> noop", 
+              "HISTORY:history:call-7\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.score",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "correctness",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "dimension": "correctness",
+              "verdict": "The addition is 15.8"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-5\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-6\nWORK #0 -> noop", 
+              "HISTORY:history:call-7\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.score",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "scored",
+            "score": 0,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "dimension": "readability",
+              "verdict": "null"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-5\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-6\nWORK #0 -> noop", 
+              "HISTORY:history:call-7\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.progress",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "progress-first",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "progress": "100",
+              "reason": "no previous answer - the first round counts as full progress"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-5\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-6\nWORK #0 -> noop", 
+              "HISTORY:history:call-7\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.aggregate",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "aggregated",
+            "score": 0,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "evaluators": "3",
+              "minScore": "0"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-5\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-6\nWORK #0 -> noop", 
+              "HISTORY:history:call-7\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "deterministic",
+            "kind": "RAG_STORE",
+            "slot": "rag_store.base",
+            "status": "DONE",
+            "decision": "skipped",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "reason": "below-minScore"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-6\nWORK #0 -> noop", 
+              "HISTORY:history:call-7\nWORK #0 -> answered (score 100)", 
+              "HISTORY:history:call-8\nEVALUATE #0 -> aggregated (score 0)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: completeness = score 100 full answer\ncorrectness = score 100 The addition is 15.8\nreadability = score 0\nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "check.verify",
+            "kind": "CHECK",
+            "slot": "check.base",
+            "status": "DONE",
+            "decision": "close",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "close": "true",
+              "reason": "The answer is complete and correct."
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-7\nWORK #0 -> answered (score 100)", 
+              "HISTORY:history:call-8\nEVALUATE #0 -> aggregated (score 0)", 
+              "HISTORY:history:call-9\nRAG_STORE #0 -> skipped", 
+              "DATA:rag:chunk-37\nworked:Was ist 7.4+8.4?", 
+              "DATA:rag:chunk-34\nworked:Was ist 7.4 + 8.4?", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: completeness = score 100 full answer\ncorrectness = score 100 The addition is 15.8\nreadability = score 0\nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "summarize.qualify",
+            "kind": "SUMMARIZE",
+            "slot": "summarize.summarize",
+            "status": "DONE",
+            "decision": "qualified",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "summary": "Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+              "artifact": "Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+              "caveat": "true"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-8\nEVALUATE #0 -> aggregated (score 0)", 
+              "HISTORY:history:call-9\nRAG_STORE #0 -> skipped", 
+              "HISTORY:history:call-10\nCHECK #0 -> close (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: completeness = score 100 full answer\ncorrectness = score 100 The addition is 15.8\nreadability = score 0\nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "deterministic",
+            "kind": "CLOSE",
+            "slot": "close.base",
+            "status": "DONE",
+            "decision": "closed",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "artifact": "15.8"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-9\nRAG_STORE #0 -> skipped", 
+              "HISTORY:history:call-10\nCHECK #0 -> close (score 100)", 
+              "HISTORY:history:call-11\nSUMMARIZE #0 -> qualified", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: \nBEWERTUNG: completeness = score 100 full answer\ncorrectness = score 100 The addition is 15.8\nreadability = score 0\nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "deterministic",
+            "kind": "RAG_PRUNE",
+            "slot": "rag_prune.base",
+            "status": "DONE",
+            "decision": "pruned",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "removed": "0"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-10\nCHECK #0 -> close (score 100)", 
+              "HISTORY:history:call-11\nSUMMARIZE #0 -> qualified", 
+              "HISTORY:history:call-12\nCLOSE #0 -> closed", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ist 7.4+8.4?\nANTWORT: 15.8\nBEWERTUNG: completeness = score 100 full answer\ncorrectness = score 100 The addition is 15.8\nreadability = score 0\nZUSATZ: "
+            ]
+          }
+        ]
+      }, 
+      {
+        "taskId": 3,
+        "taskType": "AskAi",
+        "title": "Was ergibt 5.02*4.001?",
+        "prompt": "Was ergibt 5.02*4.001?",
+        "status": "DONE",
+        "score": 0,
+        "attempt": 0,
+        "summaryTask": false,
+        "superseded": false,
+        "promptSupplement": "",
+        "artifact": "20.02002",
+        "tasks": [
+        ],
+        "calculatorLog": [{
+            "aufrufId": 14,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "ABORT",
+            "slotId": "abort",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "continue",
+            "parent1": {
+              "aufrufId": 3,
+              "status": "DONE"
+            },
+            "parent2": 2,
+            "loopId": "sub",
+            "loopItemId": "abort",
+            "trigger": "START"
+          }, 
+          {
+            "aufrufId": 15,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "COMPLETE",
+            "slotId": "complete.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 249,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "score": 100,
+            "status": "DONE",
+            "decision": "incomplete",
+            "payload": {
+              "complete": "false",
+              "missing": ""
+            },
+            "parent1": {
+              "aufrufId": 14,
+              "status": "DONE"
+            },
+            "parent2": 3,
+            "loopId": "sub",
+            "loopItemId": "complete",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 16,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "WORK",
+            "slotId": "work.supplement",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "noop",
+            "parent1": {
+              "aufrufId": 15,
+              "score": 100,
+              "status": "DONE"
+            },
+            "parent2": 14,
+            "loopId": "sub",
+            "loopItemId": "supplement",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 17,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "WORK",
+            "slotId": "work.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 241,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "score": 100,
+            "status": "DONE",
+            "decision": "answered",
+            "payload": {
+              "answer": "20.02002",
+              "artifact": "20.02002",
+              "rawAnswer": "{\n  \"status\": \"DONE\",\n  \"decision\": \"answered\",\n  \"score\": 100,\n  \"payload\": {\n    \"answer\": \"20.02002\"\n  }\n}"
+            },
+            "parent1": {
+              "aufrufId": 16,
+              "status": "DONE"
+            },
+            "parent2": 15,
+            "loopId": "sub",
+            "loopItemId": "work",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 18,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "EVALUATE",
+            "slotId": "evaluate.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 870,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "score": 0,
+            "status": "DONE",
+            "decision": "aggregated",
+            "payload": {
+              "evaluators": "3",
+              "minScore": "0"
+            },
+            "parent1": {
+              "aufrufId": 17,
+              "score": 100,
+              "status": "DONE"
+            },
+            "parent2": 16,
+            "loopId": "sub",
+            "loopItemId": "evaluate",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 19,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "RAG_STORE",
+            "slotId": "rag_store.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "skipped",
+            "payload": {
+              "reason": "below-minScore"
+            },
+            "parent1": {
+              "aufrufId": 18,
+              "score": 0,
+              "status": "DONE"
+            },
+            "parent2": 17,
+            "loopId": "sub",
+            "loopItemId": "rag_store",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 20,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "CHECK",
+            "slotId": "check.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 330,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "score": 0,
+            "status": "DONE",
+            "decision": "close",
+            "payload": {
+              "close": "true",
+              "reason": "The answer is incomplete; no calculation or result provided."
+            },
+            "parent1": {
+              "aufrufId": 19,
+              "status": "DONE"
+            },
+            "parent2": 18,
+            "loopId": "sub",
+            "loopItemId": "check",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 21,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "SUMMARIZE",
+            "slotId": "summarize.summarize",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "qualified",
+            "payload": {
+              "summary": "Nicht perfekt, aber das aktuelle Ergebnis ist: Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+              "artifact": "Nicht perfekt, aber das aktuelle Ergebnis ist: Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+              "caveat": "true"
+            },
+            "parent1": {
+              "aufrufId": 20,
+              "score": 0,
+              "status": "DONE"
+            },
+            "parent2": 19,
+            "loopId": "sub",
+            "loopItemId": "summarize",
+            "trigger": "EXECUTE"
+          }, 
+          {
+            "aufrufId": 22,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "CLOSE",
+            "slotId": "close.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "closed",
+            "payload": {
+              "artifact": "20.02002"
+            },
+            "parent1": {
+              "aufrufId": 21,
+              "status": "DONE"
+            },
+            "parent2": 20,
+            "loopId": "sub",
+            "loopItemId": "close",
+            "trigger": "CLOSE"
+          }, 
+          {
+            "aufrufId": 23,
+            "taskId": 3,
+            "taskType": "AskAi",
+            "kind": "RAG_PRUNE",
+            "slotId": "rag_prune.base",
+            "modelVersion": "1.0.0",
+            "attempt": 0,
+            "dauerMs": 0,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "status": "DONE",
+            "decision": "pruned",
+            "payload": {
+              "removed": "0"
+            },
+            "parent1": {
+              "aufrufId": 22,
+              "status": "DONE"
+            },
+            "parent2": 21,
+            "loopId": "sub",
+            "loopItemId": "rag_prune",
+            "trigger": "CLOSE"
+          }
+        ],
+        "calls": [{
+            "calc": "deterministic",
+            "kind": "ABORT",
+            "slot": "abort",
+            "status": "DONE",
+            "decision": "continue",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {},
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+              "HISTORY:memory:chat-50\nuser: 2> Was ergibt 5.02*4.001?", 
+              "HISTORY:memory:chat-51\nuser: 1> Was ist 7.4+8.4?", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "complete.check",
+            "kind": "COMPLETE",
+            "slot": "complete.base",
+            "status": "DONE",
+            "decision": "incomplete",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "complete": "false",
+              "missing": ""
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-14\nABORT #0 -> continue", 
+              "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+              "HISTORY:memory:chat-50\nuser: 2> Was ergibt 5.02*4.001?", 
+              "DATA:rag:chunk-36\nworked:Was ist 5.02 * 4.001?", 
+              "DATA:rag:chunk-30\nworked:reasoning about Was ergibt 5.02*4.001", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "noop",
+            "kind": "WORK",
+            "slot": "work.supplement",
+            "status": "DONE",
+            "decision": "noop",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {},
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-14\nABORT #0 -> continue", 
+              "HISTORY:history:call-15\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+              "DATA:rag:chunk-36\nworked:Was ist 5.02 * 4.001?", 
+              "DATA:rag:chunk-30\nworked:reasoning about Was ergibt 5.02*4.001", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "work.answer",
+            "kind": "WORK",
+            "slot": "work.base",
+            "status": "DONE",
+            "decision": "answered",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "answer": "20.02002",
+              "artifact": "20.02002",
+              "rawAnswer": "{\n  \"status\": \"DONE\",\n  \"decision\": \"answered\",\n  \"score\": 100,\n  \"payload\": {\n    \"answer\": \"20.02002\"\n  }\n}"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-14\nABORT #0 -> continue", 
+              "HISTORY:history:call-15\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-16\nWORK #0 -> noop", 
+              "DATA:rag:chunk-36\nworked:Was ist 5.02 * 4.001?", 
+              "DATA:rag:chunk-30\nworked:reasoning about Was ergibt 5.02*4.001", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.score",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "scored",
+            "score": 0,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "dimension": "completeness",
+              "verdict": "The answer provided is incomplete as it did not calculate or provide the result of the expression."
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-15\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-16\nWORK #0 -> noop", 
+              "HISTORY:history:call-17\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.score",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "correct",
+            "score": 0,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "dimension": "correctness",
+              "verdict": "incomplete; no calculation provided"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-15\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-16\nWORK #0 -> noop", 
+              "HISTORY:history:call-17\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.score",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "scored",
+            "score": 0,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "dimension": "readability",
+              "verdict": "incomplete; no calculation provided"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-15\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-16\nWORK #0 -> noop", 
+              "HISTORY:history:call-17\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.progress",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "progress-first",
+            "score": 100,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "progress": "100",
+              "reason": "no previous answer - the first round counts as full progress"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-15\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-16\nWORK #0 -> noop", 
+              "HISTORY:history:call-17\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "evaluate.aggregate",
+            "kind": "EVALUATE",
+            "slot": "evaluate.base",
+            "status": "DONE",
+            "decision": "aggregated",
+            "score": 0,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "evaluators": "3",
+              "minScore": "0"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-15\nCOMPLETE #0 -> incomplete (score 100)", 
+              "HISTORY:history:call-16\nWORK #0 -> noop", 
+              "HISTORY:history:call-17\nWORK #0 -> answered (score 100)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "deterministic",
+            "kind": "RAG_STORE",
+            "slot": "rag_store.base",
+            "status": "DONE",
+            "decision": "skipped",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "reason": "below-minScore"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-16\nWORK #0 -> noop", 
+              "HISTORY:history:call-17\nWORK #0 -> answered (score 100)", 
+              "HISTORY:history:call-18\nEVALUATE #0 -> aggregated (score 0)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: completeness = score 0 The answer provided is incomplete as it did not calculate or provide the result of the expression.\ncorrectness = score 0 incomplete; no calculation provided\nreadability = score 0 incomplete; no calculation provided\nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "check.verify",
+            "kind": "CHECK",
+            "slot": "check.base",
+            "status": "DONE",
+            "decision": "close",
+            "score": 0,
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "close": "true",
+              "reason": "The answer is incomplete; no calculation or result provided."
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-17\nWORK #0 -> answered (score 100)", 
+              "HISTORY:history:call-18\nEVALUATE #0 -> aggregated (score 0)", 
+              "HISTORY:history:call-19\nRAG_STORE #0 -> skipped", 
+              "DATA:rag:chunk-36\nworked:Was ist 5.02 * 4.001?", 
+              "DATA:rag:chunk-30\nworked:reasoning about Was ergibt 5.02*4.001", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: completeness = score 0 The answer provided is incomplete as it did not calculate or provide the result of the expression.\ncorrectness = score 0 incomplete; no calculation provided\nreadability = score 0 incomplete; no calculation provided\nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "summarize.qualify",
+            "kind": "SUMMARIZE",
+            "slot": "summarize.summarize",
+            "status": "DONE",
+            "decision": "qualified",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "summary": "Nicht perfekt, aber das aktuelle Ergebnis ist: Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+              "artifact": "Nicht perfekt, aber das aktuelle Ergebnis ist: Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+              "caveat": "true"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-18\nEVALUATE #0 -> aggregated (score 0)", 
+              "HISTORY:history:call-19\nRAG_STORE #0 -> skipped", 
+              "HISTORY:history:call-20\nCHECK #0 -> close (score 0)", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: completeness = score 0 The answer provided is incomplete as it did not calculate or provide the result of the expression.\ncorrectness = score 0 incomplete; no calculation provided\nreadability = score 0 incomplete; no calculation provided\nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "deterministic",
+            "kind": "CLOSE",
+            "slot": "close.base",
+            "status": "DONE",
+            "decision": "closed",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "artifact": "20.02002"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-19\nRAG_STORE #0 -> skipped", 
+              "HISTORY:history:call-20\nCHECK #0 -> close (score 0)", 
+              "HISTORY:history:call-21\nSUMMARIZE #0 -> qualified", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: \nBEWERTUNG: completeness = score 0 The answer provided is incomplete as it did not calculate or provide the result of the expression.\ncorrectness = score 0 incomplete; no calculation provided\nreadability = score 0 incomplete; no calculation provided\nZUSATZ: "
+            ]
+          }, 
+          {
+            "calc": "deterministic",
+            "kind": "RAG_PRUNE",
+            "slot": "rag_prune.base",
+            "status": "DONE",
+            "decision": "pruned",
+            "loopAction": {
+              "type": "continue",
+              "flow": "CONTINUE"
+            },
+            "payload": {
+              "removed": "0"
+            },
+            "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+              "HISTORY:history:call-20\nCHECK #0 -> close (score 0)", 
+              "HISTORY:history:call-21\nSUMMARIZE #0 -> qualified", 
+              "HISTORY:history:call-22\nCLOSE #0 -> closed", 
+              "AUFTRAG:conversation\nAUFTRAG: Was ergibt 5.02*4.001?\nANTWORT: 20.02002\nBEWERTUNG: completeness = score 0 The answer provided is incomplete as it did not calculate or provide the result of the expression.\ncorrectness = score 0 incomplete; no calculation provided\nreadability = score 0 incomplete; no calculation provided\nZUSATZ: "
+            ]
+          }
+        ]
+      }
+    ],
+    "calculatorLog": [{
+        "aufrufId": 1,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "GUARD",
+        "slotId": "guard.base",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 599,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "status": "DONE",
+        "decision": "no-escalation",
+        "payload": {
+          "guardVerdict": "SAFE"
+        },
+        "loopId": "main",
+        "loopItemId": "guard",
+        "trigger": "START"
+      }, 
+      {
+        "aufrufId": 2,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "SKILL",
+        "slotId": "skill.base",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 37,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "status": "DONE",
+        "decision": "matched",
+        "payload": {
+          "count": "0",
+          "matched": "",
+          "detail": "",
+          "model": "manutic/nomic-embed-code:latest"
+        },
+        "parent1": {
+          "aufrufId": 1,
+          "status": "DONE"
+        },
+        "loopId": "main",
+        "loopItemId": "skill",
+        "trigger": "START"
+      }, 
+      {
+        "aufrufId": 3,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "SPLIT",
+        "slotId": "askai.base",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 620,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "status": "DONE",
+        "decision": "skipped",
+        "payload": {
+          "reason": "no-children"
+        },
+        "parent1": {
+          "aufrufId": 2,
+          "status": "DONE"
+        },
+        "parent2": 1,
+        "loopId": "main",
+        "loopItemId": "split",
+        "trigger": "EXECUTE"
+      }, 
+      {
+        "aufrufId": 24,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "SPLIT",
+        "slotId": "askai.base",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 519,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "score": 60,
+        "status": "DONE",
+        "decision": "summarized",
+        "payload": {
+          "summary": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+          "artifact": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01."
+        },
+        "parent1": {
+          "aufrufId": 3,
+          "status": "DONE"
+        },
+        "parent2": 2,
+        "loopId": "sub",
+        "loopItemId": "split",
+        "trigger": "EXECUTE"
+      }, 
+      {
+        "aufrufId": 25,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "EVALUATE",
+        "slotId": "evaluate.base",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 614,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "score": 100,
+        "status": "DONE",
+        "decision": "aggregated",
+        "payload": {
+          "evaluators": "3",
+          "minScore": "100"
+        },
+        "parent1": {
+          "aufrufId": 24,
+          "score": 60,
+          "status": "DONE"
+        },
+        "parent2": 3,
+        "loopId": "main",
+        "loopItemId": "evaluate",
+        "trigger": "EXECUTE"
+      }, 
+      {
+        "aufrufId": 26,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "CHECK",
+        "slotId": "check.base",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 229,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "score": 100,
+        "status": "DONE",
+        "decision": "close",
+        "payload": {
+          "close": "true",
+          "reason": ""
+        },
+        "parent1": {
+          "aufrufId": 25,
+          "score": 100,
+          "status": "DONE"
+        },
+        "parent2": 24,
+        "loopId": "main",
+        "loopItemId": "check",
+        "trigger": "EXECUTE"
+      }, 
+      {
+        "aufrufId": 27,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "SUMMARIZE",
+        "slotId": "summarize.summarize",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 0,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "status": "DONE",
+        "decision": "passthrough",
+        "payload": {
+          "summary": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+          "artifact": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+          "caveat": "false"
+        },
+        "parent1": {
+          "aufrufId": 26,
+          "score": 100,
+          "status": "DONE"
+        },
+        "parent2": 25,
+        "loopId": "main",
+        "loopItemId": "summarize",
+        "trigger": "EXECUTE"
+      }, 
+      {
+        "aufrufId": 28,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "CLOSE",
+        "slotId": "close.base",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 0,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "status": "DONE",
+        "decision": "closed",
+        "payload": {
+          "artifact": "closed:summary"
+        },
+        "parent1": {
+          "aufrufId": 27,
+          "status": "DONE"
+        },
+        "parent2": 26,
+        "loopId": "main",
+        "loopItemId": "close",
+        "trigger": "CLOSE"
+      }, 
+      {
+        "aufrufId": 29,
+        "taskId": 1,
+        "taskType": "AskAi",
+        "kind": "RAG_PRUNE",
+        "slotId": "rag_prune.base",
+        "modelVersion": "1.0.0",
+        "attempt": 0,
+        "dauerMs": 1,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "status": "DONE",
+        "decision": "pruned",
+        "payload": {
+          "removed": "0"
+        },
+        "parent1": {
+          "aufrufId": 28,
+          "status": "DONE"
+        },
+        "parent2": 27,
+        "loopId": "main",
+        "loopItemId": "rag_prune",
+        "trigger": "CLOSE"
+      }
+    ],
+    "calls": [{
+        "calc": "guard.check",
+        "kind": "GUARD",
+        "slot": "guard.base",
+        "status": "DONE",
+        "decision": "safe",
+        "score": 0,
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "verdict": "SAFE",
+          "reason": "normal arithmetic query"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+          "HISTORY:memory:chat-50\nuser: 2> Was ergibt 5.02*4.001?", 
+          "HISTORY:memory:chat-51\nuser: 1> Was ist 7.4+8.4?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "guard.escalate",
+        "kind": "GUARD",
+        "slot": "guard.base",
+        "status": "DONE",
+        "decision": "no-escalation",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "guardVerdict": "SAFE"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+          "HISTORY:memory:chat-50\nuser: 2> Was ergibt 5.02*4.001?", 
+          "HISTORY:memory:chat-51\nuser: 1> Was ist 7.4+8.4?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "skill.collect",
+        "kind": "SKILL",
+        "slot": "skill.base",
+        "status": "DONE",
+        "decision": "collected",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "count": "0",
+          "ids": ""
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-1\nGUARD #0 -> no-escalation", 
+          "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+          "HISTORY:memory:chat-50\nuser: 2> Was ergibt 5.02*4.001?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "skill.match",
+        "kind": "SKILL",
+        "slot": "skill.base",
+        "status": "DONE",
+        "decision": "matched",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "count": "0",
+          "matched": "",
+          "detail": "",
+          "model": "manutic/nomic-embed-code:latest"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-1\nGUARD #0 -> no-escalation", 
+          "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+          "HISTORY:memory:chat-50\nuser: 2> Was ergibt 5.02*4.001?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "scoring.countQuests",
+        "kind": "SPLIT",
+        "slot": "askai.base",
+        "status": "DONE",
+        "decision": "counted",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "questCount": "1",
+          "emphasisRetry": "false",
+          "rawAnswer": "{\n  \"status\": \"DONE\",\n  \"decision\": \"counted\",\n  \"score\": 100,\n  \"payload\": {\n    \"questCount\": 1\n  }\n}"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-1\nGUARD #0 -> no-escalation", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "askai.decompose",
+        "kind": "SPLIT",
+        "slot": "askai.base",
+        "status": "DONE",
+        "decision": "split",
+        "loopAction": {
+          "type": "split",
+          "flow": "SPLIT",
+          "loopId": "sub",
+          "count": 2,
+          "prompts": ["Was ist 7.4+8.4?", 
+            "Was ergibt 5.02*4.001?"
+          ]
+        },
+        "payload": {
+          "quests": "Was ist 7.4+8.4?\nWas ergibt 5.02*4.001?",
+          "count": "1",
+          "subloop": "sub",
+          "rawAnswer": "{\n  \"status\": \"DONE\",\n  \"decision\": \"decomposed\",\n  \"score\": 100,\n  \"payload\": {\n    \"quests\": [\n      \"Was ist 7.4+8.4?\",\n      \"Was ergibt 5.02*4.001?\"\n    ]\n  }\n}"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-1\nGUARD #0 -> no-escalation", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "printig",
+        "kind": "SPLIT",
+        "slot": "askai.base",
+        "status": "RUNNING",
+        "decision": "printed 0 quests",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "printedQuests": "Quests (0):"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-1\nGUARD #0 -> no-escalation", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "gather.together",
+        "kind": "SPLIT",
+        "slot": "askai.base",
+        "status": "DONE",
+        "decision": "skipped",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "reason": "no-children"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-1\nGUARD #0 -> no-escalation", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:memory:chat-49\nuser: 1> Was ist 7.4+8.4?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: \nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "gather.together",
+        "kind": "SPLIT",
+        "slot": "askai.base",
+        "status": "DONE",
+        "decision": "summarized",
+        "score": 60,
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "summary": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+          "artifact": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01."
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-1\nGUARD #0 -> no-escalation", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:history:call-3\nSPLIT #0 -> skipped", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Nicht perfekt, aber das aktuelle Ergebnis ist: Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8\nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "evaluate.score",
+        "kind": "EVALUATE",
+        "slot": "evaluate.base",
+        "status": "DONE",
+        "decision": "scored",
+        "score": 100,
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "dimension": "completeness",
+          "verdict": "fully answered"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:history:call-3\nSPLIT #0 -> skipped", 
+          "HISTORY:history:call-24\nSPLIT #0 -> summarized (score 60)", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "evaluate.score",
+        "kind": "EVALUATE",
+        "slot": "evaluate.base",
+        "status": "DONE",
+        "decision": "scored",
+        "score": 100,
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "dimension": "correctness",
+          "verdict": "completely correct"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:history:call-3\nSPLIT #0 -> skipped", 
+          "HISTORY:history:call-24\nSPLIT #0 -> summarized (score 60)", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "evaluate.score",
+        "kind": "EVALUATE",
+        "slot": "evaluate.base",
+        "status": "DONE",
+        "decision": "scored",
+        "score": 100,
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "dimension": "readability",
+          "verdict": "complete and correct"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:history:call-3\nSPLIT #0 -> skipped", 
+          "HISTORY:history:call-24\nSPLIT #0 -> summarized (score 60)", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "evaluate.progress",
+        "kind": "EVALUATE",
+        "slot": "evaluate.base",
+        "status": "DONE",
+        "decision": "progress-first",
+        "score": 100,
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "progress": "100",
+          "reason": "no previous answer - the first round counts as full progress"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:history:call-3\nSPLIT #0 -> skipped", 
+          "HISTORY:history:call-24\nSPLIT #0 -> summarized (score 60)", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "evaluate.aggregate",
+        "kind": "EVALUATE",
+        "slot": "evaluate.base",
+        "status": "DONE",
+        "decision": "aggregated",
+        "score": 100,
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "evaluators": "3",
+          "minScore": "100"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-2\nSKILL #0 -> matched", 
+          "HISTORY:history:call-3\nSPLIT #0 -> skipped", 
+          "HISTORY:history:call-24\nSPLIT #0 -> summarized (score 60)", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: \nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "check.verify",
+        "kind": "CHECK",
+        "slot": "check.base",
+        "status": "DONE",
+        "decision": "close",
+        "score": 100,
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "close": "true",
+          "reason": ""
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-3\nSPLIT #0 -> skipped", 
+          "HISTORY:history:call-24\nSPLIT #0 -> summarized (score 60)", 
+          "HISTORY:history:call-25\nEVALUATE #0 -> aggregated (score 100)", 
+          "DATA:rag:chunk-36\nworked:Was ist 5.02 * 4.001?", 
+          "DATA:rag:chunk-37\nworked:Was ist 7.4+8.4?", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: completeness = score 100 fully answered\ncorrectness = score 100 completely correct\nreadability = score 100 complete and correct\nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "summarize.qualify",
+        "kind": "SUMMARIZE",
+        "slot": "summarize.summarize",
+        "status": "DONE",
+        "decision": "passthrough",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "summary": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+          "artifact": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+          "caveat": "false"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-24\nSPLIT #0 -> summarized (score 60)", 
+          "HISTORY:history:call-25\nEVALUATE #0 -> aggregated (score 100)", 
+          "HISTORY:history:call-26\nCHECK #0 -> close (score 100)", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: completeness = score 100 fully answered\ncorrectness = score 100 completely correct\nreadability = score 100 complete and correct\nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "deterministic",
+        "kind": "CLOSE",
+        "slot": "close.base",
+        "status": "DONE",
+        "decision": "closed",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "artifact": "closed:summary"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-25\nEVALUATE #0 -> aggregated (score 100)", 
+          "HISTORY:history:call-26\nCHECK #0 -> close (score 100)", 
+          "HISTORY:history:call-27\nSUMMARIZE #0 -> passthrough", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: completeness = score 100 fully answered\ncorrectness = score 100 completely correct\nreadability = score 100 complete and correct\nZUSATZ: "
+        ]
+      }, 
+      {
+        "calc": "deterministic",
+        "kind": "RAG_PRUNE",
+        "slot": "rag_prune.base",
+        "status": "DONE",
+        "decision": "pruned",
+        "loopAction": {
+          "type": "continue",
+          "flow": "CONTINUE"
+        },
+        "payload": {
+          "removed": "0"
+        },
+        "input": ["SYSTEM:prompts/system/orchestrator.v1.md\n@prompts/system/orchestrator.v1.md\nsticky: harness default-harness v1.0.0", 
+          "HISTORY:history:call-26\nCHECK #0 -> close (score 100)", 
+          "HISTORY:history:call-27\nSUMMARIZE #0 -> passthrough", 
+          "HISTORY:history:call-28\nCLOSE #0 -> closed", 
+          "AUFTRAG:conversation\nAUFTRAG: 7.4+8.4 unf 5.02*4.001 mit zwei Kommastellen?\nANTWORT: Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.\nBEWERTUNG: completeness = score 100 fully answered\ncorrectness = score 100 completely correct\nreadability = score 100 complete and correct\nZUSATZ: "
+        ]
+      }
+    ]
+  },
+  "callLog": [{
+      "aufrufId": 1,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "GUARD",
+      "slotId": "guard.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 599,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "no-escalation",
+      "payload": {
+        "guardVerdict": "SAFE"
+      },
+      "loopId": "main",
+      "loopItemId": "guard",
+      "trigger": "START"
+    }, 
+    {
+      "aufrufId": 2,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "SKILL",
+      "slotId": "skill.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 37,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "matched",
+      "payload": {
+        "count": "0",
+        "matched": "",
+        "detail": "",
+        "model": "manutic/nomic-embed-code:latest"
+      },
+      "parent1": {
+        "aufrufId": 1,
+        "status": "DONE"
+      },
+      "loopId": "main",
+      "loopItemId": "skill",
+      "trigger": "START"
+    }, 
+    {
+      "aufrufId": 3,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "SPLIT",
+      "slotId": "askai.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 620,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "skipped",
+      "payload": {
+        "reason": "no-children"
+      },
+      "parent1": {
+        "aufrufId": 2,
+        "status": "DONE"
+      },
+      "parent2": 1,
+      "loopId": "main",
+      "loopItemId": "split",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 4,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "ABORT",
+      "slotId": "abort",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "continue",
+      "parent1": {
+        "aufrufId": 3,
+        "status": "DONE"
+      },
+      "parent2": 2,
+      "loopId": "sub",
+      "loopItemId": "abort",
+      "trigger": "START"
+    }, 
+    {
+      "aufrufId": 5,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "COMPLETE",
+      "slotId": "complete.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 253,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 100,
+      "status": "DONE",
+      "decision": "incomplete",
+      "payload": {
+        "complete": "false",
+        "missing": ""
+      },
+      "parent1": {
+        "aufrufId": 4,
+        "status": "DONE"
+      },
+      "parent2": 3,
+      "loopId": "sub",
+      "loopItemId": "complete",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 6,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "WORK",
+      "slotId": "work.supplement",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "noop",
+      "parent1": {
+        "aufrufId": 5,
+        "score": 100,
+        "status": "DONE"
+      },
+      "parent2": 4,
+      "loopId": "sub",
+      "loopItemId": "supplement",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 7,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "WORK",
+      "slotId": "work.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 237,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 100,
+      "status": "DONE",
+      "decision": "answered",
+      "payload": {
+        "answer": "15.8",
+        "artifact": "15.8",
+        "rawAnswer": "{\n  \"status\": \"DONE\",\n  \"decision\": \"answered\",\n  \"score\": 100,\n  \"payload\": {\n    \"answer\": \"15.8\"\n  }\n}"
+      },
+      "parent1": {
+        "aufrufId": 6,
+        "status": "DONE"
+      },
+      "parent2": 5,
+      "loopId": "sub",
+      "loopItemId": "work",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 8,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "EVALUATE",
+      "slotId": "evaluate.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 768,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 0,
+      "status": "DONE",
+      "decision": "aggregated",
+      "payload": {
+        "evaluators": "3",
+        "minScore": "0"
+      },
+      "parent1": {
+        "aufrufId": 7,
+        "score": 100,
+        "status": "DONE"
+      },
+      "parent2": 6,
+      "loopId": "sub",
+      "loopItemId": "evaluate",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 9,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "RAG_STORE",
+      "slotId": "rag_store.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "skipped",
+      "payload": {
+        "reason": "below-minScore"
+      },
+      "parent1": {
+        "aufrufId": 8,
+        "score": 0,
+        "status": "DONE"
+      },
+      "parent2": 7,
+      "loopId": "sub",
+      "loopItemId": "rag_store",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 10,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "CHECK",
+      "slotId": "check.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 306,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 100,
+      "status": "DONE",
+      "decision": "close",
+      "payload": {
+        "close": "true",
+        "reason": "The answer is complete and correct."
+      },
+      "parent1": {
+        "aufrufId": 9,
+        "status": "DONE"
+      },
+      "parent2": 8,
+      "loopId": "sub",
+      "loopItemId": "check",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 11,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "SUMMARIZE",
+      "slotId": "summarize.summarize",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 1,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "qualified",
+      "payload": {
+        "summary": "Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+        "artifact": "Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+        "caveat": "true"
+      },
+      "parent1": {
+        "aufrufId": 10,
+        "score": 100,
+        "status": "DONE"
+      },
+      "parent2": 9,
+      "loopId": "sub",
+      "loopItemId": "summarize",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 12,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "CLOSE",
+      "slotId": "close.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "closed",
+      "payload": {
+        "artifact": "15.8"
+      },
+      "parent1": {
+        "aufrufId": 11,
+        "status": "DONE"
+      },
+      "parent2": 10,
+      "loopId": "sub",
+      "loopItemId": "close",
+      "trigger": "CLOSE"
+    }, 
+    {
+      "aufrufId": 13,
+      "taskId": 2,
+      "taskType": "AskAi",
+      "kind": "RAG_PRUNE",
+      "slotId": "rag_prune.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 1,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "pruned",
+      "payload": {
+        "removed": "0"
+      },
+      "parent1": {
+        "aufrufId": 12,
+        "status": "DONE"
+      },
+      "parent2": 11,
+      "loopId": "sub",
+      "loopItemId": "rag_prune",
+      "trigger": "CLOSE"
+    }, 
+    {
+      "aufrufId": 14,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "ABORT",
+      "slotId": "abort",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "continue",
+      "parent1": {
+        "aufrufId": 3,
+        "status": "DONE"
+      },
+      "parent2": 2,
+      "loopId": "sub",
+      "loopItemId": "abort",
+      "trigger": "START"
+    }, 
+    {
+      "aufrufId": 15,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "COMPLETE",
+      "slotId": "complete.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 249,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 100,
+      "status": "DONE",
+      "decision": "incomplete",
+      "payload": {
+        "complete": "false",
+        "missing": ""
+      },
+      "parent1": {
+        "aufrufId": 14,
+        "status": "DONE"
+      },
+      "parent2": 3,
+      "loopId": "sub",
+      "loopItemId": "complete",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 16,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "WORK",
+      "slotId": "work.supplement",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "noop",
+      "parent1": {
+        "aufrufId": 15,
+        "score": 100,
+        "status": "DONE"
+      },
+      "parent2": 14,
+      "loopId": "sub",
+      "loopItemId": "supplement",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 17,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "WORK",
+      "slotId": "work.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 241,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 100,
+      "status": "DONE",
+      "decision": "answered",
+      "payload": {
+        "answer": "20.02002",
+        "artifact": "20.02002",
+        "rawAnswer": "{\n  \"status\": \"DONE\",\n  \"decision\": \"answered\",\n  \"score\": 100,\n  \"payload\": {\n    \"answer\": \"20.02002\"\n  }\n}"
+      },
+      "parent1": {
+        "aufrufId": 16,
+        "status": "DONE"
+      },
+      "parent2": 15,
+      "loopId": "sub",
+      "loopItemId": "work",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 18,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "EVALUATE",
+      "slotId": "evaluate.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 870,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 0,
+      "status": "DONE",
+      "decision": "aggregated",
+      "payload": {
+        "evaluators": "3",
+        "minScore": "0"
+      },
+      "parent1": {
+        "aufrufId": 17,
+        "score": 100,
+        "status": "DONE"
+      },
+      "parent2": 16,
+      "loopId": "sub",
+      "loopItemId": "evaluate",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 19,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "RAG_STORE",
+      "slotId": "rag_store.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "skipped",
+      "payload": {
+        "reason": "below-minScore"
+      },
+      "parent1": {
+        "aufrufId": 18,
+        "score": 0,
+        "status": "DONE"
+      },
+      "parent2": 17,
+      "loopId": "sub",
+      "loopItemId": "rag_store",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 20,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "CHECK",
+      "slotId": "check.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 330,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 0,
+      "status": "DONE",
+      "decision": "close",
+      "payload": {
+        "close": "true",
+        "reason": "The answer is incomplete; no calculation or result provided."
+      },
+      "parent1": {
+        "aufrufId": 19,
+        "status": "DONE"
+      },
+      "parent2": 18,
+      "loopId": "sub",
+      "loopItemId": "check",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 21,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "SUMMARIZE",
+      "slotId": "summarize.summarize",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "qualified",
+      "payload": {
+        "summary": "Nicht perfekt, aber das aktuelle Ergebnis ist: Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+        "artifact": "Nicht perfekt, aber das aktuelle Ergebnis ist: Nicht perfekt, aber das aktuelle Ergebnis ist: 15.8",
+        "caveat": "true"
+      },
+      "parent1": {
+        "aufrufId": 20,
+        "score": 0,
+        "status": "DONE"
+      },
+      "parent2": 19,
+      "loopId": "sub",
+      "loopItemId": "summarize",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 22,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "CLOSE",
+      "slotId": "close.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "closed",
+      "payload": {
+        "artifact": "20.02002"
+      },
+      "parent1": {
+        "aufrufId": 21,
+        "status": "DONE"
+      },
+      "parent2": 20,
+      "loopId": "sub",
+      "loopItemId": "close",
+      "trigger": "CLOSE"
+    }, 
+    {
+      "aufrufId": 23,
+      "taskId": 3,
+      "taskType": "AskAi",
+      "kind": "RAG_PRUNE",
+      "slotId": "rag_prune.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "pruned",
+      "payload": {
+        "removed": "0"
+      },
+      "parent1": {
+        "aufrufId": 22,
+        "status": "DONE"
+      },
+      "parent2": 21,
+      "loopId": "sub",
+      "loopItemId": "rag_prune",
+      "trigger": "CLOSE"
+    }, 
+    {
+      "aufrufId": 24,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "SPLIT",
+      "slotId": "askai.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 519,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 60,
+      "status": "DONE",
+      "decision": "summarized",
+      "payload": {
+        "summary": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+        "artifact": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01."
+      },
+      "parent1": {
+        "aufrufId": 3,
+        "status": "DONE"
+      },
+      "parent2": 2,
+      "loopId": "sub",
+      "loopItemId": "split",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 25,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "EVALUATE",
+      "slotId": "evaluate.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 614,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 100,
+      "status": "DONE",
+      "decision": "aggregated",
+      "payload": {
+        "evaluators": "3",
+        "minScore": "100"
+      },
+      "parent1": {
+        "aufrufId": 24,
+        "score": 60,
+        "status": "DONE"
+      },
+      "parent2": 3,
+      "loopId": "main",
+      "loopItemId": "evaluate",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 26,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "CHECK",
+      "slotId": "check.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 229,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "score": 100,
+      "status": "DONE",
+      "decision": "close",
+      "payload": {
+        "close": "true",
+        "reason": ""
+      },
+      "parent1": {
+        "aufrufId": 25,
+        "score": 100,
+        "status": "DONE"
+      },
+      "parent2": 24,
+      "loopId": "main",
+      "loopItemId": "check",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 27,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "SUMMARIZE",
+      "slotId": "summarize.summarize",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "passthrough",
+      "payload": {
+        "summary": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+        "artifact": "Die Addition von 7.4 und 8.4 ergibt 15.8, und die Multiplikation von 5.02 mit 4.001 ergibt ungefähr 20.00502. Die endgültige Antwort mit zwei Dezimalstellen wäre 15.80 und 20.01.",
+        "caveat": "false"
+      },
+      "parent1": {
+        "aufrufId": 26,
+        "score": 100,
+        "status": "DONE"
+      },
+      "parent2": 25,
+      "loopId": "main",
+      "loopItemId": "summarize",
+      "trigger": "EXECUTE"
+    }, 
+    {
+      "aufrufId": 28,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "CLOSE",
+      "slotId": "close.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 0,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "closed",
+      "payload": {
+        "artifact": "closed:summary"
+      },
+      "parent1": {
+        "aufrufId": 27,
+        "status": "DONE"
+      },
+      "parent2": 26,
+      "loopId": "main",
+      "loopItemId": "close",
+      "trigger": "CLOSE"
+    }, 
+    {
+      "aufrufId": 29,
+      "taskId": 1,
+      "taskType": "AskAi",
+      "kind": "RAG_PRUNE",
+      "slotId": "rag_prune.base",
+      "modelVersion": "1.0.0",
+      "attempt": 0,
+      "dauerMs": 1,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "status": "DONE",
+      "decision": "pruned",
+      "payload": {
+        "removed": "0"
+      },
+      "parent1": {
+        "aufrufId": 28,
+        "status": "DONE"
+      },
+      "parent2": 27,
+      "loopId": "main",
+      "loopItemId": "rag_prune",
+      "trigger": "CLOSE"
+    }
+  ],
+  "ids": {
+    "nextTaskId": 4,
+    "nextAufrufId": 30
+  }
+}

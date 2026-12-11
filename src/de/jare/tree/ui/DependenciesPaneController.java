@@ -10,8 +10,12 @@ import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditLinkingSet;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
 import de.jare.jsoncasted.editor.core.EditTree;
+import de.jare.jsoncasted.lang.JsonTerms;
+import de.jare.jsoncasted.project.BundleDescriptor;
+import de.jare.jsoncasted.project.ProjectFileService;
 import de.jare.tree.control.model.JackTreeModel;
 import java.awt.Rectangle;
+import java.io.File;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.Function;
@@ -67,6 +71,8 @@ public class DependenciesPaneController {
     private final Deque<TreeModel> backStack = new ArrayDeque<>();
 
     private EditBundle bundle;
+    /** Lazily opened enclosing bundle of the left file (single-file open inside a bundle folder). */
+    private EditBundle enclosingBundle;
     private Function<String, EditTree> treeOpener;
     private JLabel statusLabel;
     private int syncDelayMs = DEFAULT_SYNC_DELAY_MS;
@@ -138,6 +144,12 @@ public class DependenciesPaneController {
         }
         active = true;
         container.getLeftTree().getTree().addTreeSelectionListener(selectionListener);
+        // the selection may already hold a link stub (the mode was switched on with it selected) -
+        // an unchanged selection fires no event, so schedule the current stub explicitly
+        final EditNodeAbstract current = selectedLinkStub();
+        if (current != null) {
+            schedule(current);
+        }
     }
 
     /**
@@ -243,6 +255,17 @@ public class DependenciesPaneController {
             if (hit != null) {
                 return new LinkResolution(treeOfLink(link, hit, left), hit, link, false);
             }
+        } else {
+            // no session bundle, but the left file sits inside a bundle folder: open that bundle
+            // lazily and resolve through it - resolution works no matter which of the bundle's
+            // files is open (the bundle is finished long before, one of its files is open)
+            final EditBundle enclosing = enclosingBundle();
+            if (enclosing != null) {
+                final EditNodeAbstract hit = enclosing.resolveLink(link);
+                if (hit != null) {
+                    return new LinkResolution(treeOwningLink(enclosing, link, hit, left), hit, link, false);
+                }
+            }
         }
         if (treeOpener != null) {
             final String provider = providerOf(link);
@@ -252,6 +275,11 @@ public class DependenciesPaneController {
                     EditNodeAbstract hit = opened.getLinkingSet().findLinkTarget(link);
                     if (hit == null) {
                         hit = opened.getLinkingSet().getUnmodifiableObjectIdMap().get(link);
+                    }
+                    if (hit == null) {
+                        // the single-file opener loads the provider under its own default name
+                        // ("this"), so the qualified link "synonym::id" misses - match by id suffix
+                        hit = findByIdSuffix(opened.getLinkingSet(), link);
                     }
                     if (hit != null) {
                         return new LinkResolution(opened, hit, link, false);
@@ -419,6 +447,74 @@ public class DependenciesPaneController {
             // closed bundle or cycle - fall through to the fallback
         }
         return fallback;
+    }
+
+    /**
+     * The enclosing bundle of the left file, opened lazily once: when the left tree's origin file
+     * sits in a folder with {@code .woodbundle.json}, the bundle is opened through its declared
+     * main and cached for later resolutions. Null when the left file is no bundle file.
+     */
+    private EditBundle enclosingBundle() {
+        if (enclosingBundle != null || bundle != null) {
+            return enclosingBundle;
+        }
+        final EditTree left = leftEditTree();
+        final String origin = left != null ? left.getOriginFile() : null;
+        if (origin == null) {
+            return null;
+        }
+        try {
+            final File folder = new File(origin).getParentFile();
+            if (folder == null || !new File(folder, ProjectFileService.BUNDLE_FILE).isFile()) {
+                return null;
+            }
+            final BundleDescriptor descriptor = new ProjectFileService().loadBundleDescriptor(folder);
+            if (descriptor == null || descriptor.getMain() == null || descriptor.getMain().isBlank()) {
+                return null;
+            }
+            final File mainFile = new File(folder, descriptor.getMain());
+            if (!mainFile.isFile()) {
+                return null;
+            }
+            enclosingBundle = EditBundle.open(mainFile);
+        } catch (Exception ex) {
+            // best effort - an unreadable enclosing bundle just dangles
+        }
+        return enclosingBundle;
+    }
+
+    /** The tree of the bundle that actually owns the resolved link target. */
+    private static EditTree treeOwningLink(EditBundle b, String link, EditNodeAbstract hit, EditTree fallback) {
+        try {
+            final EditTree byProvider = b.findBySynonym(providerOf(link));
+            if (byProvider != null && ownsLink(byProvider, link, hit)) {
+                return byProvider;
+            }
+            for (String synonym : b.getSortedSynonyms()) {
+                final EditTree t = b.findBySynonym(synonym);
+                if (t != null && ownsLink(t, link, hit)) {
+                    return t;
+                }
+            }
+        } catch (Exception ignored) {
+            // closed bundle or cycle - fall through to the fallback
+        }
+        return fallback;
+    }
+
+    /** Matches a qualified link by its id suffix ({@code ::id}) against the linking set's id map. */
+    private static EditNodeAbstract findByIdSuffix(EditLinkingSet set, String link) {
+        final int cut = link.indexOf(JsonTerms.COLONCOLON);
+        if (cut <= 0) {
+            return null;
+        }
+        final String suffix = link.substring(cut);
+        for (var entry : set.getUnmodifiableObjectIdMap().entrySet()) {
+            if (entry.getKey().endsWith(suffix)) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 
     private static boolean ownsLink(EditTree tree, String link, EditNodeAbstract hit) {

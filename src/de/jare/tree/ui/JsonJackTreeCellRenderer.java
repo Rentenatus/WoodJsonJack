@@ -31,6 +31,10 @@ import javax.swing.tree.TreeCellRenderer;
 
 public class JsonJackTreeCellRenderer implements TreeCellRenderer {
 
+    /** Fallback link color (turquoise) for reference stubs when the theme defines no {@code fore.link}. */
+    private static final Color LINK_COLOR = new Color(0x17, 0xA2, 0xB8);
+
+
     // The row background of an unselected signal row: the tree background on the left end of the row, the
     // signal color blended with 32% into the tree background on the right end (paintComponent below). The
     // signal is the parse status in edit mode, the diff mark in diff mode; selected rows keep the inverted
@@ -109,6 +113,10 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                 if (template != null && !template.isBlank()) {
                     label = EditStringEvaluator.displayText(objNode);
                 }
+                // a link reference stub shows its target next to the label (-> syn::id)
+                if (objNode.getLinkTarget() != null && !objNode.getLinkTarget().isEmpty()) {
+                    label = label + " \u2192 " + objNode.getLinkTarget();
+                }
             }
             editLabel.setText(prefix + label);
             infoLabel.setText(data.rightString() + " ");
@@ -130,6 +138,15 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
             if (data != null) {
                 plain = WoodSettings.INSTANCE.getShownTheme().getColor(
                         WoodSettings.INSTANCE.getColorPrefix() + data.getTypeKey());
+                // link reference stubs (|linkTarget with syn::id) are a signal in the link color:
+                // text color plus selection bar inversion and background gradient, like error/warning
+                if (data instanceof EditNodeObject linkObj && linkObj.getLinkTarget() != null
+                        && !linkObj.getLinkTarget().isEmpty()) {
+                    final Color linkColor = WoodSettings.INSTANCE.getShownTheme().getColor(
+                            WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
+                    plain = linkColor != null ? linkColor : LINK_COLOR;
+                    special = plain;
+                }
                 // the status color overlays the type key color - but only in edit mode: a tree in diff mode
                 // shows ONLY the diff colors, a parse red would read as a REMOVE mark.
                 if (data.getEditStatus() == EditStatus.ERROR || data.getEditStatus() == EditStatus.WARNING) {

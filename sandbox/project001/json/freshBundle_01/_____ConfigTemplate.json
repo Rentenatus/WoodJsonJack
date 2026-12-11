@@ -1,0 +1,235 @@
+{
+    "_woodModel": { "name": "Seed", "fileName": "_____configDesc.json" },
+    "_woodProviders": [
+        { "synonym": "core", "filename": "config1.json" }
+    ],
+    comments: [
+"Das ist ein Json Config Datei.",
+"Das ist ein Template fuer seed-test."
+    ],
+    matrix: [
+[
+1,
+2,
+3
+        ],
+[
+4,
+5,
+6
+        ],
+[
+7,
+8,
+9
+        ]
+    ],
+    mainLogging: {
+        level: 10,
+        path: "seeddata/status/"
+    },
+    @doc: [
+"Object level annotation on the subsub element."
+    ],
+    "@doc:text": [
+"Documents the text field via a composite key."
+    ],
+    text: "subsub",
+    profiles: [
+{
+            profile: "main",
+            comments: [
+"Das ist das main Profile.",
+"Im Moment ist das auch das einzige Profile, das verwendet wird."
+            ],
+            profileLogging: {
+                path: "seeddata/status/"
+            },
+            features: [
+{
+                    feature: "ollama",
+                    comments: [
+"In diesem Abschnitt wird die Verbindung mit Ollama beschrieben.",
+"host1, host2, host3 werden in dieser Reihenfolgen untersucht,",
+"das ermoeglicht ein Config fuer localhost und fuer Docker."
+                    ],
+                    settings: {
+                        host1: "http://localhost",
+                        host2: "http://host.docker.internal",
+                        host3: "",
+                        port: 11434
+                    }
+                },
+{
+                    feature: "prompt",
+                    comments: [
+"In diesem Abschnitt wird das Prompting mit Ollama beschrieben.",
+"In hedem Prompt wird #body#, #commands#, #dokus# und #meanings# ersetzt,",
+"in allen weiteren nach Prompt 0 auch #count# ersetzt."
+                    ],
+                    settings: {
+                        incisive: "mistral",
+                        codegen: "codellama",
+                        timeoutDelay: 4
+                    },
+                    labels: {
+                        system0: [
+"The user sends you a description of a test.
+",
+"The description consists of one or more scenes. Each scene consists of several steps or actions.
+",
+"The first step of a scenario consists of a specification of the initial state 'given' and the last is an expectation 'then'. ",
+"If an initial state follows the expectation again, then this is the next scenario.
+",
+"
+",
+"If the user numbers the scenarios sequentially, adopt their numbering.
+",
+"If the user doesn’t count themselves, determine the number of scenarios yourself. ",
+"But if the description only contains steps of the test, i.e. it is exactly one scenario, then answer '1'. 
+",
+"If you cannot recognize the scenarios, return '0'. 
+",
+"But you won't confuse the steps with scenarios, you shouldn't count the steps. 
+",
+"A scenario begins with one of a given condition and ends with one or more expected conditions. 
+",
+"You will only respond to the user with the number of scenarios detected. "
+                        ],
+                        user0: [
+"Untersuche bitte folgende Beschreibung und gebe die Anzahl der darin enthaltenen Szenarien zurück: ",
+"###
+",
+"#body# 
+"
+                        ],
+                        system1: [
+"You are a programmer and will write a simple script.
+",
+"The user will send you a comment providing a description of the script's function.
+",
+"The structure consists of three sections 'given', 'when' and 'then' in that order.
+",
+"You only answer with the Python code. You will stick to Python syntax.
+",
+"In the Python script you can only use the following commands: 
+",
+"#commands#
+
+",
+"you will only use my library and will not import any others!
+",
+"
+",
+"You will code a script. Here are the meanings of the permitted commands ",
+"from which you will address the specific requirements of the test case:
+",
+"
+",
+"#meanings#
+
+",
+"Example
+",
+"```
+",
+"# Scenario 1: Scenario name
+",
+"given-role('user')
+",
+"given-website('https://www.the_page_to_be_tested.com/use_case')
+",
+"given-title('Use Case title')
+",
+"when-hover('name of the area')
+",
+"when-textinsert('name of the input field', 'the entered content')
+",
+"when-dropdown('name of a dropdown menu', 'selected entry')
+",
+"when-checkbox('name of a checkbox', 'selected or not')
+",
+"when-radio('name of a radiobutton')
+",
+"When-button('name of a button')
+",
+"then-website('https://www.the_page_to_be_tested.com/landing_page')
+",
+"then-text('the text that should be visible')
+",
+"then-not-text('the text that should not be visible')
+",
+"```
+
+",
+"Sometimes the user also defines a background of the story in front of its scenarios.
+",
+"You will treat background as Scenario 0 and start with '# Scenario 0: Background'.
+",
+""
+                        ],
+                        user1: [
+"Untersuche bitte folgendes Beschreibung und erzeuge einen Code-Ausschnitt wie im Beispiel. ",
+"Bitte erstelle alle #count# Szenarien. Verwende nur relevante Methoden aus dem Beispiel: 
+",
+"###
+",
+"#body# 
+",
+"###
+"
+                        ],
+                        user1strong: [
+"Untersuche bitte folgendes Beschreibung und erzeuge einen Code-Ausschnitt wie im Beispiel. ",
+"Bitte erstelle alle #count# Szenarien. Verwende nur relevante Methoden aus dem Beispiel: 
+",
+"###
+",
+"#body# 
+",
+"###
+",
+"
+",
+"Du berücksichtigst alternative Begriffe für Szenario wie z.B. Geschichte, Fall, Untersuchung, Handlung, etc. 
+",
+"Du benutzt keine zusätzliche Bibliothek und keinen zusätzlichen import, konsultiere das Example, du verwendest diese Befehle garantiert:
+",
+"#commands#"
+                        ],
+                        system2: [
+"You are a requirements engineer and create structured test descriptions. 
+",
+"The user will give you his idea and you create a structured test description in natural language ",
+"and in the first person. 
+",
+"You start each test case with 'scenario', then the name, colon, ",
+"line break and then describe the respective content in the first person from a user's perspective. ",
+"Use the following individual steps in your answer:
+",
+"#dokus#"
+                        ],
+                        user2: [
+"Untersuche bitte folgendes Idee mit #count# Szenarien und erstelle eine Testfallbeschreibung aus folgenden Text: 
+",
+"'''
+ Storry mit folgenden Aufgabe: ",
+"#body# 
+",
+"'''"
+                        ]
+                    },
+                    enablements: {
+                        rewriteStory: true
+                    }
+                }
+            ]
+        },
+{
+            profile: "other",
+            comments: [
+"Nur ein Platzhalter fuer eine breitere Welt."
+            ],
+            features: ]
+        }
+    ]}

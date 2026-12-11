@@ -93,10 +93,11 @@ public class BundleSessionController {
     }
 
     /**
-     * Opens a bundle session in the editor (concept doc/JSON_BUNDLE.md, phase 4): the main file becomes the
-     * editable tab identity, every sub resource of the parse bundle opens as a read only view on the SHARED
-     * EditTree (visibility axis: promoted FOREGROUND, read only first - decision 3 of the plan). A previously
-     * open bundle session closes; its tabs stay (their trees live on) unless a new bundle replaces them.
+     * Opens a bundle session in the editor (concept doc/JSON_BUNDLE.md, phase 4): ONLY the main file becomes
+     * a tab (the editable tab identity); the sub resources stay in the session on the SHARED EditTrees -
+     * reachable through the dependencies pane, or as their own read-only tab on demand via "Show resource".
+     * A previously open bundle session closes; its tabs stay (their trees live on) unless a new bundle
+     * replaces them.
      *
      * @param mainFile the bundle's main resource file
      * @param bundle the session clamp with the shared trees
@@ -125,15 +126,10 @@ public class BundleSessionController {
             window.validationMarkerBridge.setBundle(bundle);
         }
 
+        // only the main becomes a tab - a bundle opens through its main file; sub resources stay
+        // in the session (dependencies pane resolves them) and get their own tab on demand via
+        // "Show resource" (showBundleResource)
         window.addEditorTab(mainFile, bundle.getMainTree(), null, mainReadonly);
-        for (final String synonym : bundle.getSortedSynonyms()) {
-            final EditTree tree = bundle.findBySynonym(synonym);
-            if (tree == null || tree == bundle.getMainTree()) {
-                continue;
-            }
-            final File treeFile = resourceFileOf(tree);
-            window.addEditorTab(treeFile, tree, "[" + synonym + "]", true);
-        }
         wireChangePropagation(bundle);
         for (final JackEditTreeContainer container : window.editorTrees) {
             wireDependenciesController(container);
