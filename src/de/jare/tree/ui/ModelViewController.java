@@ -568,6 +568,14 @@ public class ModelViewController {
                 || left.getJsonModelDescriptor() == null) {
             return false;
         }
+        // only a tab whose file IS a description (the meta descriptor was adopted from its own
+        // content) shows the file-less model-model; a sub tab that merely adopted the bundle
+        // main's model (adoptBundleModelFromMain) falls back to the main's description file below
+        final String metaModelName = JsonModelDescriptorDefinition.getInstance().getModel()
+                .getOrCreateDescriptor().getModelName();
+        if (!java.util.Objects.equals(left.getJsonModelDescriptor().getModelName(), metaModelName)) {
+            return false;
+        }
         try {
             for (String synonym : bundle.getSortedSynonyms()) {
                 if (bundle.findBySynonym(synonym) == left) {

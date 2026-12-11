@@ -722,6 +722,17 @@ public class WoodWindow extends JFrame {
     }
 
     /**
+     * Returns the root folder of the currently open wood project, or null when no project is open
+     * (concept docs/concepts/CONCEPT_ProjectImports.md: the base of the project's bundle
+     * resolver - without an open project a bundle opens in the legacy lane).
+     *
+     * @return the open project root, or null.
+     */
+    public File getProjectRoot() {
+        return projectSidebar != null ? projectSidebar.getProjectRoot() : null;
+    }
+
+    /**
      * Returns the editor container that shows the given edit tree in a tab, or null.
      *
      * @param tree the tree to find, may be null

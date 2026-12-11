@@ -24,6 +24,7 @@ import de.jare.jsoncasted.project.PartitionType;
 import de.jare.jsoncasted.project.ProjectDocument;
 import de.jare.jsoncasted.project.ProjectFileService;
 import de.jare.tree.control.JackMasterControl;
+import de.jare.tree.ui.project.ProjectBundleResolver;
 import de.jare.tree.control.model.JackTreeModel;
 import java.io.File;
 import java.io.IOException;
@@ -125,7 +126,17 @@ public class JackMainActions {
      */
     public void loadJsonBundle(File file, boolean mainReadonly) {
         try {
-            final EditBundle bundle = EditBundle.open(file);
+            // with an open project the descriptor imports are wired (concept
+            // docs/concepts/CONCEPT_ProjectImports.md): the bundle resolves its imports through the
+            // project's BundleResolver - cross-bundle links work, unresolved imports stay soft
+            // warnings. Without an open project the legacy lane opens, byte-identical.
+            final File projectRoot = woodWindow.getProjectRoot();
+            final EditBundle bundle = projectRoot != null
+                    ? EditBundle.open(file, new ProjectBundleResolver(projectRoot))
+                    : EditBundle.open(file);
+            for (String warning : bundle.getWarnings()) {
+                master.getFastLog().tryWrite("import", "Bundle import: " + warning);
+            }
             woodWindow.openBundle(file, bundle, mainReadonly);
             master.getFastLog().tryWrite("io", "Loaded bundle " + file.getName()
                     + " (" + bundle.getSortedSynonyms().size() + " resources"
