@@ -6,7 +6,10 @@
  */
 package de.jare.tree.ui.project;
 
-import de.jare.jsoncasted.project.BundleImportResolver;
+import de.jare.jsoncasted.project.BundleImportResolver.Channel;
+import de.jare.jsoncasted.project.BundleResolver;
+import de.jare.jsoncasted.project.ProjectFileService;
+import de.jare.jsoncasted.project.ResolvedBundle;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Window;
@@ -18,7 +21,7 @@ import javax.swing.JTextArea;
 import javax.swing.WindowConstants;
 
 /**
- * The imports view of a bundle (concept: docs/koncepts/CONCEPT_ProjectView.md, section 6 - phase 7): the
+ * The imports view of a bundle (concept: docs/concepts/CONCEPT_ProjectView.md, section 6 - phase 7): the
  * descriptor's imports with their resolutions - the reactor path hit, the project-local
  * convenience hit or the materialized repository stand, each with the channel it came through;
  * unresolved imports carry the guidance line. No transitive resolution (binding): the imported
@@ -57,30 +60,42 @@ public class BundleImportsDialog extends JDialog {
      * @param bundleFolder the bundle folder whose imports are shown, not null.
      */
     public static void show(Window parentWindow, File projectRoot, File bundleFolder) {
-        final BundleImportResolver resolver = new BundleImportResolver();
+        // the same resolver the bundle open wires through (concept CONCEPT_ProjectImports.md
+        // section 3) - every show re-resolves against the live project, so an import whose bundle
+        // appeared since the last show flips from UNRESOLVED to its channel without a restart
+        final ProjectBundleResolver projectResolver = new ProjectBundleResolver(projectRoot);
+        final BundleResolver resolver = projectResolver;
         StringBuilder text = new StringBuilder();
         text.append("Imports of ").append(bundleFolder.getName()).append(":\n\n");
         boolean any = false;
-        for (BundleImportResolver.ImportResolution resolution
-                : resolver.resolveImports(projectRoot, bundleFolder)) {
-            any = true;
-            final String name = resolution.getEntry() != null
-                    ? String.valueOf(resolution.getEntry().getBundle()) : "?";
-            if (resolution.getChannel() == BundleImportResolver.Channel.UNRESOLVED) {
-                text.append("[UNRESOLVED] ").append(name).append('\n')
-                        .append("    ").append(resolution.getProblem()).append('\n');
-            } else {
-                text.append('[').append(resolution.getChannel()).append("] ").append(name)
-                        .append('\n').append("    ")
-                        .append(resolution.getBundleFolder().getAbsolutePath()).append('\n');
+        try {
+            for (de.jare.jsoncasted.project.BundleImport entry
+                    : new ProjectFileService().loadBundleDescriptor(bundleFolder).getImports()) {
+                any = true;
+                final ResolvedBundle resolution = resolver.resolve(entry);
+                final String name = entry != null && entry.getBundle() != null
+                        ? entry.getBundle() : "?";
+                final String item = entry != null && entry.getItem() != null
+                        ? " item=" + entry.getItem() : "";
+                if (resolution.channel() == Channel.UNRESOLVED) {
+                    text.append("[UNRESOLVED] ").append(name).append(item).append('\n')
+                            .append("    ").append(resolution.problem()).append('\n');
+                } else {
+                    text.append('[').append(resolution.channel()).append("] ").append(name)
+                            .append(item).append('\n').append("    ")
+                            .append(resolution.bundleFolder().getAbsolutePath()).append('\n');
+                }
             }
+        } catch (Exception unreadable) {
+            text.append("(the bundle descriptor cannot be read: ")
+                    .append(unreadable.getMessage()).append(")\n");
         }
         if (!any) {
             text.append("(no imports declared)\n");
         }
         text.append("\nNo transitive resolution: an imported bundle's own imports are its own"
                 + " wiring, shown in its own dialog.\n");
-        for (String refusal : resolver.findVersionConflicts(projectRoot)) {
+        for (String refusal : projectResolver.findVersionConflicts()) {
             text.append("\n! ").append(refusal).append('\n');
         }
         new BundleImportsDialog(parentWindow, "Imports - " + bundleFolder.getName(),

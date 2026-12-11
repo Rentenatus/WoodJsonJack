@@ -29,7 +29,7 @@ import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
 /**
- * Controller of the Model pane mode (concept docs/koncepts/CONCEPT_ModelView.md): the right pane shows
+ * Controller of the Model pane mode (concept docs/concepts/CONCEPT_ModelView.md): the right pane shows
  * the model description file as its own read-only {@link EditTree}. {@link #activate()} loads (or reuses
  * from the cache) the description of the left tree and swaps it into the right tree; the model banner
  * names the file. Selection sync (left click &rarr; declaration right) is the next step.
@@ -566,6 +566,14 @@ public class ModelViewController {
     private boolean isBundleModelTree(EditTree left) {
         if (left == null || bundle == null || left.getDescriptionFilePath() != null
                 || left.getJsonModelDescriptor() == null) {
+            return false;
+        }
+        // only a tab whose file IS a description (the meta descriptor was adopted from its own
+        // content) shows the file-less model-model; a sub tab that merely adopted the bundle
+        // main's model (adoptBundleModelFromMain) falls back to the main's description file below
+        final String metaModelName = JsonModelDescriptorDefinition.getInstance().getModel()
+                .getOrCreateDescriptor().getModelName();
+        if (!java.util.Objects.equals(left.getJsonModelDescriptor().getModelName(), metaModelName)) {
             return false;
         }
         try {

@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-06, Branch `develop` @ `bcc6add` — alles committet (`787b24e` hat `feature/harness-impl` nach `develop` UND `main` gebracht)
 **Produktname:** WoodHarness — Architektur `jsonCasted → jsonCasted_edit → WoodHarness (src_jh/) → WoodJsonJack (src/)`
-**Konzept:** `docs/koncepts/CONCEPT_Harness.md` (18 Abschnitte)
+**Konzept:** `docs/concepts/CONCEPT_Harness.md` (18 Abschnitte)
 **Verifikation:** frischer Build (javac, WJJ + jsonCasted + jsonCasted_edit + ndimcol) und
 TestNG-Suite `test_assets/wjj_testng.xml` von Repo-Root aus — **272/272 bestanden, 0 Failures**
 (Stand develop `bcc6add`, 2026-12-06: 42 Suite-Klassen = 272 @Test; letzter gespeicherter test-output-Lauf

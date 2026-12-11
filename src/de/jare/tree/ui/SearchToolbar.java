@@ -24,12 +24,12 @@ import javax.swing.tree.DefaultMutableTreeNode;
  * Toolbar for searching nodes in the tree by name, value, type key, or edit
  * status. The search scope is selectable via the scope combo — active tab,
  * all trees of the open bundle, or all project files (concept
- * docs/koncepts/CONCEPT_SearchScopes.md).
+ * docs/concepts/CONCEPT_SearchScopes.md).
  */
 public class SearchToolbar extends JPanel implements TreeFocusListener {
 
     /**
-     * Search scope (concept docs/koncepts/CONCEPT_SearchScopes.md §4).
+     * Search scope (concept docs/concepts/CONCEPT_SearchScopes.md §4).
      */
     public enum SearchScope {
         /** Only the active editor tab (previous behavior). */

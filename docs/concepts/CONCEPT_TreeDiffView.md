@@ -272,3 +272,52 @@ Cherry-picking takes selected theirs changes into the live ours tree — on the 
    tree and vice versa) — cheap to add once both exist, decided during phase 5.
 3. Should "Take all incoming" skip radiating picks and ask for them individually (safer) or take them
    silently (faster)? Recommendation: ask individually as long as R10 is not built.
+## 13. Link overlay in diff mode (counterpart lines)
+
+The glass-pane overlay (`DependenciesLinkOverlay`) also paints in diff mode: a soft line from
+the selected ours node (left) to its counterpart in theirs (right) - but only when the line
+carries information:
+
+- **Shifted trees only.** A line is drawn when the vertical distance of the two row bounds
+  exceeds one row height (`|y_ours - y_theirs| > rowHeight`) AND both ends are inside the
+  visible viewport. In parallel trees the counterpart sits on the same row - selection plus
+  diff marks already say it, a line would only cover text (noise).
+- **Cross-file link stubs: Umsetzungsabweichung.** Planned as "always draw the line to the
+  resolved target resource" - but the diff pane shows theirs, never the foreign file, so a
+  cross-file stub has no visible end point and draws NO line in diff mode (it still resolves
+  in the dependencies mode, where the right pane does switch files). A stub whose counterpart
+  exists in theirs is treated like any other node. Dangling/unmapped selections draw nothing.
+- **Multi-selection draws a bundle** of lines (all counterparts), same as the model view.
+
+Endpoints come from `DiffViewController.diffLinePairs(host)` (analogue to
+`ModelViewController.modelLinePairs`), computed at paint time from `getPathBounds` of both
+trees with the label-width clamp of the dependencies overlay (max width = visible width -
+row.x - 24). The overlay is active in all three pane modes:
+`linkOverlay.setActive(dependencies || modelOpen || diffOpen)`.
+
+### 13.1 Repaint economy (binding)
+
+- The overlay repaint is debounced (400 ms trailing): scroll, expand/collapse, divider drag
+  and resize events are collected into one repaint per pause - a fast scroll does not thrash
+  painting.
+- The refresh is only armed while the tab is actually shown: the `centerTabs` change listener
+  in `WoodWindow` calls `container.setOverlayRefreshActive(active)` (same pattern as
+  `JackEditTree.setParseTimerActive`) - an inactive tab cannot be scrolled, so it must not
+  repaint. On activation one immediate repaint aligns the lines; `repaintOverlay()`
+  additionally guards with `isShowing()`.
+- The selection coupler is untouched: lines are painted only, never fed back into the
+  selection (no ping-pong).
+
+### 13.2 Tests
+
+- Line drawn when `|dy| > row height`, none when the trees are parallel; both-ends-visible
+  rule; multi-selection bundle; unmapped selections draw nothing - cross-file stubs included
+  (no visible end point in diff mode, see the deviation note above).
+- Debounce: injectable delay + `flush()` for determinism (same pattern as
+  `DependenciesPaneControllerNGTest` with `setSyncDelayMs` + `flush`).
+- Inactive tab paints nothing; activation repaints once.
+### 13.3 Open questions
+
+1. Lines for a theirs-side selection (right to left)? Currently only ours -> theirs draws
+   (the selection coupler is bidirectional, the lines are not). Symmetric drawing would use
+   `counterpartToOurs` the same way - decide after daily use.

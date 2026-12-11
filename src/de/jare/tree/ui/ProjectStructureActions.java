@@ -33,7 +33,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 /**
  * Project and bundle structure actions of the main window: creating and opening wood projects and
  * adding partitions, bundles, subfolders, files and bundle resources
- * (concept docs/koncepts/CONCEPT_ProjectView.md). Split out of {@link JackMainActions}, which keeps
+ * (concept docs/concepts/CONCEPT_ProjectView.md). Split out of {@link JackMainActions}, which keeps
  * the facade plus the load/save/diff actions.
  */
 public class ProjectStructureActions {
@@ -47,7 +47,7 @@ public class ProjectStructureActions {
     }
 
     /**
-     * Lets the user choose a project folder and opens it (concept: docs/koncepts/CONCEPT_ProjectView.md,
+     * Lets the user choose a project folder and opens it (concept: docs/concepts/CONCEPT_ProjectView.md,
      * sections 1 and 8). The folder must contain {@code .wood/project.json}; the document is
      * validated at load time and refused with the problems found.
      */
@@ -64,7 +64,7 @@ public class ProjectStructureActions {
     }
 
     /**
-     * Lets the user pick a folder and makes it a wood project (concept docs/koncepts/CONCEPT_ProjectView.md,
+     * Lets the user pick a folder and makes it a wood project (concept docs/concepts/CONCEPT_ProjectView.md,
      * section 1): {@code .wood/project.json} with an empty partition list is created, then the
      * project opens in the sidebar. A folder that already carries a project document is refused -
      * creating never overwrites. The save variant of the folder chooser deliberately, because it
@@ -153,7 +153,7 @@ public class ProjectStructureActions {
     /**
      * Menu path of "Project > Add Folder > (type)": asks for the folder name (the type name as
      * the suggestion) and adds a partition of the given role to the open project (concept
-     * docs/koncepts/CONCEPT_ProjectView.md, section 2 - the role table). Folder on disk and project document
+     * docs/concepts/CONCEPT_ProjectView.md, section 2 - the role table). Folder on disk and project document
      * grow together; an existing folder can be mounted this way, creating never overwrites.
      *
      * @param type the partition role of the new folder

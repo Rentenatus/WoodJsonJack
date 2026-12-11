@@ -107,7 +107,7 @@ public class BundleSessionController {
 
     /**
      * Opens the bundle session with the main tree's editability decided by the caller. An
-     * isolated source (concept docs/koncepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
+     * isolated source (concept docs/concepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
      * opens completely read-only: the main tree is a view like the provider trees, no editor
      * action writes into it.
      *
@@ -155,7 +155,7 @@ public class BundleSessionController {
         }
         controller.setBundle(window.editBundle);
         controller.setTreeOpener(synonym -> openProviderTree(container, synonym));
-        // Model pane mode (concept docs/koncepts/CONCEPT_ModelView.md): all tabs share the model cache,
+        // Model pane mode (concept docs/concepts/CONCEPT_ModelView.md): all tabs share the model cache,
         // and tabs without their own _woodModel fall back to the bundle main tree's description
         container.getModelController().setModelCache(window.modelCache);
         container.getModelController().setBundle(window.editBundle);
@@ -190,6 +190,13 @@ public class BundleSessionController {
                 if (syn != null && filename != null && synonym.equals(syn.asText())) {
                     final File file = new File(filename.asText());
                     if (file.isFile()) {
+                        // navigation to an already open file only selects its tab - no second
+                        // (isolated) copy, no warning (the explicit open paths warn instead)
+                        if (window.selectOpenTab(file)) {
+                            final JackEditTreeContainer open = window.findContainerByFile(file);
+                            return open != null && open.getLeftTree().getModel() != null
+                                    ? open.getLeftTree().getModel().getEditTree() : null;
+                        }
                         final JackEditTreeContainer before = window.getActiveContainer();
                         window.getMainActions().loadJsonFile(file);
                         final JackEditTreeContainer after = window.getActiveContainer();

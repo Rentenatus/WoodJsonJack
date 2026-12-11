@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <suite name="WjjSuite">
-  <test name="WjjTests">
+  <test name="WjjTests" parallel="false" thread-count="1">
     <classes>
     <class name="de.jare.tree.control.fastlog.FastLogNGTest"/>
     <class name="de.jare.tree.control.JackMasterControlNGTest"/>
@@ -25,6 +25,10 @@
     <class name="de.jare.tree.ui.project.BundleClonerNGTest"/>
     <class name="de.jare.tree.ui.project.BundleClonePlannerNGTest"/>
     <class name="de.jare.tree.ui.project.ProjectTreeNodeNGTest"/>
+    <class name="de.jare.tree.ui.project.ProjectBundleResolverNGTest"/>
+    <class name="de.jare.tree.ui.project.BundleCloneImportsNGTest"/>
+    <class name="de.jare.tree.ui.project.BundleBakStoreNGTest"/>
+    <class name="de.jare.tree.ui.OpenTabGuardNGTest"/>
     <class name="de.jare.tree.settings.project.ProjectHistoryNGTest"/>
     <class name="de.jare.harness.HarnessEngineNGTest"/>
     <class name="de.jare.harness.HarnessCodecNGTest"/>

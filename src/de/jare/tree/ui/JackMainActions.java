@@ -7,6 +7,8 @@
 package de.jare.tree.ui;
 
 import de.jare.jsoncasted.editor.core.EditNode;
+import de.jare.jsoncasted.editor.core.BundleDuplicator;
+import de.jare.jsoncasted.editor.core.BundleRenamer;
 import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.EditTreeWriter;
@@ -22,6 +24,7 @@ import de.jare.jsoncasted.project.PartitionType;
 import de.jare.jsoncasted.project.ProjectDocument;
 import de.jare.jsoncasted.project.ProjectFileService;
 import de.jare.tree.control.JackMasterControl;
+import de.jare.tree.ui.project.ProjectBundleResolver;
 import de.jare.tree.control.model.JackTreeModel;
 import java.io.File;
 import java.io.IOException;
@@ -73,6 +76,16 @@ public class JackMainActions {
      * @param file the JSON file to load
      */
     public void loadJsonFile(File file) {
+        // an already open file is not re-parsed into a second tree silently: the explicit open
+        // warns that the new copy is ISOLATED - it does not participate in the bundle import
+        // wiring (concept CONCEPT_ProjectImports.md); the double-click path selects the open tab
+        // instead (WoodWindow.selectOpenTab)
+        final boolean alreadyOpen = woodWindow.findContainerByFile(file) != null;
+        if (alreadyOpen) {
+            woodWindow.showWarningDialog("The file is already open: " + file.getName() + "\n\n"
+                    + "This opens an ISOLATED copy - a separate read-only view that does not\n"
+                    + "participate in the bundle import wiring. Work on the existing tab instead.");
+        }
         try {
             // 1. Load main file
             EditTree tree = JsonTreeConverter.fromJsonFile(file);
@@ -94,8 +107,9 @@ public class JackMainActions {
                     JsonTreeConverter.loadDescrAndConvertRessourceToEditTree(tree, descrFile.getCanonicalPath(), descrFile);
                 }
             }
-            woodWindow.addEditorTab(file, tree);
-            master.getFastLog().tryWrite("io", "Loaded " + file.getName());
+            woodWindow.addEditorTab(file, tree, null, alreadyOpen);
+            master.getFastLog().tryWrite("io", "Loaded " + file.getName()
+                    + (alreadyOpen ? " (isolated copy - not part of the import wiring)" : ""));
         } catch (IOException | JsonParseException e) {
             master.getFastLog().tryWrite("io", "Load failed: " + file.getName() + " - " + e.getMessage());
             woodWindow.showErrorDialog("Error opening file: " + e.getMessage());
@@ -115,22 +129,128 @@ public class JackMainActions {
 
     /**
      * Opens a bundle session with the main tree's editability decided by the caller: an
-     * ISOLATED source (concept docs/koncepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
+     * ISOLATED source (concept docs/concepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
      * opens completely read-only, no editor action writes into it.
      *
      * @param file the bundle's main resource file
      * @param mainReadonly true when the main tree opens as a read-only view
      */
     public void loadJsonBundle(File file, boolean mainReadonly) {
+        // an already open file is not re-opened into a second session silently: the explicit open
+        // warns that the new copy is ISOLATED - legacy lane without the project's BundleResolver,
+        // so it does not participate in the import wiring (concept CONCEPT_ProjectImports.md);
+        // the double-click path selects the open tab instead (WoodWindow.selectOpenTab)
+        final boolean alreadyOpen = woodWindow.findContainerByFile(file) != null;
+        if (alreadyOpen) {
+            woodWindow.showWarningDialog("The file is already open: " + file.getName() + "\n\n"
+                    + "This opens an ISOLATED copy - a separate read-only session that does not\n"
+                    + "participate in the bundle import wiring. Work on the existing tab instead.");
+        }
         try {
-            final EditBundle bundle = EditBundle.open(file);
-            woodWindow.openBundle(file, bundle, mainReadonly);
+            // with an open project the descriptor imports are wired (concept
+            // docs/concepts/CONCEPT_ProjectImports.md): the bundle resolves its imports through the
+            // project's BundleResolver - cross-bundle links work, unresolved imports stay soft
+            // warnings. Without an open project - and for an isolated second copy - the legacy lane
+            // opens, byte-identical.
+            final File projectRoot = alreadyOpen ? null : woodWindow.getProjectRoot();
+            final EditBundle bundle = projectRoot != null
+                    ? EditBundle.open(file, new ProjectBundleResolver(projectRoot))
+                    : EditBundle.open(file);
+            for (String warning : bundle.getWarnings()) {
+                master.getFastLog().tryWrite("import", "Bundle import: " + warning);
+            }
+            woodWindow.openBundle(file, bundle, mainReadonly || alreadyOpen);
             master.getFastLog().tryWrite("io", "Loaded bundle " + file.getName()
                     + " (" + bundle.getSortedSynonyms().size() + " resources"
                     + (mainReadonly ? ", read-only view" : "") + ")");
         } catch (IOException | JsonParseException e) {
             master.getFastLog().tryWrite("io", "Bundle load failed: " + file.getName() + " - " + e.getMessage());
             woodWindow.showErrorDialog("Error opening bundle: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Opens a file as an ISOLATED view (concept CONCEPT_ProjectImports.md §9/§10): the legacy
+     * lane WITHOUT the project's BundleResolver, read-only - a frozen stand (BAK, git commit,
+     * deliberate second copy) never participates in the import wiring. Used for the BAK stands
+     * of {@code BundleBakStore}.
+     *
+     * @param file the bundle's main resource file of the isolated stand
+     */
+    public void loadJsonBundleIsolated(File file) {
+        try {
+            final EditBundle bundle = EditBundle.open(file);
+            for (String warning : bundle.getWarnings()) {
+                master.getFastLog().tryWrite("import", "Bundle import: " + warning);
+            }
+            woodWindow.openBundle(file, bundle, true);
+            master.getFastLog().tryWrite("io", "Loaded ISOLATED view " + file.getName()
+                    + " (" + bundle.getSortedSynonyms().size() + " resources, read-only,"
+                    + " not part of the import wiring)");
+        } catch (IOException | JsonParseException e) {
+            master.getFastLog().tryWrite("io", "Isolated load failed: " + file.getName() + " - " + e.getMessage());
+            woodWindow.showErrorDialog("Error opening isolated view: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Duplicates the currently open bundle session (feature: bundle duplicate): the dialog lists the bundle
+     * main and all resources with copy checkbox, old name, editable new name and new full path; on
+     * "Duplicate" the files are copied with all references rewritten ({@link BundleDuplicator#duplicate})
+     * and the new bundle opens as the session.
+     */
+    public void duplicateActiveBundle() {
+        final EditBundle bundle = woodWindow.getEditBundle();
+        if (bundle == null) {
+            woodWindow.showErrorDialog("No bundle is open - open a bundle first.");
+            return;
+        }
+        final List<BundleDuplicator.Entry> entries;
+        try {
+            entries = BundleDuplicateDialog.showDialog(woodWindow, BundleDuplicator.plan(bundle));
+        } catch (JsonParseException e) {
+            woodWindow.showErrorDialog("Cannot read the bundle: " + e.getMessage());
+            return;
+        }
+        if (entries == null) {
+            return; // cancelled
+        }
+        try {
+            final EditBundle copy = BundleDuplicator.duplicate(bundle, entries);
+            final BundleDuplicator.Entry mainEntry = BundleDuplicateDialog.mainEntryOf(entries);
+            final File mainFile = new File(mainEntry.newPath());
+            woodWindow.openBundle(mainFile, copy, false);
+            master.getFastLog().tryWrite("io", "Duplicated bundle -> " + mainFile.getName()
+                    + " (" + copy.getSortedSynonyms().size() + " resources)");
+        } catch (IOException | JsonParseException | RuntimeException e) {
+            master.getFastLog().tryWrite("io", "Bundle duplicate failed: " + e.getMessage());
+            woodWindow.showErrorDialog("Error duplicating bundle: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Renames ONE item of the currently open bundle (feature: bundle item rename): the dialog picks the
+     * provider synonym, the new name and an optional new full path; on "Rename" all references in the
+     * bundle files are rewritten on disk and the open session is relabeled
+     * ({@link BundleRenamer#rename}).
+     */
+    public void renameBundleItem() {
+        final EditBundle bundle = woodWindow.getEditBundle();
+        if (bundle == null) {
+            woodWindow.showErrorDialog("No bundle is open - open a bundle first.");
+            return;
+        }
+        final BundleRenameDialog.Result result = BundleRenameDialog.showDialog(woodWindow, bundle);
+        if (result == null) {
+            return; // cancelled
+        }
+        try {
+            BundleRenamer.rename(bundle, result.oldSynonym(), result.newSynonym(), result.newPath());
+            master.getFastLog().tryWrite("io", "Renamed bundle item " + result.oldSynonym()
+                    + " -> " + result.newSynonym() + (result.newPath() != null ? " (" + result.newPath() + ")" : ""));
+        } catch (IOException | JsonParseException | RuntimeException e) {
+            master.getFastLog().tryWrite("io", "Bundle item rename failed: " + e.getMessage());
+            woodWindow.showErrorDialog("Error renaming bundle item: " + e.getMessage());
         }
     }
 

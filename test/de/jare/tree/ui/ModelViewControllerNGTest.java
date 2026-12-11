@@ -32,7 +32,7 @@ import org.testng.annotations.Test;
 import static org.testng.Assert.*;
 
 /**
- * Tests for the Model pane mode's controller (concept docs/koncepts/CONCEPT_ModelView.md section 4):
+ * Tests for the Model pane mode's controller (concept docs/concepts/CONCEPT_ModelView.md section 4):
  * activating MODEL loads the left tree's description file into the right pane (read-only, banner names
  * the file), the cache reuses an unchanged file and reloads after an edit, and a left tree without a
  * description path shows a hint instead of a model.

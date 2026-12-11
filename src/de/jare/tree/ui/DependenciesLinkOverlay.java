@@ -17,10 +17,14 @@ import javax.swing.JComponent;
 
 /**
  * Transparent overlay on top of the editor container's split pane (concept
- * docs/koncepts/CONCEPT_ObjectPane_WoodLinks.md §11.5): in the {@code Dependencies} mode it
+ * docs/concepts/CONCEPT_ObjectPane_WoodLinks.md §11.5): in the {@code Dependencies} mode it
  * renders a soft connection line between the link stub in the left tree and its target in the
- * right tree. The line endpoints come from {@link DependenciesPaneController#linkLineEndpoints}.
- * Inactive (diff mode, pane hidden, no link selected) it paints nothing.
+ * right tree (endpoints from {@link DependenciesPaneController#linkLineEndpoints}), in the
+ * {@code MODEL} mode the declaration lines (endpoints from
+ * {@link ModelViewController#modelLinePairs}), and in the {@code DIFF} mode the counterpart
+ * lines of shifted trees (endpoints from {@link DiffViewController#diffLinePairs}, concept
+ * docs/concepts/CONCEPT_TreeDiffView.md §13). Inactive (pane hidden, nothing selected) it
+ * paints nothing.
  *
  * @author Janusch Rentenatus
  */
@@ -75,6 +79,16 @@ public class DependenciesLinkOverlay extends JComponent {
                 final ModelViewController modelController = container.getModelController();
                 final java.util.List<Rectangle[]> pairs =
                         modelController == null ? null : modelController.modelLinePairs(this);
+                if (pairs == null || pairs.isEmpty()) {
+                    return;
+                }
+                for (Rectangle[] ends : pairs) {
+                    drawLink(g2, ends[0], ends[1], midX);
+                }
+            } else if (container.getPaneMode() == PaneMode.DIFF) {
+                final DiffViewController diffController = container.getDiffController();
+                final java.util.List<Rectangle[]> pairs =
+                        diffController == null ? null : diffController.diffLinePairs(this);
                 if (pairs == null || pairs.isEmpty()) {
                     return;
                 }

@@ -4,7 +4,7 @@ Wood Json Jack is a developer‑friendly JSON editor designed for everyone who h
 ## Ecosystem layering
 WoodJsonJack is the top layer of a small ecosystem:
 `jsonCasted` (base library) → `jsonCasted_edit` (editor framework) → **WoodHarness** (agent harness, own product, sources in `src_jh/`) → **WoodJsonJack** (this Swing editor, `src/`).
-WoodHarness is host-agnostic: it depends only on jsonCasted/jsonpost and talks to its host (WJJ today, a TUI later) exclusively through the SPI `de.jare.harness.spi.HarnessHost` / `HarnessView`. See `docs/koncepts/CONCEPT_Harness.md`.
+WoodHarness is host-agnostic: it depends only on jsonCasted/jsonpost and talks to its host (WJJ today, a TUI later) exclusively through the SPI `de.jare.harness.spi.HarnessHost` / `HarnessView`. See `docs/concepts/CONCEPT_Harness.md`.
 
 **Note:** WoodHarness is still **experimental and under active development.** The architecture and SPI separation described above are in place and the harness runs against local Ollama models (the AI assistant pane shows live loop actions and the final answer), but it is not yet a stable product — expect breaking changes in `assets/harness/harness-model.json` and the `src_jh/` API.
 
@@ -32,15 +32,15 @@ Switch between the modes at any time; the hard mode accepts only a fully verifie
 
 ---
 
-## Three View Modes: Tree, Diff, Model
+## View Modes: Dependencies, Diff, Model
 
-Next to the soft/hard *edit* modes, the main pane has three *view* modes (exactly one active at a time — Diff and Model replace the plain view and can be switched back at any time):
+Next to the soft/hard *edit* modes, the main pane's right side has three *view* modes (exactly one active at a time — Diff and Model replace the Dependencies view and can be switched back at any time):
 
-- **Tree** — the default single-tree view.
-- **Diff** — two trees side by side (left/right) with a unified diff of the two documents; changed regions are highlighted.
+- **Dependencies** — the default view of the right pane: clicking a link reference stub in the left tree selects its target in the right pane; a link into another file switches the right tree to that file (with a back stack). Stub and target are connected by a soft link line on the glass-pane overlay above the split pane.
+- **Diff** — two trees side by side (left/right) with a unified diff of the two documents; changed regions are highlighted. When the trees are shifted (inserts/deletes between the selected node and its counterpart), the overlay draws a counterpart line from the selected left node to its right counterpart — in parallel trees no line is drawn, the selection alone says it.
 - **Model** — the left tree stays, and the right pane shows the file's model description (the `_woodModel` description as its own editable tree). Selecting a type or field on the left selects its declaration on the right, and vice versa; matching declarations are connected by link lines drawn on an overlay above the split pane (lines are clamped to the visible tree area and to the right pane's start, so long labels never get overdrawn). Bundle models (a model opened from a description file) get an in-memory meta-model, so the right pane works without a separate file.
 
-The mode toggles (Diff / Model) live once in the header row of the pane, next to the close button.
+The mode toggles (Deps / Diff / Model) live once in the header row of the pane, next to the close button. The overlay repaint is debounced (400 ms) and only runs while the tab is actually shown.
 
 ---
 

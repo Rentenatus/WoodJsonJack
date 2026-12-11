@@ -68,14 +68,14 @@ public class WoodWindow extends JFrame {
     // markers rewrite them (concept doc/JSON_BUNDLE.md phase 4)
     final Map<JackEditTreeContainer, JScrollPane> containerPanes = new HashMap<>();
     final Map<JackEditTreeContainer, String> containerTitles = new HashMap<>();
-    // shared model-description cache of the Model pane mode (concept docs/koncepts/CONCEPT_ModelView.md §4)
+    // shared model-description cache of the Model pane mode (concept docs/concepts/CONCEPT_ModelView.md §4)
     final Map<String, ModelViewController.CachedEntry> modelCache = new HashMap<>();
     private PreferencesDialog preferencesDialog;
     private final List<Consumer<Boolean>> darkModeListeners = new ArrayList<>();
     // History/EventBus holds listeners only weakly (Orator) - keep strong refs here or the
     // change propagation listener would be garbage collected
     final List<HistoryListener> changePropagationListeners = new ArrayList<>();
-    // the change-model journal recorder of each loaded tab (concept docs/koncepts/CONCEPT_ModelEditor.md)
+    // the change-model journal recorder of each loaded tab (concept docs/concepts/CONCEPT_ModelEditor.md)
     private final Map<JackEditTreeContainer, ChangeRecorder> changeRecorders = new HashMap<>();
     // history manager of a tab -> its left editor; lets the ValidationMarkerBridge resolve the
     // edited tab from the history event's source (background tabs incl. bundle propagation)
@@ -88,7 +88,7 @@ public class WoodWindow extends JFrame {
     private JackFastLogPanel fastLogPanel;
     // The bundle session of the editor (concept doc/JSON_BUNDLE.md): null when no bundle session is open
     EditBundle editBundle;
-    // The project sidebar: the projection of the open wood project (concept: docs/koncepts/CONCEPT_ProjectView.md)
+    // The project sidebar: the projection of the open wood project (concept: docs/concepts/CONCEPT_ProjectView.md)
     private final de.jare.tree.ui.project.ProjectSidebar projectSidebar;
     // One shared instance for all save/diff actions of the window (the tab popup and the menu act together)
     private JackMainActions mainActions;
@@ -119,7 +119,7 @@ public class WoodWindow extends JFrame {
         JSplitPane horizontalSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         JSplitPane verticalSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
 
-        // Left: project sidebar (concept: docs/koncepts/CONCEPT_ProjectView.md section 8) - the projection
+        // Left: project sidebar (concept: docs/concepts/CONCEPT_ProjectView.md section 8) - the projection
         // of .wood/project.json: partitions on level 1, physical structure below, lazy loading.
         projectSidebar = new de.jare.tree.ui.project.ProjectSidebar(this);
         projectSidebar.setPreferredSize(new Dimension(250, 0));
@@ -159,6 +159,8 @@ public class WoodWindow extends JFrame {
                 boolean active = (i == idx);
                 container.getLeftTree().setParseTimerActive(active);
                 container.getRightTree().setParseTimerActive(active);
+                // concept CONCEPT_TreeDiffView.md §13.1: the link overlay only repaints on the shown tab
+                container.setOverlayRefreshActive(active);
             }
             if (idx >= 0 && idx < editorTrees.size()) {
                 JackEditTreeContainer container = editorTrees.get(idx);
@@ -283,7 +285,7 @@ public class WoodWindow extends JFrame {
 
     /**
      * Opens the front entry of the project history at startup ({@code user-home/.wood/
-     * projects.json}, UX layer of docs/koncepts/CONCEPT_ProjectView.md). A folder that vanished or lost its
+     * projects.json}, UX layer of docs/concepts/CONCEPT_ProjectView.md). A folder that vanished or lost its
      * project document is skipped silently - the history keeps the entry, "Open Recent" shows it
      * disabled; a dialog at startup would only state what the silent sidebar already does: no
      * project open.
@@ -520,7 +522,7 @@ public class WoodWindow extends JFrame {
 
     /**
      * The user global project history ({@code user-home/.wood/projects.json}, UX layer of
-     * docs/koncepts/CONCEPT_ProjectView.md): every opened or newly created project revises its front.
+     * docs/concepts/CONCEPT_ProjectView.md): every opened or newly created project revises its front.
      *
      * @return the history, never null
      */
@@ -548,7 +550,7 @@ public class WoodWindow extends JFrame {
     }
 
     /**
-     * The protection flip of an open file (concept docs/koncepts/CONCEPT_ProjectView.md, phase 20): every
+     * The protection flip of an open file (concept docs/concepts/CONCEPT_ProjectView.md, phase 20): every
      * editor tab that shows this file changes its editability at once - a fence set does not
      * wait for the next open, a removed fence releases the working view immediately. File
      * identity is the canonical path.
@@ -645,7 +647,7 @@ public class WoodWindow extends JFrame {
 
     /**
      * Attaches a {@link ChangeRecorder} (change model) to the tab's history, so every executed,
-     * undone and redone command is journaled (concept docs/koncepts/CONCEPT_ModelEditor.md).
+     * undone and redone command is journaled (concept docs/concepts/CONCEPT_ModelEditor.md).
      *
      * @param container the tab's editor container
      * @param file the tab's file (may be null for unsaved tabs - then no journal path exists yet)
@@ -710,13 +712,24 @@ public class WoodWindow extends JFrame {
     }
 
     /**
-     * Returns the project sidebar (concept: docs/koncepts/CONCEPT_ProjectView.md) - the leftmost panel that
+     * Returns the project sidebar (concept: docs/concepts/CONCEPT_ProjectView.md) - the leftmost panel that
      * projects the open wood project.
      *
      * @return the sidebar of this window
      */
     public de.jare.tree.ui.project.ProjectSidebar getProjectSidebar() {
         return projectSidebar;
+    }
+
+    /**
+     * Returns the root folder of the currently open wood project, or null when no project is open
+     * (concept docs/concepts/CONCEPT_ProjectImports.md: the base of the project's bundle
+     * resolver - without an open project a bundle opens in the legacy lane).
+     *
+     * @return the open project root, or null.
+     */
+    public File getProjectRoot() {
+        return projectSidebar != null ? projectSidebar.getProjectRoot() : null;
     }
 
     /**
@@ -1002,6 +1015,65 @@ public class WoodWindow extends JFrame {
                 message,
                 "Error",
                 JOptionPane.ERROR_MESSAGE);
+    }
+
+    /**
+     * Shows a warning dialog with the given message.
+     *
+     * @param message the warning message to display
+     */
+    public void showWarningDialog(String message) {
+        JOptionPane.showMessageDialog(this,
+                message,
+                "Warning",
+                JOptionPane.WARNING_MESSAGE);
+    }
+
+    /**
+     * Finds the editor tab that already shows the given file (canonical path identity - the same
+     * rule as the project history: one file is one file, regardless of spelling or dot segments).
+     * The guard of the open paths (concept CONCEPT_ProjectImports.md): a double-click on an
+     * already open file selects its tab instead of opening a second, isolated copy.
+     *
+     * @param file the file to look up, not null.
+     * @return the open container showing the file, or null when no tab shows it.
+     */
+    public JackEditTreeContainer findContainerByFile(File file) {
+        return findByFile(editorFiles, file);
+    }
+
+    /**
+     * The pure lookup behind {@link #findContainerByFile(File)} - static so it is testable without
+     * a window: the first tab whose file is canonically the same wins.
+     */
+    static JackEditTreeContainer findByFile(Map<JackEditTreeContainer, File> editorFiles, File file) {
+        if (file == null) {
+            return null;
+        }
+        for (Map.Entry<JackEditTreeContainer, File> entry : editorFiles.entrySet()) {
+            if (entry.getValue() != null && sameFile(entry.getValue(), file)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Selects (shows) the tab of an already open file instead of opening it again.
+     *
+     * @param file the file whose open tab should be shown, not null.
+     * @return true when a tab showed the file and was selected, false when the file is not open.
+     */
+    public boolean selectOpenTab(File file) {
+        final JackEditTreeContainer container = findContainerByFile(file);
+        if (container == null) {
+            return false;
+        }
+        final JScrollPane pane = containerPanes.get(container);
+        if (pane != null) {
+            centerTabs.setSelectedComponent(pane);
+        }
+        return true;
     }
 
     // ========== BundleSessionController delegates ==========
