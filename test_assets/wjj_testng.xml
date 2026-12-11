@@ -26,6 +26,7 @@
     <class name="de.jare.tree.ui.project.BundleClonePlannerNGTest"/>
     <class name="de.jare.tree.ui.project.ProjectTreeNodeNGTest"/>
     <class name="de.jare.tree.ui.project.ProjectBundleResolverNGTest"/>
+    <class name="de.jare.tree.ui.project.BundleCloneImportsNGTest"/>
     <class name="de.jare.tree.settings.project.ProjectHistoryNGTest"/>
     <class name="de.jare.harness.HarnessEngineNGTest"/>
     <class name="de.jare.harness.HarnessCodecNGTest"/>
