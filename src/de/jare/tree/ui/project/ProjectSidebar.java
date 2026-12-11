@@ -599,6 +599,16 @@ public class ProjectSidebar extends JPanel {
                 importsItem.setToolTipText("The descriptor's imports with their resolutions (concept section 6)");
                 importsItem.addActionListener(ev -> BundleImportsDialog.show(window, projectRoot, node.getFile()));
                 popup.add(importsItem);
+                // BAK stands (concept CONCEPT_ProjectImports.md section 10): freeze the bundle as a
+                // self-contained snapshot below .wood/bak - the stands open as ISOLATED look-up views
+                JMenuItem bakItem = new JMenuItem("BAK stands...");
+                bakItem.setToolTipText("Freeze this bundle as a BAK stand and open earlier stands as ISOLATED (read-only, no import wiring)");
+                bakItem.addActionListener(ev -> BundleBakDialog.show(window, projectRoot, node.getFile()));
+                popup.add(bakItem);
+                JMenuItem snapshotItem = new JMenuItem("Snapshot (BAK) now");
+                snapshotItem.setToolTipText("Freezes the current bundle state below .wood/bak/<bundle>/<hash> - unchanged content reuses the existing stand");
+                snapshotItem.addActionListener(ev -> snapshotBak(node));
+                popup.add(snapshotItem);
                 if (identityWorld) {
                     JMenuItem rerollItem = new JMenuItem("Reroll IDs...");
                     rerollItem.setToolTipText("Fresh identities for this bundle - disjoint from the whole project (concept section 7.1)");
@@ -673,6 +683,31 @@ public class ProjectSidebar extends JPanel {
                 tree.expandPath(new TreePath(parent.getPath()));
             }
         }
+    }
+
+    /**
+     * The BAK snapshot of a bundle (concept CONCEPT_ProjectImports.md, section 10): freezes the
+     * whole bundle (descriptor + files, self-contained deep copy) below
+     * {@code .wood/bak/<bundle>/<contentHash>/} - an unchanged bundle reuses its existing stand.
+     *
+     * @param node the bundle node to snapshot
+     */
+    private void snapshotBak(ProjectTreeNode node) {
+        if (projectRoot == null) {
+            window.showErrorDialog("No project is open - BAK stands live below .wood/bak of a project.");
+            return;
+        }
+        final File stand;
+        try {
+            stand = BundleBakStore.snapshot(projectRoot, node.getFile());
+        } catch (IOException ex) {
+            window.showErrorDialog("Could not snapshot the bundle:\n\n" + ex.getMessage());
+            return;
+        }
+        JOptionPane.showMessageDialog(this,
+                "BAK stand frozen:\n" + stand.getAbsolutePath()
+                        + "\n\nOpen it via \"BAK stands...\" as an ISOLATED (read-only) view.",
+                "Snapshot (BAK)", JOptionPane.INFORMATION_MESSAGE);
     }
 
     /**

@@ -170,6 +170,30 @@ public class JackMainActions {
     }
 
     /**
+     * Opens a file as an ISOLATED view (concept CONCEPT_ProjectImports.md §9/§10): the legacy
+     * lane WITHOUT the project's BundleResolver, read-only - a frozen stand (BAK, git commit,
+     * deliberate second copy) never participates in the import wiring. Used for the BAK stands
+     * of {@code BundleBakStore}.
+     *
+     * @param file the bundle's main resource file of the isolated stand
+     */
+    public void loadJsonBundleIsolated(File file) {
+        try {
+            final EditBundle bundle = EditBundle.open(file);
+            for (String warning : bundle.getWarnings()) {
+                master.getFastLog().tryWrite("import", "Bundle import: " + warning);
+            }
+            woodWindow.openBundle(file, bundle, true);
+            master.getFastLog().tryWrite("io", "Loaded ISOLATED view " + file.getName()
+                    + " (" + bundle.getSortedSynonyms().size() + " resources, read-only,"
+                    + " not part of the import wiring)");
+        } catch (IOException | JsonParseException e) {
+            master.getFastLog().tryWrite("io", "Isolated load failed: " + file.getName() + " - " + e.getMessage());
+            woodWindow.showErrorDialog("Error opening isolated view: " + e.getMessage());
+        }
+    }
+
+    /**
      * Duplicates the currently open bundle session (feature: bundle duplicate): the dialog lists the bundle
      * main and all resources with copy checkbox, old name, editable new name and new full path; on
      * "Duplicate" the files are copied with all references rewritten ({@link BundleDuplicator#duplicate})

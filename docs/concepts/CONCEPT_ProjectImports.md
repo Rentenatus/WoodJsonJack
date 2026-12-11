@@ -100,7 +100,11 @@ Das Import-Konzept macht Doppel-Kopien gefährlich: ein zweiter, frisch geparste
 
 ISOLATED ist damit die einheitliche Semantik für „zweite, nicht verdrahtete Sicht auf eine Datei": die bewusste Doppelkopie beim Öffnen ebenso wie die persistenten Stände aus §10/§11.
 
-## 10. Ausblick (Analyse, nicht umgesetzt): Bundle-BAK-Stände als ISOLATED
+## 10. Bundle-BAK-Stände als ISOLATED (umgesetzt v1, wjj feature/project-imports)
+
+Umgesetzt: `BundleBakStore` (Snapshot = self-contained deep copy nach `.wood/bak/<bundle>/<contentHash>/`, Stand-Name IST der content hash → Dedupe gratis, Pruning auf neueste 20 via `DEFAULT_KEEP`), Popup am Bundle („Snapshot (BAK) now“, „BAK stands...“ mit `BundleBakDialog`: Liste + „Open as ISOLATED“), isolierter Open über `JackMainActions.loadJsonBundleIsolated` (Legacy-Lane ohne Resolver, read-only — der Stand nimmt nicht an der Import-Wiring teil). Diff gegen Working tree über den bestehenden Diff-Mode der offenen Tabs.
+
+Ursprüngliche Analyse (gültig geblieben):
 
 **Ziel:** Bundles als Backup-Stände zwischenspeichern, um bei Fehlerentwicklung den früheren Stand als ISOLATED „nachschlagen" zu können.
 
