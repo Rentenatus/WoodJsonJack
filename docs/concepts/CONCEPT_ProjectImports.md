@@ -87,3 +87,35 @@ Unresolved darf in keinem Lebenszyklus hart fehlschlagen oder Daten kosten:
 2. `item`-Links auf Nicht-Main-Dateien: **in v1 erlaubt**, default `main`. Import-Synonym: Bundle-Name für die Main, Datei-Basisname für Items.
 3. Unresolved-UX: **Warnung + Dialog, kein Ghost-Node** — unresolved Imports landen als Warnings beim Öffnen (fastLog) und im `BundleImportsDialog` mit Guidance; Re-Resolution bei jedem Anzeigen des Dialogs.
 4. Import auf ISOLATED-Bundle: **FIND-only** (wie heute) — materialisiert einmalig in `.wood/cache`, nie live gebunden.
+
+---
+
+## 9. Re-Open-Semantik — eine offene Datei wird nie zweimal geöffnet (umgesetzt, wjj 8037399)
+
+Das Import-Konzept macht Doppel-Kopien gefährlich: ein zweiter, frisch geparster EditTree derselben Datei wäre eine eigene Welt — seine Links nehmen nicht an der Import-Wiring der offenen Session teil. Daher gilt:
+
+- **Doppelklick / „Open" im Projektbaum** (`ProjectSidebar.openNode`, FILE und BUNDLE-Main): Ist die Datei bereits in einem Tab offen, wird **nur dieser Tab selektiert und angezeigt** (`WoodWindow.selectOpenTab`, kanonische Pfad-Identität über `WoodWindow.findByFile`). Es wird nichts neu geparst.
+- **Explizites Öffnen** (File→Open JSON / Bundle→Open Bundle, `JackMainActions.loadJsonFile`/`loadJsonBundle`): Ist die Datei bereits offen, kommt eine **Warnung**, dass die Kopie als **ISOLATED** geöffnet wird — Legacy-Lane ohne `BundleResolver`, read-only, nimmt nicht am Import-System teil. Der explizite Neu-Open bleibt damit möglich (bewusste Zweitsicht), ist aber klar markiert.
+- **Deps-Navigation** (`BundleSessionController.openProviderTree`): selektiert den offenen Tab ohne Warnung — Navigation darf nicht warnen.
+
+ISOLATED ist damit die einheitliche Semantik für „zweite, nicht verdrahtete Sicht auf eine Datei": die bewusste Doppelkopie beim Öffnen ebenso wie die persistenten Stände aus §10/§11.
+
+## 10. Ausblick (Analyse, nicht umgesetzt): Bundle-BAK-Stände als ISOLATED
+
+**Ziel:** Bundles als Backup-Stände zwischenspeichern, um bei Fehlerentwicklung den früheren Stand als ISOLATED „nachschlagen" zu können.
+
+**Vorhandene Anker:** `PartitionType.ISOLATED` (view-only, read-only, FIND-only, nie live gewired — `BundleImportResolver`), `.wood/cache/<name>/<version>/` (frozen stands, materialize-once), `.wood/tmp/base/` (`BaseSnapshotFiles` — heute pro *Datei* content-hash-basiert, Pruning max 200 Dateien / 7 Tage).
+
+**Vorschlag:** Bundle-Ebene analog: komplettes Bundle (Descriptor + files) deep-copy nach `.wood/bak/<bundleName>/<timestamp|contenthash>/`, als temporäre ISOLATED-Partition (in-memory ins ProjectDocument, nicht persistiert) mounten. Öffnen read-only, Diff gegen Working tree über die bestehende Diff-View (BAK als theirs-Seite).
+
+**Regeln:** BAK-Stand muss self-contained sein (deep copy wie `.wood/cache`), sonst danglen interne `syn::id`-Links — ISOLATED bindet nie live, also muss der Stand allein auflösbar sein. Pruning analog `MAX_BASE_FILES` (letzte N Stände pro Bundle), Duplikat-Erkennung über content hash des Folders.
+
+**Offen:** Trigger (on save / on validation error / manuell „Snapshot jetzt"), UI (BAK-Liste im Bundle-Popup: „Öffnen als ISOLATED", „Diff gegen BAK").
+
+## 11. Ausblick (Analyse, nicht umgesetzt): ISOLATED aus älteren git-Commits
+
+**Ziel:** Stände aus der git-History als ISOLATED nachschlagen, sobald der Editor an git angebunden ist.
+
+**Vorschlag:** gleicher frozen-stand-Rail wie `.wood/cache`: `git show <commit>:<pfad>` materialisiert nach `.wood/git/<commit-short>/<relpath>/`, Mount als ISOLATED-Partition — read-only, FIND-only, keine Wiring. Trennung: working tree = live json-Partition, git-Stände = ISOLATED. Diff git-Stand ↔ working tree über die bestehende Diff-View.
+
+**Voraussetzung:** read-only Git-Adapter (libgit2/jgit oder `git`-CLI nur mit `show`/`ls-tree` — Schreiboperationen nie). **Akzeptiertes v1-Risiko:** Pfad-Mapping bei Renames (git folgt History, wir nicht) — der Diff zeigt die Abweichung.
