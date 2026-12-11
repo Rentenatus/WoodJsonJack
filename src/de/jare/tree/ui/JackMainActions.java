@@ -76,6 +76,16 @@ public class JackMainActions {
      * @param file the JSON file to load
      */
     public void loadJsonFile(File file) {
+        // an already open file is not re-parsed into a second tree silently: the explicit open
+        // warns that the new copy is ISOLATED - it does not participate in the bundle import
+        // wiring (concept CONCEPT_ProjectImports.md); the double-click path selects the open tab
+        // instead (WoodWindow.selectOpenTab)
+        final boolean alreadyOpen = woodWindow.findContainerByFile(file) != null;
+        if (alreadyOpen) {
+            woodWindow.showWarningDialog("The file is already open: " + file.getName() + "\n\n"
+                    + "This opens an ISOLATED copy - a separate read-only view that does not\n"
+                    + "participate in the bundle import wiring. Work on the existing tab instead.");
+        }
         try {
             // 1. Load main file
             EditTree tree = JsonTreeConverter.fromJsonFile(file);
@@ -97,8 +107,9 @@ public class JackMainActions {
                     JsonTreeConverter.loadDescrAndConvertRessourceToEditTree(tree, descrFile.getCanonicalPath(), descrFile);
                 }
             }
-            woodWindow.addEditorTab(file, tree);
-            master.getFastLog().tryWrite("io", "Loaded " + file.getName());
+            woodWindow.addEditorTab(file, tree, null, alreadyOpen);
+            master.getFastLog().tryWrite("io", "Loaded " + file.getName()
+                    + (alreadyOpen ? " (isolated copy - not part of the import wiring)" : ""));
         } catch (IOException | JsonParseException e) {
             master.getFastLog().tryWrite("io", "Load failed: " + file.getName() + " - " + e.getMessage());
             woodWindow.showErrorDialog("Error opening file: " + e.getMessage());
@@ -125,19 +136,30 @@ public class JackMainActions {
      * @param mainReadonly true when the main tree opens as a read-only view
      */
     public void loadJsonBundle(File file, boolean mainReadonly) {
+        // an already open file is not re-opened into a second session silently: the explicit open
+        // warns that the new copy is ISOLATED - legacy lane without the project's BundleResolver,
+        // so it does not participate in the import wiring (concept CONCEPT_ProjectImports.md);
+        // the double-click path selects the open tab instead (WoodWindow.selectOpenTab)
+        final boolean alreadyOpen = woodWindow.findContainerByFile(file) != null;
+        if (alreadyOpen) {
+            woodWindow.showWarningDialog("The file is already open: " + file.getName() + "\n\n"
+                    + "This opens an ISOLATED copy - a separate read-only session that does not\n"
+                    + "participate in the bundle import wiring. Work on the existing tab instead.");
+        }
         try {
             // with an open project the descriptor imports are wired (concept
             // docs/concepts/CONCEPT_ProjectImports.md): the bundle resolves its imports through the
             // project's BundleResolver - cross-bundle links work, unresolved imports stay soft
-            // warnings. Without an open project the legacy lane opens, byte-identical.
-            final File projectRoot = woodWindow.getProjectRoot();
+            // warnings. Without an open project - and for an isolated second copy - the legacy lane
+            // opens, byte-identical.
+            final File projectRoot = alreadyOpen ? null : woodWindow.getProjectRoot();
             final EditBundle bundle = projectRoot != null
                     ? EditBundle.open(file, new ProjectBundleResolver(projectRoot))
                     : EditBundle.open(file);
             for (String warning : bundle.getWarnings()) {
                 master.getFastLog().tryWrite("import", "Bundle import: " + warning);
             }
-            woodWindow.openBundle(file, bundle, mainReadonly);
+            woodWindow.openBundle(file, bundle, mainReadonly || alreadyOpen);
             master.getFastLog().tryWrite("io", "Loaded bundle " + file.getName()
                     + " (" + bundle.getSortedSynonyms().size() + " resources"
                     + (mainReadonly ? ", read-only view" : "") + ")");

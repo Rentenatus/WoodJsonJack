@@ -287,6 +287,12 @@ public class ProjectSidebar extends JPanel {
             case FILE:
                 File file = projectNode.getFile();
                 if (file != null && isJson(file)) {
+                    // a file that is already open is only selected and shown - never opened a
+                    // second time (the second copy would be an isolated one outside the import
+                    // wiring, concept CONCEPT_ProjectImports.md)
+                    if (window.selectOpenTab(file)) {
+                        break;
+                    }
                     // a readonly mount (isolated source, gen, target) opens as a view only -
                     // phase 9: an old version to look at never becomes editable; a protected
                     // file (phase 20: the fence in its bundle descriptor) opens as a view too
@@ -303,6 +309,10 @@ public class ProjectSidebar extends JPanel {
                     break;
                 }
                 if (isJson(mainFile)) {
+                    // same guard as for plain files: an already open main is only selected
+                    if (window.selectOpenTab(mainFile)) {
+                        break;
+                    }
                     boolean mainProtected = projectNode.getDescriptor() != null
                             && projectNode.getDescriptor().isProtected(mainFile.getName());
                     window.getMainActions().loadJsonBundle(mainFile,
