@@ -2,10 +2,10 @@
 
 **Produktname:** **WoodHarness** — die Harness-Ebene ist eigenes Produkt/Projekt zwischen
 jsonCasted_edit und WoodJsonJack (Architektur: `jsonCasted → jsonCasted_edit → WoodHarness → WoodJsonJack`).
-**Status:** Konzept beschlossen, Implementierung läuft auf Branch `feature/harness-impl`
+**Status:** Konzept beschlossen, implementiert und gemergt auf `develop` (Branch `feature/harness-impl` ist in develop/main aufgegangen)
 (WoodHarness-Quellen in `src_jh/`, Package `de.jare.harness`: Engine, Modell + Codecs, Prompts, Metriken,
 Tooling, RAG, Skills, Mindset, Lineage/Evolution, Feedback-Loop, Provider ollama+hosted, SPI `spi/`;
-Swing-View liegt host-seitig im WJJ unter `de.jare.tree.ui.harness`; Test-Suite 233/233 grün —
+Swing-View liegt host-seitig im WJJ unter `de.jare.tree.ui.harness`; wjj-Suite 309/309 grün —
 Fortschritt siehe `docs/working/PROGRESS_Harness.md`)
 **Autor:** Konzept aus der Session-Diskussion
 **Geltungsbereich:** WoodHarness (Produkt, Quellen in `src_jh/`), Package `de.jare.harness`; host-agnostisch

@@ -1,6 +1,6 @@
 # Konzept: Model View — dritter Right-Pane-Modus (Modellverständnis)
 
-**Status:** vollständig umgesetzt auf Branch `feature/modelview` (Phase 1: Modus-Trias + Banner + Model-Tree + Selektion links→rechts + shared Cache; Phase 2: inverses Highlighting rechts→links via Multi-Selektion; wjj-Suite 281/281).
+**Status:** vollständig umgesetzt und gemergt auf `develop` (Phase 1: Modus-Trias + Banner + Model-Tree + Selektion links→rechts + shared Cache; Phase 2: inverses Highlighting rechts→links via Multi-Selektion + Descriptor-Index-Maps typeName/fieldName; wjj-Suite 309/309).
 **Geltungsbereich:** WoodJsonJack (`src/de/jare/tree/ui`), rechte Seite des Dual-Tree-Containers
 **Baut auf:** `CONCEPT_TreeDiffView.md` (DIFF-Modus des rechten Pane), `CONCEPT_ObjectPane_WoodLinks.md` §11 (DEPENDENCIES-Modus)
 **Entscheidungen (festgelegt):**
