@@ -20,7 +20,15 @@
 
 `imports` in `.woodbundle.json` wird zur echten Wiring: Beim Öffnen eines Bundles im Projekt werden importierte Bundles über ihren **Namen** (nie absoluten Pfad) aufgelöst, deren Dateien in eigenen Namespaces registriert und per `wire()` verknüpft, sodass `syn::id`-Links über Bundle-Grenzen auflösen. Unresolved bleibt weich (Marker + Dialog, nie Datenverlust, Round-trip verbatim).
 
-## 2. Phasen
+## 2. Phasen (Stand: alle umgesetzt, Branch feature/project-imports)
+
+- Phase 1 (jc): erledigt — Commits c28c6fb + e0d76f0, jc 257/257 grün.
+- Phase 2 (jce): erledigt — Commit c597cc5, jce 287/287 grün.
+- Phase 3 (wjj): erledigt — Commit a859294, wjj grün (inkl. Fix des pre-existing ModelViewController-Regression).
+- Phase 4 (wjj): erledigt — Commit fde2d77, wjj 290/290 grün.
+- Phase 5: Doku + Voll-Regression (dieser Commit).
+
+-- Old section --
 
 ### Phase 1 — jc: Resolver-Schnittstelle + `item` + Wiring-Overload
 1. `BundleImport` um `item` (optional, default = `main` des Ziel-Descriptors) erweitern — additiv, alte Descriptor bleiben byte-identical ladbar. Kanal-Logik (`isReactor`/`isDependency`) um `item` ergänzen; Mischformen weiterhin Validator-Fehler.
