@@ -1,0 +1,23 @@
+{
+  "_woodObjectId": 1,
+  "name": "project001",
+  "roots": [{
+      "name": "json",
+      "type": "json",
+      "path": "./json",
+      "readonly": false
+    }, 
+    {
+      "name": "test",
+      "type": "test",
+      "path": "./test",
+      "readonly": false
+    }, 
+    {
+      "name": "assets",
+      "type": "assets",
+      "path": "./assets",
+      "readonly": false
+    }
+    ]
+}

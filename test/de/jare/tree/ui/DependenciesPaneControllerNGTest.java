@@ -48,10 +48,11 @@ public class DependenciesPaneControllerNGTest {
     @AfterClass
     public static void removeTempDir() throws IOException {
         if (tempDir != null) {
-            for (Path child : Files.list(tempDir).toList()) {
-                Files.deleteIfExists(child);
+            try (var walk = Files.walk(tempDir)) {
+                for (Path child : walk.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                    Files.deleteIfExists(child);
+                }
             }
-            Files.deleteIfExists(tempDir);
         }
     }
 
@@ -145,6 +146,35 @@ public class DependenciesPaneControllerNGTest {
         assertEquals(controller.getCurrentStub(), stub);
         assertEquals(controller.getCurrentTarget(), target);
         assertFalse(controller.getStatusText().contains("unresolved"));
+    }
+
+    /**
+     * Regression: the mode is switched on WHILE a link stub is already selected - an unchanged
+     * selection fires no event, but activate() must schedule the current stub, so the right pane
+     * syncs without clicking back and forth.
+     */
+    @Test
+    public void activateWithAlreadySelectedStubSyncsRightPane() throws Exception {
+        final JackMasterControl master = new JackMasterControl();
+        final EditTree left = importTree("{\"shared\": {\"_woodObjectId\": \"5\", \"text\": \"B\"},"
+                + " \"ref\": {\"_woodLink\": \"this::5\"}}");
+        final JackEditTreeContainer container = newContainer(master, left);
+        final DependenciesPaneController controller = container.getDependenciesController();
+        controller.setSyncDelayMs(60_000); // deterministic: flush() drives the sync, no EDT timer race
+
+        final EditNodeAbstract stub = findStub(left.getRoot());
+        final EditNodeAbstract target = findById(left.getRoot(), "5");
+        assertNotNull(stub);
+        assertNotNull(target);
+
+        // select FIRST, activate AFTER - the "mode on with stub selected" scenario
+        select(container.getLeftTree().getTree(), stub);
+        controller.activate();
+        controller.flush();
+
+        assertSame(controller.getCurrentStub(), stub, "activate() scheduled the already selected stub");
+        assertSame(selectedNode(container.getRightTree().getTree()), target,
+                "the right pane selects the link target without a second click");
     }
 
     /**
@@ -275,5 +305,68 @@ public class DependenciesPaneControllerNGTest {
 
         container.getLeftTree().getLinkCheckBox().doClick();
         assertFalse(controller.isActive(), "pane collapsed again: mode off");
+    }
+
+
+    /**
+     * No session bundle, but the left file sits inside a bundle folder: the enclosing bundle is
+     * opened lazily and resolves the cross link - resolution works no matter which of the
+     * bundle's files is open.
+     */
+    @Test
+    public void crossLinkResolvesViaEnclosingBundleWhenNoSession() throws Exception {
+        final Path dir = Files.createTempDirectory(tempDir, "enclosing");
+        Files.writeString(dir.resolve("B.json"),
+                "{\"shared\": {\"_woodObjectId\": \"5\", \"text\": \"B\"}}", StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("P.json"),
+                "{" + box(provider("dep", "B.json")) + ", \"ref\": {\"_woodLink\": \"dep::5\"}}",
+                StandardCharsets.UTF_8);
+        new de.jare.jsoncasted.project.ProjectFileService().saveBundleDescriptor(dir.toFile(),
+                new de.jare.jsoncasted.project.BundleDescriptor("b", "P.json"));
+
+        final EditTree left = JsonTreeConverter.fromJsonFile(dir.resolve("P.json").toFile());
+        final JackMasterControl master = new JackMasterControl();
+        final JackEditTreeContainer container = newContainer(master, left);
+        final DependenciesPaneController controller = container.getDependenciesController();
+        // NO setBundle - single-file open inside a bundle folder
+
+        final EditNodeAbstract stub = findStub(left.getRoot());
+        assertNotNull(stub);
+        final DependenciesPaneController.LinkResolution r = controller.resolve(stub);
+        assertFalse(r.dangling(), "the enclosing bundle resolves the cross link even without a session");
+        assertNotNull(r.target(), "target resolved");
+        assertEquals(((de.jare.jsoncasted.editor.core.EditNodeObject) r.target()).getObjektId(), "5");
+        assertNotNull(r.tree(), "owning tree is the provider's");
+        assertTrue(r.tree().getOriginFile().endsWith("B.json"));
+    }
+
+    /**
+     * Single-file treeOpener: the provider file is loaded under its own default name ("this"), so
+     * its linking set keys are "this::id" while the link says "synonym::id" - the id-suffix match
+     * must find the target anyway.
+     */
+    @Test
+    public void singleFileTreeOpenerMatchesLinkByIdSuffix() throws Exception {
+        final String b = write("B2.json", "{\"shared\": {\"_woodObjectId\": \"7\", \"text\": \"B\"}}");
+        final String a = write("A2.json",
+                "{" + box(provider("dep", b)) + ", \"ref\": {\"_woodLink\": \"dep::7\"}}");
+        final EditTree left = JsonTreeConverter.fromJsonFile(new java.io.File(a));
+        final JackMasterControl master = new JackMasterControl();
+        final JackEditTreeContainer container = newContainer(master, left);
+        final DependenciesPaneController controller = container.getDependenciesController();
+        // no bundle, single-file opener like the UI's openProviderTree (loads under default name)
+        controller.setTreeOpener(synonym -> {
+            try {
+                return JsonTreeConverter.fromJsonFile(new java.io.File(b));
+            } catch (Exception e) {
+                return null;
+            }
+        });
+
+        final EditNodeAbstract stub = findStub(left.getRoot());
+        assertNotNull(stub);
+        final DependenciesPaneController.LinkResolution r = controller.resolve(stub);
+        assertFalse(r.dangling(), "id-suffix match resolves dep::7 against this::7 of the opened file");
+        assertEquals(((de.jare.jsoncasted.editor.core.EditNodeObject) r.target()).getObjektId(), "7");
     }
 }

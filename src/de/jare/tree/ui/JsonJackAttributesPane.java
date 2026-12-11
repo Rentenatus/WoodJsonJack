@@ -169,7 +169,20 @@ public class JsonJackAttributesPane extends JPanel {
             }
             int modelRow = table.convertRowIndexToModel(row);
             JsonJackAttrTableModel.PropertyRow attrRow = model.getRow(modelRow);
-            if (attrRow == null || !"|edit status".equals(attrRow.name())) {
+            if (attrRow == null) {
+                return c;
+            }
+            // a foreign link target (|linkTarget, not this::/self::) is shown in the link color
+            if ("|linkTarget".equals(attrRow.name())) {
+                final String target = String.valueOf(attrRow.value());
+                if (target != null && !target.startsWith("this::") && !target.startsWith("self::")) {
+                    final Color linkColor = WoodSettings.INSTANCE.getShownTheme().getColor(
+                            WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
+                    c.setForeground(linkColor != null ? linkColor : new Color(0x17, 0xA2, 0xB8));
+                }
+                return c;
+            }
+            if (!"|edit status".equals(attrRow.name())) {
                 return c;
             }
             EditNode node = model.getCurrentEditNode();
