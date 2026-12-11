@@ -190,6 +190,13 @@ public class BundleSessionController {
                 if (syn != null && filename != null && synonym.equals(syn.asText())) {
                     final File file = new File(filename.asText());
                     if (file.isFile()) {
+                        // navigation to an already open file only selects its tab - no second
+                        // (isolated) copy, no warning (the explicit open paths warn instead)
+                        if (window.selectOpenTab(file)) {
+                            final JackEditTreeContainer open = window.findContainerByFile(file);
+                            return open != null && open.getLeftTree().getModel() != null
+                                    ? open.getLeftTree().getModel().getEditTree() : null;
+                        }
                         final JackEditTreeContainer before = window.getActiveContainer();
                         window.getMainActions().loadJsonFile(file);
                         final JackEditTreeContainer after = window.getActiveContainer();

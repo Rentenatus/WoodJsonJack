@@ -722,6 +722,17 @@ public class WoodWindow extends JFrame {
     }
 
     /**
+     * Returns the root folder of the currently open wood project, or null when no project is open
+     * (concept docs/concepts/CONCEPT_ProjectImports.md: the base of the project's bundle
+     * resolver - without an open project a bundle opens in the legacy lane).
+     *
+     * @return the open project root, or null.
+     */
+    public File getProjectRoot() {
+        return projectSidebar != null ? projectSidebar.getProjectRoot() : null;
+    }
+
+    /**
      * Returns the editor container that shows the given edit tree in a tab, or null.
      *
      * @param tree the tree to find, may be null
@@ -1004,6 +1015,65 @@ public class WoodWindow extends JFrame {
                 message,
                 "Error",
                 JOptionPane.ERROR_MESSAGE);
+    }
+
+    /**
+     * Shows a warning dialog with the given message.
+     *
+     * @param message the warning message to display
+     */
+    public void showWarningDialog(String message) {
+        JOptionPane.showMessageDialog(this,
+                message,
+                "Warning",
+                JOptionPane.WARNING_MESSAGE);
+    }
+
+    /**
+     * Finds the editor tab that already shows the given file (canonical path identity - the same
+     * rule as the project history: one file is one file, regardless of spelling or dot segments).
+     * The guard of the open paths (concept CONCEPT_ProjectImports.md): a double-click on an
+     * already open file selects its tab instead of opening a second, isolated copy.
+     *
+     * @param file the file to look up, not null.
+     * @return the open container showing the file, or null when no tab shows it.
+     */
+    public JackEditTreeContainer findContainerByFile(File file) {
+        return findByFile(editorFiles, file);
+    }
+
+    /**
+     * The pure lookup behind {@link #findContainerByFile(File)} - static so it is testable without
+     * a window: the first tab whose file is canonically the same wins.
+     */
+    static JackEditTreeContainer findByFile(Map<JackEditTreeContainer, File> editorFiles, File file) {
+        if (file == null) {
+            return null;
+        }
+        for (Map.Entry<JackEditTreeContainer, File> entry : editorFiles.entrySet()) {
+            if (entry.getValue() != null && sameFile(entry.getValue(), file)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Selects (shows) the tab of an already open file instead of opening it again.
+     *
+     * @param file the file whose open tab should be shown, not null.
+     * @return true when a tab showed the file and was selected, false when the file is not open.
+     */
+    public boolean selectOpenTab(File file) {
+        final JackEditTreeContainer container = findContainerByFile(file);
+        if (container == null) {
+            return false;
+        }
+        final JScrollPane pane = containerPanes.get(container);
+        if (pane != null) {
+            centerTabs.setSelectedComponent(pane);
+        }
+        return true;
     }
 
     // ========== BundleSessionController delegates ==========
