@@ -200,20 +200,22 @@ public class JackTreeModel extends DefaultTreeModel {
     /**
      * A link reference stub that sits directly under a plain property node (Object → Property → link Object)
      * is NOT shown as its own swing row: the property row renders the link inline (label → syn::id on the
-     * right side). The EditTree keeps the stub - only the swing presentation compacts it. Array elements
-     * (children of an {@link EditNodePropertyArr}) are never hidden, so links inside array listings keep
-     * their rows exactly as before.
+     * right side). The EditTree keeps the stub - only the swing presentation compacts it. This also covers
+     * a WHOLE-ARRAY diamond link ({@code "field": <"syn::id">}): the array property then has exactly one
+     * child, the link stub, and is compacted like an object link. Link items INSIDE a multi-element array
+     * (children of an array property) are never hidden, so they keep their rows exactly as before.
      *
      * @param parent the edit parent node
      * @param child the edit child node
      * @return true when the child is a link leaf that the swing tree must not show as its own row
      */
     public static boolean isHiddenLinkLeaf(EditNode parent, EditNode child) {
-        // arrays are never compacted: an array property's elements are direct object children of the
-        // property, so the parent must be a NON-array property (arr nodes only occur nested)
+        // arr nodes only occur nested (array inside array); their elements are always shown.
+        // a whole-array link is the single link-stub child of an ARRAY property (diamond notation);
+        // a multi-element array keeps all its item rows, link items included
         return parent instanceof EditNodeProperty prop && !(parent instanceof EditNodePropertyArr)
-                && prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY
-                && child instanceof EditNodeObject obj && obj.isLinkReference();
+                && child instanceof EditNodeObject obj && obj.isLinkReference()
+                && (prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY || prop.getChildCount() == 1);
     }
 
     /**

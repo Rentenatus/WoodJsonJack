@@ -282,4 +282,80 @@ public class LinkLeafCompactNGTest {
         // a hidden link leaf resolves to -1 (no swing row)
         assertEquals(model.resolveChildIndex(settingsProp, settingsProp.getChildAt(0)), -1);
     }
+
+    private static final String JSON_LINKS = """
+            {
+              "_woodObjectId": 1,
+              "target": { "_woodObjectId": 7, "x": 1 },
+              "ref": { "_woodLink": "this::7" },
+              "comments": <"2">[ "a", "b" ],
+              "arrLink": <"this::2">,
+              "one": [ { "_woodLink": "this::1" } ],
+              "list": [ { "_woodLink": "this::1" }, 5 ]
+            }
+            """;
+
+    private static String rowTexts(JackTreeModel model, DefaultMutableTreeNode row) {
+        javax.swing.JTree jtree = new javax.swing.JTree(model);
+        de.jare.tree.ui.JsonJackTreeCellRenderer renderer = new de.jare.tree.ui.JsonJackTreeCellRenderer();
+        java.awt.Component c = renderer.getTreeCellRendererComponent(
+                jtree, row, false, false, true, 0, false);
+        StringBuilder texts = new StringBuilder();
+        collectLabelTexts(c, texts);
+        return texts.toString();
+    }
+
+    @Test
+    public void objectTargetWithoutNameShowsObjectNotWoodId() throws Exception {
+        EditTree tree = JsonTreeConverter.fromJsonString(JSON_LINKS, "test");
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+
+        DefaultMutableTreeNode ref = childByName(root, "ref");
+        assertNotNull(ref);
+        String texts = rowTexts(model, ref);
+        // the target (this::7) has a woodId but no name property and no @editString: the row must show
+        // the stub name "Object" like the target's own row in the resource tree - NOT the woodId "7"
+        assertTrue(texts.contains("Object \u2192 this::7"),
+                "object target without name falls back to the stub name, not the woodId: " + texts);
+    }
+
+    @Test
+    public void wholeArrayDiamondLinkShowsArrayBeforeArrow() throws Exception {
+        EditTree tree = JsonTreeConverter.fromJsonString(JSON_LINKS, "test");
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+
+        DefaultMutableTreeNode arrLink = childByName(root, "arrLink");
+        assertNotNull(arrLink);
+        assertEquals(arrLink.getChildCount(), 0, "the array link stub has no own swing row");
+        String texts = rowTexts(model, arrLink);
+        // the target (this::2) is the array property "comments" -> short form "= Array -> syn::id"
+        assertTrue(texts.contains("Array \u2192 this::2"),
+                "whole-array link renders as Array before the arrow: " + texts);
+    }
+
+    @Test
+    public void singleLinkElementArrayIsCompactedLikeWholeArrayLink() throws Exception {
+        EditTree tree = JsonTreeConverter.fromJsonString(JSON_LINKS, "test");
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+
+        // an ARRAY property whose only child is a link stub is indistinguishable from a whole-array
+        // diamond link in the edit tree -> compacted
+        DefaultMutableTreeNode one = childByName(root, "one");
+        assertNotNull(one);
+        EditNodeProperty oneProp = (EditNodeProperty) one.getUserObject();
+        assertEquals(oneProp.getType(), de.jare.jsoncasted.lang.JsonNodeType.ARRAY);
+        assertTrue(JackTreeModel.isHiddenLinkLeaf(oneProp, oneProp.getChildAt(0)));
+        assertEquals(one.getChildCount(), 0, "single link stub of an array property has no own swing row");
+
+        // a multi-element array keeps every item row, link items included
+        DefaultMutableTreeNode list = childByName(root, "list");
+        assertNotNull(list);
+        EditNodeProperty listProp = (EditNodeProperty) list.getUserObject();
+        assertFalse(JackTreeModel.isHiddenLinkLeaf(listProp, listProp.getChildAt(0)),
+                "link items inside a multi-element array keep their rows");
+        assertEquals(list.getChildCount(), 2);
+    }
 }

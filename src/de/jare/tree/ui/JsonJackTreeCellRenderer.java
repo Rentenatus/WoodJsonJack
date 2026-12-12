@@ -257,10 +257,12 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
 
     /**
      * The display text of a link target: resolves the link tree-locally via the rendered tree's linking
-     * set, then cross-file via {@link #CROSS_LINK_RESOLVER} (session bundle), and formats the target with
-     * its own type's {@code @editString} annotation ({@link EditStringEvaluator#displayText}) - the
-     * annotation and the values come with the resolved target subtree. Falls back to the plain
-     * {@code "Object"} stub name when the target cannot be resolved or renders blank.
+     * set, then cross-file via {@link #CROSS_LINK_RESOLVER} (session bundle), and formats the target the
+     * same way the target's own tree row renders it - with its type's {@code @editString} template when
+     * declared, otherwise the {@code name} child property, otherwise the plain stub name. The wood object
+     * id is deliberately NOT used as display text: a target without template/name shows as
+     * {@code "Object"}, exactly like its row in the resource tree (an array target shows as
+     * {@code "Array"}). Falls back to {@code "Object"} when the target cannot be resolved.
      *
      * @param tree the tree being rendered
      * @param link the link target (syn::id)
@@ -281,8 +283,26 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                 target = null;
             }
         }
+        if (target instanceof EditNodeProperty prop
+                && prop.getType() == de.jare.jsoncasted.lang.JsonNodeType.ARRAY) {
+            return "Array";
+        }
         if (target instanceof EditNodeObject obj) {
-            final String text = EditStringEvaluator.displayText(obj);
+            final String template = EditStringEvaluator.displayTemplateOf(obj);
+            final String text;
+            if (template != null && !template.isBlank()) {
+                text = EditStringEvaluator.displayText(obj);
+            } else {
+                String nameValue = null;
+                for (int i = 0; i < obj.getChildCount(); i++) {
+                    if (obj.getChildAt(i) instanceof EditNodeProperty property
+                            && "name".equals(property.getName()) && property.getValue() != null) {
+                        nameValue = property.getValue();
+                        break;
+                    }
+                }
+                text = nameValue != null && !nameValue.isBlank() ? nameValue : obj.getName();
+            }
             if (text != null && !text.isBlank()) {
                 return text;
             }
@@ -291,19 +311,22 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
     }
 
     /**
-     * The link target of a compacted link leaf: when a plain property node (not an array) holds exactly one
-     * object child that is a link reference, that child has no own swing row - the property row renders it.
-     * Array children are never compacted, so their link stubs keep their own rows and return null here.
+     * The link target of a compacted link leaf: when a property node (not an arr node) holds an object child
+     * that is a link reference, that child has no own swing row - the property row renders it. For a plain
+     * (non-array) property every link object child is compacted; for an ARRAY property only a single stub
+     * child (a whole-array diamond link) is compacted - link items inside a multi-element array keep their
+     * own rows and return null here.
      *
      * @param data the row's edit node, may be null
      * @return the link target (syn::id), or null when the row carries no compacted link
      */
     private static String linkTargetOfPropertyRow(EditNode data) {
-        if (data instanceof EditNodeProperty prop && !(data instanceof EditNodePropertyArr)
-                && prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY) {
+        if (data instanceof EditNodeProperty prop && !(data instanceof EditNodePropertyArr)) {
+            final boolean arrayProp = prop.getType() == de.jare.jsoncasted.lang.JsonNodeType.ARRAY;
             for (int i = 0; i < prop.getChildCount(); i++) {
                 if (prop.getChildAt(i) instanceof EditNodeObject obj && obj.isLinkReference()
-                        && obj.getLinkTarget() != null && !obj.getLinkTarget().isEmpty()) {
+                        && obj.getLinkTarget() != null && !obj.getLinkTarget().isEmpty()
+                        && (!arrayProp || prop.getChildCount() == 1)) {
                     return obj.getLinkTarget();
                 }
             }
