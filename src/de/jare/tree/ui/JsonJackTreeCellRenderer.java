@@ -311,22 +311,21 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
     }
 
     /**
-     * The link target of a compacted link leaf: when a property node (not an arr node) holds an object child
-     * that is a link reference, that child has no own swing row - the property row renders it. For a plain
-     * (non-array) property every link object child is compacted; for an ARRAY property only a single stub
-     * child (a whole-array diamond link) is compacted - link items inside a multi-element array keep their
-     * own rows and return null here.
+     * The link target of a compacted link leaf: when a plain property node (not an array, not an arr node)
+     * holds an object child that is a link reference, that child has no own swing row - the property row
+     * renders it. A whole-array diamond link ({@code "field": <"syn::id">}) is covered by this plain rule:
+     * its JSON value is the stub object, so the property type is OBJECT. Link items inside arrays
+     * (children of an ARRAY property) are never compacted and return null here.
      *
      * @param data the row's edit node, may be null
      * @return the link target (syn::id), or null when the row carries no compacted link
      */
     private static String linkTargetOfPropertyRow(EditNode data) {
-        if (data instanceof EditNodeProperty prop && !(data instanceof EditNodePropertyArr)) {
-            final boolean arrayProp = prop.getType() == de.jare.jsoncasted.lang.JsonNodeType.ARRAY;
+        if (data instanceof EditNodeProperty prop && !(data instanceof EditNodePropertyArr)
+                && prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY) {
             for (int i = 0; i < prop.getChildCount(); i++) {
                 if (prop.getChildAt(i) instanceof EditNodeObject obj && obj.isLinkReference()
-                        && obj.getLinkTarget() != null && !obj.getLinkTarget().isEmpty()
-                        && (!arrayProp || prop.getChildCount() == 1)) {
+                        && obj.getLinkTarget() != null && !obj.getLinkTarget().isEmpty()) {
                     return obj.getLinkTarget();
                 }
             }

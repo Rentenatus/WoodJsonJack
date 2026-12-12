@@ -336,19 +336,22 @@ public class LinkLeafCompactNGTest {
     }
 
     @Test
-    public void singleLinkElementArrayIsCompactedLikeWholeArrayLink() throws Exception {
+    public void singleLinkElementInArrayKeepsItsRow() throws Exception {
         EditTree tree = JsonTreeConverter.fromJsonString(JSON_LINKS, "test");
         JackTreeModel model = new JackTreeModel(tree);
         DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
 
-        // an ARRAY property whose only child is a link stub is indistinguishable from a whole-array
-        // diamond link in the edit tree -> compacted
+        // "one": [ { "_woodLink": ... } ] - the JSON value is an ARRAY, so the property type stays
+        // ARRAY even with a single linked element: the item keeps its own row (structural distinction,
+        // no childCount heuristic). In contrast "arrLink": <"this::2"> has a stub OBJECT as its JSON
+        // value -> property type OBJECT -> compacted (see wholeArrayDiamondLinkShowsArrayBeforeArrow).
         DefaultMutableTreeNode one = childByName(root, "one");
         assertNotNull(one);
         EditNodeProperty oneProp = (EditNodeProperty) one.getUserObject();
         assertEquals(oneProp.getType(), de.jare.jsoncasted.lang.JsonNodeType.ARRAY);
-        assertTrue(JackTreeModel.isHiddenLinkLeaf(oneProp, oneProp.getChildAt(0)));
-        assertEquals(one.getChildCount(), 0, "single link stub of an array property has no own swing row");
+        assertFalse(JackTreeModel.isHiddenLinkLeaf(oneProp, oneProp.getChildAt(0)),
+                "a single linked element of an array keeps its row");
+        assertEquals(one.getChildCount(), 1);
 
         // a multi-element array keeps every item row, link items included
         DefaultMutableTreeNode list = childByName(root, "list");

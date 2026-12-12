@@ -200,10 +200,12 @@ public class JackTreeModel extends DefaultTreeModel {
     /**
      * A link reference stub that sits directly under a plain property node (Object → Property → link Object)
      * is NOT shown as its own swing row: the property row renders the link inline (label → syn::id on the
-     * right side). The EditTree keeps the stub - only the swing presentation compacts it. This also covers
-     * a WHOLE-ARRAY diamond link ({@code "field": <"syn::id">}): the array property then has exactly one
-     * child, the link stub, and is compacted like an object link. Link items INSIDE a multi-element array
-     * (children of an array property) are never hidden, so they keep their rows exactly as before.
+     * right side). The EditTree keeps the stub - only the swing presentation compacts it. A WHOLE-ARRAY
+     * diamond link ({@code "field": <"syn::id">}) needs no special case: its JSON value node is the stub
+     * object, so the property type is OBJECT (JsonTreeConverter sets the type from the JSON value, the
+     * model never re-types properties) and the stub compacts by this plain rule. Link items INSIDE an
+     * array (children of an ARRAY property) are never hidden - even a single linked element keeps its
+     * row, because an array value stays type ARRAY.
      *
      * @param parent the edit parent node
      * @param child the edit child node
@@ -211,11 +213,11 @@ public class JackTreeModel extends DefaultTreeModel {
      */
     public static boolean isHiddenLinkLeaf(EditNode parent, EditNode child) {
         // arr nodes only occur nested (array inside array); their elements are always shown.
-        // a whole-array link is the single link-stub child of an ARRAY property (diamond notation);
-        // a multi-element array keeps all its item rows, link items included
+        // array properties (type ARRAY) keep all item rows - the whole-array diamond link has
+        // type OBJECT (stub object as the JSON value) and is covered by the plain rule above
         return parent instanceof EditNodeProperty prop && !(parent instanceof EditNodePropertyArr)
-                && child instanceof EditNodeObject obj && obj.isLinkReference()
-                && (prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY || prop.getChildCount() == 1);
+                && prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY
+                && child instanceof EditNodeObject obj && obj.isLinkReference();
     }
 
     /**
