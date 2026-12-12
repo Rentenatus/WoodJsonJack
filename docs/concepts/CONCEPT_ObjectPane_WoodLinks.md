@@ -20,6 +20,7 @@
 9. [Umsetzungsnotizen (Abweichungen vom Konzept)](#9-umsetzungsnotizen-abweichungen-vom-konzept)
 10. [editString: Anzeige-Templates als Annotation (nachgetragen)](#10-editstring-anzeige-templates-als-annotation-nachgetragen)
 11. [Dependencies-Modus: rechtes Pane als Link-Target-Viewer](#11-dependencies-modus-rechtes-pane-als-link-target-viewer)
+12. [Link-Leaf-Kompaktierung im Swing-Tree (feature/link-leaf-compact)](#12-link-leaf-kompaktierung-im-swing-tree-featurelink-leaf-compact)
 
 ---
 
@@ -721,3 +722,49 @@ kurzer Highlight im rechten Tree (§11.3) — Selektion + Scroll + Overlay-Verbi
 Übersetzung NICHT übernommen (WoodIdFinder mappt den Link-Key auf den Stub selbst, nicht das
 Ziel — die Edit-`linkMap` baut der Walk via `registerLinkReference` + `resolveLinkTargets` korrekt
 allein auf; siehe `JsonTreeConverter.translateParseLinkingSet`).
+
+---
+
+## 12. Link-Leaf-Kompaktierung im Swing-Tree (feature/link-leaf-compact)
+
+**Regel:** Ein Link-Referenz-Stub (`EditNodeObject` mit `linkTarget`), der direkt unter einer
+Property-Zeile hängt (`Object → Property → link Object`), bekommt **keine eigene Swing-Zeile**.
+Die Property-Zeile rendert den Link inline rechts als `= <Zieltext> → syn::id` in der Link-Farbe
+(`fore.link`, letzte Priorität nach ERROR/WARNING/Diff-Special). Nur die Swing-Präsentation
+kompaktiert — der `EditTree` bleibt unangetastet (Stub bleibt Kind der Property, Modell-Invariante
+gewahrt). Array-Items werden **nie** kompaktiert.
+
+**Unterscheidungsmerkmal Array-Link vs. Array-Item (Struktur, nicht Heuristik):** Der Typ einer
+Property kommt immer vom JSON-Wert-Knoten (`JsonTreeConverter` Zeile ~673: `editNode.setType(
+jsonNode.getType())`); das Modell re-typisiert Properties **nicht** (es bindet nur Validierung/
+editString). Daraus folgt:
+
+- `feld: <"syn::id">` (Diamond, gesamtes Array verlinkt): der Wert-Knoten ist der Stub-**Objekt**-
+  Knoten (`WoodIdParser` baut `objectNode` mit `_woodLink`) → Property-Typ **OBJECT** → der Stub
+  wird wie jeder Objekt-Link kompaktiert; die Feldzeile zeigt `= Array → syn::id` (Zieltext siehe
+  unten).
+- `feld: [ { "_woodLink": "syn::id" } ]` (Array mit gelinktem Item): Wert-Knoten ist **ARRAY** →
+  Property-Typ ARRAY → Items behalten ihre Zeilen, auch bei nur einem Element.
+
+Bewusst **kein** `childCount==1`- oder Parser-Flag-Heuristik: beides wäre Symptomdoktern; die
+JSON-Struktur trägt den Unterschied bereits bis in den EditTree. Ein 1-Element-Array mit
+gelinktem Item ist damit eindeutig ein Array (Item-Zeile bleibt), nie ein Whole-Array-Link.
+
+**Zieltext vor dem Pfeil** (`JsonJackTreeCellRenderer.targetDisplayText`): exakt die Kette der
+Ressourcen-Zeile — `@editString`-Template des Ziel-Typs → `name`-Child-Property → Stub-Name
+(`Object`); **kein woodId-Fallback** (eine Id ist kein Anzeigetext). Ist das aufgelöste Ziel eine
+ARRAY-Property (z. B. `<"232">[...]`), ist der Zieltext `Array`. Unlösbar → `Object`.
+Auflösung: tree-lokal via `linkingSet.findLinkTarget`, cross-file via `CROSS_LINK_RESOLVER`
+(Session-Bundle, verdrahtet aus `EditBundle::resolveLink`).
+
+**Anker-Mapping:** `JackTreeModel.swingAnchorOf` mappt einen versteckten Link-Leaf auf die
+Swing-Zeile der Eltern-Property (Deps-Linien, Validierungs-Marker, Selektions-Sync landen auf der
+Feldzeile); `resolveChildIndex` zählt nur sichtbare Kinder. Link-Stubs **in** Arrays behalten ihre
+eigenen Zeilen und rendern `name <Zieltext> → syn::id`.
+
+**Umgesetzt in:** `JackTreeModel.isHiddenLinkLeaf` (beide `buildSubtree`-Overloads filtern),
+`JsonJackTreeCellRenderer.linkTargetOfPropertyRow` + `targetDisplayText`, `JackEditTree`
+(repaint der Elternzeile bei hidden leaf), `DependenciesPaneController.selectedLinkStub` (scannt
+Property-Zeilen). **Tests:** `LinkLeafCompactNGTest` (13/13): Kompaktierung, Array-Items bleiben
+Zeilen, Whole-Array-Diamond zeigt `Array → …`, Zieltext ohne woodId-Fallback, ERROR schlägt
+Link-Farbe, Anchor-Mapping, `resolveChildIndex`.
