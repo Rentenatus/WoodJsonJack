@@ -222,14 +222,26 @@ public class ValidationMarkerBridge implements HistoryListener {
                     continue;
                 }
                 if (model != null) {
-                    final DefaultMutableTreeNode swingNode = model.findNodeByIdAndRange(sourceNode.getEditId(),
-                            sourceNode.getLeftRange(), sourceNode.getTimesRange());
-                    if (swingNode != null && !nodes.contains(swingNode)) {
-                        nodes.add(swingNode);
+                    // a compacted link leaf has no own row - anchor on its parent property row
+                    final DefaultMutableTreeNode swingNode = sourceNode instanceof EditNodeAbstract abs
+                            ? JackTreeModel.swingAnchorOf(model, abs) : null;
+                    if (swingNode != null) {
+                        if (!nodes.contains(swingNode)) {
+                            nodes.add(swingNode);
+                        }
+                        // the message keys on the ANCHOR row, so the result panel finds it there
+                        final Object anchorUser = swingNode.getUserObject();
+                        final long anchorId = anchorUser instanceof EditNode en ? en.getEditId() : sourceNode.getEditId();
+                        messages.merge(anchorId,
+                                d.getSeverity() + " " + d.getCode() + ": " + d.getMessage(), (a, b) -> a + "\n" + b);
+                    } else {
+                        messages.merge(sourceNode.getEditId(),
+                                d.getSeverity() + " " + d.getCode() + ": " + d.getMessage(), (a, b) -> a + "\n" + b);
                     }
+                } else {
+                    messages.merge(sourceNode.getEditId(),
+                            d.getSeverity() + " " + d.getCode() + ": " + d.getMessage(), (a, b) -> a + "\n" + b);
                 }
-                messages.merge(sourceNode.getEditId(),
-                        d.getSeverity() + " " + d.getCode() + ": " + d.getMessage(), (a, b) -> a + "\n" + b);
             }
         }
         final String label = "Validation: " + errors + " errors, " + warnings + " warnings, " + infos + " infos";

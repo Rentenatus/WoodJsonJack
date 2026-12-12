@@ -11,6 +11,7 @@ import de.jare.jsoncasted.editor.core.EditNode;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
 import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
+import de.jare.jsoncasted.editor.core.EditNodePropertyArr;
 import de.jare.jsoncasted.editor.core.EditStatus;
 import de.jare.jsoncasted.editor.core.EditStringEvaluator;
 import de.jare.jsoncasted.editor.core.ParseState;
@@ -102,6 +103,7 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
             prefix = prefixOf(mark, stale);
         }
 
+        String rowLink = null;
         if (data != null) {
             // editString (annotation concept): when the object's type declares a display template, the row shows
             // the formatted template (e.g. the typeName of a describedTypes entry) instead of the bare member key.
@@ -120,6 +122,12 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
             }
             editLabel.setText(prefix + label);
             infoLabel.setText(data.rightString() + " ");
+            // a link leaf under a plain property has no own row (compacted by JackTreeModel):
+            // the property row shows the link target on the right side, in the link color
+            rowLink = linkTargetOfPropertyRow(data);
+            if (rowLink != null) {
+                infoLabel.setText(data.rightString() + " \u2192 " + rowLink + " ");
+            }
         } else {
             editLabel.setText(String.valueOf(value));
             infoLabel.setText(" ");
@@ -204,6 +212,12 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
         infoLabel.setForeground(selected
                 ? fg
                 : UIManager.getColor("Label.disabledForeground"));
+        // the compacted link target on a property row is the only link-colored text on the row
+        if (rowLink != null && !selected) {
+            final Color linkColor = WoodSettings.INSTANCE.getShownTheme().getColor(
+                    WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
+            infoLabel.setForeground(linkColor != null ? linkColor : LINK_COLOR);
+        }
 
         // tree diff view marks (concept docs/concepts/CONCEPT_TreeDiffView.md sections 4 and 5): a tree without marks renders
         // exactly as before; the radiating badge is the only text change, the colors flow through the special
@@ -220,6 +234,27 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
         }
 
         return panel;
+    }
+
+    /**
+     * The link target of a compacted link leaf: when a plain property node (not an array) holds exactly one
+     * object child that is a link reference, that child has no own swing row - the property row renders it.
+     * Array children are never compacted, so their link stubs keep their own rows and return null here.
+     *
+     * @param data the row's edit node, may be null
+     * @return the link target (syn::id), or null when the row carries no compacted link
+     */
+    private static String linkTargetOfPropertyRow(EditNode data) {
+        if (data instanceof EditNodeProperty prop && !(data instanceof EditNodePropertyArr)
+                && prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY) {
+            for (int i = 0; i < prop.getChildCount(); i++) {
+                if (prop.getChildAt(i) instanceof EditNodeObject obj && obj.isLinkReference()
+                        && obj.getLinkTarget() != null && !obj.getLinkTarget().isEmpty()) {
+                    return obj.getLinkTarget();
+                }
+            }
+        }
+        return null;
     }
 
     /**
