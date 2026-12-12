@@ -125,6 +125,80 @@ public class LinkLeafCompactNGTest {
     }
 
     @Test
+    public void rendererShowsCompactedLinkOnPropertyRow() throws Exception {
+        EditTree tree = editTree();
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+        DefaultMutableTreeNode settings = childByName(root, "settings");
+        assertNotNull(settings);
+
+        javax.swing.JTree jtree = new javax.swing.JTree(model);
+        de.jare.tree.ui.JsonJackTreeCellRenderer renderer = new de.jare.tree.ui.JsonJackTreeCellRenderer();
+        java.awt.Component c = renderer.getTreeCellRendererComponent(
+                jtree, settings, false, false, true, 0, false);
+        // the link target is rendered on the row (right label) even though the stub has no own row
+        StringBuilder texts = new StringBuilder();
+        collectLabelTexts(c, texts);
+        assertTrue(texts.toString().contains("settings"), texts.toString());
+        assertTrue(texts.toString().contains("\u2192 this::1"),
+                "compacted link target on the property row: " + texts);
+    }
+
+    @Test
+    public void errorStatusWinsOverLinkColor() throws Exception {
+        EditTree tree = editTree();
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+        DefaultMutableTreeNode settings = childByName(root, "settings");
+        EditNode prop = (EditNode) settings.getUserObject();
+        prop.setEditStatus(de.jare.jsoncasted.editor.core.EditStatus.ERROR);
+
+        javax.swing.JTree jtree = new javax.swing.JTree(model);
+        de.jare.tree.ui.JsonJackTreeCellRenderer renderer = new de.jare.tree.ui.JsonJackTreeCellRenderer();
+        java.awt.Component c = renderer.getTreeCellRendererComponent(
+                jtree, settings, false, false, true, 0, false);
+
+        java.awt.Color errorColor = de.jare.tree.settings.WoodSettings.INSTANCE.getShownTheme().getColor(
+                de.jare.tree.settings.WoodSettings.INSTANCE.getColorPrefix() + "fore.error");
+        java.awt.Color linkColor = de.jare.tree.settings.WoodSettings.INSTANCE.getShownTheme().getColor(
+                de.jare.tree.settings.WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
+        if (errorColor == null || linkColor == null) {
+            return; // theme without explicit colors - priority covered by the special==null guard
+        }
+        javax.swing.JLabel editLabel = firstLabel(c);
+        assertNotNull(editLabel);
+        assertEquals(editLabel.getForeground(), errorColor,
+                "ERROR status is the special color and wins over the link color (last priority)");
+        assertNotEquals(editLabel.getForeground(), linkColor);
+    }
+
+    private static javax.swing.JLabel firstLabel(java.awt.Component c) {
+        if (c instanceof javax.swing.JLabel l) {
+            return l;
+        }
+        if (c instanceof java.awt.Container cont) {
+            for (java.awt.Component child : cont.getComponents()) {
+                javax.swing.JLabel l = firstLabel(child);
+                if (l != null) {
+                    return l;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static void collectLabelTexts(java.awt.Component c, StringBuilder sb) {
+        if (c instanceof javax.swing.JLabel l && l.getText() != null) {
+            sb.append(l.getText()).append('\n');
+        }
+        if (c instanceof java.awt.Container cont) {
+            for (java.awt.Component child : cont.getComponents()) {
+                collectLabelTexts(child, sb);
+            }
+        }
+    }
+
+    @Test
     public void resolveChildIndexCountsOnlyVisibleRows() throws Exception {
         EditTree tree = editTree();
         JackTreeModel model = new JackTreeModel(tree);

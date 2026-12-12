@@ -165,6 +165,14 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                         special = statusColor;
                     }
                 }
+                // a compacted link leaf (property row with inline link target) is a signal row in the
+                // link color - but only as LAST priority: an error/warning status already claimed
+                // the special color above and wins; in diff mode the diff mark owns it (else-branch)
+                if (special == null && rowLink != null) {
+                    final Color linkColor = WoodSettings.INSTANCE.getShownTheme().getColor(
+                            WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
+                    special = linkColor != null ? linkColor : LINK_COLOR;
+                }
             }
         } else if (mark != null) {
             if (mark.isTaken()) {
