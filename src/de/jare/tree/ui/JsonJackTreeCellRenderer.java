@@ -35,6 +35,13 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
     /** Fallback link color (turquoise) for reference stubs when the theme defines no {@code fore.link}. */
     private static final Color LINK_COLOR = new Color(0x17, 0xA2, 0xB8);
 
+    /**
+     * Cross-file/cross-bundle link resolver (syn::id targets that live outside the rendered tree),
+     * wired by the dependencies controller from the session bundle ({@code EditBundle::resolveLink}).
+     * Null when no bundle is open - tree-local links still resolve via the tree's own linking set.
+     */
+    public static volatile java.util.function.Function<String, EditNodeAbstract> CROSS_LINK_RESOLVER;
+
 
     // The row background of an unselected signal row: the tree background on the left end of the row, the
     // signal color blended with 32% into the tree background on the right end (paintComponent below). The
@@ -115,18 +122,22 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                 if (template != null && !template.isBlank()) {
                     label = EditStringEvaluator.displayText(objNode);
                 }
-                // a link reference stub shows its target next to the label (-> syn::id)
+                // a link reference stub shows its target next to the label (-> syn::id), with the
+                // resolved display text of the target in front of the arrow
                 if (objNode.getLinkTarget() != null && !objNode.getLinkTarget().isEmpty()) {
-                    label = label + " \u2192 " + objNode.getLinkTarget();
+                    label = label + " " + targetDisplayText(tree, objNode.getLinkTarget())
+                            + " \u2192 " + objNode.getLinkTarget();
                 }
             }
             editLabel.setText(prefix + label);
             infoLabel.setText(data.rightString() + " ");
             // a link leaf under a plain property has no own row (compacted by JackTreeModel):
-            // the property row shows the link target on the right side, in the link color
+            // the property row shows the link target on the right side, in the link color,
+            // with the resolved display text of the target in front of the arrow
             rowLink = linkTargetOfPropertyRow(data);
             if (rowLink != null) {
-                infoLabel.setText(data.rightString() + " \u2192 " + rowLink + " ");
+                infoLabel.setText(data.rightString() + " " + targetDisplayText(tree, rowLink)
+                        + " \u2192 " + rowLink + " ");
             }
         } else {
             editLabel.setText(String.valueOf(value));
@@ -242,6 +253,41 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
         }
 
         return panel;
+    }
+
+    /**
+     * The display text of a link target: resolves the link tree-locally via the rendered tree's linking
+     * set, then cross-file via {@link #CROSS_LINK_RESOLVER} (session bundle), and formats the target with
+     * its own type's {@code @editString} annotation ({@link EditStringEvaluator#displayText}) - the
+     * annotation and the values come with the resolved target subtree. Falls back to the plain
+     * {@code "Object"} stub name when the target cannot be resolved or renders blank.
+     *
+     * @param tree the tree being rendered
+     * @param link the link target (syn::id)
+     * @return the display text of the link target, never null/blank
+     */
+    private static String targetDisplayText(JTree tree, String link) {
+        EditNodeAbstract target = null;
+        if (tree != null && tree.getModel() instanceof de.jare.tree.control.model.JackTreeModel jtm) {
+            final de.jare.jsoncasted.editor.core.EditTree et = jtm.getEditTree();
+            if (et != null && et.getLinkingSet() != null) {
+                target = et.getLinkingSet().findLinkTarget(link);
+            }
+        }
+        if (target == null && CROSS_LINK_RESOLVER != null) {
+            try {
+                target = CROSS_LINK_RESOLVER.apply(link);
+            } catch (RuntimeException ignored) {
+                target = null;
+            }
+        }
+        if (target instanceof EditNodeObject obj) {
+            final String text = EditStringEvaluator.displayText(obj);
+            if (text != null && !text.isBlank()) {
+                return text;
+            }
+        }
+        return "Object";
     }
 
     /**

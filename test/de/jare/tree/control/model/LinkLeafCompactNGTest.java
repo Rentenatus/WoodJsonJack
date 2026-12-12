@@ -31,6 +31,7 @@ public class LinkLeafCompactNGTest {
               "_woodObjectId": 1,
               "name": "root",
               "settings": { "_woodLink": "this::1" },
+              "dangling": { "_woodLink": "this::99" },
               "list": [ { "_woodLink": "this::1" }, 5 ]
             }
             """;
@@ -145,6 +146,60 @@ public class LinkLeafCompactNGTest {
     }
 
     @Test
+    public void propertyRowShowsResolvedTargetTextBeforeArrow() throws Exception {
+        EditTree tree = editTree();
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+        // settings -> this::1 resolves tree-locally to the root (has name="root", no @editString
+        // -> displayText falls back to the name property)
+        DefaultMutableTreeNode settings = childByName(root, "settings");
+
+        javax.swing.JTree jtree = new javax.swing.JTree(model);
+        de.jare.tree.ui.JsonJackTreeCellRenderer renderer = new de.jare.tree.ui.JsonJackTreeCellRenderer();
+        java.awt.Component c = renderer.getTreeCellRendererComponent(
+                jtree, settings, false, false, true, 0, false);
+        StringBuilder texts = new StringBuilder();
+        collectLabelTexts(c, texts);
+        assertTrue(texts.toString().contains("root \u2192 this::1"),
+                "resolved target display text before the arrow: " + texts);
+    }
+
+    @Test
+    public void danglingLinkFallsBackToObjectBeforeArrow() throws Exception {
+        EditTree tree = editTree();
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+        DefaultMutableTreeNode dangling = childByName(root, "dangling");
+
+        javax.swing.JTree jtree = new javax.swing.JTree(model);
+        de.jare.tree.ui.JsonJackTreeCellRenderer renderer = new de.jare.tree.ui.JsonJackTreeCellRenderer();
+        java.awt.Component c = renderer.getTreeCellRendererComponent(
+                jtree, dangling, false, false, true, 0, false);
+        StringBuilder texts = new StringBuilder();
+        collectLabelTexts(c, texts);
+        assertTrue(texts.toString().contains("Object \u2192 this::99"),
+                "dangling link falls back to the Object stub name: " + texts);
+    }
+
+    @Test
+    public void arrayStubRowShowsResolvedTargetTextBeforeArrow() throws Exception {
+        EditTree tree = editTree();
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+        DefaultMutableTreeNode list = childByName(root, "list");
+        DefaultMutableTreeNode linkElement = (DefaultMutableTreeNode) list.getChildAt(0);
+
+        javax.swing.JTree jtree = new javax.swing.JTree(model);
+        de.jare.tree.ui.JsonJackTreeCellRenderer renderer = new de.jare.tree.ui.JsonJackTreeCellRenderer();
+        java.awt.Component c = renderer.getTreeCellRendererComponent(
+                jtree, linkElement, false, false, true, 0, false);
+        StringBuilder texts = new StringBuilder();
+        collectLabelTexts(c, texts);
+        assertTrue(texts.toString().contains("root \u2192 this::1"),
+                "array stub row shows the resolved target text too: " + texts);
+    }
+
+    @Test
     public void errorStatusWinsOverLinkColor() throws Exception {
         EditTree tree = editTree();
         JackTreeModel model = new JackTreeModel(tree);
@@ -213,11 +268,17 @@ public class LinkLeafCompactNGTest {
                 default -> { }
             }
         }
-        // swing order: name(0), settings(1), list(2) - settings' link child has no row, but that
-        // does not shift root indices; the property's own children would be affected
-        assertEquals(model.resolveChildIndex(root, nameProp), 0);
-        assertEquals(model.resolveChildIndex(root, settingsProp), 1);
-        assertEquals(model.resolveChildIndex(root, listProp), 2);
+        // swing order follows the visible edit children in order: name, settings, dangling, list
+        EditNode danglingProp = null;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            if ("dangling".equals(root.getChildAt(i).getName())) {
+                danglingProp = root.getChildAt(i);
+            }
+        }
+        EditNode[] inOrder = {nameProp, settingsProp, danglingProp, listProp};
+        for (int i = 0; i < inOrder.length; i++) {
+            assertEquals(model.resolveChildIndex(root, inOrder[i]), i, "swing index of " + inOrder[i].getName());
+        }
         // a hidden link leaf resolves to -1 (no swing row)
         assertEquals(model.resolveChildIndex(settingsProp, settingsProp.getChildAt(0)), -1);
     }

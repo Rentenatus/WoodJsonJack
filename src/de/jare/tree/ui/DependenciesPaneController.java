@@ -101,6 +101,9 @@ public class DependenciesPaneController {
      */
     public void setBundle(EditBundle bundle) {
         this.bundle = bundle;
+        // the renderer resolves cross-file link targets for the display text (luxury variant):
+        // tree-local links resolve via the tree's own linking set, bundle links via this resolver
+        JsonJackTreeCellRenderer.CROSS_LINK_RESOLVER = bundle == null ? null : bundle::resolveLink;
     }
 
     /**
@@ -490,6 +493,7 @@ public class DependenciesPaneController {
                 return null;
             }
             enclosingBundle = EditBundle.open(mainFile);
+            JsonJackTreeCellRenderer.CROSS_LINK_RESOLVER = enclosingBundle::resolveLink;
         } catch (Exception ex) {
             // best effort - an unreadable enclosing bundle just dangles
         }
