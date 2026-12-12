@@ -145,3 +145,10 @@ Ursprüngliche Analyse (gültig geblieben):
 - (c) Mitte: importierte Ressourcen mit eigenem `_woodModel` einzeln konvertieren (Edit-Layer: `adoptMetaDescriptorIfDescription` tut das schon), aber LinkingSet/Link-Auflösung bleibt auf unserem Modell — Links in fremde Modelle typisieren als unser Feldtyp.
 
 **Empfehlung v1:** (a) — Modell-Identität beim Wiring prüfen (Descriptor-Hash), abweichende Imports als Warning mit Guidance (konsistent mit unresolved-soft), (b) als Ausblick.
+
+### TODO (§12, noch offen)
+
+- [ ] Beim Wiring Modell-Identität prüfen: Hash des importierten Bundles' `_woodModel`/Descriptor gegen ours vergleichen; abweichend → Warning mit Guidance (unresolved-soft-Stil), nie still falsch typisieren (Option a).
+- [ ] Entscheidung dokumentieren, ob Ressourcen mit eigenem `_woodModel` im Import erlaubt sind (Option c) oder ganz verweigert (a).
+- [ ] Test: Bundle importiert Ressource mit anderem Modell → erwartete Warnung, Session öffnet trotzdem, Links danglen soft.
+- [ ] Ausblick (b) Mehrstufigkeit (Builder pro Namespace) als eigenes Konzept ausarbeiten, wenn Bedarf besteht.
