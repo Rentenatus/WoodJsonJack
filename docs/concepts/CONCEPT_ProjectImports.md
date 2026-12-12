@@ -123,3 +123,25 @@ Ursprüngliche Analyse (gültig geblieben):
 **Vorschlag:** gleicher frozen-stand-Rail wie `.wood/cache`: `git show <commit>:<pfad>` materialisiert nach `.wood/git/<commit-short>/<relpath>/`, Mount als ISOLATED-Partition — read-only, FIND-only, keine Wiring. Trennung: working tree = live json-Partition, git-Stände = ISOLATED. Diff git-Stand ↔ working tree über die bestehende Diff-View.
 
 **Voraussetzung:** read-only Git-Adapter (libgit2/jgit oder `git`-CLI nur mit `show`/`ls-tree` — Schreiboperationen nie). **Akzeptiertes v1-Risiko:** Pfad-Mapping bei Renames (git folgt History, wir nicht) — der Diff zeigt die Abweichung.
+
+---
+
+## 12. Nebenerkenntnis (Analyse 2026-12-12, nicht umgesetzt): externes Modell vs. unsere Builder — Mehrstufigkeit
+
+**Auslöser:** Bei externen `imports` besteht das Risiko, dass das importierte Bundle ein anderes Modell fährt als wir. Frage: Müssen importierte Objekte mit den Buildern des *externen* Modells in unsere LinkingSet aufgenommen und später mit unserem Modell deserialisiert werden? Muss der Builder Mehrstufigkeit (Modellwechsel über Bundle-Grenzen) beherrschen?
+
+**Befund gegen den Code (jc/jce develop):**
+
+1. **Ein Modell pro Session, nicht pro Ressource.** `JsonBundle.open(mainFile, resolver, debug)` (jc `JsonBundle.java:193`) parst alle registrierten Ressourcen — inklusive der import-gewirten — mit der *aufrufenden* Definition (`JsonSystem.of(main.getExpectedBox(), main)`, `JsonBundle.java:737`; `WoodProviderBox` trägt keinen eigenen Descriptor). Es gibt auf Parse-Ebene keine per-resource Modell-Adoption (`RootParser` liest `_woodModel` nicht aus).
+2. **Edit-Layer übernimmt unser Modell aktiv.** `EditBundle.open(mainFile, resolver)` (jce `EditBundle.java:78`) konvertiert alle registrierten Ressourcen; Sub-Ressourcen *ohne* eigenes `_woodModel` bekommen via `adoptBundleModelFromMain` das Modell der Main (`:130-136`). Nur Ressourcen mit eigener Description adoptieren ihr Meta-Modell (`adoptMetaDescriptorIfDescription`, `:128`).
+3. **Keine transitive Imports.** `BundleImportResolver` ist "strict by decision": *no transitive resolution* (`BundleImportResolver.java:33`) — die Imports des importierten Bundles werden nicht aufgelöst/registriert. Die Wiring-Closure (`enqueueWiredSynonyms`, `JsonBundle.java:792`) ist nur die transitive Hülle bereits *verdrahteter* Namespaces, kein Import-of-Import.
+4. **BuilderService ist single-model.** Builder werden pro Typ innerhalb genau eines `JsonModelDescriptor` aufgelöst; ein Modellwechsel über Bundle-Grenzen hinweg (externes Modell für importierte Objekte) ist im Convert-Layer nicht vorgesehen.
+
+**Konsequenz / Risiko (bestätigt):** Importierte Objekte landen mit **unserem** Modell in unserer LinkingSet und werden mit **unseren** Buildern deserialisiert — auch wenn das externe Bundle ein anderes Modell deklariert. Gleiche Modelle (Regelfall) sind unkritisch; unterschiedliche Modelle werden heute *nicht* erkannt und nicht mit externen Buildern behandelt — die Deserialisierung kann fehlschlagen oder falsch typisieren, ohne klaren Fehler.
+
+**Optionen (zur Diskussion, nichts umgesetzt):**
+- (a) Strikt: Import nur zulassen, wenn das importierte Bundle kein eigenes `_woodModel` trägt oder es identisch (Hash) zu unserem ist; sonst Warnung/refuse. Günstig, klar.
+- (b) Mehrstufig: pro importierter Ressource deren eigenes Modell laden und beim Convert pro Ressource wechseln (Builder pro Namespace). Aufwändig: LinkingSet-IDs über Modelle hinweg, Builder-Wechsel in `BuilderService`, Zyklen über Bundle-Grenzen.
+- (c) Mitte: importierte Ressourcen mit eigenem `_woodModel` einzeln konvertieren (Edit-Layer: `adoptMetaDescriptorIfDescription` tut das schon), aber LinkingSet/Link-Auflösung bleibt auf unserem Modell — Links in fremde Modelle typisieren als unser Feldtyp.
+
+**Empfehlung v1:** (a) — Modell-Identität beim Wiring prüfen (Descriptor-Hash), abweichende Imports als Warning mit Guidance (konsistent mit unresolved-soft), (b) als Ausblick.
