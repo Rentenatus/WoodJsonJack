@@ -16,7 +16,7 @@ import org.testng.annotations.Test;
 
 /**
  * Tests of JsonJackNodePaths.displayNameOf: object nodes show their editString display text (e.g. a describedTypes
- * entry its typeName, a map container "map::&lt;size&gt;"), all other nodes their plain name - the same text the
+ * entry its typeName, a map container "map[&lt;size&gt;]"), all other nodes their plain name - the same text the
  * tree cells show, so the Attribute Detail dialog and node paths do not diverge from the tree.
  *
  * @author Janusch Rentenatus
@@ -46,7 +46,7 @@ public class JsonJackNodePathsNGTest {
 
     /**
      * displayNameOf: null -> empty, plain property -> its name, describedTypes entry -> "Type profile:OBJECT",
-     * map container -> "map::1".
+     * map container -> "map[1]".
      */
     @Test
     public void testDisplayNameOfUsesEditStringForObjects() throws Exception {
@@ -75,7 +75,7 @@ public class JsonJackNodePathsNGTest {
         assertNotNull(mapContainer);
         assertNotNull(entry);
 
-        assertEquals(JsonJackNodePaths.displayNameOf(mapContainer), "map::1", "map container shows map::<size>");
+        assertEquals(JsonJackNodePaths.displayNameOf(mapContainer), "map[1]", "map container shows map[<size>]");
         assertEquals(JsonJackNodePaths.displayNameOf(entry), "Type profile:OBJECT", "type entry shows Type <typeName>:<nodeType>");
 
         // the path uses the same display names as the tree cells

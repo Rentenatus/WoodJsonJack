@@ -9,6 +9,9 @@ package de.jare.tree.ui;
 import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditLinkingSet;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
+import de.jare.jsoncasted.editor.core.EditNodeObject;
+import de.jare.jsoncasted.editor.core.EditNodeProperty;
+import de.jare.jsoncasted.editor.core.EditNodePropertyArr;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.lang.JsonTerms;
 import de.jare.jsoncasted.project.BundleDescriptor;
@@ -98,6 +101,9 @@ public class DependenciesPaneController {
      */
     public void setBundle(EditBundle bundle) {
         this.bundle = bundle;
+        // the renderer resolves cross-file link targets for the display text (luxury variant):
+        // tree-local links resolve via the tree's own linking set, bundle links via this resolver
+        JsonJackTreeCellRenderer.CROSS_LINK_RESOLVER = bundle == null ? null : bundle::resolveLink;
     }
 
     /**
@@ -188,10 +194,21 @@ public class DependenciesPaneController {
         }
         for (TreePath path : paths) {
             if (path.getLastPathComponent() instanceof DefaultMutableTreeNode dmtn
-                    && dmtn.getUserObject() instanceof EditNodeAbstract node
-                    && node.isLinkReference()
-                    && node.getLinkTarget() != null && !node.getLinkTarget().isEmpty()) {
-                return node;
+                    && dmtn.getUserObject() instanceof EditNodeAbstract node) {
+                // a directly selected stub (e.g. inside an array listing - those keep their rows)
+                if (node.isLinkReference()
+                        && node.getLinkTarget() != null && !node.getLinkTarget().isEmpty()) {
+                    return node;
+                }
+                // a selected property row whose link object child is compacted away (no own swing row)
+                if (node instanceof EditNodeProperty prop && !(node instanceof EditNodePropertyArr)) {
+                    for (int i = 0; i < prop.getChildCount(); i++) {
+                        if (prop.getChildAt(i) instanceof EditNodeObject obj && obj.isLinkReference()
+                                && obj.getLinkTarget() != null && !obj.getLinkTarget().isEmpty()) {
+                            return obj;
+                        }
+                    }
+                }
             }
         }
         return null;
@@ -314,8 +331,7 @@ public class DependenciesPaneController {
         if (!(tree.getModel() instanceof JackTreeModel model)) {
             return;
         }
-        final DefaultMutableTreeNode swingNode = model.findNodeByIdAndRange(
-                node.getEditId(), node.getLeftRange(), node.getTimesRange());
+        final DefaultMutableTreeNode swingNode = JackTreeModel.swingAnchorOf(model, node);
         if (swingNode == null) {
             return;
         }
@@ -397,8 +413,8 @@ public class DependenciesPaneController {
         if (!(tree.getModel() instanceof JackTreeModel model)) {
             return null;
         }
-        final DefaultMutableTreeNode swingNode = model.findNodeByIdAndRange(
-                node.getEditId(), node.getLeftRange(), node.getTimesRange());
+        // a compacted link leaf has no own swing row - the line anchors on its parent property row
+        final DefaultMutableTreeNode swingNode = JackTreeModel.swingAnchorOf(model, node);
         if (swingNode == null) {
             return null;
         }
@@ -477,6 +493,7 @@ public class DependenciesPaneController {
                 return null;
             }
             enclosingBundle = EditBundle.open(mainFile);
+            JsonJackTreeCellRenderer.CROSS_LINK_RESOLVER = enclosingBundle::resolveLink;
         } catch (Exception ex) {
             // best effort - an unreadable enclosing bundle just dangles
         }

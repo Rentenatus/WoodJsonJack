@@ -11,6 +11,7 @@ import de.jare.jsoncasted.editor.core.EditNode;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
 import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
+import de.jare.jsoncasted.editor.core.EditNodePropertyArr;
 import de.jare.jsoncasted.editor.core.EditStatus;
 import de.jare.jsoncasted.editor.core.EditStringEvaluator;
 import de.jare.jsoncasted.editor.core.ParseState;
@@ -33,6 +34,13 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
 
     /** Fallback link color (turquoise) for reference stubs when the theme defines no {@code fore.link}. */
     private static final Color LINK_COLOR = new Color(0x17, 0xA2, 0xB8);
+
+    /**
+     * Cross-file/cross-bundle link resolver (syn::id targets that live outside the rendered tree),
+     * wired by the dependencies controller from the session bundle ({@code EditBundle::resolveLink}).
+     * Null when no bundle is open - tree-local links still resolve via the tree's own linking set.
+     */
+    public static volatile java.util.function.Function<String, EditNodeAbstract> CROSS_LINK_RESOLVER;
 
 
     // The row background of an unselected signal row: the tree background on the left end of the row, the
@@ -102,6 +110,7 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
             prefix = prefixOf(mark, stale);
         }
 
+        String rowLink = null;
         if (data != null) {
             // editString (annotation concept): when the object's type declares a display template, the row shows
             // the formatted template (e.g. the typeName of a describedTypes entry) instead of the bare member key.
@@ -113,13 +122,23 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                 if (template != null && !template.isBlank()) {
                     label = EditStringEvaluator.displayText(objNode);
                 }
-                // a link reference stub shows its target next to the label (-> syn::id)
+                // a link reference stub shows its target next to the label (-> syn::id), with the
+                // resolved display text of the target in front of the arrow
                 if (objNode.getLinkTarget() != null && !objNode.getLinkTarget().isEmpty()) {
-                    label = label + " \u2192 " + objNode.getLinkTarget();
+                    label = label + " " + targetDisplayText(tree, objNode.getLinkTarget())
+                            + " \u2192 " + objNode.getLinkTarget();
                 }
             }
             editLabel.setText(prefix + label);
             infoLabel.setText(data.rightString() + " ");
+            // a link leaf under a plain property has no own row (compacted by JackTreeModel):
+            // the property row shows the link target on the right side, in the link color,
+            // with the resolved display text of the target in front of the arrow
+            rowLink = linkTargetOfPropertyRow(data);
+            if (rowLink != null) {
+                infoLabel.setText(data.rightString() + " " + targetDisplayText(tree, rowLink)
+                        + " \u2192 " + rowLink + " ");
+            }
         } else {
             editLabel.setText(String.valueOf(value));
             infoLabel.setText(" ");
@@ -156,6 +175,14 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                         plain = statusColor;
                         special = statusColor;
                     }
+                }
+                // a compacted link leaf (property row with inline link target) is a signal row in the
+                // link color - but only as LAST priority: an error/warning status already claimed
+                // the special color above and wins; in diff mode the diff mark owns it (else-branch)
+                if (special == null && rowLink != null) {
+                    final Color linkColor = WoodSettings.INSTANCE.getShownTheme().getColor(
+                            WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
+                    special = linkColor != null ? linkColor : LINK_COLOR;
                 }
             }
         } else if (mark != null) {
@@ -204,6 +231,12 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
         infoLabel.setForeground(selected
                 ? fg
                 : UIManager.getColor("Label.disabledForeground"));
+        // the compacted link target on a property row is the only link-colored text on the row
+        if (rowLink != null && !selected) {
+            final Color linkColor = WoodSettings.INSTANCE.getShownTheme().getColor(
+                    WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
+            infoLabel.setForeground(linkColor != null ? linkColor : LINK_COLOR);
+        }
 
         // tree diff view marks (concept docs/concepts/CONCEPT_TreeDiffView.md sections 4 and 5): a tree without marks renders
         // exactly as before; the radiating badge is the only text change, the colors flow through the special
@@ -220,6 +253,84 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
         }
 
         return panel;
+    }
+
+    /**
+     * The display text of a link target: resolves the link tree-locally via the rendered tree's linking
+     * set, then cross-file via {@link #CROSS_LINK_RESOLVER} (session bundle), and formats the target the
+     * same way the target's own tree row renders it - with its type's {@code @editString} template when
+     * declared, otherwise the {@code name} child property, otherwise the plain stub name. The wood object
+     * id is deliberately NOT used as display text: a target without template/name shows as
+     * {@code "Object"}, exactly like its row in the resource tree (an array target shows as
+     * {@code "Array"}). Falls back to {@code "Object"} when the target cannot be resolved.
+     *
+     * @param tree the tree being rendered
+     * @param link the link target (syn::id)
+     * @return the display text of the link target, never null/blank
+     */
+    private static String targetDisplayText(JTree tree, String link) {
+        EditNodeAbstract target = null;
+        if (tree != null && tree.getModel() instanceof de.jare.tree.control.model.JackTreeModel jtm) {
+            final de.jare.jsoncasted.editor.core.EditTree et = jtm.getEditTree();
+            if (et != null && et.getLinkingSet() != null) {
+                target = et.getLinkingSet().findLinkTarget(link);
+            }
+        }
+        if (target == null && CROSS_LINK_RESOLVER != null) {
+            try {
+                target = CROSS_LINK_RESOLVER.apply(link);
+            } catch (RuntimeException ignored) {
+                target = null;
+            }
+        }
+        if (target instanceof EditNodeProperty prop
+                && prop.getType() == de.jare.jsoncasted.lang.JsonNodeType.ARRAY) {
+            return "Array";
+        }
+        if (target instanceof EditNodeObject obj) {
+            final String template = EditStringEvaluator.displayTemplateOf(obj);
+            final String text;
+            if (template != null && !template.isBlank()) {
+                text = EditStringEvaluator.displayText(obj);
+            } else {
+                String nameValue = null;
+                for (int i = 0; i < obj.getChildCount(); i++) {
+                    if (obj.getChildAt(i) instanceof EditNodeProperty property
+                            && "name".equals(property.getName()) && property.getValue() != null) {
+                        nameValue = property.getValue();
+                        break;
+                    }
+                }
+                text = nameValue != null && !nameValue.isBlank() ? nameValue : obj.getName();
+            }
+            if (text != null && !text.isBlank()) {
+                return text;
+            }
+        }
+        return "Object";
+    }
+
+    /**
+     * The link target of a compacted link leaf: when a plain property node (not an array, not an arr node)
+     * holds an object child that is a link reference, that child has no own swing row - the property row
+     * renders it. A whole-array diamond link ({@code "field": <"syn::id">}) is covered by this plain rule:
+     * its JSON value is the stub object, so the property type is OBJECT. Link items inside arrays
+     * (children of an ARRAY property) are never compacted and return null here.
+     *
+     * @param data the row's edit node, may be null
+     * @return the link target (syn::id), or null when the row carries no compacted link
+     */
+    private static String linkTargetOfPropertyRow(EditNode data) {
+        if (data instanceof EditNodeProperty prop && !(data instanceof EditNodePropertyArr)
+                && prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY) {
+            for (int i = 0; i < prop.getChildCount(); i++) {
+                if (prop.getChildAt(i) instanceof EditNodeObject obj && obj.isLinkReference()
+                        && obj.getLinkTarget() != null && !obj.getLinkTarget().isEmpty()) {
+                    return obj.getLinkTarget();
+                }
+            }
+        }
+        return null;
     }
 
     /**

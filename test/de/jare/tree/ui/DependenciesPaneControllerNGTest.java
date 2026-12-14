@@ -95,9 +95,9 @@ public class DependenciesPaneControllerNGTest {
 
     private static void select(JTree tree, EditNodeAbstract node) {
         final JackTreeModel model = (JackTreeModel) tree.getModel();
-        final DefaultMutableTreeNode sw = model.findNodeByIdAndRange(
-                node.getEditId(), node.getLeftRange(), node.getTimesRange());
-        assertNotNull(sw, "swing node of " + node.getName());
+        // compacted link leafs have no own row - select their anchor (the parent property row)
+        final DefaultMutableTreeNode sw = JackTreeModel.swingAnchorOf(model, node);
+        assertNotNull(sw, "swing anchor of " + node.getName());
         tree.setSelectionPath(new TreePath(sw.getPath()));
     }
 

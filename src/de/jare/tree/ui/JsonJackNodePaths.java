@@ -22,7 +22,7 @@ public final class JsonJackNodePaths {
 
     /**
      * The display name of a node: for object nodes the editString display text of their type (e.g. a
-     * describedTypes entry shows its typeName, a map container "map::&lt;size&gt;"), falling back to the plain
+     * describedTypes entry shows its typeName, a map container "map[&lt;size&gt;]"), falling back to the plain
      * node name; for all other nodes the plain name.
      *
      * @param node the node, may be null

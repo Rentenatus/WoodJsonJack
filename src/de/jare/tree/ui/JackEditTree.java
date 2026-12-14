@@ -383,6 +383,13 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
                 return false;
             }
 
+            if (JackTreeModel.isHiddenLinkLeaf(parentEditNode, editNode)) {
+                // link leafs under a property have no own swing row - the parent row renders the
+                // link inline, so a structure change only repaints the parent
+                model.nodeChanged(parentSwingNode);
+                return true;
+            }
+
             DefaultMutableTreeNode newSwingNode = JackTreeModel.buildSubtree(editNode);
             int index = model.resolveChildIndex(parentEditNode, editNode);
             if (index < 0 || index > parentSwingNode.getChildCount()) {
@@ -401,6 +408,15 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
             JackTreeModel model = getModel();
             DefaultMutableTreeNode swingNode = model.findNodeById(editNode.getEditId());
             if (swingNode == null) {
+                // hidden link leaf: no own swing row - repaint the parent property row instead
+                final EditNode parent = editNode.getParent();
+                if (parent != null && JackTreeModel.isHiddenLinkLeaf(parent, editNode)) {
+                    DefaultMutableTreeNode parentSwingNode = model.findNodeById(parent.getEditId());
+                    if (parentSwingNode != null) {
+                        model.nodeChanged(parentSwingNode);
+                        return true;
+                    }
+                }
                 return false;
             }
 

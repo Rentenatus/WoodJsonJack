@@ -8,6 +8,9 @@ package de.jare.tree.control.model;
 
 import de.jare.jsoncasted.editor.core.EditNode;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
+import de.jare.jsoncasted.editor.core.EditNodeObject;
+import de.jare.jsoncasted.editor.core.EditNodeProperty;
+import de.jare.jsoncasted.editor.core.EditNodePropertyArr;
 import de.jare.jsoncasted.editor.core.EditTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
@@ -194,13 +197,60 @@ public class JackTreeModel extends DefaultTreeModel {
         }
     }
 
+    /**
+     * A link reference stub that sits directly under a plain property node (Object → Property → link Object)
+     * is NOT shown as its own swing row: the property row renders the link inline (label → syn::id on the
+     * right side). The EditTree keeps the stub - only the swing presentation compacts it. A WHOLE-ARRAY
+     * diamond link ({@code "field": <"syn::id">}) needs no special case: its JSON value node is the stub
+     * object, so the property type is OBJECT (JsonTreeConverter sets the type from the JSON value, the
+     * model never re-types properties) and the stub compacts by this plain rule. Link items INSIDE an
+     * array (children of an ARRAY property) are never hidden - even a single linked element keeps its
+     * row, because an array value stays type ARRAY.
+     *
+     * @param parent the edit parent node
+     * @param child the edit child node
+     * @return true when the child is a link leaf that the swing tree must not show as its own row
+     */
+    public static boolean isHiddenLinkLeaf(EditNode parent, EditNode child) {
+        // arr nodes only occur nested (array inside array); their elements are always shown.
+        // array properties (type ARRAY) keep all item rows - the whole-array diamond link has
+        // type OBJECT (stub object as the JSON value) and is covered by the plain rule above
+        return parent instanceof EditNodeProperty prop && !(parent instanceof EditNodePropertyArr)
+                && prop.getType() != de.jare.jsoncasted.lang.JsonNodeType.ARRAY
+                && child instanceof EditNodeObject obj && obj.isLinkReference();
+    }
+
+    /**
+     * The swing anchor of an edit node: the node's own swing node, or - for a hidden link leaf - the swing
+     * node of its parent property row (which renders the link inline).
+     *
+     * @param model the tree model
+     * @param node the edit node
+     * @return the swing node to anchor rows/lines/selection on, or null when not present
+     */
+    public static DefaultMutableTreeNode swingAnchorOf(JackTreeModel model, EditNodeAbstract node) {
+        if (model == null || node == null) {
+            return null;
+        }
+        DefaultMutableTreeNode swing = model.findNodeByIdAndRange(
+                node.getEditId(), node.getLeftRange(), node.getTimesRange());
+        if (swing != null) {
+            return swing;
+        }
+        final EditNode parent = node.getParent();
+        if (parent != null && isHiddenLinkLeaf(parent, node)) {
+            return model.findNodeByIdAndRange(parent.getEditId(), parent.getLeftRange(), parent.getTimesRange());
+        }
+        return null;
+    }
+
     private DefaultMutableTreeNode buildSubtree(DefaultMutableTreeNode rootNode, EditNode editNode) {
         rootNode.setUserObject(editNode);
 
         int childCount = getChildCountSafe(editNode);
         for (int i = 0; i < childCount; i++) {
             EditNode childEditNode = getChildSafe(editNode, i);
-            if (childEditNode != null) {
+            if (childEditNode != null && !isHiddenLinkLeaf(editNode, childEditNode)) {
                 DefaultMutableTreeNode newChildSwingNode = buildSubtree(childEditNode);
                 rootNode.add(newChildSwingNode);
             }
@@ -218,7 +268,7 @@ public class JackTreeModel extends DefaultTreeModel {
         int childCount = getChildCountSafe(editNode);
         for (int i = 0; i < childCount; i++) {
             EditNode child = getChildSafe(editNode, i);
-            if (child != null) {
+            if (child != null && !isHiddenLinkLeaf(editNode, child)) {
                 swingNode.add(buildSubtree(child));
             }
         }
@@ -231,13 +281,26 @@ public class JackTreeModel extends DefaultTreeModel {
         reload();
     }
 
+    /**
+     * Resolves the index of the child in the SWING row order of the parent - hidden link leaves
+     * ({@link #isHiddenLinkLeaf}) are not swing rows, so they are skipped here.
+     *
+     * @param parent the edit parent node
+     * @param child the edit child node
+     * @return the swing child index of the child, or -1 when the child is not present (or hidden)
+     */
     public int resolveChildIndex(EditNode parent, EditNode child) {
         int count = getChildCountSafe(parent);
+        int visible = 0;
         for (int i = 0; i < count; i++) {
             EditNode current = getChildSafe(parent, i);
-            if (current == child) {
-                return i;
+            if (current == null || isHiddenLinkLeaf(parent, current)) {
+                continue;
             }
+            if (current == child) {
+                return visible;
+            }
+            visible++;
         }
         return -1;
     }
