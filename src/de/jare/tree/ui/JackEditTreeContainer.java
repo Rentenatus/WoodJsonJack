@@ -588,6 +588,16 @@ public class JackEditTreeContainer extends JPanel {
      *
      * @param restoreLast when true, {@link #lastMode} is restored; when false, the dependencies view shows.
      */
+    /**
+     * Closes the model view when it is open (the diff view replaces it). The Model checkbox follows via
+     * {@link #refreshModelSegments()} inside {@link #closeModelView(boolean)}.
+     */
+    void closeModelIfOpen() {
+        if (modelOpen) {
+            closeModelView(false);
+        }
+    }
+
     private void closeModelView(boolean restoreLast) {
         modelOpen = false;
         if (modelBanner != null) {

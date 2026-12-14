@@ -12,6 +12,7 @@ import de.jare.jsoncasted.editor.core.JsonTreeConverter;
 import de.jare.jsoncasted.io.parserservice.JsonParserService;
 import de.jare.tree.control.JackMasterControl;
 import de.jare.tree.control.model.JackTreeModel;
+import de.jare.tree.ui.DiffViewController;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
@@ -63,6 +64,44 @@ public class ModelViewModeNGTest {
         assertEquals(container.getPaneMode(), PaneMode.DEPENDENCIES);
         assertFalse(container.getModelBanner().isVisible());
         assertTrue(container.getDependenciesController().isActive());
+    }
+
+    @Test
+    public void enteringDiffUnchecksModelAndDepsCheckboxes() throws Exception {
+        final EditTree left = importTree("{\"a\": 1}");
+        final EditTree other = importTree("{\"b\": 2}");
+        final JackEditTreeContainer container = newContainer(left);
+        TreeDiffSides.remember(other.getRoot(), new JackTreeModel(other), true);
+
+        container.getModelCheckBox().doClick();
+        assertEquals(container.getPaneMode(), PaneMode.MODEL);
+        assertTrue(container.getModelCheckBox().isSelected());
+
+        container.getDiffCheckBox().doClick();
+        assertEquals(container.getPaneMode(), PaneMode.DIFF);
+        assertTrue(container.getDiffCheckBox().isSelected());
+        assertFalse(container.getModelCheckBox().isSelected(), "model checkbox must be unchecked in diff mode");
+        assertFalse(container.getDepsCheckBox().isSelected(), "deps checkbox must be unchecked in diff mode");
+    }
+
+    @Test
+    public void openingDiffViaControllerUnchecksModelAndDeps() throws Exception {
+        final EditTree left = importTree("{\"a\": 1}");
+        final EditTree other = importTree("{\"b\": 2}");
+        final JackEditTreeContainer container = newContainer(left);
+        TreeDiffSides.remember(other.getRoot(), new JackTreeModel(other), true);
+
+        container.getModelCheckBox().doClick();
+        assertEquals(container.getPaneMode(), PaneMode.MODEL);
+
+        // the popup path: the diff opens via the controller while the model view is open
+        container.getDiffController().open(left, other.getRoot(), DiffViewController.Kind.W2);
+        assertTrue(container.getDiffController().isOpen());
+        assertFalse(container.isModelOpen(), "diff replaces the model view");
+        assertEquals(container.getPaneMode(), PaneMode.DIFF);
+        assertFalse(container.getModelCheckBox().isSelected(), "model checkbox unchecked in diff mode");
+        assertFalse(container.getDepsCheckBox().isSelected(), "deps checkbox unchecked in diff mode");
+        assertTrue(container.getDiffCheckBox().isSelected(), "diff checkbox checked while diff is open");
     }
 
     @Test
