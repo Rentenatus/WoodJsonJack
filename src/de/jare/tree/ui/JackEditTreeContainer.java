@@ -375,15 +375,12 @@ public class JackEditTreeContainer extends JPanel {
             return;
         }
         if (selected) {
-            if (modelOpen) {
-                closeModelView(false);
-            }
             if (!openDiffFromSegment()) {
                 syncingToggles = true;
                 diffToggle.setSelected(false);
                 syncingToggles = false;
             }
-            updateDependenciesMode();
+            onDiffOpened();
         } else {
             getDiffController().close();
             toggleLinkView(true);
@@ -596,6 +593,16 @@ public class JackEditTreeContainer extends JPanel {
         if (modelOpen) {
             closeModelView(false);
         }
+    }
+
+    /**
+     * Common tail of every diff-open path (Diff checkbox, popup W2/W3, controller): the model view closes,
+     * the dependencies overlay turns off (Deps checkbox unchecked) and the mode segments refresh (Diff checked).
+     */
+    void onDiffOpened() {
+        closeModelIfOpen();
+        updateDependenciesMode();
+        refreshDiffSegments();
     }
 
     private void closeModelView(boolean restoreLast) {

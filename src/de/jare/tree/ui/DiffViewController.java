@@ -166,9 +166,7 @@ public final class DiffViewController {
         this.kind = kind;
         this.pickTranslation = pickTranslation;
         buildView();
-        container.closeModelIfOpen(); // diff replaces the model view: Model checkbox must follow
-        container.updateDependenciesMode(); // §13: the overlay also paints in diff mode; also unchecks Deps
-        container.refreshDiffSegments();
+        container.onDiffOpened(); // model view closes, Deps/Model checkboxes follow, segments refresh
     }
 
     /**
