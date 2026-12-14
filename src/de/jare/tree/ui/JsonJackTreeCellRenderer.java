@@ -121,6 +121,10 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                 final String template = EditStringEvaluator.displayTemplateOf(objNode);
                 if (template != null && !template.isBlank()) {
                     label = EditStringEvaluator.displayText(objNode);
+                } else if (objNode.getMintedDisplay() != null && !objNode.getMintedDisplay().isBlank()) {
+                    // no template (e.g. a stash snapshot without live type): fall back to the display text
+                    // minted at copy time
+                    label = objNode.getMintedDisplay();
                 }
                 // a link reference stub shows its target next to the label (-> syn::id), with the
                 // resolved display text of the target in front of the arrow
@@ -305,6 +309,9 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
             }
             if (text != null && !text.isBlank()) {
                 return text;
+            }
+            if (obj.getMintedDisplay() != null && !obj.getMintedDisplay().isBlank()) {
+                return obj.getMintedDisplay();
             }
         }
         return "Object";

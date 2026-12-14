@@ -336,6 +336,24 @@ public class LinkLeafCompactNGTest {
     }
 
     @Test
+    public void mintedDisplayIsFallbackLabelWithoutTemplate() throws Exception {
+        // a stash snapshot is model-less: an object row without an @editString template shows the
+        // minted display text instead of the bare "Object"
+        EditTree tree = JsonTreeConverter.fromJsonString("{\"obj\": {\"a\": 1}}", "test");
+        JackTreeModel model = new JackTreeModel(tree);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) model.getRoot();
+        DefaultMutableTreeNode objProp = childByName(root, "obj");
+        assertNotNull(objProp);
+        DefaultMutableTreeNode objRow = (DefaultMutableTreeNode) objProp.getChildAt(0);
+        EditNodeObject obj = (EditNodeObject) objRow.getUserObject();
+        obj.setMintedDisplay("map[3]");
+
+        String texts = rowTexts(model, objRow);
+        assertTrue(texts.contains("map[3]"),
+                "minted display text is the label when no template resolves: " + texts);
+    }
+
+    @Test
     public void singleLinkElementInArrayKeepsItsRow() throws Exception {
         EditTree tree = JsonTreeConverter.fromJsonString(JSON_LINKS, "test");
         JackTreeModel model = new JackTreeModel(tree);

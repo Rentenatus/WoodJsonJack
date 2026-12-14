@@ -50,8 +50,35 @@ public class JackEditPopup extends JPopupMenu {
     private final JMenuItem diffView2Item;
     private final JMenuItem diffView3Item;
     private final JMenuItem diffPickItem;
-    private boolean lastRootSelected;
     private Component lastInvoker;
+
+    /**
+     * Selection state of one side (left or right tree of a container). The two sides are kept separate:
+     * right-tree clicks do not reach the selection listeners, so a single shared slot would be overwritten by
+     * the other side's broadcast events and the popup would mix left and right state.
+     */
+    private static final class SideState {
+        TreeFocusComponent editor;
+        de.jare.tree.control.model.JackTreeModel model;
+        Object selectedNode;
+        boolean rootSelected;
+    }
+
+    /**
+     * Clears the recorded selection when the editor's model was swapped (model/deps switch in the right pane):
+     * the old selected node belongs to a detached edit tree and must not be reused.
+     */
+    private static void syncModel(SideState st, TreeFocusComponent editor) {
+        final de.jare.tree.control.model.JackTreeModel current = editor != null ? editor.getModel() : null;
+        if (current != st.model) {
+            st.model = current;
+            st.selectedNode = null;
+            st.rootSelected = false;
+        }
+    }
+
+    private final SideState leftState = new SideState();
+    private final SideState rightState = new SideState();
 
     /**
      * The component the popup was last shown on (the right-clicked tree). Content commands fired from this popup
@@ -64,8 +91,6 @@ public class JackEditPopup extends JPopupMenu {
         return lastInvoker;
     }
     private final JackMasterControl master;
-    private Object lastSelectedNode;
-    private TreeFocusComponent lastSelectedEditor;
     // The orator of the master control holds its listeners via weak references
     // only: the fields keep the listeners reachable, otherwise the garbage
     // collector silently deregisters them and the menu state freezes.
@@ -98,7 +123,7 @@ public class JackEditPopup extends JPopupMenu {
             @Override
             public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
                 lastInvoker = getInvoker();
-                updateMenuEnabledState(lastRootSelected, lastSelectedNode != null);
+                updateMenuEnabledState();
             }
 
             @Override
@@ -147,16 +172,24 @@ public class JackEditPopup extends JPopupMenu {
         selectionListener = new TreeFocusListener() {
             @Override
             public void onNodeSelected(DefaultMutableTreeNode node, Object trigger, boolean rootSelected) {
-                lastSelectedNode = node;
-                lastRootSelected = rootSelected;
-                lastSelectedEditor = (trigger instanceof TreeFocusComponent) ? (TreeFocusComponent) trigger : null;
-                updateMenuEnabledState(rootSelected, node != null);
+                final TreeFocusComponent editor = trigger instanceof TreeFocusComponent tfc ? tfc : null;
+                // only the state of the side that fired is updated - the other side keeps its own state
+                final SideState st = stateOf(editor);
+                if (editor != null) {
+                    st.editor = editor;
+                }
+                syncModel(st, editor);
+                st.selectedNode = node;
+                st.rootSelected = rootSelected;
+                updateMenuEnabledState();
             }
 
             @Override
             public void onEditorSelected(TreeFocusComponent editor, Object trigger) {
-                lastSelectedEditor = editor;
-                updateMenuEnabledState(false, true);
+                final SideState st = stateOf(editor);
+                st.editor = editor;
+                syncModel(st, editor);
+                updateMenuEnabledState(true);
             }
         };
         master.addSelectionListener(8, selectionListener);
@@ -165,8 +198,7 @@ public class JackEditPopup extends JPopupMenu {
         master.getClipboardManager().addClipboardChangeListener(9, clipboardListener);
 
         // The parse mode may change without a selection change (mode combo): rebuild the menus when it does.
-        parseModeListener = (source, newMode)
-                -> updateMenuEnabledState(lastRootSelected, lastSelectedNode != null);
+        parseModeListener = (source, newMode) -> updateMenuEnabledState();
         master.addParseModeListener(6, parseModeListener);
     }
 
@@ -217,18 +249,53 @@ public class JackEditPopup extends JPopupMenu {
         sortMenu.setEnabled(offered && (editable || mapOffered));
     }
 
-    private void updateMenuEnabledState(boolean rootSelected, boolean nodeExists) {
+    /**
+     * Tells whether the editor is the RIGHT tree of its container (else it counts as left).
+     */
+    private static boolean isRightSide(TreeFocusComponent editor) {
+        if (editor == null || editor.getTree() == null) {
+            return false;
+        }
+        final Object c = javax.swing.SwingUtilities.getAncestorOfClass(
+                JackEditTreeContainer.class, editor.getTree());
+        return c instanceof JackEditTreeContainer cont && cont.getRightTree() != null
+                && cont.getRightTree().getTree() == editor.getTree();
+    }
+
+    /**
+     * The state slot of the given editor's side (left/right).
+     */
+    private SideState stateOf(TreeFocusComponent editor) {
+        return isRightSide(editor) ? rightState : leftState;
+    }
+
+    /**
+     * The state slot that currently matters: when the popup is open on a tree, the invoker's side;
+     * otherwise the active editor's side.
+     */
+    private SideState currentState() {
+        final TreeFocusComponent invoker = invokerEditor();
+        if (invoker != null) {
+            return stateOf(invoker);
+        }
+        return stateOf(master.getActiveEditor() instanceof TreeFocusComponent tfc ? tfc : null);
+    }
+
+    private void updateMenuEnabledState() {
+        updateMenuEnabledState(currentState().selectedNode != null);
+    }
+
+    private void updateMenuEnabledState(boolean nodeExistsFallback) {
         // The popup opens on the clicked tree (lastInvoker): its editor, tree and selection are
         // authoritative. Clicks in the right tree do not reach the selection listeners, so the
-        // broadcast state may still describe the left tree - using it here would show the left
-        // tree's menu on a right-tree popup.
+        // broadcast state of the OTHER side may be stale - each side keeps its own state slot.
+        final SideState st = currentState();
+        syncModel(st, st.editor);
         final TreeFocusComponent editor = targetEditor();
         final EditNodeAbstract selected = targetNode();
         final EditTree editTree = targetTree();
-        if (lastInvoker instanceof JTree) {
-            rootSelected = invokerRootSelected();
-            nodeExists = selected != null;
-        }
+        final boolean rootSelected = lastInvoker instanceof JTree ? invokerRootSelected() : st.rootSelected;
+        final boolean nodeExists = lastInvoker instanceof JTree ? selected != null : nodeExistsFallback;
         boolean isReadonly = editor == null || editor.isReadonly();
         boolean enableCutDelete = !isReadonly && !rootSelected && nodeExists;
         boolean enableAddRename = !isReadonly && nodeExists;
@@ -271,7 +338,7 @@ public class JackEditPopup extends JPopupMenu {
         final EditNodeAbstract selected = clicked != null ? clicked : selectedData();
         final boolean atRoot = clicked != null
                 ? invokerRootSelected()
-                : lastRootSelected && selected != null;
+                : currentState().rootSelected && selected != null;
         final boolean onFrozenCopy = invokerIsFrozenCopy();
         diffLeftItem.setEnabled(atRoot && !onFrozenCopy);
         diffRightItem.setEnabled(atRoot && !onFrozenCopy);
@@ -464,12 +531,17 @@ public class JackEditPopup extends JPopupMenu {
      *
      * @return the invoker's editor, or the last selected editor.
      */
-    private TreeFocusComponent targetEditor() {
+    private TreeFocusComponent invokerEditor() {
         if (lastInvoker == null) {
-            return lastSelectedEditor;
+            return null;
         }
         final Object ancestor = javax.swing.SwingUtilities.getAncestorOfClass(JackEditTree.class, lastInvoker);
-        return ancestor instanceof TreeFocusComponent tfc ? tfc : lastSelectedEditor;
+        return ancestor instanceof TreeFocusComponent tfc ? tfc : null;
+    }
+
+    private TreeFocusComponent targetEditor() {
+        final TreeFocusComponent invoker = invokerEditor();
+        return invoker != null ? invoker : currentState().editor;
     }
 
     /**
@@ -483,13 +555,29 @@ public class JackEditPopup extends JPopupMenu {
     }
 
     /**
+     * The edit data of the current side's last selected node (the side the popup acts on).
+     */
+    private EditNodeAbstract selectedData() {
+        final Object node = currentState().selectedNode;
+        if (node instanceof DefaultMutableTreeNode dmtn
+                && dmtn.getUserObject() instanceof EditNodeAbstract data) {
+            return data;
+        }
+        return null;
+    }
+
+    /**
      * The menu actions act on the tree the popup opened on; the broadcast state is only the fallback.
      *
      * @return the clicked tree, or the active editor's tree.
      */
     private EditTree targetTree() {
         final EditTree clickedTree = invokerEditTree();
-        return clickedTree != null ? clickedTree : activeEditTree();
+        if (clickedTree != null) {
+            return clickedTree;
+        }
+        final TreeFocusComponent editor = targetEditor();
+        return editor != null && editor.getModel() != null ? editor.getModel().getEditTree() : null;
     }
 
     /**
@@ -521,7 +609,7 @@ public class JackEditPopup extends JPopupMenu {
             return;
         }
         TreeDiffSides.remember(selected, invokerModel(), asLeft);
-        updateMenuEnabledState(lastRootSelected, lastSelectedNode != null);
+        updateMenuEnabledState();
     }
 
     /**
@@ -633,29 +721,6 @@ public class JackEditPopup extends JPopupMenu {
     private boolean canParentAnnotation() {
         final EditNodeAbstract selected = targetNode();
         return selected != null && selected.canBeParentOfAnnotation();
-    }
-
-    /**
-     * Returns the edit data of the last selected node.
-     *
-     * @return the selected EditNodeAbstract, or null
-     */
-    private EditNodeAbstract selectedData() {
-        if (lastSelectedNode instanceof DefaultMutableTreeNode dmtn
-                && dmtn.getUserObject() instanceof EditNodeAbstract data) {
-            return data;
-        }
-        return null;
-    }
-
-    /**
-     * Returns the edit tree of the last selected editor.
-     *
-     * @return the EditTree of the selection, or null
-     */
-    private EditTree activeEditTree() {
-        return lastSelectedEditor instanceof JackEditTree editTree
-                ? editTree.getModel().getEditTree() : null;
     }
 
     private void updatePasteEnabled() {

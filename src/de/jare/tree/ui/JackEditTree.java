@@ -10,6 +10,7 @@ import de.jare.jsoncasted.editor.command.CommandResult;
 import de.jare.jsoncasted.editor.command.EditCommand;
 import de.jare.jsoncasted.editor.command.JackUpdateAction;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.REBUILD_AFFECTED;
+import static de.jare.jsoncasted.editor.command.JackUpdateAction.REBUILD_CLIPBOARD;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.SELECT_ADDED;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.SELECT_UPDATED;
 import de.jare.jsoncasted.editor.core.EditNode;
@@ -281,6 +282,12 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
                     }
                     case SELECT_UPDATED -> {
                         selectEditNodes(result.getUpdatedNodes());
+                        break;
+                    }
+                    case REBUILD_CLIPBOARD -> {
+                        // clipboard-only action (copy/cut/paste stash): the tree content did not change -
+                        // no rebuild, the expansion state stays as it is; the clipboard panel is
+                        // refreshed by the ClipboardManager's own change listeners
                         break;
                     }
                     default -> {
