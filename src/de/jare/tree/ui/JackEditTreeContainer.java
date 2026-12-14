@@ -229,7 +229,12 @@ public class JackEditTreeContainer extends JPanel {
         for (JackEditTree t : new JackEditTree[]{leftTree, rightTree}) {
             final JTree tree = t.getTree();
             if (tree.getParent() instanceof JViewport viewport) {
-                viewport.addChangeListener(e -> repaintOverlay());
+                if (t == leftTree) {
+                    // left scroll moves the line starts: repaint immediately, no debounce
+                    viewport.addChangeListener(e -> paintOverlayNow());
+                } else {
+                    viewport.addChangeListener(e -> repaintOverlay());
+                }
             }
             tree.addTreeExpansionListener(new TreeExpansionListener() {
                 @Override
