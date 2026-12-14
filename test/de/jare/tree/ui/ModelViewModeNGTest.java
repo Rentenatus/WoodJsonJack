@@ -97,13 +97,13 @@ public class ModelViewModeNGTest {
     }
 
     @Test
-    public void bannerCloseButtonReturnsToDependencies() throws Exception {
+    public void modelCheckboxClosesBackToDependencies() throws Exception {
         final JackEditTreeContainer container = newContainer(importTree("{\"a\": 1}"));
         container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
 
-        // the banner's x closes the model view -> dependencies (no diff was open)
-        container.getModelBannerCloseButtonForTest().doClick();
+        // the Model checkbox closes the model view again -> dependencies (no diff was open)
+        container.getModelCheckBox().doClick();
         assertFalse(container.getModelCheckBox().isSelected());
         assertEquals(container.getPaneMode(), PaneMode.DEPENDENCIES);
         assertFalse(container.getModelBanner().isVisible());

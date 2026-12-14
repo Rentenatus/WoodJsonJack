@@ -88,7 +88,7 @@ public class JackEditTreeContainer extends JPanel {
     private PaneMode lastMode = PaneMode.DEPENDENCIES;
     private JPanel modelBanner;
     private JLabel modelBannerLabel;
-    private JButton modelBannerCloseButton;
+
     private ModelViewController modelController;
 
     /**
@@ -160,18 +160,12 @@ public class JackEditTreeContainer extends JPanel {
         diffBanner.setVisible(false);
 
         // the model banner of the model view (concept CONCEPT_ModelView.md section 6): mode surface above
-        // the split pane while MODEL is open - badge plus the description file name and a close button
+        // the split pane while MODEL is open - badge plus the description file name; closing goes through
+        // the Model checkbox (the banner has no close button of its own)
         modelBanner = new JPanel(new BorderLayout());
         modelBannerLabel = new JLabel(" MODEL ");
         modelBannerLabel.setFont(modelBannerLabel.getFont().deriveFont(Font.BOLD));
-        modelBannerCloseButton = new JButton("x");
-        modelBannerCloseButton.setToolTipText("Close the model view and switch back (Diff checkbox reopens a marked diff)");
-        modelBannerCloseButton.addActionListener(e -> onModelToggle(false));
-        final JPanel modelBannerEast = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
-        modelBannerEast.setOpaque(false);
-        modelBannerEast.add(modelBannerCloseButton);
         modelBanner.add(modelBannerLabel, BorderLayout.WEST);
-        modelBanner.add(modelBannerEast, BorderLayout.EAST);
         modelBanner.setVisible(false);
 
         this.splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, leftTree, rightTree);
@@ -701,13 +695,6 @@ public class JackEditTreeContainer extends JPanel {
      */
     JLabel getModelBannerLabel() {
         return modelBannerLabel;
-    }
-
-    /**
-     * @return the model banner close button (tests), never null after construction.
-     */
-    JButton getModelBannerCloseButtonForTest() {
-        return modelBannerCloseButton;
     }
 
     /**
