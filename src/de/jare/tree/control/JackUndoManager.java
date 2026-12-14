@@ -71,16 +71,56 @@ public class JackUndoManager implements TreeFocusListener, HistoryListener {
      * @return
      */
     public CommandResult executeCommand(EditCommand command) {
-        if (activeManager != null) {
-            if (activeManager.getTreeModel() == null) {
-                managers.remove(activeManager);
-                activeManager = null;
+        return executeCommand(command, activeManager != null ? activeManager.getHistory().getEditTree() : null);
+    }
+
+    /**
+     * Adds the given command on the history of the given edit tree - not necessarily the active one. A command fired
+     * from a non-active tree (e.g. the right pane: its clicks do not reach the selection listeners, so the active
+     * manager still points at the left tree) must land on the history of the tree it modifies. The edit tree is the
+     * stable key here: the history holds it strongly anyway, while the swing model is only weakly referenced - the
+     * broadcast carries that model, so the tree's own listeners refresh it (skipped when the model is already GC'ed,
+     * then there is no UI left to refresh).
+     *
+     * @param command the command to execute
+     * @param editTree the edit tree whose history takes the command, or null for the active model
+     * @return the command result, or null when nothing was executed
+     */
+    public CommandResult executeCommand(EditCommand command, de.jare.jsoncasted.editor.core.EditTree editTree) {
+        final JackUndoManagerModel manager = editTree != null ? findManagerForEditTree(editTree) : activeManager;
+        if (manager != null) {
+            if (manager.getTreeModel() == null) {
+                managers.remove(manager);
+                if (manager == activeManager) {
+                    activeManager = null;
+                }
                 return null;
             }
-            CommandResult result = activeManager.executeCommand(command);
+            CommandResult result = manager.executeCommand(command);
             if (result != null) {
-                undoRedoOrator.say((level, l) -> l.onAddCommand(level, activeManager.getTreeModel(), command));
+                final JackTreeModel model = manager.getTreeModel();
+                if (model != null) {
+                    undoRedoOrator.say((level, l) -> l.onAddCommand(level, model, command));
+                }
                 return result;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Finds the manager whose history belongs to the given edit tree. Managers are keyed by their edit tree (the
+     * history holds it strongly anyway); the swing model is only weakly referenced and is not needed for the
+     * lookup. Create a manager for a new edit tree via {@link #getManagerFor(JackTreeModel)} first - that call
+     * also wires the broadcast model.
+     *
+     * @param editTree the edit tree key, not {@code null}
+     * @return the edit tree's manager, or null when none exists yet
+     */
+    private JackUndoManagerModel findManagerForEditTree(de.jare.jsoncasted.editor.core.EditTree editTree) {
+        for (JackUndoManagerModel manager : managers) {
+            if (manager.getHistory().getEditTree() == editTree) {
+                return manager;
             }
         }
         return null;
@@ -204,7 +244,7 @@ public class JackUndoManager implements TreeFocusListener, HistoryListener {
                 it.remove();
                 continue;
             }
-            if (tm == model) {
+            if (tm == model || next.getHistory().getEditTree() == model.getEditTree()) {
                 found = next;
             }
         }

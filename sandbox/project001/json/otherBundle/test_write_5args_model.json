@@ -1,6 +1,6 @@
 {
   "_woodObjectId": 1,
-  "modelName": "Seed",
+  "modelName": "JsonConfig",
   "describedTypes": {
     "de.jare.jsonconfig.item.ConfigRoot": {
       "_woodObjectId": 3,
@@ -66,6 +66,8 @@
     },
     "de.jare.jsoncasted.lang.JsonInstance<String>": {
       "_woodObjectId": 12,
+      "@editString": [
+      "map[${size}]"],
       "typeName": "de.jare.jsoncasted.lang.JsonInstance<String>",
       "nodeType": "OBJECT",
       "skippingNulls": false,
@@ -78,11 +80,14 @@
       },
       "annotations": [{
           "name": "doc:*"
+        }, 
+        {
+          "name": "editString"
         }
         ]
     },
     "double": {
-      "_woodObjectId": 15,
+      "_woodObjectId": 16,
       "typeName": "double",
       "nodeType": "NUMBER",
       "skippingNulls": false,
@@ -94,24 +99,29 @@
         ]
     },
     "de.jare.jsoncasted.lang.JsonInstance<String>[]": {
-      "_woodObjectId": 17,
+      "_woodObjectId": 18,
+      "@editString": [
+      "map[${size}]"],
       "typeName": "de.jare.jsoncasted.lang.JsonInstance<String>[]",
       "nodeType": "OBJECT",
       "skippingNulls": false,
       "primitive": false,
       "reflective": false,
       "mappingAllFields": {
-        "_woodObjectId": 18,
+        "_woodObjectId": 19,
         "typeName": "String",
         "collectionType": "array"
       },
       "annotations": [{
           "name": "doc:*"
+        }, 
+        {
+          "name": "editString"
         }
         ]
     },
     "String": {
-      "_woodObjectId": 20,
+      "_woodObjectId": 22,
       "typeName": "String",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -123,7 +133,7 @@
         ]
     },
     "float": {
-      "_woodObjectId": 22,
+      "_woodObjectId": 24,
       "typeName": "float",
       "nodeType": "NUMBER",
       "skippingNulls": false,
@@ -135,7 +145,7 @@
         ]
     },
     "de.jare.jsonconfig.item.ConfigLogging": {
-      "_woodObjectId": 24,
+      "_woodObjectId": 26,
       "@doc": [
       "Logging configuration: a level and a file path."],
       "@editString": [
@@ -188,7 +198,7 @@
         ]
     },
     "de.jare.jsonconfig.item.ConfigProfileType": {
-      "_woodObjectId": 32,
+      "_woodObjectId": 34,
       "typeName": "de.jare.jsonconfig.item.ConfigProfileType",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -200,7 +210,7 @@
         ]
     },
     "Double": {
-      "_woodObjectId": 34,
+      "_woodObjectId": 36,
       "typeName": "Double",
       "nodeType": "NUMBER",
       "skippingNulls": false,
@@ -212,7 +222,7 @@
         ]
     },
     "int": {
-      "_woodObjectId": 36,
+      "_woodObjectId": 38,
       "typeName": "int",
       "nodeType": "LONG",
       "skippingNulls": false,
@@ -224,7 +234,7 @@
         ]
     },
     "long": {
-      "_woodObjectId": 38,
+      "_woodObjectId": 40,
       "typeName": "long",
       "nodeType": "LONG",
       "skippingNulls": false,
@@ -236,24 +246,29 @@
         ]
     },
     "de.jare.jsoncasted.lang.JsonInstance<Boolean>": {
-      "_woodObjectId": 40,
+      "_woodObjectId": 42,
+      "@editString": [
+      "map[${size}]"],
       "typeName": "de.jare.jsoncasted.lang.JsonInstance<Boolean>",
       "nodeType": "OBJECT",
       "skippingNulls": false,
       "primitive": false,
       "reflective": false,
       "mappingAllFields": {
-        "_woodObjectId": 41,
+        "_woodObjectId": 43,
         "typeName": "Boolean",
         "collectionType": "none"
       },
       "annotations": [{
           "name": "doc:*"
+        }, 
+        {
+          "name": "editString"
         }
         ]
     },
     "Integer": {
-      "_woodObjectId": 43,
+      "_woodObjectId": 46,
       "typeName": "Integer",
       "nodeType": "LONG",
       "skippingNulls": false,
@@ -265,7 +280,7 @@
         ]
     },
     "Float": {
-      "_woodObjectId": 45,
+      "_woodObjectId": 48,
       "typeName": "Float",
       "nodeType": "NUMBER",
       "skippingNulls": false,
@@ -277,7 +292,7 @@
         ]
     },
     "de.jare.jsonconfig.item.ConfigProfile": {
-      "_woodObjectId": 47,
+      "_woodObjectId": 50,
       "@editString": [
       "${profile}"],
       "@doc": [
@@ -363,7 +378,7 @@
         ]
     },
     "boolean": {
-      "_woodObjectId": 59,
+      "_woodObjectId": 62,
       "typeName": "boolean",
       "nodeType": "BOOLEAN",
       "skippingNulls": false,
@@ -375,7 +390,7 @@
         ]
     },
     "Long": {
-      "_woodObjectId": 61,
+      "_woodObjectId": 64,
       "typeName": "Long",
       "nodeType": "LONG",
       "skippingNulls": false,
@@ -387,7 +402,7 @@
         ]
     },
     "de.jare.jsonconfig.item.ConfigFeature": {
-      "_woodObjectId": 63,
+      "_woodObjectId": 66,
       "@doc": [
       "A feature with its own logging, settings and labels."],
       "@editString": [
@@ -470,7 +485,7 @@
         ]
     },
     "Object": {
-      "_woodObjectId": 74,
+      "_woodObjectId": 77,
       "typeName": "Object",
       "nodeType": "OBJECT",
       "skippingNulls": false,
@@ -478,7 +493,7 @@
       "reflective": false
     },
     "Boolean": {
-      "_woodObjectId": 75,
+      "_woodObjectId": 78,
       "typeName": "Boolean",
       "nodeType": "BOOLEAN",
       "skippingNulls": false,

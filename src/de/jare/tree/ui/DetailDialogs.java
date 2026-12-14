@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 /**
  * Shared opener for the {@link JsonJackAttrDetailDialog} ("Attribute Detail" mask). The Attributes pane and the
  * Object/Fields pane used to carry identical copies of these two methods - both delegate here now. The node is
- * shown with its display name (editString text, e.g. "map::&lt;size&gt;" for map containers) and its path, so the
+ * shown with its display name (editString text, e.g. "map[&lt;size&gt;]" for map containers) and its path, so the
  * dialog never diverges from the tree labels.
  *
  * @author Janusch Rentenatus

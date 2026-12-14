@@ -66,7 +66,14 @@ public class EditCommandController {
      */
     public void onCommand(String commandId, Object trigger) {
         final JackMasterControl master = tree.getJackMaster();
-        if (master != null && master.getActiveEditor() != tree) {
+        // A command fired from a popup targets exactly the popup's invoker tree: right-tree clicks do not change
+        // the active editor, so routing by the active editor alone would send right-pane commands (copy, sort) to
+        // the left tree. Non-popup triggers (main menu) keep the active-editor routing.
+        if (trigger instanceof JackEditPopup popup) {
+            if (popup.getLastInvoker() != tree.getTree()) {
+                return;
+            }
+        } else if (master != null && master.getActiveEditor() != tree) {
             return;
         }
         switch (commandId) {
@@ -95,9 +102,26 @@ public class EditCommandController {
      *
      * @param comparatorName the whitelist name, e.g. {@code "byAge"}
      */
+    /**
+     * Executes a command on THIS tree's history. The undo manager keys its histories by the edit tree (which it
+     * holds strongly anyway); the swing model is only weakly referenced and serves just the broadcast. The manager
+     * is ensured via the model so the broadcast can route back to this tree's listeners.
+     */
+    private de.jare.jsoncasted.editor.command.CommandResult exec(EditCommand command) {
+        final de.jare.tree.control.model.JackTreeModel model = tree.getModel();
+        final JackMasterControl m = tree.getJackMaster();
+        m.getUndoManager().getManagerFor(model);
+        return m.getUndoManager().executeCommand(command, model.getEditTree());
+    }
+
     public void sortBy(String comparatorName) {
         final JackMasterControl master = tree.getJackMaster();
-        if (tree.isReadonly() || master == null || comparatorName == null || comparatorName.isBlank()) {
+        if (master == null || comparatorName == null || comparatorName.isBlank()) {
+            return;
+        }
+        // read-only trees still allow the transient map "by key" sort (no semantic change);
+        // the @sortableList whitelist sorts stay edit-only
+        if (tree.isReadonly() && !"key".equals(comparatorName)) {
             return;
         }
         final JTree jtree = tree.getTree();
@@ -117,7 +141,7 @@ public class EditCommandController {
                     new de.jare.jsoncasted.editor.command.SortNodesCommand(mapObj,
                             de.jare.jsoncasted.sst.impl.ByName.ascending(), "key");
             if (mapCmd.check(editTree).isAllowed()) {
-                master.getUndoManager().executeCommand(mapCmd);
+                exec(mapCmd);
             }
             return;
         }
@@ -132,7 +156,7 @@ public class EditCommandController {
         final de.jare.jsoncasted.editor.command.SortNodesCommand command =
                 new de.jare.jsoncasted.editor.command.SortNodesCommand(prop, def.toComparator(), comparatorName);
         if (command.check(editTree).isAllowed()) {
-            master.getUndoManager().executeCommand(command);
+            exec(command);
         }
     }
 
@@ -156,7 +180,7 @@ public class EditCommandController {
 
         final JackMasterControl master = tree.getJackMaster();
         if (master != null) {
-            master.getUndoManager().executeCommand(command);
+            exec(command);
         }
     }
 
@@ -188,7 +212,7 @@ public class EditCommandController {
 
         final JackMasterControl master = tree.getJackMaster();
         if (master != null) {
-            master.getUndoManager().executeCommand(command);
+            exec(command);
         }
     }
 
@@ -221,7 +245,7 @@ public class EditCommandController {
 
         final JackMasterControl master = tree.getJackMaster();
         if (master != null) {
-            master.getUndoManager().executeCommand(command);
+            exec(command);
         }
     }
 
@@ -260,7 +284,7 @@ public class EditCommandController {
         DeleteNodeCommand command = new DeleteNodeCommand(nodesToDelete);
         final JackMasterControl master = tree.getJackMaster();
         if (master != null) {
-            master.getUndoManager().executeCommand(command);
+            exec(command);
         }
     }
 
@@ -320,7 +344,7 @@ public class EditCommandController {
             );
         }
 
-        master.getUndoManager().executeCommand(command);
+        exec(command);
 
         // store the expansion states in the stash
         ClipboardStash stash = clipboardManager.getStash(stashName);
@@ -416,7 +440,7 @@ public class EditCommandController {
                 targetData
         );
 
-        master.getUndoManager().executeCommand(command);
+        exec(command);
 
         // Select the pasted nodes - fire selection to update properties
         if (master.getActiveEditor() == tree) {
@@ -487,7 +511,7 @@ public class EditCommandController {
                 targetIndex
         );
 
-        master.getUndoManager().executeCommand(command);
+        exec(command);
 
         // Select the pasted nodes - fire selection to update properties
         if (master.getActiveEditor() == tree) {
