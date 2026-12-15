@@ -811,7 +811,7 @@ public class JsonJackObjectTableModelNGTest {
     private static JsonModelDescriptor bindRootType(EditTree tree) {
         final JsonModelDescriptor descriptor = new JsonModelDescriptor("fieldModel");
         final JsonTypeDescriptor rootType = new JsonTypeDescriptor("Root");
-        rootType.addField(new JsonFieldDescriptor("_woodObjectId", "Root"));
+        rootType.addField(new JsonFieldDescriptor("id", "Root")); // reserved meta terms are rejected as fields (jc guard)
         rootType.addField(new JsonFieldDescriptor("target", "Root"));
         rootType.addField(new JsonFieldDescriptor("a", "Root"));
         rootType.addField(new JsonFieldDescriptor("count", "Root"));
