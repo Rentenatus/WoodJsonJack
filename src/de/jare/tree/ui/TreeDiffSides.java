@@ -11,7 +11,7 @@ import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.tree.control.model.JackTreeModel;
 
 /**
- * Remembers one side of the interactive tree diff (use case U4 of docs/konzepte/TREE_DIFF.md (jsonCasted) in jsonCasted): the user marks
+ * Remembers one side of the interactive tree diff (use case U4 of docs/concepts/TREE_DIFF.md (jsonCasted) in jsonCasted): the user marks
  * the root of one editor as LEFT or RIGHT — there is always at most one tree carrying the flag. On any other root,
  * "W2 Diff: with &lt;marked&gt;" compares the two live trees, "W3 Diff: with &lt;marked&gt;" runs the 3-way analysis
  * (base = import state of the ours side, the LEFT role, plus ours and theirs) and shows the merge plan, "W3 Merge"

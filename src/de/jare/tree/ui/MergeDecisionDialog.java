@@ -35,7 +35,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
 /**
- * The conflict decision of the 3-way merge (use case U1 of docs/konzepte/TREE_DIFF.md (jsonCasted) in jsonCasted): the non-overlapping
+ * The conflict decision of the 3-way merge (use case U1 of docs/concepts/TREE_DIFF.md (jsonCasted) in jsonCasted): the non-overlapping
  * theirs deltas apply in any case; each conflict is a decision between keeping the own change (the default) and
  * taking theirs. The Merge button applies everything chosen in ONE transaction — one undo step (gap G2).
  * Structural theirs changes (MOVE/REORDER, v1) cannot be taken over yet; their radio stays disabled.

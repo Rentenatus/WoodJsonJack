@@ -17,7 +17,7 @@ import java.util.Optional;
 
 /**
  * The project's implementation of the {@link BundleResolver} interface (concept
- * docs/konzepte/CONCEPT_ProjectImports.md, section 3 - dependency inversion): the bundle gets
+ * docs/concepts/CONCEPT_ProjectImports.md, section 3 - dependency inversion): the bundle gets
  * officially only this interface, never the project document in all its glory. The identity of a
  * link is the bundle NAME; this resolver turns the name into the physical bundle folder at
  * runtime - the binding resolution order (PATH, PROJECT_LOCAL, ISOLATED-find, REPOSITORY,

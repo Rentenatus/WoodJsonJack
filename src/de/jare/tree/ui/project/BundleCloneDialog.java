@@ -35,7 +35,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.AbstractTableModel;
 
 /**
- * The clone dialog (concept: docs/konzepte/CONCEPT_ProjectView.md, section 5 - implementation plan phase 6):
+ * The clone dialog (concept: docs/concepts/CONCEPT_ProjectView.md, section 5 - implementation plan phase 6):
  * shows the source, the destination and the two copy modes with their effects; the target name is
  * editable (default: the sibling convention's first candidate) and the preview follows mode and
  * name live. Cloning executes through the caller's action - the dialog holds no io of its own.

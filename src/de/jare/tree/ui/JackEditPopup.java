@@ -148,8 +148,8 @@ public class JackEditPopup extends JPopupMenu {
         add(pasteItem);
         add(pasteUnderneathItem);
 
-        // Tree diff (U1/U4, see docs/konzepte/TREE_DIFF.md (jsonCasted) in jsonCasted): mark one root as LEFT or RIGHT, then "W2:" / "W3:"
-        // open the diff view directly (concept docs/konzepte/CONCEPT_TreeDiffView.md) - one entry per pair kind, view first.
+        // Tree diff (U1/U4, see docs/concepts/TREE_DIFF.md (jsonCasted) in jsonCasted): mark one root as LEFT or RIGHT, then "W2:" / "W3:"
+        // open the diff view directly (concept docs/concepts/CONCEPT_TreeDiffView.md) - one entry per pair kind, view first.
         // The precise op list of the open pair is the Report button of the cherry banner; the dialogs have no
         // popup entries of their own anymore.
         addSeparator();
@@ -380,7 +380,7 @@ public class JackEditPopup extends JPopupMenu {
     }
 
     /**
-     * Refreshes the cherry-pick item of the open diff view (concept docs/konzepte/CONCEPT_TreeDiffView.md section 7): enabled on a
+     * Refreshes the cherry-pick item of the open diff view (concept docs/concepts/CONCEPT_TreeDiffView.md section 7): enabled on a
      * marked node of the right pane (the frozen theirs copy) when the pick is possible; the tooltip says why not
      * when it is not.
      */
@@ -647,7 +647,7 @@ public class JackEditPopup extends JPopupMenu {
     }
 
     /**
-     * Opens the tree diff view (concept docs/konzepte/CONCEPT_TreeDiffView.md): the view opens in the ours tab, the right pane of
+     * Opens the tree diff view (concept docs/concepts/CONCEPT_TreeDiffView.md): the view opens in the ours tab, the right pane of
      * that tab freezes theirs as a deep copy and both panes carry marks. The roles follow the flag: the LEFT flag is
      * ours, the RIGHT flag freezes as theirs.
      *
@@ -676,7 +676,7 @@ public class JackEditPopup extends JPopupMenu {
         if (oursContainer == null) {
             return;
         }
-        // phase 10 (concept docs/konzepte/CONCEPT_ProjectView.md, question 10): a cross-world pair (the theirs
+        // phase 10 (concept docs/concepts/CONCEPT_ProjectView.md, question 10): a cross-world pair (the theirs
         // side is a stand of a foreign identity world - an isolated source, an old version) picks
         // through the identity translation: synonym check, conflict check, fresh ids. A
         // same-world pair picks verbatim as before.

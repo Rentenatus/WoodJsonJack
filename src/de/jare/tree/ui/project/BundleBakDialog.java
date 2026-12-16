@@ -25,7 +25,7 @@ import javax.swing.WindowConstants;
 import javax.swing.ListSelectionModel;
 
 /**
- * The BAK stands of a bundle (concept docs/konzepte/CONCEPT_ProjectImports.md, section 10): the list
+ * The BAK stands of a bundle (concept docs/concepts/CONCEPT_ProjectImports.md, section 10): the list
  * of frozen bundle snapshots below {@code .wood/bak/<bundle>/} with the action "open as ISOLATED" - the
  * stand opens read-only in the legacy lane and never participates in the import wiring, it is a pure
  * look-up view (diff against the working tree via the diff mode of the open tabs).

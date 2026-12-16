@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * The bundle BAK store (concept docs/konzepte/CONCEPT_ProjectImports.md, section 10): a snapshot of a
+ * The bundle BAK store (concept docs/concepts/CONCEPT_ProjectImports.md, section 10): a snapshot of a
  * whole bundle - descriptor plus files, a self-contained deep copy - below
  * {@code .wood/bak/<bundleName>/<contentHash>/}. The stand name IS the content hash of the folder:
  * an unchanged bundle re-snapshots to the SAME stand (dedupe for free, only the timestamp sidecar is
