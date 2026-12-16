@@ -180,6 +180,15 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                         special = statusColor;
                     }
                 }
+                // F6 (dependent-models.md §11): a described type entry whose origin field is EXTERNAL or
+                // DEEP_EXTERNAL (an imported clone) is a signal row in the link color, like a link stub.
+                // Last priority: an error/warning status above already claimed the special color and wins.
+                if (special == null && data instanceof EditNodeObject originEntry && hasExternalOrigin(originEntry)) {
+                    final Color linkColor = WoodSettings.INSTANCE.getShownTheme().getColor(
+                            WoodSettings.INSTANCE.getColorPrefix() + "fore.link");
+                    plain = linkColor != null ? linkColor : LINK_COLOR;
+                    special = plain;
+                }
                 // a compacted link leaf (property row with inline link target) is a signal row in the
                 // link color - but only as LAST priority: an error/warning status already claimed
                 // the special color above and wins; in diff mode the diff mark owns it (else-branch)
@@ -447,4 +456,22 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
                    .replace(">", "&gt;");
     }
 
+
+    /**
+     * F6 (dependent-models.md §11): does this node represent a described type entry whose {@code origin} field
+     * is EXTERNAL or DEEP_EXTERNAL - i.e. an imported clone of another model's type?
+     *
+     * @param obj the node to check
+     * @return true when the node has an origin child with an external value
+     */
+    static boolean hasExternalOrigin(EditNodeObject obj) {
+        for (int i = 0; i < obj.getChildCount(); i++) {
+            final EditNodeAbstract child = obj.getChildAt(i);
+            if ("origin".equals(child.getName()) && child instanceof EditNodeProperty prop) {
+                final String v = prop.getValue();
+                return "EXTERNAL".equalsIgnoreCase(v) || "DEEP_EXTERNAL".equalsIgnoreCase(v);
+            }
+        }
+        return false;
+    }
 }

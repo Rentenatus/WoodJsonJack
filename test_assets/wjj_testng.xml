@@ -51,6 +51,7 @@
     <class name="de.jare.harness.HarnessControllerNGTest"/>
     <class name="de.jare.harness.HarnessModelDefinitionNGTest"/>
     <class name="de.jare.harness.OllamaProviderNGTest"/>
+          <class name="de.jare.tree.ui.F6OriginRenderNGTest"/>
     </classes>
   </test>
 </suite>
