@@ -118,7 +118,7 @@ public class JackMainActions {
     }
 
     /**
-     * Opens a bundle session (concept doc/JSON_BUNDLE.md, phase 4): ONE parse bundle load, every resource
+     * Opens a bundle session (concept docs/konzepte/JSON_BUNDLE.md (jsonCasted), phase 4): ONE parse bundle load, every resource
      * converted exactly once, the main file as editable tab, the sub resources as read only views on the shared
      * trees - B exists once, every tab sees the same EditTree.
      *
@@ -130,7 +130,7 @@ public class JackMainActions {
 
     /**
      * Opens a bundle session with the main tree's editability decided by the caller: an
-     * ISOLATED source (concept docs/concepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
+     * ISOLATED source (concept docs/konzepte/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
      * opens completely read-only, no editor action writes into it.
      *
      * @param file the bundle's main resource file
@@ -149,7 +149,7 @@ public class JackMainActions {
         }
         try {
             // with an open project the descriptor imports are wired (concept
-            // docs/concepts/CONCEPT_ProjectImports.md): the bundle resolves its imports through the
+            // docs/konzepte/CONCEPT_ProjectImports.md): the bundle resolves its imports through the
             // project's BundleResolver - cross-bundle links work, unresolved imports stay soft
             // warnings. Without an open project - and for an isolated second copy - the legacy lane
             // opens, byte-identical.
@@ -290,7 +290,7 @@ public class JackMainActions {
 
     /**
      * Opens the tree diff view of the working copy against the file on disk (concepts doc/TreeDiffView.md and
-     * doc/JSON_BUNDLE.md save quadrant made visible): left = the live, editable working copy (ours), right =
+     * docs/konzepte/JSON_BUNDLE.md (jsonCasted) save quadrant made visible): left = the live, editable working copy (ours), right =
      * the on the fly loaded disk version as the frozen theirs copy. With a retained import state the W3
      * classification runs - apply list = the external changes, conflicts = both sides edited, no-op = did the
      * same - and cherry picks take disk changes into the working copy (one undo step each); without a base

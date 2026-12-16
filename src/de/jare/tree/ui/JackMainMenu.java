@@ -82,7 +82,7 @@ public class JackMainMenu extends JMenuBar {
         fileMenu.addSeparator();
         fileMenu.add(exitItem);
 
-        // Bundle menu: the multi resource session (concepts doc/JSON_BUNDLE.md and doc/TREE_DIFF.md)
+        // Bundle menu: the multi resource session (concepts docs/konzepte/JSON_BUNDLE.md (jsonCasted) and docs/konzepte/TREE_DIFF.md (jsonCasted))
         JMenu bundleMenu = new JMenu("Bundle");
         bundleMenu.setMnemonic(KeyEvent.VK_B);
 
@@ -111,7 +111,7 @@ public class JackMainMenu extends JMenuBar {
         bundleMenu.add(copyAsPathItem);
         bundleMenu.add(showInExplorerItem);
 
-        // Project menu: the .wood/project.json scope (concept docs/concepts/CONCEPT_ProjectView.md, sections 1 and 8)
+        // Project menu: the .wood/project.json scope (concept docs/konzepte/CONCEPT_ProjectView.md, sections 1 and 8)
         JMenu projectMenu = new JMenu("Project");
         projectMenu.setMnemonic(KeyEvent.VK_P);
 
@@ -470,7 +470,7 @@ public class JackMainMenu extends JMenuBar {
     }
 
     /**
-     * Promotes a bundle resource to its own tab (visibility axis, concept doc/JSON_BUNDLE.md): a closed
+     * Promotes a bundle resource to its own tab (visibility axis, concept docs/konzepte/JSON_BUNDLE.md (jsonCasted)): a closed
      * session resource is BACKGROUND - this opens (or selects) its read only view.
      */
     private void showBundleResource() {
@@ -495,7 +495,7 @@ public class JackMainMenu extends JMenuBar {
 
     /**
      * Opens a bundle session: the chosen file is the bundle's main resource; every provider file of its graph
-     * shares the ONE session (concept doc/JSON_BUNDLE.md).
+     * shares the ONE session (concept docs/konzepte/JSON_BUNDLE.md (jsonCasted)).
      */
     private void openJsonBundle() {
         JFileChooser fileChooser = new JFileChooser();

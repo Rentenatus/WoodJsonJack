@@ -25,7 +25,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
 /**
- * Shows the result of the interactive tree diff (use case U4 of doc/TREE_DIFF.md in jsonCasted): a plain, monospaced
+ * Shows the result of the interactive tree diff (use case U4 of docs/konzepte/TREE_DIFF.md (jsonCasted) in jsonCasted): a plain, monospaced
  * list of the delta ops of {@link TreeDiffer#diff}, one op per line — radiating ops carry their flag. An empty
  * report is the semantic no-op: both sides carry the same content, no matter what the editors display around it.
  *
@@ -38,7 +38,7 @@ public class TreeDiffDialog extends JDialog {
     /**
      * Runs the diff of the two sides and shows the report. The diff itself is a pure function — neither side is
      * touched. The report is the list counterpart of the W2 diff view: opened from the cherry banner's Report
-     * button while the view is already open (concept docs/concepts/CONCEPT_TreeDiffView.md section 9).
+     * button while the view is already open (concept docs/konzepte/CONCEPT_TreeDiffView.md section 9).
      *
      * @param owner the owner window, may be null.
      * @param left the left side root, not null.

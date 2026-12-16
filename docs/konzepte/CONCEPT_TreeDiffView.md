@@ -6,7 +6,7 @@ This concept specifies the **visual tree diff** in WoodJsonJack: the right pane 
 becomes a diff view next to its dependencies view. It turns the delta reports of the tree diff engine from
 abstract op lists into a spatial, reviewable presentation — with cherry-picking as the application path.
 
-It builds on the diff concept `doc/TREE_DIFF.md` in jsonCasted and on everything that is already built and
+It builds on the diff concept `docs/konzepte/TREE_DIFF.md (jsonCasted)` in jsonCasted and on everything that is already built and
 live-tested on the `feature/treediff` / `feature/treediff-ui` branches:
 
 | Foundation | State | Where |

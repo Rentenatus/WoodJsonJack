@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The dry planning of a bundle clone (concept: docs/concepts/CONCEPT_ProjectView.md, section 5): new sibling
+ * The dry planning of a bundle clone (concept: docs/konzepte/CONCEPT_ProjectView.md, section 5): new sibling
  * under the sibling convention with the first free name suffix, the descriptor travels with
  * the copy and its {@code name} is rewritten. Two modes: deep (default) copies the linked
  * files into the clone and rewrites the links, shallow references them in place - except the

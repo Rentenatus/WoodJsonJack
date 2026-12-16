@@ -17,13 +17,13 @@ import javax.swing.JComponent;
 
 /**
  * Transparent overlay on top of the editor container's split pane (concept
- * docs/concepts/CONCEPT_ObjectPane_WoodLinks.md §11.5): in the {@code Dependencies} mode it
+ * docs/konzepte/CONCEPT_ObjectPane_WoodLinks.md §11.5): in the {@code Dependencies} mode it
  * renders a soft connection line between the link stub in the left tree and its target in the
  * right tree (endpoints from {@link DependenciesPaneController#linkLineEndpoints}), in the
  * {@code MODEL} mode the declaration lines (endpoints from
  * {@link ModelViewController#modelLinePairs}), and in the {@code DIFF} mode the counterpart
  * lines of shifted trees (endpoints from {@link DiffViewController#diffLinePairs}, concept
- * docs/concepts/CONCEPT_TreeDiffView.md §13). Inactive (pane hidden, nothing selected) it
+ * docs/konzepte/CONCEPT_TreeDiffView.md §13). Inactive (pane hidden, nothing selected) it
  * paints nothing.
  *
  * @author Janusch Rentenatus
