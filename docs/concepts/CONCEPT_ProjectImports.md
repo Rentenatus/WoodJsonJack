@@ -3,6 +3,7 @@
 **Status:** umgesetzt (v1) und gemergt auf `develop` (Merge `e359453` von `feature/project-imports`, plus `feature/bundle-duplicate-dialog` in `ae961a4`) — siehe `docs/working/PLAN_ProjectImports.md` (Phasen 1-5 erledigt). Umgesetzt: `BundleResolver`/`ResolvedBundle` + `BundleImport.item` (jc), `JsonBundle.open(mainFile, resolver, debug)` mit Wiring (jc), `EditBundle.open(mainFile, resolver)` (jce), `ProjectBundleResolver` + Öffnen über Projekt + Dialog (wjj), Shallow-Clone schreibt `imports` statt `../` + `ProjectImportsMaintenance.rewriteImporterNames` (wjj), Re-Open-Semantik (§9), Bundle-BAK-Stände als ISOLATED (§10), Clone-Dialog deep/shallow/mixed + Rename + Copy-as-Path/Show-in-Explorer. Hinweis: das File ging im develop-Merge 6432c0c verloren und wurde aus 9dab0f1 wiederhergestellt.
 **Geltungsbereich:** jsonCasted (Loader + Resolver-Interface + Import-Objekt), jsonCasted_edit (EditBundle), WoodJsonJack (Projekt-Implementierung des Resolvers, Imports-Dialog, Clone).
 **Baut auf:** `CONCEPT_ProjectView.md` §5 (Clone), §6 (Imports: Maven-Analogie), Cross-bundle-sharing-Entscheidung (namensbasiert, kein bundle-qualifiziertes Link-Syntax in v1); `JSON_BUNDLE.md` (Provider/Namensräume, Strategy B).
+**Siehe auch:** `jsonCasted/src/de/jare/jsoncasted/model/abhaengige-modelle-konzept.md` — Modell-Imports (`JsonModelDescriptor.imports`) als Analogon zu Bundle-Imports; PUBLIC-Export eines Modells entspricht dem Bundle-Export auf Datei-Ebene.
 
 **Entscheidungen (festgelegt):**
 
