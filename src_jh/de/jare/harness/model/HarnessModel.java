@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The declarative blueprint of a harness (CONCEPT_Harness.md §5): task types, prompt
+ * The declarative blueprint of a harness (harness.md §5): task types, prompt
  * budgets, abort limits, the {@code modelclasses} JsonMap and the quests with their
  * slots. The model file ({@code harness-model.json}) is a JsonItemDefinition-described
  * JSON - parseable, validatable, editable in the WJJ tree like any bundle.
@@ -30,7 +30,7 @@ public class HarnessModel {
     private final List<String> taskTypes = new ArrayList<>();
     private final Map<String, Integer> promptBudgets = new LinkedHashMap<>();
     private int maxTokensTotal = 4000;
-    private int maxIterations = 50;     // abortLimits - final defaults, decided in CONCEPT_Harness.md §15
+    private int maxIterations = 50;     // abortLimits - final defaults, decided in harness.md §15
     private int maxDepth = 5;
     private int maxRetries = 3;
     private int maxToolCalls = 10;
@@ -151,7 +151,7 @@ public class HarnessModel {
         return quests.stream().filter(q -> q.getKind() == kind).findFirst().orElse(null);
     }
 
-    /** The named loops of the model (CONCEPT_Harness.md §15.6); empty until the codec fills them. */
+    /** The named loops of the model (harness.md §15.6); empty until the codec fills them. */
     public Map<String, Loop> getLoops() {
         return loops;
     }
@@ -181,7 +181,7 @@ public class HarnessModel {
      * The default main loop: the previously hard-coded processLoop order of the engine,
      * plus GUARD + SKILL at START (§15.6 — entry guard and skill collection fire once per
      * run, only in "main"; backward compat when the JSON has no {@code loops[]},
-     * DESIGN_Loops.md §2). All EXECUTE items except SPLIT are tagged
+     * design-loops.md §2). All EXECUTE items except SPLIT are tagged
      * {@code skipAfter:["split"]} - after a split the slot's own summarize child and the
      * subloops handle the rest of the iteration.
      */

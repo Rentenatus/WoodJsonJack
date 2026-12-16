@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * The search.* tool group (CONCEPT_Harness.md §13): grep-like search sandboxed onto the
+ * The search.* tool group (harness.md §13): grep-like search sandboxed onto the
  * project root, read-only - always automode. (Semantic search is a later addition over
  * the same interface.)
  *

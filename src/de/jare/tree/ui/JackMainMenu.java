@@ -82,7 +82,7 @@ public class JackMainMenu extends JMenuBar {
         fileMenu.addSeparator();
         fileMenu.add(exitItem);
 
-        // Bundle menu: the multi resource session (concepts docs/concepts/JSON_BUNDLE.md (jsonCasted) and docs/concepts/TREE_DIFF.md (jsonCasted))
+        // Bundle menu: the multi resource session (concepts docs/concepts/json-bundle.md (jsonCasted) and docs/concepts/tree-diff.md (jsonCasted))
         JMenu bundleMenu = new JMenu("Bundle");
         bundleMenu.setMnemonic(KeyEvent.VK_B);
 
@@ -111,7 +111,7 @@ public class JackMainMenu extends JMenuBar {
         bundleMenu.add(copyAsPathItem);
         bundleMenu.add(showInExplorerItem);
 
-        // Project menu: the .wood/project.json scope (concept docs/concepts/CONCEPT_ProjectView.md, sections 1 and 8)
+        // Project menu: the .wood/project.json scope (concept docs/concepts/project-view.md, sections 1 and 8)
         JMenu projectMenu = new JMenu("Project");
         projectMenu.setMnemonic(KeyEvent.VK_P);
 
@@ -232,7 +232,7 @@ public class JackMainMenu extends JMenuBar {
         );
         infoMenu.add(aboutItem);
 
-        // Harness menu: the agent entry points (CONCEPT_Harness.md §3, §15) - run a task
+        // Harness menu: the agent entry points (harness.md §3, §15) - run a task
         // against the current project, show the live task tree of the last run
         JMenu harnessMenu = new JMenu("Harness");
         harnessMenu.setMnemonic(KeyEvent.VK_H);
@@ -470,7 +470,7 @@ public class JackMainMenu extends JMenuBar {
     }
 
     /**
-     * Promotes a bundle resource to its own tab (visibility axis, concept docs/concepts/JSON_BUNDLE.md (jsonCasted)): a closed
+     * Promotes a bundle resource to its own tab (visibility axis, concept docs/concepts/json-bundle.md (jsonCasted)): a closed
      * session resource is BACKGROUND - this opens (or selects) its read only view.
      */
     private void showBundleResource() {
@@ -495,7 +495,7 @@ public class JackMainMenu extends JMenuBar {
 
     /**
      * Opens a bundle session: the chosen file is the bundle's main resource; every provider file of its graph
-     * shares the ONE session (concept docs/concepts/JSON_BUNDLE.md (jsonCasted)).
+     * shares the ONE session (concept docs/concepts/json-bundle.md (jsonCasted)).
      */
     private void openJsonBundle() {
         JFileChooser fileChooser = new JFileChooser();

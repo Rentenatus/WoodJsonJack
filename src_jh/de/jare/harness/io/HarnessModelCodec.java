@@ -29,7 +29,7 @@ import java.util.Set;
 
 /**
  * Codec between the {@link HarnessModel} and its JSON form ({@code harness-model.json},
- * CONCEPT_Harness.md §5): parse via jsonCasted's plain {@link JsonParserService}, write
+ * harness.md §5): parse via jsonCasted's plain {@link JsonParserService}, write
  * via {@link JsonNodeWriter} with write-temp-rename. The model file stays a normal
  * parseable/editable JSON - the JsonItemDefinition binding for the WJJ tree follows.
  *

@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Default factory (CONCEPT_Harness.md §2, §5): {@code impl: "deterministic"} maps to
+ * Default factory (harness.md §2, §5): {@code impl: "deterministic"} maps to
  * the deterministic calculators, {@code impl: "ai"} resolves the {@code modelclass}
  * through the model's modelclasses map and binds the registered provider.
  *

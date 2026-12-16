@@ -96,7 +96,7 @@ public class EditCommandController {
 
     /**
      * Sorts the children of the selected array property by the named whitelisted comparator
-     * ({@code @sortableList:<field>}, sstnode-konzept.md): the name resolves against the field's comparator
+     * ({@code @sortableList:<field>}, sstnode.md): the name resolves against the field's comparator
      * declarations, the spec is parsed on use ({@code DslComparatorDef.toComparator()}) and the sort runs as one
      * undoable {@link de.jare.jsoncasted.editor.command.SortNodesCommand} via the undo manager.
      *

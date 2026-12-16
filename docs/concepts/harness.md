@@ -6,7 +6,7 @@ jsonCasted_edit und WoodJsonJack (Architektur: `jsonCasted → jsonCasted_edit �
 (WoodHarness-Quellen in `src_jh/`, Package `de.jare.harness`: Engine, Modell + Codecs, Prompts, Metriken,
 Tooling, RAG, Skills, Mindset, Lineage/Evolution, Feedback-Loop, Provider ollama+hosted, SPI `spi/`;
 Swing-View liegt host-seitig im WJJ unter `de.jare.tree.ui.harness`; wjj-Suite 309/309 grün —
-Fortschritt siehe `docs/working/PROGRESS_Harness.md`)
+Fortschritt siehe `docs/working/progress-harness.md`)
 **Autor:** Konzept aus der Session-Diskussion
 **Geltungsbereich:** WoodHarness (Produkt, Quellen in `src_jh/`), Package `de.jare.harness`; host-agnostisch
 (WJJ/Swing heute, TUI später) über die SPI `de.jare.harness.spi`
@@ -100,7 +100,7 @@ Kalkulator-Protokoll. Pro Aufruf wird im Knoten ein Log-Eintrag angehängt: `kin
 Runtime-Wahrheit liegt im memory-Package (§3 unten, §10).
 
 **Baumstruktur = plain POJO (entschieden, revidiert — die frühere EditTree-Kopplung wurde entfernt,
-siehe PROGRESS_Harness.md §10.11):** `TaskData` ist ein **einfaches Datenobjekt** (id/taskType/title/status/
+siehe progress-harness.md §10.11):** `TaskData` ist ein **einfaches Datenobjekt** (id/taskType/title/status/
 score/attempt/… + `children[]` + `calculatorLog[]` + `calls[]`) — **JSON ist direkt seine Persistenzform**
 (`TaskData.toJson/fromJson`, der Codec baut nichts per Hand). Kein EditNode, keine Registry, kein
 Zwei-Welten-Problem; src_jh hängt dafür nicht mehr von jsonCasted_edit ab. Die UI baut ihren JTree direkt
@@ -280,7 +280,7 @@ im Beispiel sind die drei parallelen Kandidaten eines Evolutions-Schritts (§7) 
 Damit ist §13 (Composite Calculators) im Modell selbst abbildbar: ein Slot kann einen ganzen
 Kalkulator-Teilbaum tragen.
 
-**Loop-Regel (binding, Details in §15.6 und `docs/working/DESIGN_Loops.md`):** `loops[]` definiert
+**Loop-Regel (binding, Details in §15.6 und `docs/working/design-loops.md`):** `loops[]` definiert
 benannte Abläufe. Ein **LoopItem** trägt feste Attribute: `id` (Log-/Debug-Label), `kind` (Quest-Kind,
 dessen Slots ausgeführt werden), optional `loop` (Ref auf einen anderen Loop — SubLoop-Aufruf statt
 Quest-Ausführung) und `trigger` (`START` einmalig beim Loop-Eintritt, `EXECUTE` pro Iteration in
@@ -405,7 +405,7 @@ src_jh/de/jare/harness/          // WoodHarness (Produkt), host-agnostisch, kein
   HarnessCalculator.java, CalcContext.java, CalcResult.java, Kind.java
   TaskData.java, TaskTree.java, HarnessModel.java, HarnessInstance.java, HarnessEngine.java
   //   TaskData/TaskTree = persistierte PROJEKTION (Trace) des Laufs, siehe §3
-  memory/                  // MEMORY = Runtime-Wahrheit eines Laufs (§3, DESIGN_Quest_WorkOrder.md):
+  memory/                  // MEMORY = Runtime-Wahrheit eines Laufs (§3, design-quest-work-order.md):
                            //   MemoryQuest (WorkOrder + WorkCache + WorkResponse) — Logik läuft hier unabhängig
   CallLogEntry, metrics/, HarnessLineage.java, EvolutionRunner.java, GlobalWood.java, Lessons.java
   prompts/  rag/  skills/  tools/  signals/  mindset/  io/  model/
@@ -469,7 +469,7 @@ wandern niemals in die globale Ebene (vgl. §8).
   Der Typ-Ordner `skill` ist bewusst nur der erste unter `.skills/` — weitere Typen (z. B. andere
   Doc-Arten) können später daneben liegen, ohne die Struktur zu ändern.
   **Sichtbar im linken Projektbaum:** Der Partition-Typ `skill` mountet beide Ordner im Sidebar-Tree
-  (lokal editierbar, global readonly zum Browsen/Importieren) — siehe `CONCEPT_ProjectView.md` §2/§3.
+  (lokal editierbar, global readonly zum Browsen/Importieren) — siehe `project-view.md` §2/§3.
 - **Import = RAG-Eintrag:** Wird ein Skill importiert bzw. lokal approved, wird er in die **Projekt-RAG** geschrieben mit `docType = SKILL`.
 - **N Descriptions = N RAG-Chunks:** Anders als übliche Harnesses muss der Skill seine Description nicht im Fenster halten — jede Description wird als **eigener RAG-Chunk** abgelegt (Metadaten: `{skillId, docType: SKILL, descIndex, scope, source}`). Beispiel: Desc 1 beschreibt, dass der Skill greift, wenn der User **sucht/analysiert** (scope `search`), Desc 2, wenn der User **Änderungen vornehmen** will (scope `edit`). Getrennte Scopes, getrenntes Matching gegen den User-Prompt — aber **ein Skill**.
 - **Matching:** RAG_RETRIEVE matcht das AUFTRAG-Segment (User-Prompt) gegen die SKILL-Chunks *pro Scope*; der RelevanceCalculator baut daraus das SKILL-Segment der Prompt-Liste — als Verweis auf die Skill-ID, nicht als Volltext (der Volltext liegt in der RAG).
@@ -666,7 +666,7 @@ ctx.ui          // * neu: Harness-Fenster
    `HarnessEngine`) — keine if-Kaskaden auf Strings. Der `decision`-String bleibt nur als
    serialisierte Log-Form; `HarnessAction.fromDecision` mappt ihn zurück. Ergebnisse zwischen
    Kalkulatoren einer Puzzle-Sequenz laufen über den WorkCache (`ctx.workCache()`).
-6. **Freie Loop-Konfiguration (entschieden, Details + Umsetzungsplan in `docs/working/DESIGN_Loops.md`):**
+6. **Freie Loop-Konfiguration (entschieden, Details + Umsetzungsplan in `docs/working/design-loops.md`):**
    Die Main-Loop des Treibers ist nicht mehr hartkodiert, sondern als benannte **Loops** in der
    Modell-JSON konfigurierbar (`loops[]`, §5); fehlt sie, gilt die bisherige harte Reihenfolge als
    default `"main"`. Jeder Loop ist eine Liste von **LoopItems** `{ id, kind, loop?, trigger, skipAfter? }`

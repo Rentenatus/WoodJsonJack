@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Hosted provider (CONCEPT_Harness.md §2): e.g. the Mistral chat completions API, same
+ * Hosted provider (harness.md §2): e.g. the Mistral chat completions API, same
  * {@link ModelProvider} interface as ollama - a local and a hosted model can run as two
  * candidates of the same quest. The API key comes from the WJJ agent preferences.
  * Answers are requested with JSON response format; the strict parse happens in the

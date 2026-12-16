@@ -7,7 +7,7 @@
 package de.jare.harness.model;
 
 /**
- * One entry of the top-level {@code modelclasses} list (CONCEPT_Harness.md §2, §5):
+ * One entry of the top-level {@code modelclasses} list (harness.md §2, §5):
  * provider + model + purpose + size + costFactor + tool capability. The list key is gone -
  * entries are addressed by {@code purpose} (e.g. "investigation"), so several modelclasses
  * can share one purpose; calculators pick among them by {@code size} (in B parameters).

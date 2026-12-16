@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * One chunk of the project-local RAG (CONCEPT_Harness.md §11): the chunk table columns
+ * One chunk of the project-local RAG (harness.md §11): the chunk table columns
  * id/contentHash, docType (SKILL, RESULT, FILE, …), document, meta
  * ({taskId, aufrufId, taskType, kind, score, ts, scope, source}) and the embedding
  * vector of the active rag modelclass.

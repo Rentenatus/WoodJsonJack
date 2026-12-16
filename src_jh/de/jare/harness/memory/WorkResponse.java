@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 /**
  * The WorkResponse (Bearbeitungsantwort) - the current, still-changing ANSWER of the run, owned by
  * the Quest and shown live in the UI via the host SPI. This is not the final persisted result;
- * it changes with every calculator call (docs/working/DESIGN_Quest_WorkOrder.md).
+ * it changes with every calculator call (docs/working/design-quest-work-order.md).
  *
  * @author Janusch Rentenatus
  */

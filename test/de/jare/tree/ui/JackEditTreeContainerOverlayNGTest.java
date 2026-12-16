@@ -17,7 +17,7 @@ import static org.testng.Assert.*;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the overlay repaint economy (concept docs/concepts/CONCEPT_TreeDiffView.md §13.1):
+ * Tests for the overlay repaint economy (concept docs/concepts/tree-diff-view.md §13.1):
  * the link-overlay repaint is debounced trailing, only armed while the tab is shown
  * ({@link JackEditTreeContainer#setOverlayRefreshActive(boolean)}), and arming paints once
  * immediately so the lines align after a tab switch.

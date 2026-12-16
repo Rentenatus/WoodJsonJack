@@ -13,7 +13,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * The user global project history (UX layer of CONCEPT_ProjectView.md): most recent first,
+ * The user global project history (UX layer of project-view.md): most recent first,
  * no duplicates per folder, a size cap - and a JSON round trip through the settings service.
  *
  * @author Janusch Rentenatus

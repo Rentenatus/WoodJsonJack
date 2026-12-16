@@ -18,7 +18,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the signal + catch-mapping layer (CONCEPT_Harness.md §13): the on-mapping
+ * Tests for the signal + catch-mapping layer (harness.md §13): the on-mapping
  * fires mapped child calculators, the catch-mapping (modelled in the node) handles
  * typed errors before the deterministic fallback, and the LIMIT exception approves
  * at most 2 extra counters with a justification.

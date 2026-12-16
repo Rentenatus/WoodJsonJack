@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * The host SPI (CONCEPT_Harness.md §13, §14): everything the harness needs from its embedding
+ * The host SPI (harness.md §13, §14): everything the harness needs from its embedding
  * application (WJJ Swing editor today, a TUI later) without depending on it. The host starts
  * the harness and hands over its structures; the harness never imports host classes.
  * All methods have defaults so a headless/TUI host only overrides what it can do.

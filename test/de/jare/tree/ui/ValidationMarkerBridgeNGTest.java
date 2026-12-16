@@ -33,7 +33,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the validation marker bridge (concept CONCEPT_ValidationMarkers.md): a dangling
+ * Tests for the validation marker bridge (concept validation-markers.md): a dangling
  * link produces a marker row whose Message column carries the diagnostic, a clean tree
  * produces none, a bundle-resolvable cross-provider link is NOT dangling on session level,
  * the result panel shows the Message column, and a history event triggers a debounced

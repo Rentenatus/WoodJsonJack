@@ -470,7 +470,7 @@ synchroner Lauf, keine Validierungsstatus-Änderung).
    woodId ans Original vergeben?
 2. **woodId-Generierung**: Woher kommen Ids für neu angelegte Objekte? Kandidat ist
    der bestehende `IdGenerator`; der Gültigkeitsraum ist seither entschieden
-   (CONCEPT_ProjectView.md Abschnitt 7, Strategy B): woodIds sind **bundle-scoped**,
+   (project-view.md Abschnitt 7, Strategy B): woodIds sind **bundle-scoped**,
    die Neuziehung frischer Identitäten ist das RerollID-Werkzeug - die Frage
    editor-lokal vs. provider-global ist damit geklärt, offen bleibt nur der
    Setz-Moment der Auswahl-Semantik.
@@ -599,7 +599,7 @@ die der Phase B in WoodJsonJack (`JsonJackObjectTableModelNGTest`,
 ## 10. editString: Anzeige-Templates als Annotation (nachgetragen)
 
 editString ist quer durch alle vier Schichten umgesetzt (Detailkonzept:
-`annotationen-konzept.md`, Entscheidung 12, jsonCasted):
+`annotations.md`, Entscheidung 12, jsonCasted):
 
 - **Modell (jsonCasted):** `JsonAnnotation.EDIT_STRING` ("editString"),
   deklariert am `descriptType` der Selbstbeschreibung — damit kann jeder
@@ -685,7 +685,7 @@ selektierten Link-Referenz.
   Bäumen flackern. Daher **2-Sekunden-Wartepuffer (Debounce, konfigurierbar)** zwischen
   letzter Selektion im linken Tree und dem Sync des rechten Panes; schnelle Klickfolgen
   thrashen das rechte Pane nicht. Ob der Puffer nötig ist, wird an großen Dateien gemessen
-  (Benchmark-Probe analog zum id-index-Punkt in CONCEPT_ModelEditor.md §5), nicht im Voraus optimiert.
+  (Benchmark-Probe analog zum id-index-Punkt in model-editor.md §5), nicht im Voraus optimiert.
 - **Zurück/Verlauf:** kleiner Stack pro Container (Richtung `SelectionStackManager`) für
   „zurück zur eigenen Datei". Selektion ist kein Command — Undo und Change-Journal bleiben unberührt.
 

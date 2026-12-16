@@ -26,7 +26,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
 /**
- * Shows the 3-way analysis of the interactive tree diff (use case U1 of docs/concepts/TREE_DIFF.md (jsonCasted) in jsonCasted): what the
+ * Shows the 3-way analysis of the interactive tree diff (use case U1 of docs/concepts/tree-diff.md (jsonCasted) in jsonCasted): what the
  * external side changed without touching ours (apply), what both sides did identically (no-op) and what needs a
  * decision (conflicts) — the merge plan of {@link de.jare.jsoncasted.editor.merge.EditTreeMerger#analyze}, pure
  * analysis, nothing is applied.
@@ -40,7 +40,7 @@ public class MergePlanDialog extends JDialog {
     /**
      * Runs the 3-way analysis and shows the plan. Base is the import state of the ours tree, ours is the ours side,
      * theirs the external version. The plan is the list counterpart of the W3 diff view: opened from the cherry
-     * banner's Report button while the view is already open (concept docs/concepts/CONCEPT_TreeDiffView.md section 9).
+     * banner's Report button while the view is already open (concept docs/concepts/tree-diff-view.md section 9).
      *
      * @param owner the owner window, may be null.
      * @param plan the merge plan to show, never {@code null}.

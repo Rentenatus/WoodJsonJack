@@ -24,12 +24,12 @@ import javax.swing.tree.DefaultMutableTreeNode;
  * Toolbar for searching nodes in the tree by name, value, type key, or edit
  * status. The search scope is selectable via the scope combo — active tab,
  * all trees of the open bundle, or all project files (concept
- * docs/concepts/CONCEPT_SearchScopes.md).
+ * docs/concepts/search-scopes.md).
  */
 public class SearchToolbar extends JPanel implements TreeFocusListener {
 
     /**
-     * Search scope (concept docs/concepts/CONCEPT_SearchScopes.md §4).
+     * Search scope (concept docs/concepts/search-scopes.md §4).
      */
     public enum SearchScope {
         /** Only the active editor tab (previous behavior). */
@@ -275,7 +275,7 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
         });
         statusComboBox.setToolTipText("Filter by edit status (empty = no filter)");
 
-        // Scope combo (concept CONCEPT_SearchScopes.md §4)
+        // Scope combo (concept search-scopes.md §4)
         scopeComboBox = new JComboBox<>(SearchScope.values());
         scopeComboBox.setSelectedItem(SearchScope.ACTIVE_TAB);
         scopeComboBox.setToolTipText("Search scope: active tab, all bundle trees, or all project files");
@@ -375,7 +375,7 @@ public class SearchToolbar extends JPanel implements TreeFocusListener {
 
     /**
      * Runs a synchronous search (active tab or bundle scope) and builds the result view with
-     * per-row navigation targets (concept CONCEPT_SearchScopes.md §2/§4). Package-private for tests.
+     * per-row navigation targets (concept search-scopes.md §2/§4). Package-private for tests.
      *
      * @param criteria the search criteria
      * @param scope ACTIVE_TAB or BUNDLE

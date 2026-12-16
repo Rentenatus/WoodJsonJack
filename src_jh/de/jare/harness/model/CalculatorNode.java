@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The modelled element {@code HarnessCalculator} (CONCEPT_Harness.md §5): either
+ * The modelled element {@code HarnessCalculator} (harness.md §5): either
  * <b>atomic</b> ({@code impl} + optional {@code modelclass}/{@code tool}) or a
  * <b>puzzle</b> ({@code HarnessCalculatorPuzzle}) carrying a list of children that are
  * themselves atomic or puzzle again - recursion is explicit in the model.

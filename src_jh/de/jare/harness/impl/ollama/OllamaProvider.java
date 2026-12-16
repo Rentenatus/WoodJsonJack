@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Local ollama provider (CONCEPT_Harness.md §2): defaults to
+ * Local ollama provider (harness.md §2): defaults to
  * {@code http://localhost:11434}. One stateless call = one POST to {@code /api/generate}
  * with the assembled segment list as prompt and JSON-strict format; the HTTP/JSON round
  * trip goes through jsonCasted's {@link PostJsonClient} (postRaw), the health probe

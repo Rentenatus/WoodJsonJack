@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The {@code ctx.tools} facade (CONCEPT_Harness.md §13, §14): not the raw catalog, but
+ * The {@code ctx.tools} facade (harness.md §13, §14): not the raw catalog, but
  * the bounded view - {@link #allowed(String, int)} returns at most K tools per WORK
  * call (exposure budget), selected by taskType × scope; {@link #call(String, Map)}
  * runs with the permission check. A denial raises TOOL_ERROR for the catch-mapping.

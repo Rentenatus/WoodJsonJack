@@ -13,7 +13,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 /**
- * Regression tests of the dry clone planning (concept: CONCEPT_ProjectView.md, section 5):
+ * Regression tests of the dry clone planning (concept: project-view.md, section 5):
  * the sibling convention picks the first free name and the plan describes the two copy modes
  * without executing anything.
  *

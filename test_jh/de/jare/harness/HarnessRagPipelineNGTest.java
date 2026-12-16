@@ -17,7 +17,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the RAG wiring in the driver pipeline (CONCEPT_Harness.md §11): RAG_STORE
+ * Tests for the RAG wiring in the driver pipeline (harness.md §11): RAG_STORE
  * runs after EVALUATE when the score clears the threshold, RAG_RETRIEVE feeds DATA
  * segments into WORK prompts, RAG_PRUNE runs after CLOSE.
  *

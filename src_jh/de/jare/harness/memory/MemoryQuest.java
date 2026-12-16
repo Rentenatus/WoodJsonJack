@@ -11,7 +11,7 @@ import de.jare.harness.model.Quest;
 
 /**
  * The MemoryQuest - the MEMORY-side quest instance of one run and the RUNTIME TRUTH layer
- * (CONCEPT_Harness.md §3 layering, docs/working/DESIGN_Quest_WorkOrder.md): the harness logic
+ * (harness.md §3 layering, docs/working/design-quest-work-order.md): the harness logic
  * runs independently on this package (WorkOrder = the calculation's memory, WorkCache =
  * intermediate results, WorkResponse = the live answer). The task tree attached to the
  * WorkOrder is only the persisted PROJECTION of the run - the plain TaskData tree receives the

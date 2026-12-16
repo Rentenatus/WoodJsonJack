@@ -15,7 +15,7 @@ import static org.testng.Assert.*;
 import org.testng.annotations.Test;
 
 /**
- * The ProjectMemory (CONCEPT_Harness.md §17): project-local chat history + nuggets with
+ * The ProjectMemory (harness.md §17): project-local chat history + nuggets with
  * TTL expiry, explicit forget/clear, the uses/hits feedback fields (constructed gradient
  * for scoring every calculator) and the atomic save/load roundtrip.
  *

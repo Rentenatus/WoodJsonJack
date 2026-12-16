@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * The git.* tool group (CONCEPT_Harness.md §13): status/diff/log read the repo at the
+ * The git.* tool group (harness.md §13): status/diff/log read the repo at the
  * project root (automode); add/commit write it - commit is destructive and therefore
  * always at least "fragen" (§13). All operations are category disk-in.
  *

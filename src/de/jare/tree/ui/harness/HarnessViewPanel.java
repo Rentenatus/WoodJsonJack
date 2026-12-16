@@ -26,7 +26,7 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 
 /**
- * The harness window (CONCEPT_Harness.md §3, §15): shows the task tree live with status
+ * The harness window (harness.md §3, §15): shows the task tree live with status
  * colors and score badges; a click on a node shows its calculator protocol
  * (metrics-only call log) in the detail pane. The engine pushes notifications through
  * {@link HarnessEngine#addListener}; the view rebuilds on the EDT.
@@ -59,7 +59,7 @@ public class HarnessViewPanel extends JPanel implements de.jare.harness.spi.Harn
 
     /**
      * Binds the view to a running instance and engine notifications. The task tree is a plain
-     * TaskData tree (CONCEPT_Harness.md §3) - the panel listens to its change events (bubble up
+     * TaskData tree (harness.md §3) - the panel listens to its change events (bubble up
      * to the instance) and rebuilds its own read-only JTree from the TaskData objects.
      */
     // §18.6: the instance's change orator holds listeners weakly - this panel is the

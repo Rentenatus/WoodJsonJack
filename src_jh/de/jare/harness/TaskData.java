@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 
 /**
  * One task of the harness - a plain data object (decided: the EditTree coupling is removed, the
- * task tree is pure data and JSON is its persistence shape directly, CONCEPT_Harness.md §3).
+ * task tree is pure data and JSON is its persistence shape directly, harness.md §3).
  * The runtime truth of a run lives in {@code de.jare.harness.memory} (MemoryQuest/WorkOrder);
  * this object is the persisted PROJECTION (trace) of the run: structure (children), the
  * overwritable "current" cell (status/score/attempt/summaryTask/artifact/promptSupplement/
@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  * the append-only {@code calculatorLog[]} and the projected calculator steps {@code calls[]}
  * ({@link CalcCall} - input prompts, payload, loop action = the data movement of the run).
  *
- * <p>Mutations never happen directly (CONCEPT_Harness.md §18): every change is a
+ * <p>Mutations never happen directly (harness.md §18): every change is a
  * {@link TaskCommand} (see {@link TaskCommands}) executed through the command dispatcher
  * ({@code de.jare.harness.memory.CommandHistory}), which fires the change listeners exactly
  * once per command - the host repaints its view from there; subtask events bubble up to

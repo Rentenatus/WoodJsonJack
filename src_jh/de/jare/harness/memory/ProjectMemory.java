@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The ProjectMemory (Projektgedächtnis, CONCEPT_Harness.md §17): the project-local memory that
+ * The ProjectMemory (Projektgedächtnis, harness.md §17): the project-local memory that
  * survives runs - the chat history (CHAT entries) and extracted facts (NUGGET entries, produced
  * later by dedicated calculators in a loop slot). Persisted project-local at
  * {@code <projekt>/.wood/harness/memory.json} via write-temp-rename, NEVER global (§8 principle).

@@ -13,10 +13,10 @@ import java.util.Map;
 /**
  * The WorkCache (BearbeitungsCache) - intermediate state of the current run, owned by the Quest: retrieved RAG chunks,
  * tool outputs, partial results. Never persisted as recipe data; lives and dies with the WorkOrder
- * (docs/working/DESIGN_Quest_WorkOrder.md).
+ * (docs/working/design-quest-work-order.md).
  *
  * <p>
- * Also the RESULT CHANNEL between calculators of one puzzle sequence (CONCEPT_Harness.md §3 layering - the WorkCache is
+ * Also the RESULT CHANNEL between calculators of one puzzle sequence (harness.md §3 layering - the WorkCache is
  * runtime truth, so results are threaded through here): the engine stores every atomic calculator's {@link CalcResult}
  * under the calculator name and as the {@code lastResult}; a following calculator (e.g. askai.decompose after
  * scoring.countQuests) reads the predecessor's payload from here via the CalcContext.</p>

@@ -1,7 +1,7 @@
 # Plan: Umsetzung Projekt-Imports (Bundle-Imports als echte Wiring)
 
 **Branch:** `feature/project-imports` — **in develop gemergt** (Merge `e359453`); dieser Plan ist abgeschlossen (alle Phasen erledigt, siehe §2).
-**Konzeptbasis:** `docs/concepts/CONCEPT_ProjectImports.md` (Entwurf, Entscheidungen §0-§7 festgelegt).
+**Konzeptbasis:** `docs/concepts/project-imports.md` (Entwurf, Entscheidungen §0-§7 festgelegt).
 **Regel:** schrittweise pro Phase — Code, Tests grün, Commit; dann nächste Phase. Vor jedem Commit `git diff` prüfen.
 **Build-Reihenfolge (Snapshot-Kette):** jc `mvn clean test` + `mvn install -DskipTests` → jce `mvn clean test` + `mvn install -DskipTests` → wjj `mvn clean test`. Neue Testklassen in `test_assets/jce_testng.xml` bzw. `test_assets/wjj_testng.xml` eintragen.
 
@@ -52,7 +52,7 @@
 3. Tests: Clone schreibt Import statt `../`, Rename rewired Importer, Round-trip unresolved verbatim.
 
 ### Phase 5 — Doku + Regression
-1. `CONCEPT_ProjectImports.md` Status „Entwurf" → „umgesetzt (v1)", §8 offene Punkte mit Entscheidung vermerken. `JSON_BUNDLE.md` (Provider/Namensräume) um die Import-Wiring ergänzen.
+1. `project-imports.md` Status „Entwurf" → „umgesetzt (v1)", §8 offene Punkte mit Entscheidung vermerken. `json-bundle.md` (Provider/Namensräume) um die Import-Wiring ergänzen.
 2. Voll-Regression: jc → jce install → wjj tests grün; `git diff` vor jedem Commit.
 
 ## 3. Offene Punkte — Entscheidung für v1 (Vorschlag, im Plan festgezogen)

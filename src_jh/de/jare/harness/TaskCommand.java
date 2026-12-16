@@ -7,7 +7,7 @@
 package de.jare.harness;
 
 /**
- * One mutation of a {@link TaskData} as DATA (CONCEPT_Harness.md §18): TaskData is never
+ * One mutation of a {@link TaskData} as DATA (harness.md §18): TaskData is never
  * mutated directly - every change is a {@code TaskCommand} executed through the command
  * dispatcher ({@code CommandHistory}), which records it in the history and fires the
  * change event exactly once per command. Commands are plain data (records), so a later

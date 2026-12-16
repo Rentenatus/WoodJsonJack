@@ -16,7 +16,7 @@ import de.jare.harness.model.Modelclass;
 import java.util.List;
 
 /**
- * The AI implementation of an atomic calculator (CONCEPT_Harness.md §2, §13):
+ * The AI implementation of an atomic calculator (harness.md §2, §13):
  * resolves its {@code modelclass} through the model's modelclasses map, asks the
  * provider one stateless question and expects strict JSON (shared parsing in
  * {@link AiAnswers}). Provider outage raises {@code MODEL_UNAVAILABLE}, a non-JSON

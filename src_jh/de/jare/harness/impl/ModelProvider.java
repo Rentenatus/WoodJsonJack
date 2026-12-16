@@ -10,7 +10,7 @@ import de.jare.harness.model.Modelclass;
 import java.util.List;
 
 /**
- * A model provider behind a modelclass (CONCEPT_Harness.md §2): {@code ollama} (local,
+ * A model provider behind a modelclass (harness.md §2): {@code ollama} (local,
  * default http://localhost:11434) or {@code hosted}. The same interface serves both -
  * an ollama and a hosted model can run as two candidates of the same quest.
  * Local ollama models are served sequentially, never concurrently.

@@ -18,8 +18,8 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the LoopAction flow channel and ErrorSignal (CONCEPT_Harness.md §15.6,
- * docs/working/DESIGN_Loops.md §4/§5): CalcResult defaults, explicit loop actions,
+ * Tests for the LoopAction flow channel and ErrorSignal (harness.md §15.6,
+ * docs/working/design-loops.md §4/§5): CalcResult defaults, explicit loop actions,
  * legacy derivation from decision/Control, and the DOMAIN/TECHNICAL mapping of
  * HarnessException types.
  *

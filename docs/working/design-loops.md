@@ -1,11 +1,11 @@
 # DESIGN_Loops — Freie Loop-Konfiguration des Harness (Umsetzungsspec + Plan)
 
-Beschlossen in `CONCEPT_Harness.md` §5 (Loop-Regel) und §15.6. Dieses Dokument ist die
+Beschlossen in `harness.md` §5 (Loop-Regel) und §15.6. Dieses Dokument ist die
 Ausführungs-Spec: Datenmodell, Lifecycle-Semantik, Fehlerkanäle und der schrittweise
 Umsetzungsplan. **Stand: umgesetzt** (Commits `c05f360` Modell+Codec, `3a2d13e` LoopAction/ErrorSignal,
 `28cdf1a` Engine-`runLoop`, `8786625` Asset-Migration; Tests `LoopConfigCodecNGTest`,
 `LoopActionNGTest`, `LoopEngineNGTest`) — ergänzt um `skipAfter`-Steering, Per-Iteration-Reset und
-Stagnations-Guard (uncommittet, siehe `PROGRESS_Harness.md` §10.18).
+Stagnations-Guard (uncommittet, siehe `progress-harness.md` §10.18).
 
 ## 1. Ziel
 
@@ -161,7 +161,7 @@ weiterlaufen.
      s. §2 Backward-Compat), inkl. CATCH-Item auf ABORT.
    - `HarnessServiceNGTest` anpassen/erweitern (Guard: default model enthält loops.main).
 5. **Doku**
-   - PROGRESS_Harness.md §4: dieser Plan als offener Punkt verlinken; nach Umsetzung Haken setzen.
+   - progress-harness.md §4: dieser Plan als offener Punkt verlinken; nach Umsetzung Haken setzen.
 
 ## 7. Offene Punkte / Risiken
 

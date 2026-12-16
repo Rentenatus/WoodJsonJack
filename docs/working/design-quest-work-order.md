@@ -28,7 +28,7 @@ Status: decided 2026-11-08, implementation follows in `src_jh/de/jare/harness/`.
 - Rezept = **recipe** (`HarnessInstance` + `model/Quest`)
 - Memory-Quest-Instanz = **MemoryQuest** (runtime, owns WorkOrder/WorkCache/WorkResponse)
 
-## Layering: runtime truth vs. persisted projection (CONCEPT_Harness.md §3)
+## Layering: runtime truth vs. persisted projection (harness.md §3)
 
 This memory package IS the runtime truth of a run: the engine logic (call stack, status, call
 log) runs here independently of any tree. `WorkOrder.getRoot()` exposes a `TaskData` (plain POJO

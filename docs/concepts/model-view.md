@@ -2,7 +2,7 @@
 
 **Status:** vollständig umgesetzt und gemergt auf `develop` (Phase 1: Modus-Trias + Banner + Model-Tree + Selektion links→rechts + shared Cache; Phase 2: inverses Highlighting rechts→links via Multi-Selektion + Descriptor-Index-Maps typeName/fieldName; wjj-Suite 309/309).
 **Geltungsbereich:** WoodJsonJack (`src/de/jare/tree/ui`), rechte Seite des Dual-Tree-Containers
-**Baut auf:** `CONCEPT_TreeDiffView.md` (DIFF-Modus des rechten Pane), `CONCEPT_ObjectPane_WoodLinks.md` §11 (DEPENDENCIES-Modus)
+**Baut auf:** `tree-diff-view.md` (DIFF-Modus des rechten Pane), `object-pane-wood-links.md` §11 (DEPENDENCIES-Modus)
 **Entscheidungen (festgelegt):**
 1. Der rechte Model-Tree zeigt die **Description-Datei** (editierbare Quelle, konsistent mit dem Editor-Ansatz) — geladen als eigener `EditTree`.
 2. Inverses Highlighting (Klick rechts → alle Vorkommen links) ist **Phase 2**.

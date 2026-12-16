@@ -10,13 +10,13 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /**
- * Atomic persistence for all harness files (CONCEPT_Harness.md §5): write-temp-rename -
+ * Atomic persistence for all harness files (harness.md §5): write-temp-rename -
  * the content lands in a temp file next to the target which is then atomically moved
  * over the target, so a crash never leaves a half-written harness.json / lineage.json /
  * metrics.json / RAG file behind.
  *
  * <p>The implementation lives in jsonCasted ({@link de.jare.jsoncasted.io.AtomicFileWrite})
- * since the streaming + MAX_OUTPUT_BYTES guard + temp-rename fix (CONCEPT_ModelEditor.md §1.2);
+ * since the streaming + MAX_OUTPUT_BYTES guard + temp-rename fix (model-editor.md §1.2);
  * this class only keeps the harness API and delegates.
  *
  * @author Janusch Rentenatus

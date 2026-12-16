@@ -56,5 +56,5 @@ AI calculators also expose a `protected callModel(...)` seam so tests can run wi
 4. Config: `{"calculator": "my.calc", "params": {…}}`.
 
 ## Related
-- Runtime memory model (MemoryQuest/WorkOrder/WorkCache/WorkResponse): `DESIGN_Quest_WorkOrder.md`
+- Runtime memory model (MemoryQuest/WorkOrder/WorkCache/WorkResponse): `design-quest-work-order.md`
 - Recipe vs memory: `model/Quest` + `HarnessInstance` = recipe; `memory/*` = per-run memory.

@@ -26,7 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * The entry point of the harness in WJJ (CONCEPT_Harness.md §3, §5): the model lives at
+ * The entry point of the harness in WJJ (harness.md §3, §5): the model lives at
  * {@code <projekt>/.wood/harness-model.json} (fallback: the bundled default), the running
  * instance at {@code <projekt>/.wood/harness.json}. Both are normal WJJ-editable JSON.
  * Entry points: a tool call, or an editor selection that is turned into a prompt and
@@ -167,7 +167,7 @@ public class HarnessService {
         // persist in memory.json
         projectMemory = de.jare.harness.memory.ProjectMemory.load(memoryFile());
 
-        // runtime model (DESIGN_Quest_WorkOrder.md): the MemoryQuest creates the WorkOrder AND the
+        // runtime model (design-quest-work-order.md): the MemoryQuest creates the WorkOrder AND the
         // root TaskData itself in memory - id = slot id (e.g. "askai.base"), user prompt as its own
         // field; the host only passes taskType + prompt text, no TaskData logic
         Kind questKind = de.jare.harness.model.HarnessModel.QUEST_ASK_AI.equals(taskType) ? Kind.SPLIT : Kind.WORK;

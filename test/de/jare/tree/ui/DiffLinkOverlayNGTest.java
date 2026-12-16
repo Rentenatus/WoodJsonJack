@@ -22,7 +22,7 @@ import org.testng.annotations.Test;
 
 /**
  * Tests for the counterpart lines of the link overlay in diff mode (concept
- * docs/concepts/CONCEPT_TreeDiffView.md §13): a line is computed for a selected ours node only
+ * docs/concepts/tree-diff-view.md §13): a line is computed for a selected ours node only
  * when its theirs counterpart sits more than one row height away (shifted trees) and both ends
  * are visible; parallel trees produce no line; multi-selection produces a bundle; a closed diff
  * produces nothing.

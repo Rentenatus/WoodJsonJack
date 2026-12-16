@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The project-local RAG store (CONCEPT_Harness.md §11): chunks + embedding index under
+ * The project-local RAG store (harness.md §11): chunks + embedding index under
  * {@code <projekt>/.wood/rag/}, never global. Retrieval is vector similarity only
  * (cosine), top-k with a hard budget; store dedups by contentHash; prune removes
  * superseded/expired chunks and enforces the size budget. Writes go through

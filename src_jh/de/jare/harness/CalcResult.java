@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * Structured result of one calculator call. The KI never orchestrates - it answers
- * exactly one encapsulated question with structured data (CONCEPT_Harness.md §1, §2).
+ * exactly one encapsulated question with structured data (harness.md §1, §2).
  *
  * @author Janusch Rentenatus
  */
@@ -102,7 +102,7 @@ public class CalcResult {
     }
 
     /**
-     * The loop-flow action (CONCEPT_Harness.md §15.6): where the loop goes after this item.
+     * The loop-flow action (harness.md §15.6): where the loop goes after this item.
      * If not set explicitly, derived from the legacy decision / the domain action's Control.
      * Never null - the default is {@code LoopContinue}.
      */

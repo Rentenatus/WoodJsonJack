@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * One tool of the WJJ tooling, bound as a direct Java SST (in-process, no MCP hop)
- * (CONCEPT_Harness.md §13).
+ * (harness.md §13).
  *
  * @author Janusch Rentenatus
  */

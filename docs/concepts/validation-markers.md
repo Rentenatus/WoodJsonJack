@@ -22,7 +22,7 @@ dieselbe Ansicht gespielt (`SearchResultPanel.onParseProblems`, WoodWindow.java:
   leerer Map) + `getMessageFor(EditNode)`.
 - `SearchResultPanel.SearchResultTableModel`: Spalte **„Message"** als 6. Spalte und **„File"**
   als 7. Spalte (`columnNames = {"Name","Value","Type","Status","Path","Message","File"}`,
-  File-Spalte kam mit den Such-Scopes dazu, siehe CONCEPT_SearchScopes.md §5), `getValueAt`
+  File-Spalte kam mit den Such-Scopes dazu, siehe search-scopes.md §5), `getValueAt`
   case 5 liest `currentResults.getMessageFor(node)` (leer für normale Suchen). Sortierung über
   `getNodeValueForColumn` cases 5/6 mitziehen; reine Datei-Treffer (node == null) liefern ihre
   Sortier-/Zellwerte aus dem Item (Name = letzter jsonPath-Schlüssel, Path = jsonPath, File = Dateiname).

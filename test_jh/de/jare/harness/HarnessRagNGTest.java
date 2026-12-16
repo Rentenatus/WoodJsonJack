@@ -17,7 +17,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the project-local RAG (CONCEPT_Harness.md §11): store with contentHash
+ * Tests for the project-local RAG (harness.md §11): store with contentHash
  * dedup, retrieval by vector similarity only (cosine, top-k + minScore), prune with
  * supersede chain + size budget, and write-temp-rename persistence.
  *

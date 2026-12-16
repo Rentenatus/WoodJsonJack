@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * The named calculator {@code "skill.match"} (registered in the main tooling factory), the
- * matching half of the SKILL quest (CONCEPT_Harness.md §12, §15.6): matches the user prompt
+ * matching half of the SKILL quest (harness.md §12, §15.6): matches the user prompt
  * against all skill descriptions in the similarity DB (the RAG store of the chosen rag
  * model) that pass the optional name {@code filter}, with the acceptance threshold
  * {@code minSimilarity} on the cosine similarity. All hits land in the running memory

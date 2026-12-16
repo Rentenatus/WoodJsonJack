@@ -66,7 +66,7 @@ public interface ContentListener {
 
     /**
      * Command identifier prefix for sorting the children of the selected array property by a whitelisted
-     * comparator ({@code @sortableList:<field>}, sstnode-konzept.md): the full id is this prefix plus the
+     * comparator ({@code @sortableList:<field>}, sstnode.md): the full id is this prefix plus the
      * comparator name, e.g. {@code "edit.sort:byAge"}.
      */
     String EDIT_SORT_PREFIX = "edit.sort:";

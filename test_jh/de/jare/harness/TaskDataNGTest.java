@@ -15,7 +15,7 @@ import static org.testng.Assert.*;
 import org.testng.annotations.Test;
 
 /**
- * The task as plain data (CONCEPT_Harness.md §3, decided: no EditTree coupling): TaskData is a
+ * The task as plain data (harness.md §3, decided: no EditTree coupling): TaskData is a
  * POJO whose JSON form is the persistence shape directly - payload fields, subtasks in
  * "tasks", the append-only calculator log, and the projected calculator steps in "calls".
  * Mutations fire change listeners; subtask events bubble up to the root.

@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * The default deterministic implementation of the RELEVANCE calculator
- * (CONCEPT_Harness.md §4): a versioned registry table addressed by
+ * (harness.md §4): a versioned registry table addressed by
  * taskType × attempt × kind × modelVersion → segment refs. Cheap, reproducible,
  * versionable in the repo. An Ollama implementation is optional; its proposal is
  * validated by the driver against budgets + allowed refs and hard-truncated.

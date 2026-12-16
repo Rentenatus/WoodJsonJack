@@ -24,7 +24,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Round-trip tests for the JSON codecs (CONCEPT_Harness.md §5): the harness model
+ * Round-trip tests for the JSON codecs (harness.md §5): the harness model
  * (quest/slot/puzzle structure, modelclasses JsonMap) and the instance (task tree,
  * call log with parent chain, persisted nextId counters) survive a save/load cycle
  * through write-temp-rename files, and a loaded model still drives the engine.

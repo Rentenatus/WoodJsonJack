@@ -10,7 +10,7 @@ import java.io.File;
 import java.nio.file.Path;
 
 /**
- * The global (user-home) wood level of the harness (CONCEPT_Harness.md §8, §16): everything
+ * The global (user-home) wood level of the harness (harness.md §8, §16): everything
  * under {@code ~/.wood/} - the aggregated global metrics {@code ~/.wood/harness/metrics.json},
  * the lessons {@code ~/.wood/harness/lessons.json} and the AI mindset {@code ~/.wood/mindset/}.
  * Never project-local, never in the project RAG. Tests can redirect the base via the system

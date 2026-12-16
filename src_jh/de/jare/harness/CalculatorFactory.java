@@ -10,7 +10,7 @@ import de.jare.harness.model.CalculatorNode;
 
 /**
  * Resolves a modelled calculator node to a runnable {@link HarnessCalculator}
- * (CONCEPT_Harness.md §2, §5). Puzzle nodes are expanded by the engine itself;
+ * (harness.md §2, §5). Puzzle nodes are expanded by the engine itself;
  * the factory only creates the atomic leaves.
  *
  * @author Janusch Rentenatus

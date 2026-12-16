@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The running harness instance (CONCEPT_Harness.md §5): task tree + call log +
+ * The running harness instance (harness.md §5): task tree + call log +
  * counters, referencing exactly one model version. Lives locally in the project at
  * {@code <projekt>/.wood/harness.json}; the trained master analogously under
  * {@code ~/.wood/harness/}. Persistence via write-temp-rename is added with the

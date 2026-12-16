@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The fixed purposes of a {@link HarnessCalculator} (CONCEPT_Harness.md §2). One global
+ * The fixed purposes of a {@link HarnessCalculator} (harness.md §2). One global
  * interface, the kind acts as the discriminator.
  *
  * <p>Kind is <b>not a closed enum</b> but a registry class: the fourteen built-in purposes

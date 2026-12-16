@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.function.BiFunction;
 
 /**
- * The agent permission level (CONCEPT_Harness.md §13): all reading tools run in
+ * The agent permission level (harness.md §13): all reading tools run in
  * {@code automode} (never need approval); writing tools are split by category
  * (editor, disk-in, disk-out, external, system) with a per-category setting
  * nein | fragen | automode. {@code destructive} tools are always at least "fragen".

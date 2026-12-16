@@ -35,10 +35,10 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- * The deterministic driver (CONCEPT_Harness.md §1, §3, §15.6): the KI never orchestrates -
+ * The deterministic driver (harness.md §1, §3, §15.6): the KI never orchestrates -
  * this engine walks the task tree and consults exactly one encapsulated calculator
  * per step. The loop is NOT hard-coded anymore: it is configured as named loops
- * ({@code loops[]} in the model, DESIGN_Loops.md) - the engine only executes per
+ * ({@code loops[]} in the model, design-loops.md) - the engine only executes per
  * prescription (START/EXECUTE/CATCH/CLOSE lifecycle) and evaluates the calculator's
  * {@link LoopAction}. State lives only in the task tree; every call lands
  * metrics-only in the call log (§6).
@@ -233,7 +233,7 @@ public class HarnessEngine implements HarnessDriver {
     }
 
     /**
-     * The feedback loop after a run (CONCEPT_Harness.md §7.1): only between runs, never
+     * The feedback loop after a run (harness.md §7.1): only between runs, never
      * mid-run - the running tasks always finish the old model version. When a base slot's
      * average score over at least minSamples calls falls below the threshold, a swap is
      * proposed as a child version in the lineage, effective from the next run (the old
@@ -357,7 +357,7 @@ public class HarnessEngine implements HarnessDriver {
         }
     }
 
-    /** What one loop item did to the loop flow (§15.6, DESIGN_Loops.md §3). */
+    /** What one loop item did to the loop flow (§15.6, design-loops.md §3). */
     private enum ItemFlow {
         CONTINUE,   // next item
         RESTART,    // current loop from its first EXECUTE item
@@ -365,8 +365,8 @@ public class HarnessEngine implements HarnessDriver {
     }
 
     /**
-     * Executes a configured loop per prescription (CONCEPT_Harness.md §15.6,
-     * docs/working/DESIGN_Loops.md §3): START items fire exactly once on entry,
+     * Executes a configured loop per prescription (harness.md §15.6,
+     * docs/working/design-loops.md §3): START items fire exactly once on entry,
      * EXECUTE items once per iteration in list order, CATCH items on a DOMAIN
      * error, CLOSE items exactly once on exit (finally - they always fire).
      * The engine decides nothing semantically - it only interprets the

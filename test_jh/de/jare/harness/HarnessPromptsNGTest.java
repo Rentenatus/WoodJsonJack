@@ -23,7 +23,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the prompt list separation with hard budgets (CONCEPT_Harness.md §4):
+ * Tests for the prompt list separation with hard budgets (harness.md §4):
  * fixed category order, deterministic drop on budget overflow, sticky facts in the
  * first SYSTEM segment, and the deterministic relevance registry with its fallbacks.
  *

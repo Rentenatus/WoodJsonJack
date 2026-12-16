@@ -28,7 +28,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the Dependencies pane mode (concept CONCEPT_ObjectPane_WoodLinks.md §11):
+ * Tests for the Dependencies pane mode (concept object-pane-wood-links.md §11):
  * a click on a link stub in the left tree selects the target in the right tree (same file:
  * no model swap; cross-file: right tree model switches), dangling links only set the status
  * label and never clear the right selection, the sync is debounced but flushable, and the

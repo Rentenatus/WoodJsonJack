@@ -23,7 +23,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 /**
- * Regression tests of the bundle BAK store (concept docs/concepts/CONCEPT_ProjectImports.md,
+ * Regression tests of the bundle BAK store (concept docs/concepts/project-imports.md,
  * section 10): a snapshot is a self-contained deep copy of the bundle below
  * {@code .wood/bak/<bundle>/<contentHash>/}, the stand name IS the content hash - an unchanged
  * bundle reuses its stand, a changed bundle gets a new one; pruning keeps the newest stands.

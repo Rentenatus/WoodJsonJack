@@ -13,7 +13,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the hosted provider seam (CONCEPT_Harness.md §2): without an API key the
+ * Tests for the hosted provider seam (harness.md §2): without an API key the
  * provider is unavailable and marks the modelclass; with a key it is available. The
  * HTTP path itself is not exercised here (no network in tests).
  *

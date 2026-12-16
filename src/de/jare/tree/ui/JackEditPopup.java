@@ -148,8 +148,8 @@ public class JackEditPopup extends JPopupMenu {
         add(pasteItem);
         add(pasteUnderneathItem);
 
-        // Tree diff (U1/U4, see docs/concepts/TREE_DIFF.md (jsonCasted) in jsonCasted): mark one root as LEFT or RIGHT, then "W2:" / "W3:"
-        // open the diff view directly (concept docs/concepts/CONCEPT_TreeDiffView.md) - one entry per pair kind, view first.
+        // Tree diff (U1/U4, see docs/concepts/tree-diff.md (jsonCasted) in jsonCasted): mark one root as LEFT or RIGHT, then "W2:" / "W3:"
+        // open the diff view directly (concept docs/concepts/tree-diff-view.md) - one entry per pair kind, view first.
         // The precise op list of the open pair is the Report button of the cherry banner; the dialogs have no
         // popup entries of their own anymore.
         addSeparator();
@@ -203,7 +203,7 @@ public class JackEditPopup extends JPopupMenu {
     }
 
     /**
-     * Rebuilds the "Sort" sub menu for the selected node (sstnode-konzept.md, @sortableList): one entry per
+     * Rebuilds the "Sort" sub menu for the selected node (sstnode.md, @sortableList): one entry per
      * whitelisted comparator name of the selected array property, labelled with its DSL spec. Entries whose name
      * has no declaration on the field stay disabled (the SortableListValidator flags them as model.sortableList).
      * Hard parse only - in soft parse the whitelist is not interpreted. The transient map "by key"
@@ -380,7 +380,7 @@ public class JackEditPopup extends JPopupMenu {
     }
 
     /**
-     * Refreshes the cherry-pick item of the open diff view (concept docs/concepts/CONCEPT_TreeDiffView.md section 7): enabled on a
+     * Refreshes the cherry-pick item of the open diff view (concept docs/concepts/tree-diff-view.md section 7): enabled on a
      * marked node of the right pane (the frozen theirs copy) when the pick is possible; the tooltip says why not
      * when it is not.
      */
@@ -647,7 +647,7 @@ public class JackEditPopup extends JPopupMenu {
     }
 
     /**
-     * Opens the tree diff view (concept docs/concepts/CONCEPT_TreeDiffView.md): the view opens in the ours tab, the right pane of
+     * Opens the tree diff view (concept docs/concepts/tree-diff-view.md): the view opens in the ours tab, the right pane of
      * that tab freezes theirs as a deep copy and both panes carry marks. The roles follow the flag: the LEFT flag is
      * ours, the RIGHT flag freezes as theirs.
      *
@@ -676,7 +676,7 @@ public class JackEditPopup extends JPopupMenu {
         if (oursContainer == null) {
             return;
         }
-        // phase 10 (concept docs/concepts/CONCEPT_ProjectView.md, question 10): a cross-world pair (the theirs
+        // phase 10 (concept docs/concepts/project-view.md, question 10): a cross-world pair (the theirs
         // side is a stand of a foreign identity world - an isolated source, an old version) picks
         // through the identity translation: synonym check, conflict check, fresh ids. A
         // same-world pair picks verbatim as before.

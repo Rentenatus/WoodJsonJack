@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-11, Branch `develop` — aktualisiert nach den Merges `e359453`/`ae961a4` (`feature/harness-impl` längst in develop UND main, `787b24e`); wjj-Suite aktuell **309/309 grün** (die 272/272 von 2026-12-06 @ `bcc6add` waren der Stand damals)
 **Produktname:** WoodHarness — Architektur `jsonCasted → jsonCasted_edit → WoodHarness (src_jh/) → WoodJsonJack (src/)`
-**Konzept:** `docs/concepts/CONCEPT_Harness.md` (18 Abschnitte)
+**Konzept:** `docs/concepts/harness.md` (18 Abschnitte)
 **Verifikation:** frischer Build (javac, WJJ + jsonCasted + jsonCasted_edit + ndimcol) und
 TestNG-Suite `test_assets/wjj_testng.xml` von Repo-Root aus — **272/272 bestanden, 0 Failures**
 (Stand develop `bcc6add`, 2026-12-06: 42 Suite-Klassen = 272 @Test; letzter gespeicherter test-output-Lauf
@@ -16,7 +16,7 @@ Die Suite-Zahlen in §5/§10.x (233/233, 253/253, …) sind historische Zwischen
 | Branch | Stand | Inhalt |
 |---|---|---|
 | `feature/harness-impl` | via `787b24e` in `develop` UND `main` gemergt | komplette Implementierung `de.jare.harness` (131 Java-Dateien in `src_jh/`), 30 Testklassen in `test_jh/` |
-| `feature/projectview` | eigene Linie | Konzept-Ausbau von `CONCEPT_Harness.md` (Quest/Slot-Modell, Modelclasses als JsonMap, M×3-Metriken, RAG, Skills, Tooling, Mindset) + ProjectView-Phasen (Sidebar, Bundles, Reroll-ID) |
+| `feature/projectview` | eigene Linie | Konzept-Ausbau von `harness.md` (Quest/Slot-Modell, Modelclasses als JsonMap, M×3-Metriken, RAG, Skills, Tooling, Mindset) + ProjectView-Phasen (Sidebar, Bundles, Reroll-ID) |
 | `develop` | 1 Commit vor `main` | nur JsonBundle-Rename in der UI; `main` = Merge von `develop` |
 
 **Erledigt:** `feature/harness-impl` ist via `787b24e` nach `develop` und `main` gemergt — alle Harness-Commits sind dort enthalten.
@@ -53,12 +53,12 @@ Die Suite-Zahlen in §5/§10.x (233/233, 253/253, …) sind historische Zwischen
 ## 4. Offene Punkte / nächste Schritte
 
 1. **Merge:** `feature/harness-impl` nach `main` bringen (62 Commits fehlen dort; `develop` ist bereits enthalten).
-2. ~~Konzept-Statuszeile~~ **erledigt:** `CONCEPT_Harness.md` verweist auf dieses Dokument (Commit `d96c49b`).
+2. ~~Konzept-Statuszeile~~ **erledigt:** `harness.md` verweist auf dieses Dokument (Commit `d96c49b`).
 3. ~~§15 finale Defaults~~ **erledigt:** Abbruch-Defaults festgezurrt auf `maxIterations 50 / maxDepth 5 / maxRetries 3 / maxToolCalls 10` (Code-Defaults in `HarnessModel` = gebündeltes Asset = `HarnessService.defaultModel()`, Guard-Test in `HarnessServiceNGTest`); UI entschieden als Dialog `HarnessViewPanel` + Harness-Menü. §15 im Konzept umgeschrieben von „offen“ auf „entschieden“. Verbleibend offen im Konzept: keine.
 4. ~~Globale Ebene `~/.wood/`~~ **erledigt:** `GlobalWood` verdrahtet `~/.wood/harness/metrics.json` + `lessons.json` und `~/.wood/mindset/` (Load vor Lauf, atomares Save nach Lauf, Lesson-Export bei signifikantem Vorsprung, Priors read-only via `ctx.metrics.globalPriors()`, Mindset via `ctx.mindset()`). Test-Override über System Property `de.jare.harness.woodHome` bzw. `HarnessService.setWoodHome()`.
 5. ~~SKILL-/Mindset-Segmente in der Prompt-Liste~~ **erledigt:** `HarnessEngine.buildSegments` (nutzt von `execute` und `onSignal`) matcht AUFTRAG gegen SKILL-Chunks pro Scope → SKILL-Segment als `skill:<id>`-Verweis (nie Volltext, nie als DATA), und zieht die Mindset-Kategorie als `SYSTEM:mindset:<cat>`-Segment (§12/§16). Test in `HarnessSkillsMindsetNGTest`.
 6. ~~Freie Loop-Konfiguration~~ **erledigt** (CONCEPT §5 Loop-Regel + §15.6, Spec in
-   `docs/working/DESIGN_Loops.md`, Commits `c05f360`, `3a2d13e`, `28cdf1a`, `8786625`):
+   `docs/working/design-loops.md`, Commits `c05f360`, `3a2d13e`, `28cdf1a`, `8786625`):
    `loops[]` (benannte Loops) + LoopItem `{id, kind, loop?, trigger}` (START/EXECUTE/CATCH/CLOSE) in der
    Modell-JSON inkl. Codec-Validierung; LoopAction als Flow-Kanal neben HarnessAction
    (Continue/Restart/Break/SubLoop/ThrowError in `main.actions`); ErrorSignal DOMAIN/TECHNICAL, kein
@@ -84,8 +84,8 @@ Branch sauber, Suite frisch **226/226 grün**. Umgesetzt und konform: alle 12 Ki
 
 ## 6. Runtime-Modell: Quest umschließt WorkOrder + WorkCache + WorkResponse
 
-Entschieden (engl. Design-Docs: `docs/working/DESIGN_Quest_WorkOrder.md` und
-`docs/working/DESIGN_Calculator_Factory_Builder.md`): `HarnessInstance` = **Rezept**;
+Entschieden (engl. Design-Docs: `docs/working/design-quest-work-order.md` und
+`docs/working/design-calculator-factory-builder.md`): `HarnessInstance` = **Rezept**;
 die **MemoryQuest** (Package `de.jare.harness.memory`, pro Lauf) umschließt einen **WorkOrder**
 (Memory der Berechnung: id, `userPrompt`-Feld, Taskbaum, Call-Log, Status), einen **WorkCache**
 (Zwischenergebnisse) und eine **WorkResponse** (lebende Antwort an die UI). Benannte Kalkulatoren
@@ -111,11 +111,11 @@ dürfen dieselben Nummern behalten (starker Hinweis für den Compare); Synonyme 
 im gemeinsamen Namensraum und müssen pro Baum frisch sein. 5-arg-`plan` = Default
 (`rerollIds=false, rerollSynonyms=true`); interne Links werden nur umgeschrieben, wenn sich etwas
 ändert; dangling-Validierung bleibt in jeder Schalterstellung. Tests: `BundleRerollerNGTest` 8/8,
-`RerollCommandsNGTest` 1/1 grün. Konzept: `CONCEPT_ProjectView.md` §7.1 + Entscheidung 8.
+`RerollCommandsNGTest` 1/1 grün. Konzept: `project-view.md` §7.1 + Entscheidung 8.
 
 ## 9. Verworfen (nie umgesetzt): Task-Baum als EditTree im Harness — siehe Vermerk am Ende
 
-Entschieden in `CONCEPT_Harness.md` §3/§10/§15 (Diskussion ViewNode vs. EditNode-Ableitung vs. JsonNode-Speicher):
+Entschieden in `harness.md` §3/§10/§15 (Diskussion ViewNode vs. EditNode-Ableitung vs. JsonNode-Speicher):
 
 1. **Build:** src_jh gegen jsonCasted_edit kompilieren lassen (Sourcepath um `D:\git_jsonCasted_edit\src` erweitern; jsonCasted_edit ist Swing-frei — verifiziert 0 AWT/Swing-Imports).
 2. **TaskNode → TaskData (Facade mit Back-Reference, §3/§15 Konzept):** `TaskData` hält den belegten `EditNodeObject`; Getter/Setter (status, score, attempt, close, logCall, appendPromptSupplement, rewriteAsSummary, addSubtask) lesen/schreiben durch in die Captured Attributes (`getAttributes()`, primitive Werte) und feuern das Change-Event — kein manuelles Attach. Kein parent/children/depth mehr in TaskData; children/parent navigieren über den EditNode + Registry. Umbenennen nach `TaskData` (Name klärt die zwei Node-Ebenen: fachlicher Task vs. EditNode der Anzeige).
@@ -130,7 +130,7 @@ Entschieden in `CONCEPT_Harness.md` §3/§10/§15 (Diskussion ViewNode vs. EditN
 
 ## 10. Projektgedächtnis + Chat-Befehle (Konzept §17 entschieden, umgesetzt + committet)
 
-Entschieden (siehe `CONCEPT_Harness.md` §17):
+Entschieden (siehe `harness.md` §17):
 
 1. **ProjectMemory** in `de.jare.harness.memory.project` (o. ä.): Datei `<projekt>/.wood/harness/memory.json`, atomar via `AtomicFileWrite`, geladen/geschrieben von `HarnessService` (projectDir ist bereits bekannt — kein neues Host-API). Einträge `{id, ts, kind: CHAT|NUGGET, role?, text, source?, ttlMs?, uses, hits}` mit TTL-Verfall + `/clear`/`/forget`.
 2. **Nugget-Feedback/Scoring:** `uses`/`hits` pro Eintrag = konstruierte erste Ableitung der Kostenfunktion (§9-Analogie) — erlaubt das Scoren **jedes** Kalkulators (auch Nugget-Produzenten im Slot), über dieselbe Metric-Pipeline wie §7/§8. Nugget-Extraktor-Kalkulatoren kommen später als eigene Slots in der Loop (§15.6).
@@ -211,7 +211,7 @@ HashMap in LoopEngineNGTest/GuardSkillNGTest. Harness-Suite 148/148, WJJ gesamt 
 
 ## 10.6 Konzept ergänzt: PARAM_ERROR als Mutations-Maß (committet mit Doku)
 
-CONCEPT_Harness.md §7 Punkt 4: Häufige Parameterfehler (`PARAM_ERROR` pro `slotId@paramKey` bzw. `loop:…`-Keys)
+harness.md §7 Punkt 4: Häufige Parameterfehler (`PARAM_ERROR` pro `slotId@paramKey` bzw. `loop:…`-Keys)
 sind ein eigenes Schwellen-Kriterium der Feedback-Schleife — betroffener Slot/Loop-Item wird Mutations-Kandidat;
 `structureScore` (§6) fasst SCORE + FAIL_RATE + PARAM_ERROR zur Struktur-Bewertung zusammen.
 
@@ -300,7 +300,7 @@ Harness-Suite 166/166, WJJ gesamt 255/255 grün.
   erst wenn nur system deklariert ist, greift es.
 - Asset `assets/harness/harness-model.json` + `HarnessService.defaultModel()` deklarieren
   `{ "provider": "system", "model": "hash-embedding", "purpose": "rag", "size": 0, "costFactor": 0.0, "toolCapable": false }`.
-- Konzept ergänzt: CONCEPT_Harness.md §2 (Provider-Liste um `system`) und §11 (deklarierter Fallback).
+- Konzept ergänzt: harness.md §2 (Provider-Liste um `system`) und §11 (deklarierter Fallback).
 - Tests: +1 HarnessCodecNGTest (ai-auf-system → deterministisch, Codec-Roundtrip, Case-Insensitiv),
   +2 HarnessRagPipelineNGTest (activeRag bevorzugt echtes Modell / fällt auf system zurück),
   Asset-Count 11→12 + system-Assertion in HarnessServiceNGTest. Harness-Suite 169/169, WJJ gesamt 258/258 grün.

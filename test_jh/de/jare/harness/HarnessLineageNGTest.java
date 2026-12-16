@@ -17,7 +17,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the lineage / evolution layer (CONCEPT_Harness.md §7, §8): swap proposes a
+ * Tests for the lineage / evolution layer (harness.md §7, §8): swap proposes a
  * child version with parent link, evolution requires exactly 3 candidates at an
  * evolvable quest, rollback points at an older version, and everything survives the
  * lineage.json round trip. Plus the global lessons export (slot config only).

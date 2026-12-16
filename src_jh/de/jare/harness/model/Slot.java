@@ -7,7 +7,7 @@
 package de.jare.harness.model;
 
 /**
- * One slot of a quest (CONCEPT_Harness.md §5): carries only {@code id}, the
+ * One slot of a quest (harness.md §5): carries only {@code id}, the
  * {@code mutation} label (default unassigned - it names the evolution variant, §7)
  * and the calculator (which may be a whole puzzle subtree).
  *

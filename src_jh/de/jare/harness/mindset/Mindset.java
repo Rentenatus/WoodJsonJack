@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The mindset of the AI (CONCEPT_Harness.md §16): only global under
+ * The mindset of the AI (harness.md §16): only global under
  * {@code ~/.wood/mindset/} - never project-local, never in the project RAG. Categorized
  * entries that different calculators read via {@code ctx.mindset.get(category)}; the AI
  * itself stores user preferences via {@code set}. Max 1024 chars per entry - exceeding

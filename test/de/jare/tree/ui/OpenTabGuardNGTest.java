@@ -18,7 +18,7 @@ import static org.testng.Assert.assertSame;
 import org.testng.annotations.Test;
 
 /**
- * Regression tests of the open-tab guard (concept CONCEPT_ProjectImports.md): a double-click on an
+ * Regression tests of the open-tab guard (concept project-imports.md): a double-click on an
  * already open file must select the existing tab, never open a second isolated copy. The pure lookup
  * {@link WoodWindow#findByFile(Map, File)} decides - canonical path identity, one file is one file
  * regardless of spelling or dot segments.

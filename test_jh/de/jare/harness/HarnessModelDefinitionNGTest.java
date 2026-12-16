@@ -19,7 +19,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Test for the JsonItemDefinition binding of harness-model.json (CONCEPT_Harness.md §5):
+ * Test for the JsonItemDefinition binding of harness-model.json (harness.md §5):
  * the bundled asset parses through the model definition (WJJ-tree-editable), builds into
  * beans, and converts to the same runtime model as the plain codec.
  *

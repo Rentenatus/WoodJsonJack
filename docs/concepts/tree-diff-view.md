@@ -6,7 +6,7 @@ This concept specifies the **visual tree diff** in WoodJsonJack: the right pane 
 becomes a diff view next to its dependencies view. It turns the delta reports of the tree diff engine from
 abstract op lists into a spatial, reviewable presentation — with cherry-picking as the application path.
 
-It builds on the diff concept `docs/concepts/TREE_DIFF.md (jsonCasted)` in jsonCasted and on everything that is already built and
+It builds on the diff concept `docs/concepts/tree-diff.md (jsonCasted)` in jsonCasted and on everything that is already built and
 live-tested on the `feature/treediff` / `feature/treediff-ui` branches:
 
 | Foundation | State | Where |
@@ -33,7 +33,7 @@ loaded file, live and editable. The right tree is a **view pane**: today it show
 (link view). The diff view is a **second mode of that same pane**:
 
 ```
-Right pane mode:  DEPENDENCIES (as today — link view; the former frozen dependents copy is replaced by the link-target viewer, see CONCEPT_ObjectPane_WoodLinks.md §11)
+Right pane mode:  DEPENDENCIES (as today — link view; the former frozen dependents copy is replaced by the link-target viewer, see object-pane-wood-links.md §11)
                  DIFF        (this concept — frozen counterpart + marks)
 ```
 
@@ -101,7 +101,7 @@ force the plain W2 user diff. Picking there takes external changes into the work
 
 *Where a theirs stand parks:* an old version to compare against (e.g. from git) has a project-visible
 parking place since the project view's phase 9 — an `isolated` mount (see
-`CONCEPT_ProjectView.md`, sections 2 and 11.9): view-only, outside the identity world, never
+`project-view.md`, sections 2 and 11.9): view-only, outside the identity world, never
 colliding with the live bundle. The pair is then the classic W2: live bundle left, isolated stand
 right, cherry-picks land in ours.
 

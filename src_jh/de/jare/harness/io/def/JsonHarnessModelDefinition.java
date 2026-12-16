@@ -24,7 +24,7 @@ import de.jare.jsoncasted.model.item.JsonClass;
 import de.jare.jsoncasted.model.item.JsonMap;
 
 /**
- * The JsonItemDefinition for {@code harness-model.json} (CONCEPT_Harness.md §5): with this
+ * The JsonItemDefinition for {@code harness-model.json} (harness.md §5): with this
  * definition the harness model is a normal WJJ model - parseable, soft-validatable and
  * editable in the tree like any bundle. Runtime conversion to
  * {@link de.jare.harness.model.HarnessModel} happens in {@link HarnessModelBeanConverter}.

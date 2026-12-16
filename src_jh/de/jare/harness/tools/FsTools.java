@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * The fs.* tool group (CONCEPT_Harness.md §13): read tools are sandboxed onto the
+ * The fs.* tool group (harness.md §13): read tools are sandboxed onto the
  * project root and run in automode; write tools are categorized disk-in / disk-out.
  *
  * @author Janusch Rentenatus

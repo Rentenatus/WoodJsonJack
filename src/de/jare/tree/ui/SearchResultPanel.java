@@ -32,8 +32,8 @@ import javax.swing.tree.TreePath;
 /**
  * Panel for displaying search results in a table with navigation history.
  * Columns: Name, Value, Type, Status, Path, Message (e.g. validation diagnostics,
- * concept docs/concepts/CONCEPT_ValidationMarkers.md) and File (multi-scope searches,
- * concept docs/concepts/CONCEPT_SearchScopes.md). Double-click navigates to the row's
+ * concept docs/concepts/validation-markers.md) and File (multi-scope searches,
+ * concept docs/concepts/search-scopes.md). Double-click navigates to the row's
  * target: node hits via the per-row source (fallback: the result-wide source), pure
  * file hits (node == null) via the {@link FileNavigationHandler} (open-or-reuse tab,
  * then select by jsonPath).
@@ -489,7 +489,7 @@ public class SearchResultPanel extends JPanel implements TreeFocusListener, Sear
     /**
      * Navigates to a result row: file hits go through the {@link FileNavigationHandler},
      * node hits use the row's own source when present, else the result-wide default source
-     * (concept CONCEPT_SearchScopes.md §2 fallback chain).
+     * (concept search-scopes.md §2 fallback chain).
      *
      * @param node the row's swing node
      * @param item the row's item, may be null

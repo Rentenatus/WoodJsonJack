@@ -16,7 +16,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the strict JSON answer contract of AI calculators (CONCEPT_Harness.md §2,
+ * Tests for the strict JSON answer contract of AI calculators (harness.md §2,
  * §13): a model answer must be a JSON object with decision/status/score - anything else
  * raises SCHEMA_VIOLATION and the engine's catch-mapping falls back deterministically.
  *

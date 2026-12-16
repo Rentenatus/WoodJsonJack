@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The editor.* tool group (CONCEPT_Harness.md §13): editor.open opens a project file in a
+ * The editor.* tool group (harness.md §13): editor.open opens a project file in a
  * tab. Category editor (local in the editor) - the actual open is delegated to the UI via
  * the handler the HarnessController installs; without a bound UI it is a no-op result.
  *

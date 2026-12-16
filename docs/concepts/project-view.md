@@ -12,7 +12,7 @@ It builds on what exists and is live-tested today:
 
 | Foundation | State | Where |
 |-----------|-------|-------|
-| `JsonBundle` — bundle-level resource registry, one shared instance per file, `B == B'` | built | `de.jare.jsoncasted.lang` (doc: `JSON_BUNDLE.md`) |
+| `JsonBundle` — bundle-level resource registry, one shared instance per file, `B == B'` | built | `de.jare.jsoncasted.lang` (doc: `json-bundle.md`) |
 | `EditBundle` — editor-side bundle holder, parse feedback, per-tab lifecycle | built | `de.jare.jsoncasted.editor.core` (jsonCasted_edit) |
 | Open/Close/Show Bundle Resource menu wiring | built | `JackMainActions` / `WoodWindow` (WoodJsonJack) |
 | Main menu split File/Bundle/Project (LaF icons, icon-only project bar buttons, New Project = empty `.wood/project.json`) | built | `JackMainMenu` / `UiIcons` / `ProjectSidebar` (WoodJsonJack) |
@@ -287,7 +287,7 @@ Consequences (binding):
    (import) are no longer blocked.
 2. **The resolution engine changes meaning, once:** `syn::id` lookups
    (`WoodProxyResolver`, `JsonSystem.findResourcesBySynonym`, the registration matrix of
-   `JSON_BUNDLE.md`) gain the asking bundle as namespace argument. The matrix rule
+   `json-bundle.md`) gain the asking bundle as namespace argument. The matrix rule
    "different path, same synonym → error" remains unchanged **inside** a bundle; it no longer
    fires across bundle boundaries.
 3. **Cross-bundle sharing — decided (binding):** the bundle descriptor's `imports` array is the
@@ -445,7 +445,7 @@ keep their names because the bundle rename freed the word *project* for exactly 
    exactly once, the frozen-stand rail of the repository channel, own badge `ISOLATED`); the
    isolated folder itself stays a read-only view. Explicit wiring into the old world remains
    the user's own decision via a path import. Use case: cherry-picking against a stand (concept
-   CONCEPT_TreeDiffView.md) - the isolated mount is the parking place of the theirs side.
+   tree-diff-view.md) - the isolated mount is the parking place of the theirs side.
 10. **Cherry-picks from a foreign identity world (decided - phase 10):** NO persistence of any
     reroll trace. Instead the pick boundary of a cross-world pair (ours = live session, theirs =
     an isolated stand opened as the diff counterpart) runs a causal translation at pick time:

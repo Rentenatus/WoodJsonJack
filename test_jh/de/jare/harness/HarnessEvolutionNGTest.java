@@ -17,7 +17,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the evolution step (CONCEPT_Harness.md §7.2): three candidates of an
+ * Tests for the evolution step (harness.md §7.2): three candidates of an
  * evolvable quest are measured in parallel over a sample window; the winner must beat
  * the base by +15 avg score AND halve the fail rate; the selection is committed as a
  * child lineage version. A candidate that does not clear the threshold loses.

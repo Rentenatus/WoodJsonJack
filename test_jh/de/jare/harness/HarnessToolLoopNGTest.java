@@ -23,7 +23,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the bounded ReAct tool-loop of AI calculators (CONCEPT_Harness.md §13):
+ * Tests for the bounded ReAct tool-loop of AI calculators (harness.md §13):
  * the model answers with a tool call, the driver executes it with the permission check
  * (counted against maxToolCalls), feeds the result back, and finally returns the model's
  * answer. Tool errors are fed back too; exceeding maxToolCalls raises LIMIT.

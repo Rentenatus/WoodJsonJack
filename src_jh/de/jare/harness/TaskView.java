@@ -9,7 +9,7 @@ package de.jare.harness;
 import java.util.List;
 
 /**
- * The READ-ONLY facade of a task (CONCEPT_Harness.md §18.1): calculators receive
+ * The READ-ONLY facade of a task (harness.md §18.1): calculators receive
  * {@code ctx.task()} as a {@code TaskView} and can never mutate the tree directly -
  * every mutation goes through a {@link TaskCommand} on the command channel
  * ({@code ctx.commands()}). Only getters, no setters - the encapsulation is enforced
