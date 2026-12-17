@@ -1,0 +1,1383 @@
+<html>
+<head>
+<title>TestNG:  WjjTests</title>
+<link href="../testng.css" rel="stylesheet" type="text/css" />
+<link href="../my-testng.css" rel="stylesheet" type="text/css" />
+
+<style type="text/css">
+.log { display: none;} 
+.stack-trace { display: none;} 
+</style>
+<script type="text/javascript">
+<!--
+function flip(e) {
+  current = e.style.display;
+  if (current == 'block') {
+    e.style.display = 'none';
+    return 0;
+  }
+  else {
+    e.style.display = 'block';
+    return 1;
+  }
+}
+
+function toggleBox(szDivId, elem, msg1, msg2)
+{
+  var res = -1;  if (document.getElementById) {
+    res = flip(document.getElementById(szDivId));
+  }
+  else if (document.all) {
+    // this is the way old msie versions work
+    res = flip(document.all[szDivId]);
+  }
+  if(elem) {
+    if(res == 0) elem.innerHTML = msg1; else elem.innerHTML = msg2;
+  }
+
+}
+
+function toggleAllBoxes() {
+  if (document.getElementsByTagName) {
+    d = document.getElementsByTagName('div');
+    for (i = 0; i < d.length; i++) {
+      if (d[i].className == 'log') {
+        flip(d[i]);
+      }
+    }
+  }
+}
+
+// -->
+</script>
+
+</head>
+<body>
+<h2 align='center'>WjjTests</h2><table border='1' align="center">
+<tr>
+<td>Tests passed/Failed/Skipped:</td><td>221/0/0</td>
+</tr><tr>
+<td>Started on:</td><td>Fri Nov 06 20:36:27 CET 2026</td>
+</tr>
+<tr><td>Total time:</td><td>2 seconds (2717 ms)</td>
+</tr><tr>
+<td>Included groups:</td><td></td>
+</tr><tr>
+<td>Excluded groups:</td><td></td>
+</tr>
+</table><p/>
+<small><i>(Hover the method name to see the test class name)</i></small><p/>
+<table width='100%' border='1' class='invocation-passed'>
+<tr><td colspan='4' align='center'><b>PASSED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackHardRenameGuardNGTest.testParseErrorRollsTheRenameBack()'><b>testParseErrorRollsTheRenameBack</b><br>Test class: de.jare.tree.ui.JsonJackHardRenameGuardNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackHardRenameGuardNGTest@6ef888f6</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEvolutionNGTest.testClearWinnerIsSelectedAndCommitted()'><b>testClearWinnerIsSelectedAndCommitted</b><br>Test class: de.jare.harness.HarnessEvolutionNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEvolutionNGTest@31d7b7bf</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessRagPipelineNGTest.testStoreAfterEvaluateAndPruneAfterClose()'><b>testStoreAfterEvaluateAndPruneAfterClose</b><br>Test class: de.jare.harness.HarnessRagPipelineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessRagPipelineNGTest@1139b2f3</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSameListener_MultipleLevels()'><b>testSameListener_MultipleLevels</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testInternalConnections()'><b>testInternalConnections</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessPromptsNGTest.testFixedOrderIsEnforcedRegardlessOfInputOrder()'><b>testFixedOrderIsEnforcedRegardlessOfInputOrder</b><br>Test class: de.jare.harness.HarnessPromptsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessPromptsNGTest@7e0b85f9</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testNrContinuesAfterEviction()'><b>testNrContinuesAfterEviction</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.parse.AnnotationSoftParseNGTest.testAnnotationBindingMatrix()'><b>testAnnotationBindingMatrix</b><br>Test class: de.jare.tree.parse.AnnotationSoftParseNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.parse.AnnotationSoftParseNGTest@ef9296d</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testBlankMissingFieldEditStaysLocal()'><b>testBlankMissingFieldEditStaysLocal</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessAiAnswerNGTest.testUnavailableProviderRaisesModelUnavailable()'><b>testUnavailableProviderRaisesModelUnavailable</b><br>Test class: de.jare.harness.HarnessAiAnswerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessAiAnswerNGTest@635eaaf1</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRegisterTypeAndGetTypes()'><b>testRegisterTypeAndGetTypes</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testObjectSelectionBuildsRows()'><b>testObjectSelectionBuildsRows</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testJsonFieldChoiceRebindsInHardMode()'><b>testJsonFieldChoiceRebindsInHardMode</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.parse.SoftParseNGTest.testTreeIsGreenAfterMatrixRemoval()'><b>testTreeIsGreenAfterMatrixRemoval</b><br>Test class: de.jare.tree.parse.SoftParseNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.parse.SoftParseNGTest@36c88a32</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackTreeCellEditorNGTest.testHardModeRefusesRenameAndLogs()'><b>testHardModeRefusesRenameAndLogs</b><br>Test class: de.jare.tree.ui.JsonJackTreeCellEditorNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackTreeCellEditorNGTest@bef2d72</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEngineNGTest.testFullRunClosesRootAndLogsEveryKind()'><b>testFullRunClosesRootAndLogsEveryKind</b><br>Test class: de.jare.harness.HarnessEngineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEngineNGTest@6a400542</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessMetricsNGTest.testCloneWithResetInheritsAndResets()'><b>testCloneWithResetInheritsAndResets</b><br>Test class: de.jare.harness.HarnessMetricsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessMetricsNGTest@63355449</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessServiceNGTest.testBundledDefaultModelAssetParses()'><b>testBundledDefaultModelAssetParses</b><br>Test class: de.jare.harness.HarnessServiceNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessServiceNGTest@c267ef4</td></tr>
+<tr>
+<td title='de.jare.tree.control.model.JackTreeModelNGTest.testEditorCommitDoesNotPlantTheTypedTextAsUserObject()'><b>testEditorCommitDoesNotPlantTheTypedTextAsUserObject</b><br>Test class: de.jare.tree.control.model.JackTreeModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.model.JackTreeModelNGTest@6af93788</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testDescriptorInfoRowsShowVerboseRepresentation()'><b>testDescriptorInfoRowsShowVerboseRepresentation</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackTreeCellEditorNGTest.testHardModeNameEditsThroughPermissibleComboBox()'><b>testHardModeNameEditsThroughPermissibleComboBox</b><br>Test class: de.jare.tree.ui.JsonJackTreeCellEditorNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackTreeCellEditorNGTest@bef2d72</td></tr>
+<tr>
+<td title='de.jare.tree.settings.project.ProjectHistoryNGTest.testMissingPathIsIgnored()'><b>testMissingPathIsIgnored</b><br>Test class: de.jare.tree.settings.project.ProjectHistoryNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testHardModeRenameStaysLocal()'><b>testHardModeRenameStaysLocal</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testSoftAddAnnotationDisabledWhenNodeCannotParentAnnotation()'><b>testSoftAddAnnotationDisabledWhenNodeCannotParentAnnotation</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveUndoRedoListener()'><b>testRemoveUndoRedoListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testGetActiveEditor()'><b>testGetActiveEditor</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolLoopNGTest.testMaxToolCallsRaisesLimit()'><b>testMaxToolCallsRaisesLimit</b><br>Test class: de.jare.harness.HarnessToolLoopNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolLoopNGTest@7a69b07</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessServiceNGTest.testDefaultModelFallbackWhenNoProjectFile()'><b>testDefaultModelFallbackWhenNoProjectFile</b><br>Test class: de.jare.harness.HarnessServiceNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessServiceNGTest@c267ef4</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testPassThroughArrayRowsStayReadOnly()'><b>testPassThroughArrayRowsStayReadOnly</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testPrimitiveRowGetsSyntheticValueRow()'><b>testPrimitiveRowGetsSyntheticValueRow</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testFireMethods_NullParameters()'><b>testFireMethods_NullParameters</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testBundleChildrenRenderDeclarationsFirst()'><b>testBundleChildrenRenderDeclarationsFirst</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEngineNGTest.testParentChainIsWalkableViaParent2Link()'><b>testParentChainIsWalkableViaParent2Link</b><br>Test class: de.jare.harness.HarnessEngineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEngineNGTest@6a400542</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolLoopNGTest.testToolCallThenAnswer()'><b>testToolCallThenAnswer</b><br>Test class: de.jare.harness.HarnessToolLoopNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolLoopNGTest@7a69b07</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testRenameWithoutUndoManagerStaysLocal()'><b>testRenameWithoutUndoManagerStaysLocal</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testMaterializeCreatesFolderDescriptorAndMovesFile()'><b>testMaterializeCreatesFolderDescriptorAndMovesFile</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessSkillsMindsetNGTest.testMindsetCategoriesAndWarningOnlyLimit()'><b>testMindsetCategoriesAndWarningOnlyLimit</b><br>Test class: de.jare.harness.HarnessSkillsMindsetNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessSkillsMindsetNGTest@1700915</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.BundleClonerNGTest.testDeepWithoutExternalReferencesEqualsPlainCopy()'><b>testDeepWithoutExternalReferencesEqualsPlainCopy</b><br>Test class: de.jare.tree.ui.project.BundleClonerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessFeedbackNGTest.testServicePersistsLineageAcrossRuns()'><b>testServicePersistsLineageAcrossRuns</b><br>Test class: de.jare.harness.HarnessFeedbackNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessFeedbackNGTest@30ee2816</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testFireContentCommand()'><b>testFireContentCommand</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSetActiveEditor()'><b>testSetActiveEditor</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testDetailButtonEnablement()'><b>testDetailButtonEnablement</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRegisterDuplicateTypeThrows()'><b>testRegisterDuplicateTypeThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>java.lang.IllegalArgumentException: fast log type registered twice: parser
+	at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:73)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterDuplicateTypeThrows(FastLogNGTest.java:75)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace590646109", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace590646109'><pre>java.lang.IllegalArgumentException: fast log type registered twice: parser
+	at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:73)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterDuplicateTypeThrows(FastLogNGTest.java:75)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:739)
+	at org.testng.TestRunner.run(TestRunner.java:614)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessMetricsNGTest.testEmaFadeMath()'><b>testEmaFadeMath</b><br>Test class: de.jare.harness.HarnessMetricsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessMetricsNGTest@63355449</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testPrimitiveRowObjectValueReachesTheNodeFromTheFieldsPane()'><b>testPrimitiveRowObjectValueReachesTheNodeFromTheFieldsPane</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testMainFileFallsBackToFirstDeclared()'><b>testMainFileFallsBackToFirstDeclared</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testDescribedObjectFieldOffersInstances()'><b>testDescribedObjectFieldOffersInstances</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testInlineEditStaysLocalAndSurvivesRefreshes()'><b>testInlineEditStaysLocalAndSurvivesRefreshes</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessRagNGTest.testPersistenceRoundTrip()'><b>testPersistenceRoundTrip</b><br>Test class: de.jare.harness.HarnessRagNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessRagNGTest@6a28ffa4</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testUnparsedObjectFieldHasNoCandidates()'><b>testUnparsedObjectFieldHasNoCandidates</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testInstanceIndependence()'><b>testInstanceIndependence</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessPromptsNGTest.testRelevanceRegistryFallbacks()'><b>testRelevanceRegistryFallbacks</b><br>Test class: de.jare.harness.HarnessPromptsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessPromptsNGTest@7e0b85f9</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessSignalsNGTest.testLimitExceptionApprovesAtMostTwoExtraCounters()'><b>testLimitExceptionApprovesAtMostTwoExtraCounters</b><br>Test class: de.jare.harness.HarnessSignalsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessSignalsNGTest@21de60b4</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testHardModeNameRowOffersPermissibleNames()'><b>testHardModeNameRowOffersPermissibleNames</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest.typedTextSurvivesStopCellEditing()'><b>typedTextSurvivesStopCellEditing</b><br>Test class: de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest@1c93084c</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessControllerNGTest.testRunLandsInControllerAndPersists()'><b>testRunLandsInControllerAndPersists</b><br>Test class: de.jare.harness.HarnessControllerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessControllerNGTest@5e82df6a</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testParsedObjectShowsMissingFieldsAsEmptyRows()'><b>testParsedObjectShowsMissingFieldsAsEmptyRows</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testMaterializeRollsBackWhenDescriptorWriteFails()'><b>testMaterializeRollsBackWhenDescriptorWriteFails</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessServiceNGTest.testRunTaskEndToEndInTempProject()'><b>testRunTaskEndToEndInTempProject</b><br>Test class: de.jare.harness.HarnessServiceNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessServiceNGTest@c267ef4</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testGetUndoManager()'><b>testGetUndoManager</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.BundleClonerNGTest.testDeepCloneRelocatesExternalProviders()'><b>testDeepCloneRelocatesExternalProviders</b><br>Test class: de.jare.tree.ui.project.BundleClonerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.BundleClonerNGTest.testShallowCloneCopiesAndRelabelsOnly()'><b>testShallowCloneCopiesAndRelabelsOnly</b><br>Test class: de.jare.tree.ui.project.BundleClonerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1</td></tr>
+<tr>
+<td title='de.jare.harness.OllamaProviderNGTest.testClosedPortMarksUnavailable()'><b>testClosedPortMarksUnavailable</b><br>Test class: de.jare.harness.OllamaProviderNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.OllamaProviderNGTest@636be97c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddSelectionListener_TreeFocusListener()'><b>testAddSelectionListener_TreeFocusListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSameListener_SingleRegistrationWithoutLevel()'><b>testSameListener_SingleRegistrationWithoutLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testSoftAddDisabledWhenReadonly()'><b>testSoftAddDisabledWhenReadonly</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessViewNGTest.testViewMirrorsTaskTreeAfterRun()'><b>testViewMirrorsTaskTreeAfterRun</b><br>Test class: de.jare.harness.HarnessViewNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessViewNGTest@1ddf84b8</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testInitialState()'><b>testInitialState</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteToNonWritableTypeThrows()'><b>testWriteToNonWritableTypeThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>de.jare.tree.control.fastlog.FastLogWriteException: Fast log type &apos;system&apos; is not writable
+	at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:155)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToNonWritableTypeThrows(FastLogNGTest.java:105)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1966124444", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1966124444'><pre>de.jare.tree.control.fastlog.FastLogWriteException: Fast log type &apos;system&apos; is not writable
+	at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:155)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToNonWritableTypeThrows(FastLogNGTest.java:105)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:739)
+	at org.testng.TestRunner.run(TestRunner.java:614)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolsNGTest.testWriteDeniedWhenCategoryIsNein()'><b>testWriteDeniedWhenCategoryIsNein</b><br>Test class: de.jare.harness.HarnessToolsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolsNGTest@9353778</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackHardRenameGuardNGTest.testDuplicateFieldNameRollsTheRenameBack()'><b>testDuplicateFieldNameRollsTheRenameBack</b><br>Test class: de.jare.tree.ui.JsonJackHardRenameGuardNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackHardRenameGuardNGTest@6ef888f6</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveListener_NullParameters()'><b>testRemoveListener_NullParameters</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolsNGTest.testExposureBudgetCapsAtK()'><b>testExposureBudgetCapsAtK</b><br>Test class: de.jare.harness.HarnessToolsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolsNGTest@9353778</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testStructuralObjectValueStaysLocal()'><b>testStructuralObjectValueStaysLocal</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testObjectListCollectionDataAndApply()'><b>testObjectListCollectionDataAndApply</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testClearType()'><b>testClearType</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testGetClipboardManager()'><b>testGetClipboardManager</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessAiAnswerNGTest.testMalformedJsonRaisesSchemaViolation()'><b>testMalformedJsonRaisesSchemaViolation</b><br>Test class: de.jare.harness.HarnessAiAnswerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessAiAnswerNGTest@635eaaf1</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testCandidatesAndValueColumnUseEditString()'><b>testCandidatesAndValueColumnUseEditString</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testWholeListReferenceCandidateAndApply()'><b>testWholeListReferenceCandidateAndApply</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testGetEntriesFilter()'><b>testGetEntriesFilter</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.settings.project.ProjectHistoryNGTest.testRoundTripThroughTheSettingsService()'><b>testRoundTripThroughTheSettingsService</b><br>Test class: de.jare.tree.settings.project.ProjectHistoryNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddFocusListener_DefaultLevel()'><b>testAddFocusListener_DefaultLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddFocusListener_SpecificLevel()'><b>testAddFocusListener_SpecificLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.settings.project.ProjectHistoryNGTest.testRememberPutsNewProjectFirst()'><b>testRememberPutsNewProjectFirst</b><br>Test class: de.jare.tree.settings.project.ProjectHistoryNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessCodecNGTest.testInstanceRoundTripKeepsTreeLogAndCounters()'><b>testInstanceRoundTripKeepsTreeLogAndCounters</b><br>Test class: de.jare.harness.HarnessCodecNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessCodecNGTest@6580cfdd</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testCompleteWorkflow()'><b>testCompleteWorkflow</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolsNGTest.testReadToolsRunInAutomode()'><b>testReadToolsRunInAutomode</b><br>Test class: de.jare.harness.HarnessToolsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolsNGTest@9353778</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testMasterControlParseProblemsWritesEntry()'><b>testMasterControlParseProblemsWritesEntry</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testTryWrite()'><b>testTryWrite</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testMissingFieldWithoutUndoManagerStaysLocal()'><b>testMissingFieldWithoutUndoManagerStaysLocal</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessRagNGTest.testRetrieveIsVectorSimilarityTopK()'><b>testRetrieveIsVectorSimilarityTopK</b><br>Test class: de.jare.harness.HarnessRagNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessRagNGTest@6a28ffa4</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessAiAnswerNGTest.testStrictJsonAnswerIsParsedIntoCalcResult()'><b>testStrictJsonAnswerIsParsedIntoCalcResult</b><br>Test class: de.jare.harness.HarnessAiAnswerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessAiAnswerNGTest@635eaaf1</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesTrimsOldest()'><b>testSetMaxEntriesTrimsOldest</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testMasterControlDefaultTypes()'><b>testMasterControlDefaultTypes</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessPromptsNGTest.testStickyFactsRideInFirstSystemSegment()'><b>testStickyFactsRideInFirstSystemSegment</b><br>Test class: de.jare.harness.HarnessPromptsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessPromptsNGTest@7e0b85f9</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testJsonFieldChoiceRebindsInSoftMode()'><b>testJsonFieldChoiceRebindsInSoftMode</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessAiAnswerNGTest.testNonJsonAnswerRaisesSchemaViolation()'><b>testNonJsonAnswerRaisesSchemaViolation</b><br>Test class: de.jare.harness.HarnessAiAnswerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessAiAnswerNGTest@635eaaf1</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddSelectionListener_WithLevel()'><b>testAddSelectionListener_WithLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessLineageNGTest.testProposeSwapCreatesChildVersionWithParentLink()'><b>testProposeSwapCreatesChildVersionWithParentLink</b><br>Test class: de.jare.harness.HarnessLineageNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessLineageNGTest@48ae9b55</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteNullMessageBecomesEmpty()'><b>testWriteNullMessageBecomesEmpty</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessMetricsNGTest.testRunProducesMx3AggregatePerSlot()'><b>testRunProducesMx3AggregatePerSlot</b><br>Test class: de.jare.harness.HarnessMetricsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessMetricsNGTest@63355449</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessSignalsNGTest.testCompactLandsAsMarkedHistorySupplement()'><b>testCompactLandsAsMarkedHistorySupplement</b><br>Test class: de.jare.harness.HarnessSignalsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessSignalsNGTest@21de60b4</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSetActiveEditorSilent()'><b>testSetActiveEditorSilent</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testParsedParentOffersItsFieldsAsCombo()'><b>testParsedParentOffersItsFieldsAsCombo</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testJsonTypeHeaderOpensVerboseTypeDescriptor()'><b>testJsonTypeHeaderOpensVerboseTypeDescriptor</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolsNGTest.testWriteAsksAndRunsWhenApproved()'><b>testWriteAsksAndRunsWhenApproved</b><br>Test class: de.jare.harness.HarnessToolsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolsNGTest@9353778</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessRagNGTest.testPruneSupersedeAndBudget()'><b>testPruneSupersedeAndBudget</b><br>Test class: de.jare.harness.HarnessRagNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessRagNGTest@6a28ffa4</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessSignalsNGTest.testOnMappingFiresForSignal()'><b>testOnMappingFiresForSignal</b><br>Test class: de.jare.harness.HarnessSignalsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessSignalsNGTest@21de60b4</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddContentListener_DefaultLevel()'><b>testAddContentListener_DefaultLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessRagNGTest.testStoreDedupsByContentHash()'><b>testStoreDedupsByContentHash</b><br>Test class: de.jare.harness.HarnessRagNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessRagNGTest@6a28ffa4</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testListenerNotifiedOnAddAndClear()'><b>testListenerNotifiedOnAddAndClear</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackTableButtonRendererNGTest.editableRowsShowCaretReadOnlyRowsShowDash()'><b>editableRowsShowCaretReadOnlyRowsShowDash</b><br>Test class: de.jare.tree.ui.JsonJackTableButtonRendererNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackTableButtonRendererNGTest@5223e5ee</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessSignalsNGTest.testCatchMappingInNodeHandlesTypedError()'><b>testCatchMappingInNodeHandlesTypedError</b><br>Test class: de.jare.harness.HarnessSignalsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessSignalsNGTest@21de60b4</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRingBufferEvictsOldest()'><b>testRingBufferEvictsOldest</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testSoftAddDisabledWhenNoSelection()'><b>testSoftAddDisabledWhenNoSelection</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3</td></tr>
+<tr>
+<td title='de.jare.tree.control.model.JackTreeModelNGTest.testRefreshAncestorRenderingNotifiesTheAncestorChain()'><b>testRefreshAncestorRenderingNotifiesTheAncestorChain</b><br>Test class: de.jare.tree.control.model.JackTreeModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.model.JackTreeModelNGTest@6af93788</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testDefaultMaxEntries()'><b>testDefaultMaxEntries</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteToUnknownTypeThrows()'><b>testWriteToUnknownTypeThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>de.jare.tree.control.fastlog.FastLogWriteException: Unknown fast log type: ghost
+	at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:152)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToUnknownTypeThrows(FastLogNGTest.java:112)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace961409111", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace961409111'><pre>de.jare.tree.control.fastlog.FastLogWriteException: Unknown fast log type: ghost
+	at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:152)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToUnknownTypeThrows(FastLogNGTest.java:112)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:739)
+	at org.testng.TestRunner.run(TestRunner.java:614)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testFieldClickShowsParentAndFocusesRow()'><b>testFieldClickShowsParentAndFocusesRow</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testNrIsMonotonicAcrossTypes()'><b>testNrIsMonotonicAcrossTypes</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveContentListener()'><b>testRemoveContentListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testValueEditWithoutUndoManagerStaysLocal()'><b>testValueEditWithoutUndoManagerStaysLocal</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testDetailButtonDisabledWithoutValue()'><b>testDetailButtonDisabledWithoutValue</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackPaneEditorGuardNGTest.testAttributesCancelsEditorOnNodeSwitch()'><b>testAttributesCancelsEditorOnNodeSwitch</b><br>Test class: de.jare.tree.ui.JsonJackPaneEditorGuardNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackPaneEditorGuardNGTest@78b66d36</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testClearAll()'><b>testClearAll</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEvolutionNGTest.testNonEvolvableQuestReturnsNull()'><b>testNonEvolvableQuestReturnsNull</b><br>Test class: de.jare.harness.HarnessEvolutionNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEvolutionNGTest@31d7b7bf</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessRagPipelineNGTest.testNoStoreBelowThreshold()'><b>testNoStoreBelowThreshold</b><br>Test class: de.jare.harness.HarnessRagPipelineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessRagPipelineNGTest@1139b2f3</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessFeedbackNGTest.testPoorScoreProposesSwapAsChildVersion()'><b>testPoorScoreProposesSwapAsChildVersion</b><br>Test class: de.jare.harness.HarnessFeedbackNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessFeedbackNGTest@30ee2816</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRegisterNullTypeThrows()'><b>testRegisterNullTypeThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>java.lang.IllegalArgumentException: type must not be null
+	at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:69)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterNullTypeThrows(FastLogNGTest.java:82)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace130668770", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace130668770'><pre>java.lang.IllegalArgumentException: type must not be null
+	at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:69)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterNullTypeThrows(FastLogNGTest.java:82)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:739)
+	at org.testng.TestRunner.run(TestRunner.java:614)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testJsonFieldRowShowsTheBoundFieldName()'><b>testJsonFieldRowShowsTheBoundFieldName</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessRagPipelineNGTest.testRetrieveFeedsSecondRun()'><b>testRetrieveFeedsSecondRun</b><br>Test class: de.jare.harness.HarnessRagPipelineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessRagPipelineNGTest@1139b2f3</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesInvalidThrows()'><b>testSetMaxEntriesInvalidThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+	at de.jare.tree.control.fastlog.FastLog.setMaxEntries(FastLog.java:119)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesInvalidThrows(FastLogNGTest.java:234)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1233705144", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1233705144'><pre>java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+	at de.jare.tree.control.fastlog.FastLog.setMaxEntries(FastLog.java:119)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesInvalidThrows(FastLogNGTest.java:234)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:739)
+	at org.testng.TestRunner.run(TestRunner.java:614)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessCodecNGTest.testModelRoundTripThroughFile()'><b>testModelRoundTripThroughFile</b><br>Test class: de.jare.harness.HarnessCodecNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessCodecNGTest@6580cfdd</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessRagNGTest.testRetrieveRespectsMinScore()'><b>testRetrieveRespectsMinScore</b><br>Test class: de.jare.harness.HarnessRagNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessRagNGTest@6a28ffa4</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessSkillsMindsetNGTest.testSkillWithNDescriptionsBecomesNChunksWithScopes()'><b>testSkillWithNDescriptionsBecomesNChunksWithScopes</b><br>Test class: de.jare.harness.HarnessSkillsMindsetNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessSkillsMindsetNGTest@1700915</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testUiTypeRegisteredWritable()'><b>testUiTypeRegisteredWritable</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessFeedbackNGTest.testHealthyRunProposesNoSwap()'><b>testHealthyRunProposesNoSwap</b><br>Test class: de.jare.harness.HarnessFeedbackNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessFeedbackNGTest@30ee2816</td></tr>
+<tr>
+<td title='de.jare.harness.OllamaProviderNGTest.testProbeAndCompleteViaPostJsonClient()'><b>testProbeAndCompleteViaPostJsonClient</b><br>Test class: de.jare.harness.OllamaProviderNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.OllamaProviderNGTest@636be97c</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessHostedProviderNGTest.testCompleteUsesTypedChatRequestWithBearerHeader()'><b>testCompleteUsesTypedChatRequestWithBearerHeader</b><br>Test class: de.jare.harness.HarnessHostedProviderNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessHostedProviderNGTest@5c30a9b0</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackTreeCellEditorNGTest.testSoftModeStillRenames()'><b>testSoftModeStillRenames</b><br>Test class: de.jare.tree.ui.JsonJackTreeCellEditorNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackTreeCellEditorNGTest@bef2d72</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testMissingFieldEditCreatesTheChild()'><b>testMissingFieldEditCreatesTheChild</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolsNGTest.testDestructiveIsAlwaysAtLeastFragen()'><b>testDestructiveIsAlwaysAtLeastFragen</b><br>Test class: de.jare.harness.HarnessToolsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolsNGTest@9353778</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSetActiveEditor_NoChange()'><b>testSetActiveEditor_NoChange</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testSoftAddNodeEnabledNoDisabledLog()'><b>testSoftAddNodeEnabledNoDisabledLog</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testBrokenBundleDescriptorIsVisible()'><b>testBrokenBundleDescriptorIsVisible</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testPrimitiveValueReachesTheNodeFromTheFieldsPane()'><b>testPrimitiveValueReachesTheNodeFromTheFieldsPane</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEvolutionNGTest.testWinnerMustClearScoreDeltaAndFailRate()'><b>testWinnerMustClearScoreDeltaAndFailRate</b><br>Test class: de.jare.harness.HarnessEvolutionNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEvolutionNGTest@31d7b7bf</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testGetType()'><b>testGetType</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessPromptsNGTest.testTotalTokenDeckelDropsToo()'><b>testTotalTokenDeckelDropsToo</b><br>Test class: de.jare.harness.HarnessPromptsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessPromptsNGTest@7e0b85f9</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEngineNGTest.testSplitRewritesTaskAsSummaryAndClosesChildren()'><b>testSplitRewritesTaskAsSummaryAndClosesChildren</b><br>Test class: de.jare.harness.HarnessEngineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEngineNGTest@6a400542</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackHardRenameGuardNGTest.testAcceptedRenameSurvives()'><b>testAcceptedRenameSurvives</b><br>Test class: de.jare.tree.ui.JsonJackHardRenameGuardNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackHardRenameGuardNGTest@6ef888f6</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testNonJsonPartitionIgnoresDescriptors()'><b>testNonJsonPartitionIgnoresDescriptors</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.tree.settings.project.ProjectHistoryNGTest.testReopenJumpsToFrontInsteadOfDuplicating()'><b>testReopenJumpsToFrontInsteadOfDuplicating</b><br>Test class: de.jare.tree.settings.project.ProjectHistoryNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessHostedProviderNGTest.testNoApiKeyMeansUnavailableAndMarked()'><b>testNoApiKeyMeansUnavailableAndMarked</b><br>Test class: de.jare.harness.HarnessHostedProviderNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessHostedProviderNGTest@5c30a9b0</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesGrowAllowsMoreEntries()'><b>testSetMaxEntriesGrowAllowsMoreEntries</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessLineageNGTest.testEvolutionRequiresExactlyThreeCandidates()'><b>testEvolutionRequiresExactlyThreeCandidates</b><br>Test class: de.jare.harness.HarnessLineageNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessLineageNGTest@48ae9b55</td></tr>
+<tr>
+<td title='de.jare.tree.control.model.JackTreeModelNGTest.testRefreshAncestorRenderingOfNullIsSilent()'><b>testRefreshAncestorRenderingOfNullIsSilent</b><br>Test class: de.jare.tree.control.model.JackTreeModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.model.JackTreeModelNGTest@6af93788</td></tr>
+<tr>
+<td title='de.jare.tree.parse.SoftParseNGTest.testMatrixIsTheOnlyParseProblem()'><b>testMatrixIsTheOnlyParseProblem</b><br>Test class: de.jare.tree.parse.SoftParseNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.parse.SoftParseNGTest@36c88a32</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testAttrSideValueCommandRefreshesThePane()'><b>testAttrSideValueCommandRefreshesThePane</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.BundleClonePlannerNGTest.testPlanIsDryAndDescribesTheModes()'><b>testPlanIsDryAndDescribesTheModes</b><br>Test class: de.jare.tree.ui.project.BundleClonePlannerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73</td></tr>
+<tr>
+<td title='de.jare.tree.settings.project.ProjectHistoryNGTest.testSizeCapDropsTheOldest()'><b>testSizeCapDropsTheOldest</b><br>Test class: de.jare.tree.settings.project.ProjectHistoryNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.BundleClonerNGTest.testRefusalAndRollbackLeaveNoHalfClone()'><b>testRefusalAndRollbackLeaveNoHalfClone</b><br>Test class: de.jare.tree.ui.project.BundleClonerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessLineageNGTest.testLessonsExportSlotConfigOnly()'><b>testLessonsExportSlotConfigOnly</b><br>Test class: de.jare.harness.HarnessLineageNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessLineageNGTest@48ae9b55</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testTreeSideCommandRefreshesThePane()'><b>testTreeSideCommandRefreshesThePane</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.settings.project.ProjectHistoryNGTest.testSameFolderWithDifferentSpellingIsOneProject()'><b>testSameFolderWithDifferentSpellingIsOneProject</b><br>Test class: de.jare.tree.settings.project.ProjectHistoryNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessHostedProviderNGTest.testApiKeyMeansAvailable()'><b>testApiKeyMeansAvailable</b><br>Test class: de.jare.harness.HarnessHostedProviderNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessHostedProviderNGTest@5c30a9b0</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessModelDefinitionNGTest.testBundledAssetParsesThroughDefinitionAndConverts()'><b>testBundledAssetParsesThroughDefinitionAndConverts</b><br>Test class: de.jare.harness.HarnessModelDefinitionNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessModelDefinitionNGTest@3f197a46</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testJsonFieldOutsideCandidatesStaysLocal()'><b>testJsonFieldOutsideCandidatesStaysLocal</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testFocusedRowSelectionSurvivesModelRebuilds()'><b>testFocusedRowSelectionSurvivesModelRebuilds</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveFocusListener()'><b>testRemoveFocusListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testCandidatesFallBackToPlainNamesWithoutTemplate()'><b>testCandidatesFallBackToPlainNamesWithoutTemplate</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testMultipleListeners_DifferentLevels()'><b>testMultipleListeners_DifferentLevels</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddListener_NullParameters()'><b>testAddListener_NullParameters</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testBlankRenameStaysLocal()'><b>testBlankRenameStaysLocal</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testHardModePermissibleRenameReachesTheNode()'><b>testHardModePermissibleRenameReachesTheNode</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testPrimitiveArrayIsNotInlineEditable()'><b>testPrimitiveArrayIsNotInlineEditable</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.parse.AnnotationSoftParseNGTest.testFieldDeletionRemovesTheAnnotationWithIt()'><b>testFieldDeletionRemovesTheAnnotationWithIt</b><br>Test class: de.jare.tree.parse.AnnotationSoftParseNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.parse.AnnotationSoftParseNGTest@ef9296d</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testPrimitiveFallbackOffersNodeTypes()'><b>testPrimitiveFallbackOffersNodeTypes</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessLineageNGTest.testLineagePersistenceRoundTrip()'><b>testLineagePersistenceRoundTrip</b><br>Test class: de.jare.harness.HarnessLineageNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessLineageNGTest@48ae9b55</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testPrimitiveRowObjectValueReachesTheNode()'><b>testPrimitiveRowObjectValueReachesTheNode</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveSelectionListener()'><b>testRemoveSelectionListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolsNGTest.testFsSandboxBlocksEscape()'><b>testFsSandboxBlocksEscape</b><br>Test class: de.jare.harness.HarnessToolsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolsNGTest@9353778</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEngineNGTest.testIncompleteTaskSpawnsReasoningSubtask()'><b>testIncompleteTaskSpawnsReasoningSubtask</b><br>Test class: de.jare.harness.HarnessEngineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEngineNGTest@6a400542</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testApplyPrimitiveListResult()'><b>testApplyPrimitiveListResult</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testConstructorInvalidMaxEntriesThrows()'><b>testConstructorInvalidMaxEntriesThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+	at de.jare.tree.control.fastlog.FastLog.&lt;init&gt;(FastLog.java:57)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testConstructorInvalidMaxEntriesThrows(FastLogNGTest.java:195)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace2030538903", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace2030538903'><pre>java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+	at de.jare.tree.control.fastlog.FastLog.&lt;init&gt;(FastLog.java:57)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testConstructorInvalidMaxEntriesThrows(FastLogNGTest.java:195)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:739)
+	at org.testng.TestRunner.run(TestRunner.java:614)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testGetSelectionStackManager()'><b>testGetSelectionStackManager</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessSkillsMindsetNGTest.testMindsetPersistenceOneFilePerCategory()'><b>testMindsetPersistenceOneFilePerCategory</b><br>Test class: de.jare.harness.HarnessSkillsMindsetNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessSkillsMindsetNGTest@1700915</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessToolLoopNGTest.testToolErrorIsFedBackNotFatal()'><b>testToolErrorIsFedBackNotFatal</b><br>Test class: de.jare.harness.HarnessToolLoopNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessToolLoopNGTest@7a69b07</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.BundleClonePlannerNGTest.testFindFreeSiblingFolderUsesSiblingConvention()'><b>testFindFreeSiblingFolderUsesSiblingConvention</b><br>Test class: de.jare.tree.ui.project.BundleClonePlannerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testMaterializeRefusesExistingFolder()'><b>testMaterializeRefusesExistingFolder</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessCodecNGTest.testLoadedModelDrivesEngine()'><b>testLoadedModelDrivesEngine</b><br>Test class: de.jare.harness.HarnessCodecNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessCodecNGTest@6580cfdd</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testPrimitiveValueReachesTheNodeInSoftMode()'><b>testPrimitiveValueReachesTheNodeInSoftMode</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testPrimitiveValueReachesTheNodeInHardMode()'><b>testPrimitiveValueReachesTheNodeInHardMode</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testAnnotationRowShowsAnnotationInJsonType()'><b>testAnnotationRowShowsAnnotationInJsonType</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRemoveListener()'><b>testRemoveListener</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackTableButtonRendererNGTest.infoRowsShowQuestionMark()'><b>infoRowsShowQuestionMark</b><br>Test class: de.jare.tree.ui.JsonJackTableButtonRendererNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackTableButtonRendererNGTest@5223e5ee</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.BundleClonePlannerNGTest.testPlanRefusedWhenDestinationExists()'><b>testPlanRefusedWhenDestinationExists</b><br>Test class: de.jare.tree.ui.project.BundleClonePlannerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessPromptsNGTest.testBudgetOverflowDropsDeterministically()'><b>testBudgetOverflowDropsDeterministically</b><br>Test class: de.jare.harness.HarnessPromptsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessPromptsNGTest@7e0b85f9</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddContentListener_WithLevel()'><b>testAddContentListener_WithLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testFireSelection()'><b>testFireSelection</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testManagersInitialization()'><b>testManagersInitialization</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testMasterControlParseModeChangeWritesEntry()'><b>testMasterControlParseModeChangeWritesEntry</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEngineNGTest.testAiProviderOutageFallsBackToDeterministicViaCatchMapping()'><b>testAiProviderOutageFallsBackToDeterministicViaCatchMapping</b><br>Test class: de.jare.harness.HarnessEngineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEngineNGTest@6a400542</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackAttrTableModelNGTest.testSoftModeRenameReachesTheNode()'><b>testSoftModeRenameReachesTheNode</b><br>Test class: de.jare.tree.ui.JsonJackAttrTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testMasterControlFastLogLimitEvicts()'><b>testMasterControlFastLogLimitEvicts</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackObjectTableModelNGTest.testSingleObjectFieldChoiceReplacesValue()'><b>testSingleObjectFieldChoiceReplacesValue</b><br>Test class: de.jare.tree.ui.JsonJackObjectTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteToWritableType()'><b>testWriteToWritableType</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessLineageNGTest.testRollbackToOlderVersion()'><b>testRollbackToOlderVersion</b><br>Test class: de.jare.harness.HarnessLineageNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessLineageNGTest@48ae9b55</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackPaneEditorGuardNGTest.testFieldsCancelsEditorOnNodeSwitch()'><b>testFieldsCancelsEditorOnNodeSwitch</b><br>Test class: de.jare.tree.ui.JsonJackPaneEditorGuardNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackPaneEditorGuardNGTest@78b66d36</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testAddListenerTwiceRegisteredOnce()'><b>testAddListenerTwiceRegisteredOnce</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.BundleClonerNGTest.testDanglingExternalReferenceStaysUntouched()'><b>testDanglingExternalReferenceStaysUntouched</b><br>Test class: de.jare.tree.ui.project.BundleClonerNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddUndoRedoListener_WithLevel()'><b>testAddUndoRedoListener_WithLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessMetricsNGTest.testMetricsPersistenceRoundTrip()'><b>testMetricsPersistenceRoundTrip</b><br>Test class: de.jare.harness.HarnessMetricsNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessMetricsNGTest@63355449</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testGetEntriesReturnsSnapshot()'><b>testGetEntriesReturnsSnapshot</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest.comboChoiceSurvivesStopCellEditing()'><b>comboChoiceSurvivesStopCellEditing</b><br>Test class: de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest@1c93084c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddUndoRedoListener_DefaultLevel()'><b>testAddUndoRedoListener_DefaultLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testGenAndTargetMountsAreReadonlyByDefault()'><b>testGenAndTargetMountsAreReadonlyByDefault</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.tree.ui.project.ProjectTreeNodeNGTest.testJsonPartitionScanDiscoversBundles()'><b>testJsonPartitionScanDiscoversBundles</b><br>Test class: de.jare.tree.ui.project.ProjectTreeNodeNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteAfterClearContinuesNr()'><b>testWriteAfterClearContinuesNr</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@2f112965</td></tr>
+<tr>
+<td title='de.jare.harness.HarnessEngineNGTest.testAbortLimitStopsRun()'><b>testAbortLimitStopsRun</b><br>Test class: de.jare.harness.HarnessEngineNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.harness.HarnessEngineNGTest@6a400542</td></tr>
+</table><p>
+</body>
+</html>

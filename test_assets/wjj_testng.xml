@@ -6,6 +6,8 @@
     <class name="de.jare.tree.control.fastlog.FastLogNGTest"/>
     <class name="de.jare.tree.control.JackMasterControlNGTest"/>
     <class name="de.jare.tree.control.model.JackTreeModelNGTest"/>
+    <class name="de.jare.tree.control.model.LinkLeafCompactNGTest"/>
+    <class name="de.jare.tree.control.model.WoodHiddenNGTest"/>
     <class name="de.jare.tree.parse.AnnotationSoftParseNGTest"/>
     <class name="de.jare.tree.parse.SoftParseNGTest"/>
     <class name="de.jare.tree.ui.JackEditPopupEnablementNGTest"/>

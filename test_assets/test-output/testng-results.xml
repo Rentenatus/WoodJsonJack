@@ -1,0 +1,1865 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testng-results ignored="0" total="221" passed="221" failed="0" skipped="0">
+  <reporter-output>
+  </reporter-output>
+  <suite started-at="2026-11-06T20:36:27 MEZ" name="WjjSuite" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2717">
+    <groups>
+    </groups>
+    <test started-at="2026-11-06T20:36:27 MEZ" name="WjjTests" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2717">
+      <class name="de.jare.tree.settings.project.ProjectHistoryNGTest">
+        <test-method signature="testMissingPathIsIgnored()[pri:0, instance:de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c]" started-at="2026-11-06T20:36:30 MEZ" name="testMissingPathIsIgnored" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMissingPathIsIgnored -->
+        <test-method signature="testRoundTripThroughTheSettingsService()[pri:0, instance:de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c]" started-at="2026-11-06T20:36:30 MEZ" name="testRoundTripThroughTheSettingsService" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRoundTripThroughTheSettingsService -->
+        <test-method signature="testRememberPutsNewProjectFirst()[pri:0, instance:de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c]" started-at="2026-11-06T20:36:30 MEZ" name="testRememberPutsNewProjectFirst" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRememberPutsNewProjectFirst -->
+        <test-method signature="testReopenJumpsToFrontInsteadOfDuplicating()[pri:0, instance:de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c]" started-at="2026-11-06T20:36:30 MEZ" name="testReopenJumpsToFrontInsteadOfDuplicating" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testReopenJumpsToFrontInsteadOfDuplicating -->
+        <test-method signature="testSizeCapDropsTheOldest()[pri:0, instance:de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c]" started-at="2026-11-06T20:36:30 MEZ" name="testSizeCapDropsTheOldest" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSizeCapDropsTheOldest -->
+        <test-method signature="testSameFolderWithDifferentSpellingIsOneProject()[pri:0, instance:de.jare.tree.settings.project.ProjectHistoryNGTest@654f0d9c]" started-at="2026-11-06T20:36:30 MEZ" name="testSameFolderWithDifferentSpellingIsOneProject" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSameFolderWithDifferentSpellingIsOneProject -->
+      </class> <!-- de.jare.tree.settings.project.ProjectHistoryNGTest -->
+      <class name="de.jare.harness.HarnessToolLoopNGTest">
+        <test-method signature="testMaxToolCallsRaisesLimit()[pri:0, instance:de.jare.harness.HarnessToolLoopNGTest@7a69b07]" started-at="2026-11-06T20:36:30 MEZ" name="testMaxToolCallsRaisesLimit" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMaxToolCallsRaisesLimit -->
+        <test-method signature="testToolCallThenAnswer()[pri:0, instance:de.jare.harness.HarnessToolLoopNGTest@7a69b07]" started-at="2026-11-06T20:36:30 MEZ" name="testToolCallThenAnswer" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testToolCallThenAnswer -->
+        <test-method signature="testToolErrorIsFedBackNotFatal()[pri:0, instance:de.jare.harness.HarnessToolLoopNGTest@7a69b07]" started-at="2026-11-06T20:36:30 MEZ" name="testToolErrorIsFedBackNotFatal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testToolErrorIsFedBackNotFatal -->
+      </class> <!-- de.jare.harness.HarnessToolLoopNGTest -->
+      <class name="de.jare.harness.HarnessToolsNGTest">
+        <test-method signature="testDestructiveIsAlwaysAtLeastFragen()[pri:0, instance:de.jare.harness.HarnessToolsNGTest@9353778]" started-at="2026-11-06T20:36:30 MEZ" name="testDestructiveIsAlwaysAtLeastFragen" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDestructiveIsAlwaysAtLeastFragen -->
+        <test-method signature="testExposureBudgetCapsAtK()[pri:0, instance:de.jare.harness.HarnessToolsNGTest@9353778]" started-at="2026-11-06T20:36:30 MEZ" name="testExposureBudgetCapsAtK" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testExposureBudgetCapsAtK -->
+        <test-method signature="testFsSandboxBlocksEscape()[pri:0, instance:de.jare.harness.HarnessToolsNGTest@9353778]" started-at="2026-11-06T20:36:30 MEZ" name="testFsSandboxBlocksEscape" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFsSandboxBlocksEscape -->
+        <test-method signature="testReadToolsRunInAutomode()[pri:0, instance:de.jare.harness.HarnessToolsNGTest@9353778]" started-at="2026-11-06T20:36:30 MEZ" name="testReadToolsRunInAutomode" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testReadToolsRunInAutomode -->
+        <test-method signature="testWriteAsksAndRunsWhenApproved()[pri:0, instance:de.jare.harness.HarnessToolsNGTest@9353778]" started-at="2026-11-06T20:36:30 MEZ" name="testWriteAsksAndRunsWhenApproved" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWriteAsksAndRunsWhenApproved -->
+        <test-method signature="testWriteDeniedWhenCategoryIsNein()[pri:0, instance:de.jare.harness.HarnessToolsNGTest@9353778]" started-at="2026-11-06T20:36:30 MEZ" name="testWriteDeniedWhenCategoryIsNein" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWriteDeniedWhenCategoryIsNein -->
+      </class> <!-- de.jare.harness.HarnessToolsNGTest -->
+      <class name="de.jare.harness.HarnessPromptsNGTest">
+        <test-method signature="testFixedOrderIsEnforcedRegardlessOfInputOrder()[pri:0, instance:de.jare.harness.HarnessPromptsNGTest@7e0b85f9]" started-at="2026-11-06T20:36:30 MEZ" name="testFixedOrderIsEnforcedRegardlessOfInputOrder" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFixedOrderIsEnforcedRegardlessOfInputOrder -->
+        <test-method signature="testRelevanceRegistryFallbacks()[pri:0, instance:de.jare.harness.HarnessPromptsNGTest@7e0b85f9]" started-at="2026-11-06T20:36:30 MEZ" name="testRelevanceRegistryFallbacks" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRelevanceRegistryFallbacks -->
+        <test-method signature="testBudgetOverflowDropsDeterministically()[pri:0, instance:de.jare.harness.HarnessPromptsNGTest@7e0b85f9]" started-at="2026-11-06T20:36:30 MEZ" name="testBudgetOverflowDropsDeterministically" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testBudgetOverflowDropsDeterministically -->
+        <test-method signature="testStickyFactsRideInFirstSystemSegment()[pri:0, instance:de.jare.harness.HarnessPromptsNGTest@7e0b85f9]" started-at="2026-11-06T20:36:30 MEZ" name="testStickyFactsRideInFirstSystemSegment" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testStickyFactsRideInFirstSystemSegment -->
+        <test-method signature="testTotalTokenDeckelDropsToo()[pri:0, instance:de.jare.harness.HarnessPromptsNGTest@7e0b85f9]" started-at="2026-11-06T20:36:30 MEZ" name="testTotalTokenDeckelDropsToo" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testTotalTokenDeckelDropsToo -->
+      </class> <!-- de.jare.harness.HarnessPromptsNGTest -->
+      <class name="de.jare.harness.HarnessAiAnswerNGTest">
+        <test-method signature="testMalformedJsonRaisesSchemaViolation()[pri:0, instance:de.jare.harness.HarnessAiAnswerNGTest@635eaaf1]" started-at="2026-11-06T20:36:30 MEZ" name="testMalformedJsonRaisesSchemaViolation" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMalformedJsonRaisesSchemaViolation -->
+        <test-method signature="testUnavailableProviderRaisesModelUnavailable()[pri:0, instance:de.jare.harness.HarnessAiAnswerNGTest@635eaaf1]" started-at="2026-11-06T20:36:30 MEZ" name="testUnavailableProviderRaisesModelUnavailable" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testUnavailableProviderRaisesModelUnavailable -->
+        <test-method signature="testStrictJsonAnswerIsParsedIntoCalcResult()[pri:0, instance:de.jare.harness.HarnessAiAnswerNGTest@635eaaf1]" started-at="2026-11-06T20:36:30 MEZ" name="testStrictJsonAnswerIsParsedIntoCalcResult" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testStrictJsonAnswerIsParsedIntoCalcResult -->
+        <test-method signature="testNonJsonAnswerRaisesSchemaViolation()[pri:0, instance:de.jare.harness.HarnessAiAnswerNGTest@635eaaf1]" started-at="2026-11-06T20:36:30 MEZ" name="testNonJsonAnswerRaisesSchemaViolation" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testNonJsonAnswerRaisesSchemaViolation -->
+      </class> <!-- de.jare.harness.HarnessAiAnswerNGTest -->
+      <class name="de.jare.harness.HarnessHostedProviderNGTest">
+        <test-method signature="testCompleteUsesTypedChatRequestWithBearerHeader()[pri:0, instance:de.jare.harness.HarnessHostedProviderNGTest@5c30a9b0]" started-at="2026-11-06T20:36:30 MEZ" name="testCompleteUsesTypedChatRequestWithBearerHeader" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="79" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testCompleteUsesTypedChatRequestWithBearerHeader -->
+        <test-method signature="testApiKeyMeansAvailable()[pri:0, instance:de.jare.harness.HarnessHostedProviderNGTest@5c30a9b0]" started-at="2026-11-06T20:36:30 MEZ" name="testApiKeyMeansAvailable" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testApiKeyMeansAvailable -->
+        <test-method signature="testNoApiKeyMeansUnavailableAndMarked()[pri:0, instance:de.jare.harness.HarnessHostedProviderNGTest@5c30a9b0]" started-at="2026-11-06T20:36:30 MEZ" name="testNoApiKeyMeansUnavailableAndMarked" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testNoApiKeyMeansUnavailableAndMarked -->
+      </class> <!-- de.jare.harness.HarnessHostedProviderNGTest -->
+      <class name="de.jare.harness.HarnessControllerNGTest">
+        <test-method signature="testRunLandsInControllerAndPersists()[pri:0, instance:de.jare.harness.HarnessControllerNGTest@5e82df6a]" started-at="2026-11-06T20:36:30 MEZ" name="testRunLandsInControllerAndPersists" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRunLandsInControllerAndPersists -->
+      </class> <!-- de.jare.harness.HarnessControllerNGTest -->
+      <class name="de.jare.harness.HarnessLineageNGTest">
+        <test-method signature="testEvolutionRequiresExactlyThreeCandidates()[pri:0, instance:de.jare.harness.HarnessLineageNGTest@48ae9b55]" started-at="2026-11-06T20:36:30 MEZ" name="testEvolutionRequiresExactlyThreeCandidates" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testEvolutionRequiresExactlyThreeCandidates -->
+        <test-method signature="testLessonsExportSlotConfigOnly()[pri:0, instance:de.jare.harness.HarnessLineageNGTest@48ae9b55]" started-at="2026-11-06T20:36:30 MEZ" name="testLessonsExportSlotConfigOnly" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testLessonsExportSlotConfigOnly -->
+        <test-method signature="testLineagePersistenceRoundTrip()[pri:0, instance:de.jare.harness.HarnessLineageNGTest@48ae9b55]" started-at="2026-11-06T20:36:30 MEZ" name="testLineagePersistenceRoundTrip" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testLineagePersistenceRoundTrip -->
+        <test-method signature="testProposeSwapCreatesChildVersionWithParentLink()[pri:0, instance:de.jare.harness.HarnessLineageNGTest@48ae9b55]" started-at="2026-11-06T20:36:30 MEZ" name="testProposeSwapCreatesChildVersionWithParentLink" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testProposeSwapCreatesChildVersionWithParentLink -->
+        <test-method signature="testRollbackToOlderVersion()[pri:0, instance:de.jare.harness.HarnessLineageNGTest@48ae9b55]" started-at="2026-11-06T20:36:30 MEZ" name="testRollbackToOlderVersion" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRollbackToOlderVersion -->
+      </class> <!-- de.jare.harness.HarnessLineageNGTest -->
+      <class name="de.jare.tree.parse.AnnotationSoftParseNGTest">
+        <test-method signature="testAnnotationBindingMatrix()[pri:0, instance:de.jare.tree.parse.AnnotationSoftParseNGTest@ef9296d]" started-at="2026-11-06T20:36:28 MEZ" name="testAnnotationBindingMatrix" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="289" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAnnotationBindingMatrix -->
+        <test-method signature="testFieldDeletionRemovesTheAnnotationWithIt()[pri:0, instance:de.jare.tree.parse.AnnotationSoftParseNGTest@ef9296d]" started-at="2026-11-06T20:36:28 MEZ" name="testFieldDeletionRemovesTheAnnotationWithIt" finished-at="2026-11-06T20:36:29 MEZ" duration-ms="527" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFieldDeletionRemovesTheAnnotationWithIt -->
+      </class> <!-- de.jare.tree.parse.AnnotationSoftParseNGTest -->
+      <class name="de.jare.tree.ui.project.BundleClonePlannerNGTest">
+        <test-method signature="testFindFreeSiblingFolderUsesSiblingConvention()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="testFindFreeSiblingFolderUsesSiblingConvention" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFindFreeSiblingFolderUsesSiblingConvention -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method signature="testPlanIsDryAndDescribesTheModes()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="testPlanIsDryAndDescribesTheModes" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPlanIsDryAndDescribesTheModes -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testPlanRefusedWhenDestinationExists()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="testPlanRefusedWhenDestinationExists" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPlanRefusedWhenDestinationExists -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.BundleClonePlannerNGTest@13e39c73]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+      </class> <!-- de.jare.tree.ui.project.BundleClonePlannerNGTest -->
+      <class name="de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest">
+        <test-method signature="comboChoiceSurvivesStopCellEditing()[pri:0, instance:de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest@1c93084c]" started-at="2026-11-06T20:36:30 MEZ" name="comboChoiceSurvivesStopCellEditing" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="19" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- comboChoiceSurvivesStopCellEditing -->
+        <test-method signature="typedTextSurvivesStopCellEditing()[pri:0, instance:de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest@1c93084c]" started-at="2026-11-06T20:36:30 MEZ" name="typedTextSurvivesStopCellEditing" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- typedTextSurvivesStopCellEditing -->
+      </class> <!-- de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest -->
+      <class name="de.jare.tree.control.JackMasterControlNGTest">
+        <test-method is-config="true" signature="setUpClass()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:27 MEZ" name="setUpClass" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpClass -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="383" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testAddContentListener_DefaultLevel()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddContentListener_DefaultLevel" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddContentListener_DefaultLevel -->
+        <test-method signature="testAddContentListener_WithLevel()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddContentListener_WithLevel" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddContentListener_WithLevel -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testAddFocusListener_DefaultLevel()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddFocusListener_DefaultLevel" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddFocusListener_DefaultLevel -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testAddFocusListener_SpecificLevel()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddFocusListener_SpecificLevel" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddFocusListener_SpecificLevel -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testAddListener_NullParameters()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddListener_NullParameters" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddListener_NullParameters -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testAddSelectionListener_TreeFocusListener()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddSelectionListener_TreeFocusListener" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddSelectionListener_TreeFocusListener -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testAddSelectionListener_WithLevel()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddSelectionListener_WithLevel" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddSelectionListener_WithLevel -->
+        <test-method signature="testAddUndoRedoListener_DefaultLevel()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddUndoRedoListener_DefaultLevel" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddUndoRedoListener_DefaultLevel -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testAddUndoRedoListener_WithLevel()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testAddUndoRedoListener_WithLevel" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddUndoRedoListener_WithLevel -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testCompleteWorkflow()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testCompleteWorkflow" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testCompleteWorkflow -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testFireContentCommand()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testFireContentCommand" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFireContentCommand -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testFireMethods_NullParameters()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testFireMethods_NullParameters" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFireMethods_NullParameters -->
+        <test-method signature="testFireSelection()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testFireSelection" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFireSelection -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testGetActiveEditor()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testGetActiveEditor" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testGetActiveEditor -->
+        <test-method signature="testGetClipboardManager()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testGetClipboardManager" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testGetClipboardManager -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testGetSelectionStackManager()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testGetSelectionStackManager" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testGetSelectionStackManager -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testGetUndoManager()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testGetUndoManager" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testGetUndoManager -->
+        <test-method signature="testInitialState()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testInitialState" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testInitialState -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testInstanceIndependence()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testInstanceIndependence" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testInstanceIndependence -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testInternalConnections()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testInternalConnections" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testInternalConnections -->
+        <test-method signature="testManagersInitialization()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testManagersInitialization" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testManagersInitialization -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testRemoveContentListener()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testRemoveContentListener" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRemoveContentListener -->
+        <test-method signature="testMultipleListeners_DifferentLevels()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testMultipleListeners_DifferentLevels" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMultipleListeners_DifferentLevels -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testRemoveListener_NullParameters()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testRemoveListener_NullParameters" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRemoveListener_NullParameters -->
+        <test-method signature="testRemoveFocusListener()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testRemoveFocusListener" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRemoveFocusListener -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testRemoveUndoRedoListener()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testRemoveUndoRedoListener" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRemoveUndoRedoListener -->
+        <test-method signature="testRemoveSelectionListener()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testRemoveSelectionListener" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRemoveSelectionListener -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testSameListener_MultipleLevels()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testSameListener_MultipleLevels" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSameListener_MultipleLevels -->
+        <test-method signature="testSameListener_SingleRegistrationWithoutLevel()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testSameListener_SingleRegistrationWithoutLevel" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSameListener_SingleRegistrationWithoutLevel -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testSetActiveEditor()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testSetActiveEditor" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSetActiveEditor -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testSetActiveEditorSilent()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testSetActiveEditorSilent" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSetActiveEditorSilent -->
+        <test-method signature="testSetActiveEditor_NoChange()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="testSetActiveEditor_NoChange" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSetActiveEditor_NoChange -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownClass()[pri:0, instance:de.jare.tree.control.JackMasterControlNGTest@2f7c2f4f]" started-at="2026-11-06T20:36:28 MEZ" name="tearDownClass" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownClass -->
+      </class> <!-- de.jare.tree.control.JackMasterControlNGTest -->
+      <class name="de.jare.tree.ui.project.BundleClonerNGTest">
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testDanglingExternalReferenceStaysUntouched()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="testDanglingExternalReferenceStaysUntouched" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="19" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDanglingExternalReferenceStaysUntouched -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method signature="testDeepCloneRelocatesExternalProviders()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="testDeepCloneRelocatesExternalProviders" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="11" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDeepCloneRelocatesExternalProviders -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method signature="testDeepWithoutExternalReferencesEqualsPlainCopy()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="testDeepWithoutExternalReferencesEqualsPlainCopy" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="10" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDeepWithoutExternalReferencesEqualsPlainCopy -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method signature="testRefusalAndRollbackLeaveNoHalfClone()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="testRefusalAndRollbackLeaveNoHalfClone" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="13" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRefusalAndRollbackLeaveNoHalfClone -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method signature="testShallowCloneCopiesAndRelabelsOnly()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="testShallowCloneCopiesAndRelabelsOnly" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testShallowCloneCopiesAndRelabelsOnly -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.BundleClonerNGTest@a9cd3b1]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+      </class> <!-- de.jare.tree.ui.project.BundleClonerNGTest -->
+      <class name="de.jare.harness.HarnessRagNGTest">
+        <test-method signature="testPersistenceRoundTrip()[pri:0, instance:de.jare.harness.HarnessRagNGTest@6a28ffa4]" started-at="2026-11-06T20:36:30 MEZ" name="testPersistenceRoundTrip" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPersistenceRoundTrip -->
+        <test-method signature="testPruneSupersedeAndBudget()[pri:0, instance:de.jare.harness.HarnessRagNGTest@6a28ffa4]" started-at="2026-11-06T20:36:30 MEZ" name="testPruneSupersedeAndBudget" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPruneSupersedeAndBudget -->
+        <test-method signature="testRetrieveIsVectorSimilarityTopK()[pri:0, instance:de.jare.harness.HarnessRagNGTest@6a28ffa4]" started-at="2026-11-06T20:36:30 MEZ" name="testRetrieveIsVectorSimilarityTopK" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRetrieveIsVectorSimilarityTopK -->
+        <test-method signature="testStoreDedupsByContentHash()[pri:0, instance:de.jare.harness.HarnessRagNGTest@6a28ffa4]" started-at="2026-11-06T20:36:30 MEZ" name="testStoreDedupsByContentHash" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testStoreDedupsByContentHash -->
+        <test-method signature="testRetrieveRespectsMinScore()[pri:0, instance:de.jare.harness.HarnessRagNGTest@6a28ffa4]" started-at="2026-11-06T20:36:30 MEZ" name="testRetrieveRespectsMinScore" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRetrieveRespectsMinScore -->
+      </class> <!-- de.jare.harness.HarnessRagNGTest -->
+      <class name="de.jare.tree.ui.JsonJackObjectTableModelNGTest">
+        <test-method signature="testAnnotationRowShowsAnnotationInJsonType()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testAnnotationRowShowsAnnotationInJsonType" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAnnotationRowShowsAnnotationInJsonType -->
+        <test-method signature="testApplyPrimitiveListResult()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testApplyPrimitiveListResult" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testApplyPrimitiveListResult -->
+        <test-method signature="testAttrSideValueCommandRefreshesThePane()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testAttrSideValueCommandRefreshesThePane" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAttrSideValueCommandRefreshesThePane -->
+        <test-method signature="testBlankMissingFieldEditStaysLocal()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testBlankMissingFieldEditStaysLocal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testBlankMissingFieldEditStaysLocal -->
+        <test-method signature="testCandidatesAndValueColumnUseEditString()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testCandidatesAndValueColumnUseEditString" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testCandidatesAndValueColumnUseEditString -->
+        <test-method signature="testDetailButtonEnablement()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testDetailButtonEnablement" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDetailButtonEnablement -->
+        <test-method signature="testDescribedObjectFieldOffersInstances()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testDescribedObjectFieldOffersInstances" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDescribedObjectFieldOffersInstances -->
+        <test-method signature="testFieldClickShowsParentAndFocusesRow()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testFieldClickShowsParentAndFocusesRow" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFieldClickShowsParentAndFocusesRow -->
+        <test-method signature="testDetailButtonDisabledWithoutValue()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testDetailButtonDisabledWithoutValue" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDetailButtonDisabledWithoutValue -->
+        <test-method signature="testCandidatesFallBackToPlainNamesWithoutTemplate()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testCandidatesFallBackToPlainNamesWithoutTemplate" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testCandidatesFallBackToPlainNamesWithoutTemplate -->
+        <test-method signature="testFocusedRowSelectionSurvivesModelRebuilds()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testFocusedRowSelectionSurvivesModelRebuilds" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFocusedRowSelectionSurvivesModelRebuilds -->
+        <test-method signature="testInlineEditStaysLocalAndSurvivesRefreshes()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testInlineEditStaysLocalAndSurvivesRefreshes" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testInlineEditStaysLocalAndSurvivesRefreshes -->
+        <test-method signature="testJsonTypeHeaderOpensVerboseTypeDescriptor()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testJsonTypeHeaderOpensVerboseTypeDescriptor" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testJsonTypeHeaderOpensVerboseTypeDescriptor -->
+        <test-method signature="testMissingFieldEditCreatesTheChild()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testMissingFieldEditCreatesTheChild" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMissingFieldEditCreatesTheChild -->
+        <test-method signature="testMissingFieldWithoutUndoManagerStaysLocal()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testMissingFieldWithoutUndoManagerStaysLocal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMissingFieldWithoutUndoManagerStaysLocal -->
+        <test-method signature="testObjectSelectionBuildsRows()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testObjectSelectionBuildsRows" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testObjectSelectionBuildsRows -->
+        <test-method signature="testParsedObjectShowsMissingFieldsAsEmptyRows()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testParsedObjectShowsMissingFieldsAsEmptyRows" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testParsedObjectShowsMissingFieldsAsEmptyRows -->
+        <test-method signature="testObjectListCollectionDataAndApply()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testObjectListCollectionDataAndApply" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testObjectListCollectionDataAndApply -->
+        <test-method signature="testPrimitiveRowGetsSyntheticValueRow()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testPrimitiveRowGetsSyntheticValueRow" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPrimitiveRowGetsSyntheticValueRow -->
+        <test-method signature="testPrimitiveRowObjectValueReachesTheNodeFromTheFieldsPane()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testPrimitiveRowObjectValueReachesTheNodeFromTheFieldsPane" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPrimitiveRowObjectValueReachesTheNodeFromTheFieldsPane -->
+        <test-method signature="testPrimitiveArrayIsNotInlineEditable()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testPrimitiveArrayIsNotInlineEditable" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPrimitiveArrayIsNotInlineEditable -->
+        <test-method signature="testPrimitiveFallbackOffersNodeTypes()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testPrimitiveFallbackOffersNodeTypes" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPrimitiveFallbackOffersNodeTypes -->
+        <test-method signature="testUnparsedObjectFieldHasNoCandidates()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testUnparsedObjectFieldHasNoCandidates" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testUnparsedObjectFieldHasNoCandidates -->
+        <test-method signature="testPrimitiveValueReachesTheNodeFromTheFieldsPane()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testPrimitiveValueReachesTheNodeFromTheFieldsPane" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPrimitiveValueReachesTheNodeFromTheFieldsPane -->
+        <test-method signature="testSingleObjectFieldChoiceReplacesValue()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testSingleObjectFieldChoiceReplacesValue" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSingleObjectFieldChoiceReplacesValue -->
+        <test-method signature="testWholeListReferenceCandidateAndApply()[pri:0, instance:de.jare.tree.ui.JsonJackObjectTableModelNGTest@7ce3cb8e]" started-at="2026-11-06T20:36:30 MEZ" name="testWholeListReferenceCandidateAndApply" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="8" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWholeListReferenceCandidateAndApply -->
+      </class> <!-- de.jare.tree.ui.JsonJackObjectTableModelNGTest -->
+      <class name="de.jare.harness.HarnessModelDefinitionNGTest">
+        <test-method signature="testBundledAssetParsesThroughDefinitionAndConverts()[pri:0, instance:de.jare.harness.HarnessModelDefinitionNGTest@3f197a46]" started-at="2026-11-06T20:36:30 MEZ" name="testBundledAssetParsesThroughDefinitionAndConverts" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="10" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testBundledAssetParsesThroughDefinitionAndConverts -->
+      </class> <!-- de.jare.harness.HarnessModelDefinitionNGTest -->
+      <class name="de.jare.harness.HarnessFeedbackNGTest">
+        <test-method signature="testPoorScoreProposesSwapAsChildVersion()[pri:0, instance:de.jare.harness.HarnessFeedbackNGTest@30ee2816]" started-at="2026-11-06T20:36:30 MEZ" name="testPoorScoreProposesSwapAsChildVersion" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="10" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPoorScoreProposesSwapAsChildVersion -->
+        <test-method signature="testHealthyRunProposesNoSwap()[pri:0, instance:de.jare.harness.HarnessFeedbackNGTest@30ee2816]" started-at="2026-11-06T20:36:30 MEZ" name="testHealthyRunProposesNoSwap" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testHealthyRunProposesNoSwap -->
+        <test-method signature="testServicePersistsLineageAcrossRuns()[pri:0, instance:de.jare.harness.HarnessFeedbackNGTest@30ee2816]" started-at="2026-11-06T20:36:30 MEZ" name="testServicePersistsLineageAcrossRuns" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testServicePersistsLineageAcrossRuns -->
+      </class> <!-- de.jare.harness.HarnessFeedbackNGTest -->
+      <class name="de.jare.tree.control.fastlog.FastLogNGTest">
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testAddListenerTwiceRegisteredOnce()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testAddListenerTwiceRegisteredOnce" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAddListenerTwiceRegisteredOnce -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testClearAll()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testClearAll" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testClearAll -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testClearType()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testClearType" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testClearType -->
+        <test-method signature="testConstructorInvalidMaxEntriesThrows()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testConstructorInvalidMaxEntriesThrows" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="1" status="PASS">
+          <exception class="java.lang.IllegalArgumentException">
+            <message>
+              <![CDATA[maxEntries must be at least 1: 0]]>
+            </message>
+            <full-stacktrace>
+              <![CDATA[java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+at de.jare.tree.control.fastlog.FastLog.<init>(FastLog.java:57)
+at de.jare.tree.control.fastlog.FastLogNGTest.testConstructorInvalidMaxEntriesThrows(FastLogNGTest.java:195)
+at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+at org.testng.TestRunner.privateRun(TestRunner.java:739)
+at org.testng.TestRunner.run(TestRunner.java:614)
+at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+at org.testng.TestNG.runSuites(TestNG.java:1112)
+at org.testng.TestNG.run(TestNG.java:1079)
+at org.testng.TestNG.privateMain(TestNG.java:1430)
+at org.testng.TestNG.main(TestNG.java:1394)
+]]>
+            </full-stacktrace>
+          </exception> <!-- java.lang.IllegalArgumentException -->
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testConstructorInvalidMaxEntriesThrows -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testDefaultMaxEntries()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testDefaultMaxEntries" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDefaultMaxEntries -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testGetEntriesFilter()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testGetEntriesFilter" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testGetEntriesFilter -->
+        <test-method signature="testGetEntriesReturnsSnapshot()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testGetEntriesReturnsSnapshot" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testGetEntriesReturnsSnapshot -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testListenerNotifiedOnAddAndClear()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testListenerNotifiedOnAddAndClear" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testListenerNotifiedOnAddAndClear -->
+        <test-method signature="testGetType()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testGetType" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testGetType -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testMasterControlDefaultTypes()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testMasterControlDefaultTypes" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMasterControlDefaultTypes -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testMasterControlParseModeChangeWritesEntry()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testMasterControlParseModeChangeWritesEntry" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMasterControlParseModeChangeWritesEntry -->
+        <test-method signature="testMasterControlFastLogLimitEvicts()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testMasterControlFastLogLimitEvicts" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMasterControlFastLogLimitEvicts -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testMasterControlParseProblemsWritesEntry()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testMasterControlParseProblemsWritesEntry" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMasterControlParseProblemsWritesEntry -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testNrContinuesAfterEviction()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testNrContinuesAfterEviction" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testNrContinuesAfterEviction -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testRegisterTypeAndGetTypes()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testRegisterTypeAndGetTypes" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRegisterTypeAndGetTypes -->
+        <test-method signature="testRegisterDuplicateTypeThrows()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testRegisterDuplicateTypeThrows" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <exception class="java.lang.IllegalArgumentException">
+            <message>
+              <![CDATA[fast log type registered twice: parser]]>
+            </message>
+            <full-stacktrace>
+              <![CDATA[java.lang.IllegalArgumentException: fast log type registered twice: parser
+at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:73)
+at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterDuplicateTypeThrows(FastLogNGTest.java:75)
+at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+at org.testng.TestRunner.privateRun(TestRunner.java:739)
+at org.testng.TestRunner.run(TestRunner.java:614)
+at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+at org.testng.TestNG.runSuites(TestNG.java:1112)
+at org.testng.TestNG.run(TestNG.java:1079)
+at org.testng.TestNG.privateMain(TestNG.java:1430)
+at org.testng.TestNG.main(TestNG.java:1394)
+]]>
+            </full-stacktrace>
+          </exception> <!-- java.lang.IllegalArgumentException -->
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRegisterDuplicateTypeThrows -->
+        <test-method signature="testNrIsMonotonicAcrossTypes()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testNrIsMonotonicAcrossTypes" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testNrIsMonotonicAcrossTypes -->
+        <test-method signature="testRegisterNullTypeThrows()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testRegisterNullTypeThrows" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <exception class="java.lang.IllegalArgumentException">
+            <message>
+              <![CDATA[type must not be null]]>
+            </message>
+            <full-stacktrace>
+              <![CDATA[java.lang.IllegalArgumentException: type must not be null
+at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:69)
+at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterNullTypeThrows(FastLogNGTest.java:82)
+at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+at org.testng.TestRunner.privateRun(TestRunner.java:739)
+at org.testng.TestRunner.run(TestRunner.java:614)
+at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+at org.testng.TestNG.runSuites(TestNG.java:1112)
+at org.testng.TestNG.run(TestNG.java:1079)
+at org.testng.TestNG.privateMain(TestNG.java:1430)
+at org.testng.TestNG.main(TestNG.java:1394)
+]]>
+            </full-stacktrace>
+          </exception> <!-- java.lang.IllegalArgumentException -->
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRegisterNullTypeThrows -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testRemoveListener()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testRemoveListener" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRemoveListener -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testRingBufferEvictsOldest()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testRingBufferEvictsOldest" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRingBufferEvictsOldest -->
+        <test-method signature="testSetMaxEntriesGrowAllowsMoreEntries()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testSetMaxEntriesGrowAllowsMoreEntries" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSetMaxEntriesGrowAllowsMoreEntries -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testSetMaxEntriesInvalidThrows()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testSetMaxEntriesInvalidThrows" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <exception class="java.lang.IllegalArgumentException">
+            <message>
+              <![CDATA[maxEntries must be at least 1: 0]]>
+            </message>
+            <full-stacktrace>
+              <![CDATA[java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+at de.jare.tree.control.fastlog.FastLog.setMaxEntries(FastLog.java:119)
+at de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesInvalidThrows(FastLogNGTest.java:234)
+at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+at org.testng.TestRunner.privateRun(TestRunner.java:739)
+at org.testng.TestRunner.run(TestRunner.java:614)
+at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+at org.testng.TestNG.runSuites(TestNG.java:1112)
+at org.testng.TestNG.run(TestNG.java:1079)
+at org.testng.TestNG.privateMain(TestNG.java:1430)
+at org.testng.TestNG.main(TestNG.java:1394)
+]]>
+            </full-stacktrace>
+          </exception> <!-- java.lang.IllegalArgumentException -->
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSetMaxEntriesInvalidThrows -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testTryWrite()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testTryWrite" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testTryWrite -->
+        <test-method signature="testSetMaxEntriesTrimsOldest()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testSetMaxEntriesTrimsOldest" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSetMaxEntriesTrimsOldest -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testWriteNullMessageBecomesEmpty()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testWriteNullMessageBecomesEmpty" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWriteNullMessageBecomesEmpty -->
+        <test-method signature="testWriteAfterClearContinuesNr()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testWriteAfterClearContinuesNr" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWriteAfterClearContinuesNr -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testWriteToNonWritableTypeThrows()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testWriteToNonWritableTypeThrows" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <exception class="de.jare.tree.control.fastlog.FastLogWriteException">
+            <message>
+              <![CDATA[Fast log type 'system' is not writable]]>
+            </message>
+            <full-stacktrace>
+              <![CDATA[de.jare.tree.control.fastlog.FastLogWriteException: Fast log type 'system' is not writable
+at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:155)
+at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToNonWritableTypeThrows(FastLogNGTest.java:105)
+at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+at org.testng.TestRunner.privateRun(TestRunner.java:739)
+at org.testng.TestRunner.run(TestRunner.java:614)
+at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+at org.testng.TestNG.runSuites(TestNG.java:1112)
+at org.testng.TestNG.run(TestNG.java:1079)
+at org.testng.TestNG.privateMain(TestNG.java:1430)
+at org.testng.TestNG.main(TestNG.java:1394)
+]]>
+            </full-stacktrace>
+          </exception> <!-- de.jare.tree.control.fastlog.FastLogWriteException -->
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWriteToNonWritableTypeThrows -->
+        <test-method signature="testWriteToUnknownTypeThrows()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testWriteToUnknownTypeThrows" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <exception class="de.jare.tree.control.fastlog.FastLogWriteException">
+            <message>
+              <![CDATA[Unknown fast log type: ghost]]>
+            </message>
+            <full-stacktrace>
+              <![CDATA[de.jare.tree.control.fastlog.FastLogWriteException: Unknown fast log type: ghost
+at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:152)
+at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToUnknownTypeThrows(FastLogNGTest.java:112)
+at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:686)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:992)
+at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+at org.testng.TestRunner.privateRun(TestRunner.java:739)
+at org.testng.TestRunner.run(TestRunner.java:614)
+at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+at org.testng.TestNG.runSuites(TestNG.java:1112)
+at org.testng.TestNG.run(TestNG.java:1079)
+at org.testng.TestNG.privateMain(TestNG.java:1430)
+at org.testng.TestNG.main(TestNG.java:1394)
+]]>
+            </full-stacktrace>
+          </exception> <!-- de.jare.tree.control.fastlog.FastLogWriteException -->
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWriteToUnknownTypeThrows -->
+        <test-method signature="testWriteToWritableType()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="testWriteToWritableType" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWriteToWritableType -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.control.fastlog.FastLogNGTest@2f112965]" started-at="2026-11-06T20:36:27 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:27 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+      </class> <!-- de.jare.tree.control.fastlog.FastLogNGTest -->
+      <class name="de.jare.tree.ui.JsonJackPaneEditorGuardNGTest">
+        <test-method signature="testAttributesCancelsEditorOnNodeSwitch()[pri:0, instance:de.jare.tree.ui.JsonJackPaneEditorGuardNGTest@78b66d36]" started-at="2026-11-06T20:36:30 MEZ" name="testAttributesCancelsEditorOnNodeSwitch" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAttributesCancelsEditorOnNodeSwitch -->
+        <test-method signature="testFieldsCancelsEditorOnNodeSwitch()[pri:0, instance:de.jare.tree.ui.JsonJackPaneEditorGuardNGTest@78b66d36]" started-at="2026-11-06T20:36:30 MEZ" name="testFieldsCancelsEditorOnNodeSwitch" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFieldsCancelsEditorOnNodeSwitch -->
+      </class> <!-- de.jare.tree.ui.JsonJackPaneEditorGuardNGTest -->
+      <class name="de.jare.tree.parse.SoftParseNGTest">
+        <test-method signature="testMatrixIsTheOnlyParseProblem()[pri:0, instance:de.jare.tree.parse.SoftParseNGTest@36c88a32]" started-at="2026-11-06T20:36:29 MEZ" name="testMatrixIsTheOnlyParseProblem" finished-at="2026-11-06T20:36:29 MEZ" duration-ms="263" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMatrixIsTheOnlyParseProblem -->
+        <test-method signature="testTreeIsGreenAfterMatrixRemoval()[pri:0, instance:de.jare.tree.parse.SoftParseNGTest@36c88a32]" started-at="2026-11-06T20:36:29 MEZ" name="testTreeIsGreenAfterMatrixRemoval" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="527" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testTreeIsGreenAfterMatrixRemoval -->
+      </class> <!-- de.jare.tree.parse.SoftParseNGTest -->
+      <class name="de.jare.tree.ui.JsonJackTreeCellEditorNGTest">
+        <test-method signature="testHardModeNameEditsThroughPermissibleComboBox()[pri:0, instance:de.jare.tree.ui.JsonJackTreeCellEditorNGTest@bef2d72]" started-at="2026-11-06T20:36:30 MEZ" name="testHardModeNameEditsThroughPermissibleComboBox" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="11" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testHardModeNameEditsThroughPermissibleComboBox -->
+        <test-method signature="testHardModeRefusesRenameAndLogs()[pri:0, instance:de.jare.tree.ui.JsonJackTreeCellEditorNGTest@bef2d72]" started-at="2026-11-06T20:36:30 MEZ" name="testHardModeRefusesRenameAndLogs" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testHardModeRefusesRenameAndLogs -->
+        <test-method signature="testSoftModeStillRenames()[pri:0, instance:de.jare.tree.ui.JsonJackTreeCellEditorNGTest@bef2d72]" started-at="2026-11-06T20:36:30 MEZ" name="testSoftModeStillRenames" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSoftModeStillRenames -->
+      </class> <!-- de.jare.tree.ui.JsonJackTreeCellEditorNGTest -->
+      <class name="de.jare.harness.HarnessSignalsNGTest">
+        <test-method signature="testCatchMappingInNodeHandlesTypedError()[pri:0, instance:de.jare.harness.HarnessSignalsNGTest@21de60b4]" started-at="2026-11-06T20:36:30 MEZ" name="testCatchMappingInNodeHandlesTypedError" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testCatchMappingInNodeHandlesTypedError -->
+        <test-method signature="testCompactLandsAsMarkedHistorySupplement()[pri:0, instance:de.jare.harness.HarnessSignalsNGTest@21de60b4]" started-at="2026-11-06T20:36:30 MEZ" name="testCompactLandsAsMarkedHistorySupplement" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testCompactLandsAsMarkedHistorySupplement -->
+        <test-method signature="testLimitExceptionApprovesAtMostTwoExtraCounters()[pri:0, instance:de.jare.harness.HarnessSignalsNGTest@21de60b4]" started-at="2026-11-06T20:36:30 MEZ" name="testLimitExceptionApprovesAtMostTwoExtraCounters" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testLimitExceptionApprovesAtMostTwoExtraCounters -->
+        <test-method signature="testOnMappingFiresForSignal()[pri:0, instance:de.jare.harness.HarnessSignalsNGTest@21de60b4]" started-at="2026-11-06T20:36:30 MEZ" name="testOnMappingFiresForSignal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testOnMappingFiresForSignal -->
+      </class> <!-- de.jare.harness.HarnessSignalsNGTest -->
+      <class name="de.jare.harness.HarnessCodecNGTest">
+        <test-method signature="testInstanceRoundTripKeepsTreeLogAndCounters()[pri:0, instance:de.jare.harness.HarnessCodecNGTest@6580cfdd]" started-at="2026-11-06T20:36:30 MEZ" name="testInstanceRoundTripKeepsTreeLogAndCounters" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="11" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testInstanceRoundTripKeepsTreeLogAndCounters -->
+        <test-method signature="testLoadedModelDrivesEngine()[pri:0, instance:de.jare.harness.HarnessCodecNGTest@6580cfdd]" started-at="2026-11-06T20:36:30 MEZ" name="testLoadedModelDrivesEngine" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testLoadedModelDrivesEngine -->
+        <test-method signature="testModelRoundTripThroughFile()[pri:0, instance:de.jare.harness.HarnessCodecNGTest@6580cfdd]" started-at="2026-11-06T20:36:30 MEZ" name="testModelRoundTripThroughFile" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testModelRoundTripThroughFile -->
+      </class> <!-- de.jare.harness.HarnessCodecNGTest -->
+      <class name="de.jare.tree.ui.JsonJackHardRenameGuardNGTest">
+        <test-method signature="testDuplicateFieldNameRollsTheRenameBack()[pri:0, instance:de.jare.tree.ui.JsonJackHardRenameGuardNGTest@6ef888f6]" started-at="2026-11-06T20:36:30 MEZ" name="testDuplicateFieldNameRollsTheRenameBack" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDuplicateFieldNameRollsTheRenameBack -->
+        <test-method signature="testAcceptedRenameSurvives()[pri:0, instance:de.jare.tree.ui.JsonJackHardRenameGuardNGTest@6ef888f6]" started-at="2026-11-06T20:36:30 MEZ" name="testAcceptedRenameSurvives" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAcceptedRenameSurvives -->
+        <test-method signature="testParseErrorRollsTheRenameBack()[pri:0, instance:de.jare.tree.ui.JsonJackHardRenameGuardNGTest@6ef888f6]" started-at="2026-11-06T20:36:30 MEZ" name="testParseErrorRollsTheRenameBack" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testParseErrorRollsTheRenameBack -->
+      </class> <!-- de.jare.tree.ui.JsonJackHardRenameGuardNGTest -->
+      <class name="de.jare.harness.OllamaProviderNGTest">
+        <test-method is-config="true" signature="startServer()[pri:0, instance:de.jare.harness.OllamaProviderNGTest@636be97c]" started-at="2026-11-06T20:36:30 MEZ" name="startServer" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- startServer -->
+        <test-method signature="testClosedPortMarksUnavailable()[pri:0, instance:de.jare.harness.OllamaProviderNGTest@636be97c]" started-at="2026-11-06T20:36:30 MEZ" name="testClosedPortMarksUnavailable" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testClosedPortMarksUnavailable -->
+        <test-method signature="testProbeAndCompleteViaPostJsonClient()[pri:0, instance:de.jare.harness.OllamaProviderNGTest@636be97c]" started-at="2026-11-06T20:36:30 MEZ" name="testProbeAndCompleteViaPostJsonClient" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testProbeAndCompleteViaPostJsonClient -->
+        <test-method is-config="true" signature="stopServer()[pri:0, instance:de.jare.harness.OllamaProviderNGTest@636be97c]" started-at="2026-11-06T20:36:30 MEZ" name="stopServer" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- stopServer -->
+      </class> <!-- de.jare.harness.OllamaProviderNGTest -->
+      <class name="de.jare.harness.HarnessSkillsMindsetNGTest">
+        <test-method signature="testMindsetCategoriesAndWarningOnlyLimit()[pri:0, instance:de.jare.harness.HarnessSkillsMindsetNGTest@1700915]" started-at="2026-11-06T20:36:30 MEZ" name="testMindsetCategoriesAndWarningOnlyLimit" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMindsetCategoriesAndWarningOnlyLimit -->
+        <test-method signature="testMindsetPersistenceOneFilePerCategory()[pri:0, instance:de.jare.harness.HarnessSkillsMindsetNGTest@1700915]" started-at="2026-11-06T20:36:30 MEZ" name="testMindsetPersistenceOneFilePerCategory" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMindsetPersistenceOneFilePerCategory -->
+        <test-method signature="testSkillWithNDescriptionsBecomesNChunksWithScopes()[pri:0, instance:de.jare.harness.HarnessSkillsMindsetNGTest@1700915]" started-at="2026-11-06T20:36:30 MEZ" name="testSkillWithNDescriptionsBecomesNChunksWithScopes" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSkillWithNDescriptionsBecomesNChunksWithScopes -->
+      </class> <!-- de.jare.harness.HarnessSkillsMindsetNGTest -->
+      <class name="de.jare.harness.HarnessViewNGTest">
+        <test-method signature="testViewMirrorsTaskTreeAfterRun()[pri:0, instance:de.jare.harness.HarnessViewNGTest@1ddf84b8]" started-at="2026-11-06T20:36:30 MEZ" name="testViewMirrorsTaskTreeAfterRun" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="10" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testViewMirrorsTaskTreeAfterRun -->
+      </class> <!-- de.jare.harness.HarnessViewNGTest -->
+      <class name="de.jare.harness.HarnessEvolutionNGTest">
+        <test-method signature="testClearWinnerIsSelectedAndCommitted()[pri:0, instance:de.jare.harness.HarnessEvolutionNGTest@31d7b7bf]" started-at="2026-11-06T20:36:30 MEZ" name="testClearWinnerIsSelectedAndCommitted" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="7" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testClearWinnerIsSelectedAndCommitted -->
+        <test-method signature="testNonEvolvableQuestReturnsNull()[pri:0, instance:de.jare.harness.HarnessEvolutionNGTest@31d7b7bf]" started-at="2026-11-06T20:36:30 MEZ" name="testNonEvolvableQuestReturnsNull" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testNonEvolvableQuestReturnsNull -->
+        <test-method signature="testWinnerMustClearScoreDeltaAndFailRate()[pri:0, instance:de.jare.harness.HarnessEvolutionNGTest@31d7b7bf]" started-at="2026-11-06T20:36:30 MEZ" name="testWinnerMustClearScoreDeltaAndFailRate" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testWinnerMustClearScoreDeltaAndFailRate -->
+      </class> <!-- de.jare.harness.HarnessEvolutionNGTest -->
+      <class name="de.jare.tree.ui.JsonJackTableButtonRendererNGTest">
+        <test-method signature="editableRowsShowCaretReadOnlyRowsShowDash()[pri:0, instance:de.jare.tree.ui.JsonJackTableButtonRendererNGTest@5223e5ee]" started-at="2026-11-06T20:36:30 MEZ" name="editableRowsShowCaretReadOnlyRowsShowDash" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- editableRowsShowCaretReadOnlyRowsShowDash -->
+        <test-method signature="infoRowsShowQuestionMark()[pri:0, instance:de.jare.tree.ui.JsonJackTableButtonRendererNGTest@5223e5ee]" started-at="2026-11-06T20:36:30 MEZ" name="infoRowsShowQuestionMark" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- infoRowsShowQuestionMark -->
+      </class> <!-- de.jare.tree.ui.JsonJackTableButtonRendererNGTest -->
+      <class name="de.jare.tree.control.model.JackTreeModelNGTest">
+        <test-method signature="testEditorCommitDoesNotPlantTheTypedTextAsUserObject()[pri:0, instance:de.jare.tree.control.model.JackTreeModelNGTest@6af93788]" started-at="2026-11-06T20:36:28 MEZ" name="testEditorCommitDoesNotPlantTheTypedTextAsUserObject" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="27" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testEditorCommitDoesNotPlantTheTypedTextAsUserObject -->
+        <test-method signature="testRefreshAncestorRenderingNotifiesTheAncestorChain()[pri:0, instance:de.jare.tree.control.model.JackTreeModelNGTest@6af93788]" started-at="2026-11-06T20:36:28 MEZ" name="testRefreshAncestorRenderingNotifiesTheAncestorChain" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRefreshAncestorRenderingNotifiesTheAncestorChain -->
+        <test-method signature="testRefreshAncestorRenderingOfNullIsSilent()[pri:0, instance:de.jare.tree.control.model.JackTreeModelNGTest@6af93788]" started-at="2026-11-06T20:36:28 MEZ" name="testRefreshAncestorRenderingOfNullIsSilent" finished-at="2026-11-06T20:36:28 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRefreshAncestorRenderingOfNullIsSilent -->
+      </class> <!-- de.jare.tree.control.model.JackTreeModelNGTest -->
+      <class name="de.jare.harness.HarnessMetricsNGTest">
+        <test-method signature="testCloneWithResetInheritsAndResets()[pri:0, instance:de.jare.harness.HarnessMetricsNGTest@63355449]" started-at="2026-11-06T20:36:30 MEZ" name="testCloneWithResetInheritsAndResets" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testCloneWithResetInheritsAndResets -->
+        <test-method signature="testEmaFadeMath()[pri:0, instance:de.jare.harness.HarnessMetricsNGTest@63355449]" started-at="2026-11-06T20:36:30 MEZ" name="testEmaFadeMath" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testEmaFadeMath -->
+        <test-method signature="testMetricsPersistenceRoundTrip()[pri:0, instance:de.jare.harness.HarnessMetricsNGTest@63355449]" started-at="2026-11-06T20:36:30 MEZ" name="testMetricsPersistenceRoundTrip" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMetricsPersistenceRoundTrip -->
+        <test-method signature="testRunProducesMx3AggregatePerSlot()[pri:0, instance:de.jare.harness.HarnessMetricsNGTest@63355449]" started-at="2026-11-06T20:36:30 MEZ" name="testRunProducesMx3AggregatePerSlot" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRunProducesMx3AggregatePerSlot -->
+      </class> <!-- de.jare.harness.HarnessMetricsNGTest -->
+      <class name="de.jare.harness.HarnessEngineNGTest">
+        <test-method signature="testAbortLimitStopsRun()[pri:0, instance:de.jare.harness.HarnessEngineNGTest@6a400542]" started-at="2026-11-06T20:36:30 MEZ" name="testAbortLimitStopsRun" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="11" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAbortLimitStopsRun -->
+        <test-method signature="testAiProviderOutageFallsBackToDeterministicViaCatchMapping()[pri:0, instance:de.jare.harness.HarnessEngineNGTest@6a400542]" started-at="2026-11-06T20:36:30 MEZ" name="testAiProviderOutageFallsBackToDeterministicViaCatchMapping" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="10" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testAiProviderOutageFallsBackToDeterministicViaCatchMapping -->
+        <test-method signature="testFullRunClosesRootAndLogsEveryKind()[pri:0, instance:de.jare.harness.HarnessEngineNGTest@6a400542]" started-at="2026-11-06T20:36:30 MEZ" name="testFullRunClosesRootAndLogsEveryKind" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testFullRunClosesRootAndLogsEveryKind -->
+        <test-method signature="testIncompleteTaskSpawnsReasoningSubtask()[pri:0, instance:de.jare.harness.HarnessEngineNGTest@6a400542]" started-at="2026-11-06T20:36:30 MEZ" name="testIncompleteTaskSpawnsReasoningSubtask" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testIncompleteTaskSpawnsReasoningSubtask -->
+        <test-method signature="testParentChainIsWalkableViaParent2Link()[pri:0, instance:de.jare.harness.HarnessEngineNGTest@6a400542]" started-at="2026-11-06T20:36:30 MEZ" name="testParentChainIsWalkableViaParent2Link" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testParentChainIsWalkableViaParent2Link -->
+        <test-method signature="testSplitRewritesTaskAsSummaryAndClosesChildren()[pri:0, instance:de.jare.harness.HarnessEngineNGTest@6a400542]" started-at="2026-11-06T20:36:30 MEZ" name="testSplitRewritesTaskAsSummaryAndClosesChildren" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSplitRewritesTaskAsSummaryAndClosesChildren -->
+      </class> <!-- de.jare.harness.HarnessEngineNGTest -->
+      <class name="de.jare.tree.ui.project.ProjectTreeNodeNGTest">
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testBrokenBundleDescriptorIsVisible()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testBrokenBundleDescriptorIsVisible" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testBrokenBundleDescriptorIsVisible -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="8" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testBundleChildrenRenderDeclarationsFirst()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testBundleChildrenRenderDeclarationsFirst" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testBundleChildrenRenderDeclarationsFirst -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="8" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testGenAndTargetMountsAreReadonlyByDefault()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testGenAndTargetMountsAreReadonlyByDefault" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testGenAndTargetMountsAreReadonlyByDefault -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="7" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testJsonPartitionScanDiscoversBundles()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testJsonPartitionScanDiscoversBundles" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testJsonPartitionScanDiscoversBundles -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="7" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testMainFileFallsBackToFirstDeclared()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testMainFileFallsBackToFirstDeclared" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMainFileFallsBackToFirstDeclared -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="7" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testMaterializeCreatesFolderDescriptorAndMovesFile()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testMaterializeCreatesFolderDescriptorAndMovesFile" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="3" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMaterializeCreatesFolderDescriptorAndMovesFile -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="8" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testMaterializeRefusesExistingFolder()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testMaterializeRefusesExistingFolder" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMaterializeRefusesExistingFolder -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="7" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testMaterializeRollsBackWhenDescriptorWriteFails()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testMaterializeRollsBackWhenDescriptorWriteFails" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testMaterializeRollsBackWhenDescriptorWriteFails -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="7" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="setUp" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="testNonJsonPartitionIgnoresDescriptors()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="testNonJsonPartitionIgnoresDescriptors" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testNonJsonPartitionIgnoresDescriptors -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:de.jare.tree.ui.project.ProjectTreeNodeNGTest@9225652]" started-at="2026-11-06T20:36:30 MEZ" name="tearDown" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="7" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+      </class> <!-- de.jare.tree.ui.project.ProjectTreeNodeNGTest -->
+      <class name="de.jare.tree.ui.JsonJackAttrTableModelNGTest">
+        <test-method signature="testBlankRenameStaysLocal()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testBlankRenameStaysLocal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testBlankRenameStaysLocal -->
+        <test-method signature="testDescriptorInfoRowsShowVerboseRepresentation()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testDescriptorInfoRowsShowVerboseRepresentation" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="6" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDescriptorInfoRowsShowVerboseRepresentation -->
+        <test-method signature="testHardModeNameRowOffersPermissibleNames()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testHardModeNameRowOffersPermissibleNames" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testHardModeNameRowOffersPermissibleNames -->
+        <test-method signature="testHardModePermissibleRenameReachesTheNode()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testHardModePermissibleRenameReachesTheNode" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="5" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testHardModePermissibleRenameReachesTheNode -->
+        <test-method signature="testHardModeRenameStaysLocal()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testHardModeRenameStaysLocal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testHardModeRenameStaysLocal -->
+        <test-method signature="testJsonFieldChoiceRebindsInHardMode()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testJsonFieldChoiceRebindsInHardMode" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testJsonFieldChoiceRebindsInHardMode -->
+        <test-method signature="testJsonFieldChoiceRebindsInSoftMode()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testJsonFieldChoiceRebindsInSoftMode" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testJsonFieldChoiceRebindsInSoftMode -->
+        <test-method signature="testParsedParentOffersItsFieldsAsCombo()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testParsedParentOffersItsFieldsAsCombo" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testParsedParentOffersItsFieldsAsCombo -->
+        <test-method signature="testJsonFieldRowShowsTheBoundFieldName()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testJsonFieldRowShowsTheBoundFieldName" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testJsonFieldRowShowsTheBoundFieldName -->
+        <test-method signature="testJsonFieldOutsideCandidatesStaysLocal()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testJsonFieldOutsideCandidatesStaysLocal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testJsonFieldOutsideCandidatesStaysLocal -->
+        <test-method signature="testPassThroughArrayRowsStayReadOnly()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testPassThroughArrayRowsStayReadOnly" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPassThroughArrayRowsStayReadOnly -->
+        <test-method signature="testPrimitiveRowObjectValueReachesTheNode()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testPrimitiveRowObjectValueReachesTheNode" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPrimitiveRowObjectValueReachesTheNode -->
+        <test-method signature="testRenameWithoutUndoManagerStaysLocal()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testRenameWithoutUndoManagerStaysLocal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRenameWithoutUndoManagerStaysLocal -->
+        <test-method signature="testPrimitiveValueReachesTheNodeInSoftMode()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testPrimitiveValueReachesTheNodeInSoftMode" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPrimitiveValueReachesTheNodeInSoftMode -->
+        <test-method signature="testPrimitiveValueReachesTheNodeInHardMode()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testPrimitiveValueReachesTheNodeInHardMode" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testPrimitiveValueReachesTheNodeInHardMode -->
+        <test-method signature="testSoftModeRenameReachesTheNode()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testSoftModeRenameReachesTheNode" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSoftModeRenameReachesTheNode -->
+        <test-method signature="testStructuralObjectValueStaysLocal()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testStructuralObjectValueStaysLocal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testStructuralObjectValueStaysLocal -->
+        <test-method signature="testValueEditWithoutUndoManagerStaysLocal()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testValueEditWithoutUndoManagerStaysLocal" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testValueEditWithoutUndoManagerStaysLocal -->
+        <test-method signature="testTreeSideCommandRefreshesThePane()[pri:0, instance:de.jare.tree.ui.JsonJackAttrTableModelNGTest@5be6e01c]" started-at="2026-11-06T20:36:30 MEZ" name="testTreeSideCommandRefreshesThePane" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testTreeSideCommandRefreshesThePane -->
+      </class> <!-- de.jare.tree.ui.JsonJackAttrTableModelNGTest -->
+      <class name="de.jare.tree.ui.JackEditPopupEnablementNGTest">
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="9" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testSoftAddAnnotationDisabledWhenNodeCannotParentAnnotation()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="testSoftAddAnnotationDisabledWhenNodeCannotParentAnnotation" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSoftAddAnnotationDisabledWhenNodeCannotParentAnnotation -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testSoftAddDisabledWhenNoSelection()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="testSoftAddDisabledWhenNoSelection" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSoftAddDisabledWhenNoSelection -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testSoftAddDisabledWhenReadonly()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="testSoftAddDisabledWhenReadonly" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSoftAddDisabledWhenReadonly -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method signature="testSoftAddNodeEnabledNoDisabledLog()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="testSoftAddNodeEnabledNoDisabledLog" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testSoftAddNodeEnabledNoDisabledLog -->
+        <test-method is-config="true" signature="setUpMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="setUpMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUpMethod -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+        <test-method signature="testUiTypeRegisteredWritable()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="testUiTypeRegisteredWritable" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testUiTypeRegisteredWritable -->
+        <test-method is-config="true" signature="tearDownMethod()[pri:0, instance:de.jare.tree.ui.JackEditPopupEnablementNGTest@7880cdf3]" started-at="2026-11-06T20:36:30 MEZ" name="tearDownMethod" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="0" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDownMethod -->
+      </class> <!-- de.jare.tree.ui.JackEditPopupEnablementNGTest -->
+      <class name="de.jare.harness.HarnessRagPipelineNGTest">
+        <test-method signature="testNoStoreBelowThreshold()[pri:0, instance:de.jare.harness.HarnessRagPipelineNGTest@1139b2f3]" started-at="2026-11-06T20:36:30 MEZ" name="testNoStoreBelowThreshold" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="2" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testNoStoreBelowThreshold -->
+        <test-method signature="testRetrieveFeedsSecondRun()[pri:0, instance:de.jare.harness.HarnessRagPipelineNGTest@1139b2f3]" started-at="2026-11-06T20:36:30 MEZ" name="testRetrieveFeedsSecondRun" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRetrieveFeedsSecondRun -->
+        <test-method signature="testStoreAfterEvaluateAndPruneAfterClose()[pri:0, instance:de.jare.harness.HarnessRagPipelineNGTest@1139b2f3]" started-at="2026-11-06T20:36:30 MEZ" name="testStoreAfterEvaluateAndPruneAfterClose" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testStoreAfterEvaluateAndPruneAfterClose -->
+      </class> <!-- de.jare.harness.HarnessRagPipelineNGTest -->
+      <class name="de.jare.harness.HarnessServiceNGTest">
+        <test-method signature="testBundledDefaultModelAssetParses()[pri:0, instance:de.jare.harness.HarnessServiceNGTest@c267ef4]" started-at="2026-11-06T20:36:30 MEZ" name="testBundledDefaultModelAssetParses" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testBundledDefaultModelAssetParses -->
+        <test-method signature="testDefaultModelFallbackWhenNoProjectFile()[pri:0, instance:de.jare.harness.HarnessServiceNGTest@c267ef4]" started-at="2026-11-06T20:36:30 MEZ" name="testDefaultModelFallbackWhenNoProjectFile" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="1" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testDefaultModelFallbackWhenNoProjectFile -->
+        <test-method signature="testRunTaskEndToEndInTempProject()[pri:0, instance:de.jare.harness.HarnessServiceNGTest@c267ef4]" started-at="2026-11-06T20:36:30 MEZ" name="testRunTaskEndToEndInTempProject" finished-at="2026-11-06T20:36:30 MEZ" duration-ms="4" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- testRunTaskEndToEndInTempProject -->
+      </class> <!-- de.jare.harness.HarnessServiceNGTest -->
+    </test> <!-- WjjTests -->
+  </suite> <!-- WjjSuite -->
+</testng-results>

@@ -12,6 +12,7 @@ import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditNodePropertyArr;
 import de.jare.jsoncasted.editor.core.EditTree;
+import de.jare.jsoncasted.lang.JsonTerms;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreeNode;
@@ -212,6 +213,12 @@ public class JackTreeModel extends DefaultTreeModel {
      * @return true when the child is a link leaf that the swing tree must not show as its own row
      */
     public static boolean isHiddenLinkLeaf(EditNode parent, EditNode child) {
+        // @woodHidden field (annotations concept): the field descriptor declares the annotation - the
+        // property gets no swing row, but the EditTree (and with it parse/save) keeps the field untouched.
+        if (child instanceof EditNodeProperty prop && prop.getJsonField() != null
+                && prop.getJsonField().getAnnotation(JsonTerms.TERM_ANNOTATION_WOOD_HIDDEN) != null) {
+            return true;
+        }
         // arr nodes only occur nested (array inside array); their elements are always shown.
         // array properties (type ARRAY) keep all item rows - the whole-array diamond link has
         // type OBJECT (stub object as the JSON value) and is covered by the plain rule above
