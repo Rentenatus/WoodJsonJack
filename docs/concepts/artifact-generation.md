@@ -1,0 +1,103 @@
+# Artifact Generation Concept (WoodJsonJack) — model-first as an optional pre-layer, then code-first
+
+## Purpose and scope
+
+This concept resolves the apparent contradiction between **code-first** and **model-first** usage of
+jsonCasted/jsonCasted_edit/WoodJsonJack: they are not alternative modes of one project, they are
+**stages of one pipeline**. Model-first is an optional pre-layer that generates Java structure from a
+modeled description; from the generated code on, the project is code-first (Java classes are the
+truth, JSON files are the configuration layer).
+
+Scope: the pivot `JsonModel`/`JsonClass` ↔ `JsonModelDescriptor`, the bundle layout for mixed
+projects, and the artifact generators. Out of scope: editing itself (see `model-editor.md`), bundle
+import wiring (see `project-imports.md`), model-level imports of PUBLIC types (see jc
+`docs/concepts/dependent-models.md` §11).
+
+Reference point: EMF's genmodel code generation (Acceleo/JET) is the artifact-generation equivalent —
+but in our stack generation is **optional and one-way**, never required for editing
+(`model-editor.md` §3.1: "no codegen for editing" — the editor works directly on descriptors).
+
+---
+
+## 1. The pivot: JsonModel ↔ JsonModelDescriptor
+
+Both directions hang off the same pair:
+
+- **Code-first direction (exists today):** Java POJOs → `JsonModel.newJsonReflect(X.class)` →
+  `JsonModel` → `describe()` → `model.json`. The description file is a **derived artifact**
+  (schema + validation + editor display of the config layer). Instance JSONs (harness config,
+  adventure-game savegames) are the actual domain data.
+- **Model-first direction (editing exists today, generation is the open part):** `model.json` is the
+  **truth**, edited in the wjj model editor. The edit layer runs directly on descriptors
+  (`EditTree.rootType` is a `JsonTypeDescriptor`) — no POJOs and no recompile needed for editing.
+  Artifact generation then produces Java from the description: `model.json` → `src-gen/java/…`
+  POJOs → compile → from here the project is code-first.
+
+So the modes complement each other:
+
+```
+Prototyp bundle (model-first)              Config bundle (code-first)
+─────────────────────────────              ─────────────────────────
+model.json ──► codegen ──► src-gen/        (generated POJOs, compiled)
+   ▲   (edited in wjj)            │               │ newJsonReflect
+   └──── describe() ◄─────────────┘               ▼
+   roundtrip invariant                        JsonModel ──► schema/validation
+                                                   │
+                                           instance JSONs (tarif.json, rk_seed.json …)
+                                           ← edited in wjj; this is the domain layer
+```
+
+## 2. One project, two bundles
+
+A mixed project splits the two stages into two bundles (see `project-view.md`,
+`project-imports.md`):
+
+- **Prototype bundle** (`mode: "model-first"`): carries the `*_model.json` files (protected,
+  read-only in the UI). This is where structure is modeled in wjj.
+- **Config bundle** (`mode: "code-first"`): imports the prototype bundle
+  (`"imports": [{"bundle": "prototypBundle", "path": "../prototypBundle"}]`) and carries the instance
+  JSONs, which reference the model via `_woodModel` and cross-bundle links
+  (`"_woodLink": "prototypBundle::42"`). The model file there is derived/protected — editing happens
+  on the instances.
+
+The `mode` flag is a proposal for the bundle descriptor (`.woodbundle.json`); it tells wjj whether a
+bundle's `model.json` is editable truth (model-first) or a generated artifact (code-first).
+
+## 3. Governance rules (so the chain does not split)
+
+1. **One truth per direction:** in a model-first bundle, structure is edited only in wjj /
+   `model.json` — never in `src-gen` (generated, overwritten on regeneration). In a code-first
+   bundle, POJOs are not hand-edited against the schema; instance changes go through the JSONs.
+2. **`src-gen` is never hand-maintained** — it is regenerated from the description (EMF genmodel
+   discipline: generated code is not edited).
+3. **Roundtrip invariant as a test:** POJOs from `src-gen` → `newJsonReflect` → `describe()` must
+   reproduce the original `model.json`. This proves both directions describe the same structure and
+   is the acceptance test for the codegen.
+4. **EXTERNAL types are not regenerated:** with model imports (jc `dependent-models.md` §11) the
+   description contains EXTERNAL/DEEP_EXTERNAL clones; codegen emits OWN types only and references
+   the imported model's artifacts for EXTERNAL ones (consistent with the construct-guards: external
+   clones are linked, never built).
+
+## 4. Open items / plan
+
+- [ ] **Descriptor → JsonModel converter (jc):** build a `JsonModel` from a `JsonModelDescriptor`
+  read from a `model.json`, so a file-based (model-first) model can be parsed/cast in pure Java
+  without hand-written definition classes. The wjj edit layer already works descriptor-only.
+- [ ] **Descriptor → POJO codegen (jc, into `src-gen/`):** OWN types → Java classes; types with
+  non-empty `permittedValues` → Java enum (or String field if no enum is wanted); fields from
+  `fields`/`constructorParams` with getters/setters so reflect-validation passes; EXTERNAL types →
+  imports of the source model's generated package. The meta-model of the generator templates
+  themselves (GeneratorSet → rule(scope, kind) → ordered generators → Emit/ForEach/If/Ref tree) is
+  specified in `generator-as-model.md`.
+- [ ] **`mode` flag in the bundle descriptor** (wjj): `"mode": "model-first" | "code-first"`;
+  wjj uses it to make model.json read-only in code-first bundles and to pick the master generator.
+- [ ] **musterrk sandbox** (`sandbox/musterrk`) is the reference setup: prototype bundle = the three
+  model descriptions (RkSeed/Tarif/Produkt), config bundles = the instance JSONs.
+
+## 5. Non-goals
+
+- No codegen is needed **for editing** — the editor is descriptor-driven (`model-editor.md` §3.1).
+  Generation exists only as an optional, one-way artifact step for kernel developers who want
+  compile-time Java classes from a modeled structure.
+- No merge-safe hand-editing inside generated files (no EMF `@generated` protected blocks) —
+  `src-gen` is wholesale regenerated; hand edits belong in the model.json.

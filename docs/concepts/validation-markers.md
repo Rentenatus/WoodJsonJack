@@ -1,98 +1,98 @@
-# Konzept: Validation-Marker als Ergebnisansicht der Suche
+# Concept: Validation Markers as a Search Result View
 
-**Status: implemented (v1). Kein Commit.** Siehe §7 für die Umsetzungsnotizen.
+**Status: implemented (v1). Not committed.** See §7 for implementation notes.
 
-## 1. Kernidee
+## 1. Core idea
 
-Validation-Marker sind nichts anderes als eine **Ergebnisansicht der Suche**: statt nach
-Begriffen wird nach Validierungsmeldungen gesucht. Die bestehende Suche
-(`SearchToolbar` → `SearchResults` → `SearchResultPanel`) wird um eine allgemeine
-**Message-Spalte** erweitert; bei Validierungsläufen stehen darin die Diagnostics
-(Severity, Code, Message). Klick auf eine Zeile navigiert wie gehabt
-(`selectNodeInTree`: Quell-Tab aktivieren, Node selektieren, scrollen).
+Validation markers are nothing more than a **result view of the search**: instead of searching for
+terms, the search looks for validation messages. The existing search
+(`SearchToolbar` → `SearchResults` → `SearchResultPanel`) is extended with a general
+**message column**; during validation runs it holds the diagnostics
+(severity, code, message). Clicking a row navigates as usual
+(`selectNodeInTree`: activate source tab, select node, scroll).
 
-Präzedenz existiert bereits: Parse-Problems werden über `ParseProblemsListener.onParseProblems`
-als Pseudo-Suchergebnis (`new SearchResults("Parse problems: ...", nodes, source)`) in genau
-dieselbe Ansicht gespielt (`SearchResultPanel.onParseProblems`, WoodWindow.java:216).
+Precedent already exists: parse problems are fed into exactly the same view as pseudo search
+results (`new SearchResults("Parse problems: ...", nodes, source)`) via
+`ParseProblemsListener.onParseProblems` (`SearchResultPanel.onParseProblems`, WoodWindow.java:216).
 
-## 2. Message-Spalte in den Search Results (allgemein)
+## 2. Message column in the search results (general)
 
-- `SearchResults` trägt optional eine Nachricht pro Ergebnis-Knoten:
-  `Map<Long /*editId*/, String> messages` (neuer Konstruktor; Alt-Konstruktor delegiert mit
-  leerer Map) + `getMessageFor(EditNode)`.
-- `SearchResultPanel.SearchResultTableModel`: Spalte **„Message"** als 6. Spalte und **„File"**
-  als 7. Spalte (`columnNames = {"Name","Value","Type","Status","Path","Message","File"}`,
-  File-Spalte kam mit den Such-Scopes dazu, siehe search-scopes.md §5), `getValueAt`
-  case 5 liest `currentResults.getMessageFor(node)` (leer für normale Suchen). Sortierung über
-  `getNodeValueForColumn` cases 5/6 mitziehen; reine Datei-Treffer (node == null) liefern ihre
-  Sortier-/Zellwerte aus dem Item (Name = letzter jsonPath-Schlüssel, Path = jsonPath, File = Dateiname).
+- `SearchResults` optionally carries one message per result node:
+  `Map<Long /*editId*/, String> messages` (new constructor; old constructor delegates with
+  an empty map) + `getMessageFor(EditNode)`.
+- `SearchResultPanel.SearchResultTableModel`: column **"Message"** as 6th column and **"File"**
+  as 7th column (`columnNames = {"Name","Value","Type","Status","Path","Message","File"}`,
+  the File column came with the search scopes, see search-scopes.md §5), `getValueAt`
+  case 5 reads `currentResults.getMessageFor(node)` (empty for normal searches). Sorting via
+  `getNodeValueForColumn` cases 5/6 follows along; pure file hits (node == null) deliver their
+  sort/cell values from the item (Name = last jsonPath key, Path = jsonPath, File = file name).
 
 ## 3. ValidationMarkerBridge (wjj, `de.jare.tree.ui`)
 
-- Runner: `EditValidationRunner` + `CoreEditValidatorContributor` (registriert u. a.
-  `WoodLinkValidator` mit `woodlink.dangling`).
-- Auslöser: History-Listener auf jedem Tab (`CMD_EXECUTED/UNDONE/REDONE` → debounced
-  Re-Validierung des betroffenen Trees, ~1 s). Der betroffene Tab wird über die Event-Quelle
-  (`HistoryEvent.getSource()` → `historyEditors`-Map in `WoodWindow`) aufgelöst, sodass auch
-  Hintergrund-Tabs (z. B. Bundle-Propagierung) ihren eigenen Tree validieren; Fallback ist der
-  aktive Editor. **Kein manueller „Validate"-Einstieg** (Menü/Action fehlt noch — optional).
-- Ergebnis: `EditValidationResult` → pro Diagnostic ein Zeile: Swing-Node per
-  `JackTreeModel.findNodeByIdAndRange`, Message-Text `"<SEVERITY> <code>: <message>"`,
+- Runner: `EditValidationRunner` + `CoreEditValidatorContributor` (registers, among others,
+  `WoodLinkValidator` with `woodlink.dangling`).
+- Trigger: history listener on every tab (`CMD_EXECUTED/UNDONE/REDONE` → debounced
+  re-validation of the affected tree, ~1 s). The affected tab is resolved via the event source
+  (`HistoryEvent.getSource()` → `historyEditors` map in `WoodWindow`), so background tabs too
+  (e.g. bundle propagation) validate their own tree; fallback is the active editor. **No manual
+  "Validate" entry point** (menu/action still missing — optional).
+- Result: `EditValidationResult` → one row per diagnostic: Swing node via
+  `JackTreeModel.findNodeByIdAndRange`, message text `"<SEVERITY> <code>: <message>"`,
   `SearchResults("Validation: N errors, M warnings", nodes, sourceEditor, messages)` →
-  `searchResultPanel.onSearch(null, results)` + Tab-Wechsel ins Search-Result-Tab
-  (gleiches Muster wie Parse-Problems, WoodWindow.java:211-224).
-- `source` = der Tab-Editor des validierten Trees (über die Event-Quelle via
-  `historyEditors`-Map, s. o.). **Bundle-Zugehörigkeit
-  ist damit sauber aufgelöst**: Klick wechselt in den richtigen Tab
-  (Per-Row-Source in `SearchResultPanel`, Fallback result-weites source).
+  `searchResultPanel.onSearch(null, results)` + tab switch into the search-result tab
+  (same pattern as parse problems, WoodWindow.java:211-224).
+- `source` = the tab editor of the validated tree (via the event source through the
+  `historyEditors` map, see above). **Bundle membership is thus cleanly resolved**: a click
+  switches to the right tab (per-row source in `SearchResultPanel`, fallback result-wide source).
 
-## 4. Bundle-Regeln (geprüft, siehe Analyse)
+## 4. Bundle rules (checked, see analysis)
 
-- Ein Bundle = eigene EditTrees pro Ressource; `resolveLink`/`findByPath` sind pro Bundle —
-  keine Mehrdeutigkeit bei Links. In wjj ist ohnehin nur **ein** Bundle gleichzeitig offen
-  (`WoodWindow.openBundle` schließt das vorherige).
-Dieselbe Datei unter zwei Synonymen im selben Bundle → zwei Trees, `treesByPath` hält den
-  letzten; Marker-Dedup optional über (originFile, code, message, nodePath).
-- **False-Positive vermeiden:** `WoodLinkValidator` meldet tree-lokal `woodlink.dangling`;
-  Cross-Provider-Links, die `EditBundle.resolveLink` auflöst, sind aber valide. Die Bridge
-  filtert `woodlink.dangling`-Diagnostics heraus, deren Link im Bundle auflösbar ist.
-- **Bekanntes Limit (dokumentiert, nicht gelöst):** Change-Journal liegt unter
-  `journalFor(file)` — dieselbe Datei in zwei Tabs (standalone + Bundle-Mitglied) teilen sich
-  eine Journal-Datei, letzter Save gewinnt.
+- One bundle = own EditTrees per resource; `resolveLink`/`findByPath` are per bundle —
+  no ambiguity for links. In wjj anyway only **one** bundle is open at a time
+  (`WoodWindow.openBundle` closes the previous one).
+  Same file under two synonyms in the same bundle → two trees, `treesByPath` keeps the
+  last; marker dedup optional via (originFile, code, message, nodePath).
+- **Avoid false positives:** `WoodLinkValidator` reports tree-local `woodlink.dangling`;
+  cross-provider links that `EditBundle.resolveLink` resolves are valid though. The bridge
+  filters out `woodlink.dangling` diagnostics whose link is resolvable in the bundle.
+- **Known limit (documented, not solved):** the change journal lives under
+  `journalFor(file)` — the same file in two tabs (standalone + bundle member) shares
+  one journal file, last save wins.
 
-## 5. Baum-Dekoration (Folgestufe, optional v1)
+## 5. Tree decoration (follow-up stage, optional v1)
 
-Pro Node worst Severity aus `EditValidationResult.getByNode(node)` in den Tree-Renderer
-(analog EditStatus bei Parse-Problems). In v1 nur Ergebnisansicht + Message-Spalte.
+Per node worst severity from `EditValidationResult.getByNode(node)` into the tree renderer
+(analogous to edit status for parse problems). In v1 only result view + message column.
 
-## 6. Umsetzungsschritte
+## 6. Implementation steps
 
-1. `SearchResults`: messages-Map + Getter; `SearchResultPanel`: Message-Spalte (TableModel +
-   Sort-Pfad).
-2. `ValidationMarkerBridge`: validate(tree) → SearchResults mit Messages; Dangling-Filter via
-   Bundle; History-Debounce; Unit-Test ohne UI (`validateTree` liefert SearchResults direkt).
-3. Wiring in `WoodWindow`: Bridge pro Tab-History registrieren, Ergebnisse ins
-   SearchResultPanel + Tab-Wechsel.
-4. Tests: `ValidationMarkerBridgeNGTest` (dangling this::99 → Zeile mit Message; Bundle-Fall
-   dep::5 → gefiltert; Message-Spalte im Panel), registriert in `wjj_testng.xml`.
-5. Suiten laufen lassen (wjj/harness/jc/jce).
+1. `SearchResults`: messages map + getter; `SearchResultPanel`: message column (table model +
+   sort path).
+2. `ValidationMarkerBridge`: validate(tree) → SearchResults with messages; dangling filter via
+   bundle; history debounce; unit test without UI (`validateTree` returns SearchResults directly).
+3. Wiring in `WoodWindow`: register bridge per tab history, results into the
+   SearchResultPanel + tab switch.
+4. Tests: `ValidationMarkerBridgeNGTest` (dangling this::99 → row with message; bundle case
+   dep::5 → filtered; message column in the panel), registered in `wjj_testng.xml`.
+5. Run suites (wjj/harness/jc/jce).
 
-## 7. Umsetzungsnotizen (Abweichungen / Funde)
+## 7. Implementation notes (deviations / findings)
 
-- `EditValidationRunner.validate(tree, null)` lieferte bisher ein leeres Ergebnis (Descriptor-
-  Gate) — Tree-Validatoren brauchen den Descriptor nicht (null-guarden selbst). Runner angepasst:
-  Tree-Validatoren laufen jetzt auch ohne Descriptor, Node-Validatoren weiterhin nur mit.
-- Der Runner-Konstruktor registriert den `CoreEditValidatorContributor` bereits selbst —
-  erneutes `addContributor` (identity-equals) doppelte alle Diagnostics. Bridge nutzt den
-  nackten Konstruktor.
-- Message-Spalte: `SearchResults` trägt `Map<editId, message>` (Alt-Konstruktor kompatibel),
-  Panel zeigt 7 Spalten (… „Message“, „File“ — File kam mit den Such-Scopes dazu), leer bei
-  normalen Suchen. Datei-Treffer (node == null) rendern null-sicher aus dem Item
-  (Regression-Test in `SearchScopesNGTest.resultPanelRendersFileHitRowsAndSortsThemWithoutNpe`).
-- Bridge filtert `woodlink.dangling`, wenn `EditBundle.resolveLink` den Link auf Session-Ebene
-  auflöst (Cross-Provider ist tree-lokal „dangling", im Bundle valide).
-- Wiring: `WoodWindow` hängt die Bridge als HistoryListener an jeden Tab (debounced 1 s,
-  `flush()` für Tests) und an `searchResultPanel` + Tab-Wechsel (gleiches Muster wie
-  Parse-Problems).
-- Tests 5/5; Suiten: wjj 270/270 (inkl. Search-Scopes-Tests), harness 183/185 (2 bekannt
-  pre-existing), jc 214/214, jce 231/231. Baum-Dekoration (Severity-Färbung) bleibt Folgestufe (§5).
+- `EditValidationRunner.validate(tree, null)` previously returned an empty result (descriptor
+  gate) — tree validators do not need the descriptor (they null-guard themselves). Runner adjusted:
+  tree validators now also run without a descriptor, node validators still only with one.
+- The runner constructor already registers the `CoreEditValidatorContributor` itself —
+  re-adding `addContributor` (identity-equals) duplicated all diagnostics. The bridge uses the
+  bare constructor.
+- Message column: `SearchResults` carries `Map<editId, message>` (old constructor compatible),
+  panel shows 7 columns (… "Message", "File" — File came with the search scopes), empty for
+  normal searches. File hits (node == null) render null-safe from the item
+  (regression test in `SearchScopesNGTest.resultPanelRendersFileHitRowsAndSortsThemWithoutNpe`).
+- Bridge filters `woodlink.dangling` when `EditBundle.resolveLink` resolves the link at session
+  level (cross-provider is tree-locally "dangling" but valid in the bundle).
+- Wiring: `WoodWindow` attaches the bridge as history listener to every tab (debounced 1 s,
+  `flush()` for tests) and to `searchResultPanel` + tab switch (same pattern as
+  parse problems).
+- Tests 5/5; suites: wjj 270/270 (incl. search-scope tests), harness 183/185 (2 known
+  pre-existing), jc 214/214, jce 231/231. Tree decoration (severity coloring) remains a
+  follow-up stage (§5).

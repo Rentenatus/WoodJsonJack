@@ -143,7 +143,8 @@ content assist/quick fixes, working sets, perspectives, Mylyn task context.
 - **Migration**: Edapt records metamodel changes and migrates instances.
 - **Code generation**: Acceleo (MTL), JET/Xpand; genmodel merge-safe regeneration. (We replace
   this with reflection/dynamic models — no codegen needed for editing, but kernel devs still
-  need *artifact* generation.)
+  need *artifact* generation — as an optional model-first pre-layer, see
+  `artifact-generation.md`.)
 - **Textual DSLs**: Xtext (grammar → Ecore, scoping, linking, quick fixes, formatter, serializer).
 - **Diagrams**: Sirius (viewpoints per ISO 42010, interpreted without codegen, synchronized
   diagram/table/tree editors, validation in diagrams), GMF (notation decoupled from semantics),
@@ -184,7 +185,7 @@ Modeling Tools" (Queen's Univ., MODELS'16). See §7.
 | Transactions | ❌ | — |
 | Change model as API | ❌ | diff exists, no reusable change recording |
 | Metamodel migration (Edapt-like) | ❌ | — |
-| Artifact codegen (Acceleo-like) | ❌ | reflection replaces editing-codegen only |
+| Artifact codegen (Acceleo-like) | ❌ | not needed for editing (reflection stays); optional model-first artifact codegen planned — see `artifact-generation.md` §4 |
 | Textual DSL (Xtext-like) | ❌ | soft parse mode is adjacent |
 | Diagrams (Sirius-like) | ❌ | — |
 | Web/REST/JSON model server (EMF Cloud-like) | ❌ | but JSON-native = structural advantage |
@@ -196,7 +197,8 @@ Modeling Tools" (Queen's Univ., MODELS'16). See §7.
 1. **JSON-native**: git diff/merge/review works out of the box; no XMI; no emfjson bridge needed
    for the web (EMF needs emfjson-jackson for exactly this).
 2. **No codegen for editing**: metamodels via Java reflection (dynamic-EMF equivalent) — model
-   changes need no regenerate/recompile cycle.
+   changes need no regenerate/recompile cycle. (Optional artifact generation model.json → POJOs
+   for kernel devs is a separate pre-layer, not needed for editing — see `artifact-generation.md`.)
 3. **Modular models built in**: bundles + imports (path/version channels, resolver cache) +
    shared `EditTree`s per resource — EMF's ResourceSet+proxies as a projected filesystem.
 4. **W3 merge + Merkle + cherry picks in the editor core**, plus a save-conflict quadrant

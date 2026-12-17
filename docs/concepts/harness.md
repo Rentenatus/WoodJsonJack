@@ -1,196 +1,199 @@
-# CONCEPT_Harness — WoodHarness: Orchestrierung kleiner lokaler Modelle (Ollama)
+# CONCEPT_Harness — WoodHarness: orchestrating small local models (Ollama)
 
-**Produktname:** **WoodHarness** — die Harness-Ebene ist eigenes Produkt/Projekt zwischen
-jsonCasted_edit und WoodJsonJack (Architektur: `jsonCasted → jsonCasted_edit → WoodHarness → WoodJsonJack`).
-**Status:** Konzept beschlossen, implementiert und gemergt auf `develop` (Branch `feature/harness-impl` ist in develop/main aufgegangen)
-(WoodHarness-Quellen in `src_jh/`, Package `de.jare.harness`: Engine, Modell + Codecs, Prompts, Metriken,
-Tooling, RAG, Skills, Mindset, Lineage/Evolution, Feedback-Loop, Provider ollama+hosted, SPI `spi/`;
-Swing-View liegt host-seitig im WJJ unter `de.jare.tree.ui.harness`; wjj-Suite 309/309 grün —
-Fortschritt siehe `docs/working/progress-harness.md`)
-**Autor:** Konzept aus der Session-Diskussion
-**Geltungsbereich:** WoodHarness (Produkt, Quellen in `src_jh/`), Package `de.jare.harness`; host-agnostisch
-(WJJ/Swing heute, TUI später) über die SPI `de.jare.harness.spi`
+**Product name:** **WoodHarness** — the harness layer is its own product/project between
+jsonCasted_edit and WoodJsonJack (architecture: `jsonCasted → jsonCasted_edit → WoodHarness → WoodJsonJack`).
+**Status:** concept decided, implemented and merged to `develop` (branch `feature/harness-impl` has been
+absorbed into develop/main) (WoodHarness sources in `src_jh/`, package `de.jare.harness`: engine, model +
+codecs, prompts, metrics, tooling, RAG, skills, mindset, lineage/evolution, feedback loop, providers
+ollama+hosted, SPI `spi/`; the Swing view lives host-side in WJJ under `de.jare.tree.ui.harness`;
+wjj suite 309/309 green — progress see `docs/working/progress-harness.md`)
+**Author:** concept from the session discussion
+**Scope:** WoodHarness (product, sources in `src_jh/`), package `de.jare.harness`; host-agnostic
+(WJJ/Swing today, TUI later) via the SPI `de.jare.harness.spi`
 
 ---
 
-## 1. Motivation und Ausgangsproblem
+## 1. Motivation and starting problem
 
-Ziel: Ein kleiner „Harness" (Arbeitsgeschirr) im Editor, der Aufgaben strukturiert abarbeitet und dabei
-**lokale Ollama-Modelle** nutzt. Diese Modelle sind etwa 10 % (oder weniger) so stark wie die gehosteten
-Mistral-Modelle. Das zentrale Problem: **Kleine Modelle vergessen ihre Anweisungen**, sobald der Kontext
-lang wird. Daraus folgt die Kernentscheidung:
+Goal: a small "harness" (work gear) in the editor that processes tasks in a structured way while using
+**local Ollama models**. These models are about 10% (or less) as strong as the hosted Mistral models.
+The central problem: **small models forget their instructions** once the context gets long. From this
+follows the core decision:
 
-> **Die KI orchestriert nie.** Der Ablauf ist deterministischer Java-Code. Das Modell beantwortet pro
-> Aufruf genau **eine** gekapselte Frage und gibt **strukturiertes JSON** zurück. Der Zustand lebt nie im
-> Prompt, sondern immer im Task-Baum.
+> **The AI never orchestrates.** The flow is deterministic Java code. The model answers exactly **one**
+> encapsulated question per call and returns **structured JSON**. The state never lives in the prompt,
+> always in the task tree.
 
-## 2. Kalkulatoren: ein Interface, zwölf Zwecke
+## 2. Calculators: one interface, twelve purposes
 
-Alle Kalkulatoren implementieren **ein globales Interface** (kein pro Zweck — der Treiber behandelt alle
-gleich, `CalcResult` serialisiert polymorph über `kind()`):
+All calculators implement **one global interface** (not one per purpose — the driver treats all
+alike, `CalcResult` serializes polymorphically via `kind()`):
 
 ```java
 interface HarnessCalculator {
-    Kind kind();                        // Zweck als Diskriminator
+    Kind kind();                        // purpose as discriminator
     CalcResult calculate(CalcContext ctx);
 }
 ```
 
-**`Kind` ist kein geschlossenes Enum, sondern eine Registry-Klasse:** Die eingebauten Zwecke
-sind `public static final Kind`-Konstanten (quellkompatibel), zusätzliche Literale deklariert der
-User im Root des Modells als **`kinddefs[]`** und nutzt sie in `quests[]`/`loops[]` ohne zu
-kompilieren. Der Codec validiert jedes Kind-Literal gegen „built-ins ∪ kinddefs[]" — Tippfehler
-failen weiterhin mit klarer Meldung. Custom-Kinds ohne eingebautes impl bekommen den generischen
-deterministischen Fallback (`decision "done"`).
+**`Kind` is not a closed enum but a registry class:** the built-in purposes are
+`public static final Kind` constants (source-compatible), additional literals are declared by the user in
+the model root as **`kinddefs[]`** and used in `quests[]`/`loops[]` without compiling. The codec
+validates every kind literal against "built-ins ∪ kinddefs[]" — typos still fail with a clear message.
+Custom kinds without a built-in impl get the generic deterministic fallback (`decision "done"`).
 
-| Kind | Aufgabe |
+| Kind | Task |
 |---|---|
-| `RELEVANCE` | Legt die Prompt-Liste für einen Aufruf fest (siehe §4) |
-| `SPLIT` | Ist der Task aufspaltbar? Ja → Subtasks anlegen, Task zur Zusammenfassungsaufgabe umschreiben |
-| `COMPLETE` | Nur Vollständigkeit des AUFTRAGS (User-Prompt: „Ist unsere Frage komplett?“), sonst nichts — nie die Antwort (das ist EVALUATE). Der Score ist **kein Stop-Kriterium**: Gestoppt wird ausschließlich über CHECK |
-| `WORK` | Führt den Task aus — deterministisch (Tool-Calls) **oder** Ollama-Aufruf |
-| `EVALUATE` | Bewertet das Ergebnis, setzt Status + Score (0–100) am Task |
-| `CHECK` | Je Status: doch Subtasks nötig? Oder Retry mit verbesserter Aufgabenstellung (Prompt-Supplement am Task) |
-| `ABORT` | Endlos-Schutz: max. Iterationen/Tiefe/Retries, Score-Stagnation, Token-Budget — läuft bei jedem Loop mit |
-| `SUMMARIZE` | Fühlt Kinder-Ergebnisse zur Eltern-Antwort zusammen (Eltern-Score = deterministische Aggregation, LLM scored nur Blätter) |
-| `CLOSE` | Finalisiert den Task, rollt Status nach oben, schreibt Artefakt |
-| `RAG_STORE` | Chunk in die Projekt-RAG schreiben (nur bei EVALUATE ≥ Schwelle) — Details §11 |
-| `RAG_RETRIEVE` | Relevante Chunks suchen → DATA-Segment der Prompt-Liste — Details §11 |
-| `RAG_PRUNE` | Veraltete RAG-Chunks entfernen (Dedup, Supersede, Score, Budget) — Details §11 |
+| `RELEVANCE` | Sets the prompt list for a call (see §4) |
+| `SPLIT` | Is the task splittable? Yes → create subtasks, rewrite the task as a summary task |
+| `COMPLETE` | Only completeness of the ASSIGNMENT (user prompt: "Is our question complete?"), nothing else — never the answer (that is EVALUATE). The score is **not a stop criterion**: stopping happens exclusively via CHECK |
+| `WORK` | Executes the task — deterministically (tool calls) **or** Ollama call |
+| `EVALUATE` | Evaluates the result, sets status + score (0–100) on the task |
+| `CHECK` | Depending on status: subtasks needed? Or retry with an improved task statement (prompt supplement on the task) |
+| `ABORT` | Infinite-loop protection: max iterations/depth/retries, score stagnation, token budget — runs with every loop |
+| `SUMMARIZE` | Merges child results into the parent answer (parent score = deterministic aggregation, LLM scores only leaves) |
+| `CLOSE` | Finalizes the task, rolls status up, writes artifact |
+| `RAG_STORE` | Writes a chunk into the project RAG (only at EVALUATE ≥ threshold) — details §11 |
+| `RAG_RETRIEVE` | Searches relevant chunks → DATA segment of the prompt list — details §11 |
+| `RAG_PRUNE` | Removes outdated RAG chunks (dedup, supersede, score, budget) — details §11 |
 
-**Modell-Binding pro Kalkulator:** Jedes Kalkulator-Exemplar bindet über **`modelclass`** (z. B.
-`"work": {"impl":"ai","modelclass":"edit"}`, `"abort": {"impl":"deterministic"}`) — der Wert ist der
-**purpose** (z. B. `"edit"`), nicht der Modellname; die Auflösung `purpose → [{provider, model, size,
-costFactor, toolCapable}]` steht nur in der Top-Level-Liste `modelclasses[]` des Modells (§5), nie im
-Slot. Mehrere Modelclasses können denselben purpose tragen — bei Mehrfachbelegung wählt der Kalkulator
-anhand von `size` (B, ganzzahlig).
-Provider `ollama` defaultet auf `http://localhost:11434`.
-**Sonderzweck `scoring`:** sehr kleines Modell (z. B. `phi4-mini`, size 4) für schnelle Einschätzungen
-ohne Tooling — ob ein Thema ins Fachgebiet X fällt, welche Aufgabenart Y, Score auf Skala 0..1 oder
-nur die Anzahl der Tasks in einem Prompt. Billig und schnell, daher eigener purpose.
-**Deterministische Implementierung bleibt immer als Fallback** erhalten — auch für AI-Kalkulatoren bei
-JSON-Schema-Verstoß (Parse-Fail → Fallback, Event im Log).
-**Provider & Nebenläufigkeit:** `provider` in der Modelclass ist `ollama` (lokal), **`hosted`**
-(z. B. Mistral-API) **oder `system`** — der Pseudo-Provider für den eingebauten Determinismus:
-ein Slot mit `impl: "ai"` auf einer `system`-Modelclass ruft keinen Provider auf, die Fabrik
-liefert den deterministischen Kalkulator des Kind (dasselbe Verhalten wie der Catch-Mapping-
-Fallback); bei `purpose: "rag"` ist `system` das deklarierte Hash-Embedding (`model` =
-Store-Schlüssel, z. B. `hash-embedding`). Vergleich case-insensitiv (`Modelclass.isSystem()`).
-Nebenläufigkeit ist denkbar, **aber nicht innerhalb von Ollama** (ein lokales Modell
-wird sequenziell bedient); erlaubt ist aber, **mehrere Modelle für dieselbe Quest parallel** zu fahren —
-z. B. ein Ollama- und ein gehostetes Modell als zwei Kandidaten derselben Aufgabe (Evolutions-Kandidaten
-können lokale und gehostete Provider mischen).
-**Provider-Ausfall:** Ein ausgefallener Provider wird **gemerkt und markiert** (`available: false` +
-Zeitstempel der letzten Störung an der Modelclass / in den Metriken); betroffene Calls fallen auf den
-deterministischen Fallback oder einen anderen Provider zurück. **Kostenlimits in Euro sind nicht vorgesehen.**
+**Model binding per calculator:** every calculator instance binds via **`modelclass`** (e.g.
+`"work": {"impl":"ai","modelclass":"edit"}`, `"abort": {"impl":"deterministic"}`) — the value is the
+**purpose** (e.g. `"edit"`), not the model name; the resolution `purpose → [{provider, model, size,
+costFactor, toolCapable}]` lives only in the top-level list `modelclasses[]` of the model (§5), never in
+the slot. Several modelclasses may carry the same purpose — with multiple assignment the calculator
+chooses by `size` (B, integer).
+Provider `ollama` defaults to `http://localhost:11434`.
+**Special purpose `scoring`:** very small model (e.g. `phi4-mini`, size 4) for fast assessments
+without tooling — whether a topic belongs to domain X, which task type Y, score on a 0..1 scale or
+just the number of tasks in a prompt. Cheap and fast, hence its own purpose.
+**The deterministic implementation is always kept as fallback** — also for AI calculators on
+JSON-schema violation (parse fail → fallback, event in the log).
+**Provider & concurrency:** `provider` in the modelclass is `ollama` (local), **`hosted`**
+(e.g. Mistral API) **or `system`** — the pseudo-provider for built-in determinism:
+a slot with `impl: "ai"` on a `system` modelclass calls no provider, the factory delivers the
+deterministic calculator of the kind (same behavior as the catch-mapping fallback); with
+`purpose: "rag"`, `system` is the declared hash embedding (`model` = store key, e.g.
+`hash-embedding`). Comparison case-insensitive (`Modelclass.isSystem()`).
+Concurrency is conceivable, **but not within Ollama** (a local model is served sequentially); allowed
+is **running several models in parallel for the same quest** — e.g. an Ollama and a hosted model as
+two candidates of the same task (evolution candidates may mix local and hosted providers).
+**Provider failure:** a failed provider is **remembered and marked** (`available: false` +
+timestamp of the last outage on the modelclass / in the metrics); affected calls fall back to the
+deterministic fallback or another provider. **Cost limits in euros are not planned.**
 
-## 3. Task-Baum als persistierte Projektion (Trace) des Laufs
+## 3. Task tree as persisted projection (trace) of the run
 
-**Prompt-Regel (entschieden, §10.13): Prompts stehen AUSSCHLIESSLICH als Params in der Konfig-JSON**
-(`assets/harness/harness-model.json` bzw. `<projekt>/.wood/harness-model.json`) — nie als
-Code-Default in Kalkulatoren. Fehlt `systemPrompt`, ist das ein PARAMETER-Fehler (PARAM_ERROR-Metrik),
-kein versteckter hartkodierter Prompt. `HarnessService.defaultModel()` lädt deshalb das gebundelte
-Asset (fehlende Kinds werden deterministisch ohne Prompts ergänzt).
+**Prompt rule (decided, §10.13): prompts live EXCLUSIVELY as params in the config JSON**
+(`assets/harness/harness-model.json` resp. `<project>/.wood/harness-model.json`) — never as
+code defaults in calculators. If `systemPrompt` is missing, that is a PARAMETER error (PARAM_ERROR
+metric), not a hidden hardcoded prompt. `HarnessService.defaultModel()` therefore loads the bundled
+asset (missing kinds are deterministically supplemented without prompts).
 
-Die Daten des Harness-Fensters werden **als Baum gespeichert** und via jsonCasted persistiert
-(`<projekt>/.wood/harness.json`, §5). Jeder Task-Knoten: `id, taskType, title, status, score, children, calculatorLog[]`.
-Das Harness-Fenster zeigt den Baum live (Status-Farben, Score-Badges); Klick auf einen Knoten zeigt dessen
-Kalkulator-Protokoll. Pro Aufruf wird im Knoten ein Log-Eintrag angehängt: `kind, attempt, segmentRefs[], promptHash, result`.
-**Wichtig:** Dieser Baum ist nicht die Source of Truth des Laufs, sondern deren Projektion — die
-Runtime-Wahrheit liegt im memory-Package (§3 unten, §10).
+The data of the harness window is **stored as a tree** and persisted via jsonCasted
+(`<project>/.wood/harness.json`, §5). Every task node: `id, taskType, title, status, score, children, calculatorLog[]`.
+The harness window shows the tree live (status colors, score badges); clicking a node shows its
+calculator protocol. Per call a log entry is appended in the node: `kind, attempt, segmentRefs[], promptHash, result`.
+**Important:** this tree is not the source of truth of the run, but its projection — the runtime
+truth lives in the memory package (§3 below, §10).
 
-**Baumstruktur = plain POJO (entschieden, revidiert — die frühere EditTree-Kopplung wurde entfernt,
-siehe progress-harness.md §10.11):** `TaskData` ist ein **einfaches Datenobjekt** (id/taskType/title/status/
-score/attempt/… + `children[]` + `calculatorLog[]` + `calls[]`) — **JSON ist direkt seine Persistenzform**
-(`TaskData.toJson/fromJson`, der Codec baut nichts per Hand). Kein EditNode, keine Registry, kein
-Zwei-Welten-Problem; src_jh hängt dafür nicht mehr von jsonCasted_edit ab. Die UI baut ihren JTree direkt
-aus den TaskData-Objekten. Pro Kalkulator-Aufruf wird ein **`CalcCall`** an `calls[]` angehängt
-(input-Prompts, CalcResult-Payload, LoopAction mit type/flow/detail) — das ist die **sichtbare
-Datenbewegung** des Laufs im Baum. **Mutationen laufen nicht direkt, sondern als Commands über eine
-Command-History — entschieden in §18.**
+**Tree structure = plain POJO (decided, revised — the earlier EditTree coupling was removed,
+see progress-harness.md §10.11):** `TaskData` is a **simple data object** (id/taskType/title/status/
+score/attempt/… + `children[]` + `calculatorLog[]` + `calls[]`) — **JSON is directly its persistence
+form** (`TaskData.toJson/fromJson`, the codec builds nothing by hand). No EditNode, no registry, no
+two-worlds problem; src_jh no longer depends on jsonCasted_edit for this. The UI builds its JTree
+directly from the TaskData objects. Per calculator call a **`CalcCall`** is appended to `calls[]`
+(input prompts, CalcResult payload, LoopAction with type/flow/detail) — that is the **visible data
+movement** of the run in the tree. **Mutations do not happen directly, but as commands via a
+command history — decided in §18.**
 
-**Zwei Schichten — Runtime-Wahrheit vs. persistierte Projektion (entschieden):** Die Logik des Laufs
-lebt **unabhängig** in der Runtime-Schicht — dem Package `de.jare.harness.memory` (`MemoryQuest` mit
-`WorkOrder`/`WorkCache`/`WorkResponse`) und der `HarnessInstance` (Call-Log, Metriken, Call-Stack des
-Engines). `TaskData`/EditTree ist **nur die Projektion** dieses Laufzeit-Zustands in den Baum: die Struktur
-(parent/children), eine **überschreibbare „aktuell"-Zelle** (`status`, `score`, `attempt` — wie ein
-Fortschrittsbalken, der sich bei jedem Schritt neu malt) und der **append-only Call-Log** (`calculatorLog[]`,
-die Historie der Kalkulator-Aufrufe — nie überschrieben, sie ist das Gedächtnis für HISTORY-Segments und
-Feedback-Loop). Der Engine schreibt seine Ergebnisse in die Runtime (`instance.logCall`, WorkOrder-Status);
-ein schmaler Bridge-Pfad (die write-through-Setter der TaskData-Facade) projiziert sie in die EditTree und
-feuert die Change-Events, über die Host-View und Codec laufen. TaskData ist damit der **Trace** des Laufs,
-nicht sein State — die Wahrheit liegt im memory-Package, die Projektion im Baum.
-**Result-Channel zwischen Kalkulatoren:** Ergebnisse werden nicht über den Baum, sondern über den
-**WorkCache** (Runtime-Wahrheit) durchgereicht — der Engine legt jedes atomare `CalcResult` nach dem
-Aufruf unter dem Kalkulator-Namen und als `lastResult` in `ctx.workCache()` ab; ein Folge-Kalkulator
-derselben Puzzle-Sequenz liest das Vorgänger-Ergebnis von dort (z. B. liest `askai.decompose` das
-`questCount` aus dem Payload von `scoring.countQuests`, um N Subprompts/Subtasks zu erzeugen).
-Die Swing-Seite kopiert nichts: `JackTreeModel` hängt die EditNode-Instanzen
-direkt als `userObject` in die `DefaultMutableTreeNode` — Harness und JTree zeigen **dieselben Instanzen**.
-Sync: Der Harness mutiert die EditTree und feuert die bestehenden Events (`TypeParserListener` /
-`notifyChildAdded/Removed/…`); der Host (WJJ) hängt sich als Listener ein und stößt
-`rebuildFromDomain()`/`structureChanged` an (EDT-Marshalling via `SwingUtilities.invokeLater`, da der
-Harness nicht auf dem EDT läuft). **Schutz vor Fremdeinwirkung:** Harness-Bäume sind read-only für die UI —
-entweder `readOnly`-Flag an der EditTree, das jede `CommandAvailability` verweigert, oder das Harness-Panel
-führt keine Edit-Commands aus; einziger Mutationspfad ist die TaskData-Facade. Das Read-only schützt auch
-den Node-Lebenszyklus (kein deepCopy/Undo/Cut auf Harness-Bäumen, sonst zeigt die Back-Reference ins Leere).
-Verworfene Alternativen:
-TaskNode-extends-EditNode (sealed interface, 4 permits), ViewNode als 5. permit (src_jh dürfte ihn nicht
-benutzen), ViewNode in jsonCasted als eigener Baum (Editor müsste konvertieren), TaskData als reine
-JsonNode-Facade ohne Back-Reference (zwei Mutationspfade), TaskData als Instanz in den Attributes
-(nicht serialisierbar, Persistierung bräuchte Sonder-Codec).
+**Two layers — runtime truth vs. persisted projection (decided):** the logic of the run lives
+**independently** in the runtime layer — the package `de.jare.harness.memory` (`MemoryQuest` with
+`WorkOrder`/`WorkCache`/`WorkResponse`) and the `HarnessInstance` (call log, metrics, call stack of the
+engine). `TaskData`/EditTree is **only the projection** of this runtime state into the tree: the structure
+(parent/children), an **overwritable "current" cell** (`status`, `score`, `attempt` — like a progress
+bar that repaints itself at every step) and the **append-only call log** (`calculatorLog[]`, the
+history of calculator calls — never overwritten, it is the memory for HISTORY segments and the
+feedback loop). The engine writes its results into the runtime (`instance.logCall`, WorkOrder status);
+a narrow bridge path (the write-through setters of the TaskData facade) projects them into the
+EditTree and fires the change events, via which the host view and codec run. TaskData is thus the
+**trace** of the run, not its state — the truth lies in the memory package, the projection in the tree.
+**Result channel between calculators:** results are not passed via the tree, but via the
+**WorkCache** (runtime truth) — the engine stores every atomic `CalcResult` after the call under the
+calculator name and as `lastResult` in `ctx.workCache()`; a follow-up calculator of the same puzzle
+sequence reads the predecessor result from there (e.g. `askai.decompose` reads the `questCount` from
+the payload of `scoring.countQuests` to generate N sub-prompts/subtasks).
+The Swing side copies nothing: `JackTreeModel` hangs the EditNode instances
+directly as `userObject` into the `DefaultMutableTreeNode` — harness and JTree show **the same instances**.
+Sync: the harness mutates the EditTree and fires the existing events (`TypeParserListener` /
+`notifyChildAdded/Removed/…`); the host (WJJ) attaches as a listener and triggers
+`rebuildFromDomain()`/`structureChanged` (EDT marshalling via `SwingUtilities.invokeLater`, since the
+harness does not run on the EDT). **Protection against external interference:** harness trees are
+read-only for the UI — either a `readOnly` flag on the EditTree that refuses every `CommandAvailability`,
+or the harness panel executes no edit commands; the only mutation path is the TaskData facade. The
+read-only also protects the node lifecycle (no deepCopy/Undo/Cut on harness trees, otherwise the
+back-reference points into the void).
+Discarded alternatives:
+TaskNode-extends-EditNode (sealed interface, 4 permits), ViewNode as 5th permit (src_jh must not use
+it), ViewNode in jsonCasted as its own tree (editor would have to convert), TaskData as pure JsonNode
+facade without back-reference (two mutation paths), TaskData as an instance in the Attributes (not
+serializable, persistence would need a special codec).
 
-Pipeline pro Task (deterministischer Treiber): CHECK → COMPLETE/SPLIT → WORK → EVALUATE → CHECK
-(Retry mit Prompt-Supplement | Subtasks) → SUMMARIZE → CLOSE. ABORT wird in jedem Durchlauf konsultiert.
+Pipeline per task (deterministic driver): CHECK → COMPLETE/SPLIT → WORK → EVALUATE → CHECK
+(retry with prompt supplement | subtasks) → SUMMARIZE → CLOSE. ABORT is consulted in every pass.
 
-**Entry Points (beides):** (1) **Tool-Aufruf** — direkt aus dem Prompt-Fenster; (2) **Selektion im Editor**
-— nur indirekt: Aus der Selektion wird ein Prompt konstruiert und im Prompt-Fenster fortgesetzt.
+**Entry points (both):** (1) **tool call** — directly from the prompt window; (2) **selection in the
+editor** — only indirectly: a prompt is constructed from the selection and continued in the prompt
+window.
 
-## 4. Prompt-Trennung: Liste statt Einzelprompt, streng reglementiert
+## 4. Prompt separation: list instead of single prompt, strictly regulated
 
-Ein einzelner Prompt reicht nicht — jeder Aufruf bekommt eine **geordnete Liste von Segmenten**:
+A single prompt is not enough — every call gets an **ordered list of segments**:
 
 ```java
 record PromptSegment(Category cat, String ref, String text, int maxTokens) {}
-enum Category { SYSTEM, SKILL, HISTORY, DATA, AUFTRAG }   // Reihenfolge fix
+enum Category { SYSTEM, SKILL, HISTORY, DATA, AUFTRAG }   // order fixed
 ```
 
-Regeln (vom Treiber hart durchgesetzt, nicht verhandelbar):
+Rules (enforced hard by the driver, not negotiable):
 
-- Reihenfolge fix: SYSTEM → SKILL → HISTORY → DATA → AUFTRAG.
-- Budgets pro Kategorie und gesamt (z. B. max. 2 SYSTEM, 1 SKILL, 3 HISTORY, 2 DATA, 1 AUFTRAG; harte Token-Deckel). Wer sprengt, fliegt deterministisch raus.
-- Quelle pro Segment: `ref` (dateibasiert, versioniert, z. B. `prompts/system/orchestrator.v3.md`) oder inline (nur für generierte Inhalte).
-- **Anti-Vergessen-Mechanismus:** HISTORY ist nie Roh-Historie, sondern vorkondensierte Zusammenfassungen aus dem `calculatorLog` des Tasks (max. 3 Segmente — **gemeinsames Budget**, reserviert für die beiden Produzenten: SUMMARIZE der Vorrunde und die `compact`-Methode bei `ANSWER_VERBOSE`, §13; sie konkurrieren um dieselben 3 Segmente). Dazu ein kurzer **Sticky-Facts**-Block (max. ~150 Tokens: Projektpfad, Sprache, Schema) in jedem Prompt.
-- Innerhalb eines Laufs zustandslos, aber mit Konversations-Einstieg: Jede `execute()`/Loop-Iteration
-  startet mit genau einem AUFTRAG-Segment (`conversation`), das vier gelabelte Zeilen trägt —
-  `AUFTRAG:` (Task-Prompt), `ANTWORT:` (Blatt-Antworten), `BEWERTUNG:` (EVALUATE-Ergebnisse),
-  `ZUSATZ:` (promptSupplement) — leer, solange noch nichts da ist (`PromptFormatter.conversationLines`).
-  Über Aufrufe/Runs hinweg bleibt jeder Call zustandslos — Langzeitgedächtnis läuft nur über
-  ProjectMemory (§17).
+- Order fixed: SYSTEM → SKILL → HISTORY → DATA → AUFTRAG.
+- Budgets per category and total (e.g. max 2 SYSTEM, 1 SKILL, 3 HISTORY, 2 DATA, 1 AUFTRAG; hard token ceilings). Whoever exceeds is deterministically kicked out.
+- Source per segment: `ref` (file-based, versioned, e.g. `prompts/system/orchestrator.v3.md`) or inline (only for generated content).
+- **Anti-forgetting mechanism:** HISTORY is never raw history, but pre-condensed summaries from the
+  task's `calculatorLog` (max 3 segments — **shared budget**, reserved for the two producers:
+  SUMMARIZE of the previous round and the `compact` method on `ANSWER_VERBOSE`, §13; they compete
+  for the same 3 segments). Plus a short **sticky facts** block (max ~150 tokens: project path,
+  language, schema) in every prompt.
+- Stateless within a run, but with a conversation entry: every `execute()`/loop iteration starts with
+  exactly one AUFTRAG segment (`conversation`) carrying four labeled lines — `AUFTRAG:` (task prompt),
+  `ANTWORT:` (leaf answers), `BEWERTUNG:` (EVALUATE results), `ZUSATZ:` (promptSupplement) — empty as
+  long as nothing is there yet (`PromptFormatter.conversationLines`). Across calls/runs every call
+  stays stateless — long-term memory only runs via ProjectMemory (§17).
 
-Der **RelevanceCalculator** (`kind() == RELEVANCE`) Adressiert die Liste über **Task-Typ × Bearbeitungs-Schleife (attempt) × Modell-Version**:
-`relevance(taskType, attempt, kind, modelVersion) → [segmente]`. Default-Implementierung **deterministisch**
-(Registry/Tabelle im Repo — billig, reproduzierbar, versionierbar); Ollama-Implementierung optional, deren
-Vorschlag der Treiber gegen Budgets + erlaubte Refs validiert und hart beschneidet.
+The **RelevanceCalculator** (`kind() == RELEVANCE`) addresses the list via **task type × processing loop
+(attempt) × model version**: `relevance(taskType, attempt, kind, modelVersion) → [segments]`. Default
+implementation **deterministic** (registry/table in the repo — cheap, reproducible, versionable); the
+Ollama implementation is optional, its proposal is validated by the driver against budgets + allowed
+refs and hard-clipped.
 
-## 5. Zwei Ebenen: Harness-Modell (Blaupause) vs. Harness-Instanz (Lauf)
+## 5. Two levels: harness model (blueprint) vs. harness instance (run)
 
-- **Harness-Modell** = deklarative Blaupause: Quests mit Kind + Slots (ein Calculator je Slot, mit
-  `mutation`-Label), Prompt-Kategorien + Budgets, Task-Typen, Loop-Regeln, Modell-Bindings,
-  Abbruch-Grenzen, Evolutions-Punkte (`evolvable: true` an der Quest).
-  Die Modell-Datei (`harness-model.json`) ist eine **JsonItemDefinition-beschriebene JSON** — parsebar,
-  validierbar, im WJJ-Tree editierbar wie jedes Bundle.
-- **Harness-Instanz** = das laufende Ding: Task-Baum + Aufruflog + Statistiken, verweist per Pfad auf genau
-  eine Modell-Version. Die Instanz-Datei lebt **lokal im Projekt unter `<projekt>/.wood/harness.json`**
-  (lokale Mutationen + lokale Verwendung); der **trainierte Master** liegt analog im Benutzerverzeichnis
-  (`~/.wood/harness/`, siehe Lessons §8). „Instanz + Modell-Verweis" ist damit eine stinknormale
-  WJJ-Modellierung.
-- **Kein explizites Registrieren** des Harness in `.wood/project.json` — die Eindeutigkeit garantieren
-  die `.wood/`-Pfade selbst (`harness.json`, `harness/`, `rag/`, `skills/`).
-- **Persistierung atomar:** alle Harness-Dateien (`harness.json`, `lineage.json`, globale
-  `metrics.json`, RAG) werden per **write-temp-rename** geschrieben (tempäre Datei + atomares Umbenennen).
+- **Harness model** = declarative blueprint: quests with kind + slots (one calculator per slot, with a
+  `mutation` label), prompt categories + budgets, task types, loop rules, model bindings, abort limits,
+  evolution points (`evolvable: true` on the quest). The model file (`harness-model.json`) is a
+  **JsonItemDefinition-described JSON** — parseable, validatable, editable in the WJJ tree like any
+  bundle.
+- **Harness instance** = the running thing: task tree + call log + statistics, referencing exactly one
+  model version by path. The instance file lives **locally in the project at `<project>/.wood/harness.json`**
+  (local mutations + local use); the **trained master** lies analogously in the user directory
+  (`~/.wood/harness/`, see Lessons §8). "Instance + model reference" is thus a plain WJJ modeling.
+- **No explicit registration** of the harness in `.wood/project.json` — uniqueness is guaranteed by the
+  `.wood/` paths themselves (`harness.json`, `harness/`, `rag/`, `skills/`).
+- **Persistence atomic:** all harness files (`harness.json`, `lineage.json`, global `metrics.json`, RAG)
+  are written via **write-temp-rename** (temp file + atomic rename).
 
-### Modellstruktur: Beispiel-JSON und Baumansicht
+### Model structure: example JSON and tree view
 
 ```json
 {
@@ -198,7 +201,7 @@ Vorschlag der Treiber gegen Budgets + erlaubte Refs validiert und hart beschneid
   "version": "1.0.0",
   "taskTypes": ["RESEARCH", "CODE_EDIT", "TEST_RUN", "SUMMARIZE"],
   "promptBudgets": { "SYSTEM": 2, "SKILL": 1, "HISTORY": 3, "DATA": 2, "AUFTRAG": 1, "maxTokensTotal": 4000 },
-  "abortLimits": { "maxIterations": 50, "maxDepth": 5, "maxRetries": 3, "maxToolCalls": 10 },  // finale Defaults, entschieden in §15
+  "abortLimits": { "maxIterations": 50, "maxDepth": 5, "maxRetries": 3, "maxToolCalls": 10 },  // final defaults, decided in §15
   "modelclasses": [
     { "provider": "ollama", "model": "qwen3.8:27b",  "purpose": "investigation", "size": 27, "costFactor": 1.0, "toolCapable": true },
     { "provider": "ollama", "model": "devstral-small-2:24b", "purpose": "edit",   "size": 24, "costFactor": 2.0, "toolCapable": true },
@@ -252,553 +255,578 @@ Vorschlag der Treiber gegen Budgets + erlaubte Refs validiert und hart beschneid
 ```
 HarnessModel  (harness-model.json, JsonItemDefinition)
 ├── taskTypes[], promptBudgets{}, abortLimits{}
-├── modelclasses[]   ← **Liste** (kein JsonMap-Key mehr): value = { provider, model, purpose, size, costFactor, toolCapable }
-│     `purpose` ist die Rolle (z. B. "investigation") und **nicht eindeutig** — mehrere Modelclasses
-│     dürfen denselben Zweck tragen; Slots adressieren den Zweck, Kalkulatoren wählen bei Mehrfach-
-│     belegung über `size` (Parameter in B, ganzzahlig, 0 = unbekannt; aus "27b" im Namen parsebar).
-│     Modellnamen nur hier, nie in Slots; inkl. purpose "rag" für die Projekt-RAG, §11
+├── modelclasses[]   ← **list** (no more JsonMap key): value = { provider, model, purpose, size, costFactor, toolCapable }
+│     `purpose` is the role (e.g. "investigation") and **not unique** — several modelclasses
+│     may carry the same purpose; slots address the purpose, calculators choose by `size`
+│     (parameter in B, integer, 0 = unknown; parseable from "27b" in the name) on multiple assignment.
+│     Model names only here, never in slots; incl. purpose "rag" for the project RAG, §11
 ├── quests[]
 │   └── Quest  (kind, evolvable)
 │       └── slots[]
-│           └── Slot  (id, mutation — default null/unbelegt; benennt die Evolutions-Variante)
+│           └── Slot  (id, mutation — default null/unassigned; names the evolution variant)
 │               └── calculator: HarnessCalculator
-│                   ├── "atomic"  → impl: deterministic | ai (+ modelclass: <klasse aus modelclasses>)
+│                   ├── "atomic"  → impl: deterministic | ai (+ modelclass: <class from modelclasses>)
 │                   └── "puzzle"  → HarnessCalculatorPuzzle
-│                       └── children: HarnessCalculator[]   ← rekursiv: jeder Eintrag wieder atomar ODER Puzzle
-└── loops[]          ← benannte Loops (id eindeutig); "main" ist der Einstieg des Laufs.
-    └── Loop  (id)   fehlte `loops[]`, gilt die Legacy-Reihenfolge als default "main" (§15.6)
-        └── items[]  ← LoopItem: { id, kind, loop? (SubLoop-Ref), trigger: START|EXECUTE|CATCH|CLOSE (default EXECUTE) }
+│                       └── children: HarnessCalculator[]   ← recursive: every entry again atomic OR puzzle
+└── loops[]          ← named loops (id unique); "main" is the entry of the run.
+    └── Loop  (id)   if `loops[]` is missing, the legacy order applies as default "main" (§15.6)
+        └── items[]  ← LoopItem: { id, kind, loop? (sub-loop ref), trigger: START|EXECUTE|CATCH|CLOSE (default EXECUTE) }
 ```
 
-**Rekursionsregel (binding):** Das Element `HarnessCalculator` ist entweder **atomar** (`impl` + optional
-`modelclass`/`tool`) oder ein **`HarnessCalculatorPuzzle`**, das eine Liste von `HarnessCalculator` trägt —
-diese können selbst wieder komponiert (Puzzle) oder atomar sein. Der Treiber liest den Baum rekursiv;
-Blätter sind die eigentlichen Aufrufe, Puzzle-Knoten nur Orchestrierung (z. B. `strategy: sequence`).
-**Quest/Slot-Regel (binding):** `kind` und `evolvable` sitzen an der **Quest**, nicht am Slot; der Slot
-trägt nur `id`, `mutation` (default unbelegt) und den `calculator`. Die drei `Mutation-Resolve-*`-Slots
-im Beispiel sind die drei parallelen Kandidaten eines Evolutions-Schritts (§7) an einer `evolvable` Quest.
-Damit ist §13 (Composite Calculators) im Modell selbst abbildbar: ein Slot kann einen ganzen
-Kalkulator-Teilbaum tragen.
+**Recursion rule (binding):** the element `HarnessCalculator` is either **atomic** (`impl` + optional
+`modelclass`/`tool`) or a **`HarnessCalculatorPuzzle** carrying a list of `HarnessCalculator` — these
+can themselves be composed (puzzle) or atomic. The driver reads the tree recursively; leaves are the
+actual calls, puzzle nodes only orchestration (e.g. `strategy: sequence`).
+**Quest/slot rule (binding):** `kind` and `evolvable` sit on the **quest**, not the slot; the slot
+carries only `id`, `mutation` (default unassigned) and the `calculator`. The three
+`Mutation-Resolve-*` slots in the example are the three parallel candidates of an evolution step (§7)
+on an `evolvable` quest. §13 (composite calculators) is thus representable in the model itself: a slot
+can carry a whole calculator subtree.
 
-**Loop-Regel (binding, Details in §15.6 und `docs/working/design-loops.md`):** `loops[]` definiert
-benannte Abläufe. Ein **LoopItem** trägt feste Attribute: `id` (Log-/Debug-Label), `kind` (Quest-Kind,
-dessen Slots ausgeführt werden), optional `loop` (Ref auf einen anderen Loop — SubLoop-Aufruf statt
-Quest-Ausführung) und `trigger` (`START` einmalig beim Loop-Eintritt, `EXECUTE` pro Iteration in
-Listenreihenfolge, `CATCH` bei fachlichem Fehler, `CLOSE` einmalig beim Verlassen im finally;
-default `EXECUTE`). Zwei Namensräume bleiben sauber getrennt: `quests[]` definiert pro **Kind** das
-„Was“ (Slots), `loops[]` das „Wann/In welcher Reihenfolge“ (Lifecycle). Alle fachlichen
-Entscheidungen (Guards, Schwellen, Steueraktionen) bleiben in den Kalkulatoren bzw. deren
-Slot-Params — der Loop führt nur nach Vorschrift aus und wertet die **LoopAction** des jeweiligen
-Kalkulators aus.
+**Loop rule (binding, details in §15.6 and `docs/working/design-loops.md`):** `loops[]` defines named
+flows. A **LoopItem** carries fixed attributes: `id` (log/debug label), `kind` (quest kind whose slots are
+executed), optional `loop` (ref to another loop — sub-loop call instead of quest execution) and
+`trigger` (`START` once on loop entry, `EXECUTE` per iteration in list order, `CATCH` on domain error,
+`CLOSE` once on leaving in finally; default `EXECUTE`). Two namespaces stay cleanly separated:
+`quests[]` defines per **kind** the "what" (slots), `loops[]` the "when/in which order" (lifecycle).
+All domain decisions (guards, thresholds, control actions) stay in the calculators resp. their slot
+params — the loop only executes according to the rules and evaluates the **LoopAction** of the
+respective calculator.
 
-## 6. Aufruflog: Kennzahlen statt Texte
+## 6. Call log: metrics instead of texts
 
-Pro Kalkulator-Aufruf landet nur das strukturierte Kennzahlen-Set im Log — **nie die Prompt-Texte**
-(die bleiben als Hash + Segment-IDs referenzierbar):
+Per calculator call only the structured metrics set lands in the log — **never the prompt texts**
+(those remain referenceable as hash + segment IDs):
 
 ```
-{ aufrufId, taskId, taskType, kind, slotId, modelVersion, attempt,
-  dauerMs, tokensIn, tokensOut, score, status, decision,
-  loopId, loopItemId, trigger,         // Loop-Kontext des feuernden Items (§15.6) — null außerhalb konfigurierter Loops
-  paramError,                          // offending param key bei PARAMETER-Fehlern, sonst null
-  parent1: {aufrufId, score, status},  // redundant (schnelle Aggregation ohne Join)
-  parent2: aufrufId                    // Link genügt: parent3+ sind über den parent2-Eintrag
-                                       // (dessen redundantes parent1) per Walk beliebig tief erreichbar
+{ callId, taskId, taskType, kind, slotId, modelVersion, attempt,
+  durationMs, tokensIn, tokensOut, score, status, decision,
+  loopId, loopItemId, trigger,         // loop context of the firing item (§15.6) — null outside configured loops
+  paramError,                          // offending param key on PARAMETER errors, else null
+  parent1: {callId, score, status},  // redundant (fast aggregation without join)
+  parent2: callId                    // link suffices: parent3+ are reachable to any depth via the parent2 entry
+                                       // (whose redundant parent1) by walking
 }
 ```
 
-**Loop-Struktur und Parameterfehler werden mitgemessen (§6):** Jeder Call wird zusätzlich unter dem
-Key `loop:<loopId>/<itemId>@<trigger>` aggregiert — Loops sind damit genauso bewertbar wie Slots.
-`PARAMETER`-Fehler (unbekannter/invalider Config-Param, z. B. `temperature` nicht parsebar; strikte
-Builder via `CalculatorBuilder.rejectUnknown`) landen in der neuen Kategorie `PARAM_ERROR`, gekeyed
-pro Slot **und** pro Param (`slotId@paramKey`). **Mutation erbt anteilig:** `cloneWithInheritance`
-trägt die alte EMA als Prior mit (Count × priorWeight) statt hart zu resetten; `cloneWithReset` bleibt
-als priorWeight=0 erhalten. Die Struktur-Bewertung ist eine berechnete Sicht:
+**Loop structure and parameter errors are measured along (§6):** every call is additionally aggregated
+under the key `loop:<loopId>/<itemId>@<trigger>` — loops are thus as evaluable as slots.
+`PARAMETER` errors (unknown/invalid config param, e.g. `temperature` not parseable; strict builders
+via `CalculatorBuilder.rejectUnknown`) land in the new category `PARAM_ERROR`, keyed per slot **and**
+per param (`slotId@paramKey`). **Mutation inherits proportionally:** `cloneWithInheritance` carries the
+old EMA as prior (count × priorWeight) instead of hard-resetting it; `cloneWithReset` remains available
+as priorWeight=0. The structure evaluation is a computed view:
 `structureScore = ema(SCORE) − 100·(wFail·ema(FAIL_RATE) + wParam·ema(PARAM_ERROR))`.
 
-parent3 und tiefer werden **nicht** gespeichert — die Information liegt über die Kette bereits vor.
+parent3 and deeper are **not** stored — the information is already available via the chain.
 
-**ID-Vergabe:** `taskId`/`aufrufId` kommen aus einem **internen Zähler im WJJ**, persistiert als
-`nextId` in `<projekt>/.wood/harness.json`. Nach einem WJJ-Restart wird der **persistierte Counter geladen**
-(nicht per Scan die Max-ID gesucht — Log/Archiv kann gekürzt sein); defensiv gilt
-`nextId = max(persistierter nextId, höchste gefundene ID in Baum + Log)`.
+**ID assignment:** `taskId`/`callId` come from an **internal counter in WJJ**, persisted as `nextId` in
+`<project>/.wood/harness.json`. After a WJJ restart the **persisted counter is loaded** (not the max ID
+searched by scan — log/archive can be truncated); defensively `nextId = max(persisted nextId, highest
+ID found in tree + log)`.
 
-Statistiken kummulieren pro Slot über die Instanz: Ø-Score, Ø-Tokens, Ø-Dauer, Status-Anteile, gruppiert nach Task-Typ × Kind.
-Der Roh-Log bleibt lokal; **global** landet nur die aggregierte Kennzahlenliste (M × 3, mit Fade) — siehe §8.
+Statistics accumulate per slot over the instance: Ø score, Ø tokens, Ø duration, status shares,
+grouped by task type × kind. The raw log stays local; **global** only the aggregated metrics list
+(M × 3, with fade) lands — see §8.
 
-## 7. Der Harness lebt: Swap, Evolution, Stammbaum
+## 7. The harness is alive: swap, evolution, lineage
 
-1. **Swap nur zwischen Läufen (nie mitten im Lauf):** Laufende Tasks rechnen die alte Version zu Ende.
-   Es gibt eine **Feedback-Schleife nach dem Lauf** (nach CLOSE des Root-Tasks): Erst wenn die Statistik
-   bestimmte Schwellen überschreitet (z. B. Ø-Score < 50 über die letzten N Aufrufe bei gleichem Task-Typ),
-   wird ein Swap vorgeschlagen und als **Kind-Version im Stammbaum** erzeugt — wirksam ab dem nächsten Lauf
-   (das alte Modell wird dann entladen). Während des Laufs bleibt die Modell-Version frozen.
-2. **Evolutions-Schritt:** An als `evolvable` markierten Task-Punkten dürfen kurzfristig **3 alternative Implementierungen** desselben Slots parallel laufen. Nach einem Messfenster (z. B. 20 Aufrufe) werden zwei verworfen, sobald eine Alternative die Zuverlässigkeitsschwelle signifikant schlägt (z. B. Ø-Score +15 und FAIL-Rate halbiert). Verlierer landen mit ihren Stats ins Archiv.
-   **Selection-Regel (umgesetzt, §10.13):** (a) harte Gates zuerst — ein Kandidat gewinnt nur, wenn er base um `SCORE_DELTA` schlägt UND die FAIL-Rate auf höchstens `FAIL_RATE_FACTOR`·base drückt; (b) unter den Gate-Passern rangiert die **`structureScore`** (`ema(SCORE) − 100·(wFail·ema(FAIL_RATE) + wParam·ema(PARAM_ERROR))`), nicht der rohe Ø-Score — Parameterfehler werden so bestraft; (c) bei dünnem Messfenster (< `MIN_SAMPLES` = 3) ist die structureScore eines frischen Knotens 0-Rauschen, dann rangiert der rohe Ø-Score.
-   **Herkunft der 3 Kandidaten — alles drei, gewichtet:**
-   - **Hauptquelle: feste Kandidatenliste** (im Modell/Repo versioniert) — am meisten Kandidaten.
-   - **Selten: zwei zufällige Mutationen** — fallen sie schlechter aus, verfallen sie einfach (ins Archiv).
-   - **Per Ollama vorgeschlagen** (z. B. 3. Vorschlag: `{in-prompt learning | guardrails | in drei Aufrufe je Kategorie splitten}`) — höhere Komplexität, braucht eine eigene Logik-Welt; optional, nie ohne Validierung durch den Treiber.
-   - **Konkretes Beispiel (manuell vorgemacht, läuft künftig automatisch als Evolution):** Mutation des
-     Slot-Params `systemPrompt` von `scoring.countQuests` (phi4-mini, 3.8B). Baseline-Prompt („count how
-     many distinct quests…“) lieferte auf dem Benchmark-Prompt „wie viel ist 2*4 und wie viel 7*8 ?“ nur
-     7/12 korrekt (der Joined-Clause wurde als 1 gezählt). Mutations-Kandidat: regelbasierter Prompt ohne
-     Few-Shot-Beispiele (jede fragende/auffordernde Klausel = 1 Quest, auch mit „und“ verbunden; Grüße = 0;
-     striktes JSON) — 12/12 auf dem Benchmark, 8/8 auf jedem Kontrollfall (1er, 2er-de, Greeting+Task), da
-     kleine Modelle Few-Shot-Beispiele eher reproduzieren als den Userprompt analysieren. Gemessen im
-     Messfenster gegen einen Holdout-Prompt-Set, Gewinner wird als Kind-Version in die Lineage übernommen
-     (Commit `d846a30`). Dieselbe Messung (Mutationen eines Slot-Params gegeneinander scoren) ist genau das,
-     was der Evolutions-Schritt im laufenden Betrieb automatisiert.
-3. **Stammbaum:** Jede Modell-Änderung (Swap, Evolution, manuelles Editieren) erzeugt eine neue Modell-Version mit Parent-Verweis — persistiert projekt-lokal in `<projekt>/.wood/harness/lineage.json` (versionId, parentId, created, changeDescription, statsSnapshot, slots). Rollback = Instanz auf ältere Version zeigen; Weiterschreiben = Kind-Version vom aktuellen Stand.
-4. **Parameterfehler als Mutations-Maß (§6):** Häufige `PARAM_ERROR` (Kategorie im MetricsStore, gekeyed pro
-   Slot **und** pro Param `slotId@paramKey`, dazu unter `loop:…`-Keys für die Loop-Struktur) sind ein
-   eigenes Schwellen-Kriterium der Feedback-Schleife: Überschreitet die PARAM_ERROR-Rate eines Slots/Loop-Items
-   im Messfenster eine Schwelle, ist das ein starker Hinweis auf falsche oder zu komplexe Parametrisierung —
-   der betroffene Slot (bzw. das Loop-Item) wird zum **Mutations-Kandidaten** (Punkt 2), z. B. Param fixen
-   oder Prompt/Guardrails mutieren. Die `structureScore` (§6) fasst SCORE, FAIL_RATE und PARAM_ERROR zu einer
-   Struktur-Bewertung zusammen, die Evolution und Swap gleichermaßen speist.
+1. **Swap only between runs (never in the middle of a run):** running tasks finish with the old
+   version. There is a **feedback loop after the run** (after CLOSE of the root task): only when the
+   statistics exceed certain thresholds (e.g. Ø score < 50 over the last N calls with the same task
+   type) is a swap proposed and created as a **child version in the lineage** — effective from the
+   next run (the old model is then unloaded). During the run the model version stays frozen.
+2. **Evolution step:** at points marked `evolvable`, **3 alternative implementations** of the same
+   slot may temporarily run in parallel. After a measurement window (e.g. 20 calls) two are discarded
+   as soon as one alternative significantly beats the reliability threshold (e.g. Ø score +15 and
+   fail rate halved). Losers go to the archive with their stats.
+   **Selection rule (implemented, §10.13):** (a) hard gates first — a candidate only wins if it beats
+   base by `SCORE_DELTA` AND pushes the fail rate to at most `FAIL_RATE_FACTOR`·base; (b) among the
+   gate passers, **`structureScore`** ranks (`ema(SCORE) − 100·(wFail·ema(FAIL_RATE) + wParam·ema(PARAM_ERROR))`),
+   not the raw Ø score — parameter errors are thus penalized; (c) with a thin measurement window
+   (< `MIN_SAMPLES` = 3) the structureScore of a fresh node is 0-noise, then the raw Ø score ranks.
+   **Origin of the 3 candidates — all three, weighted:**
+   - **Main source: fixed candidate list** (versioned in the model/repo) — most candidates.
+   - **Rarely: two random mutations** — if they turn out worse, they simply decay (into the archive).
+   - **Proposed via Ollama** (e.g. 3rd proposal: `{in-prompt learning | guardrails | split into three calls per category}`) — higher complexity, needs its own logic world; optional, never without validation by the driver.
+   - **Concrete example (manually prepared, will run automatically as evolution in the future):** mutation of the slot param `systemPrompt` of `scoring.countQuests` (phi4-mini, 3.8B). The baseline prompt ("count how many distinct quests…") answered the benchmark prompt "how much is 2*4 and how much 7*8 ?" with only 7/12 correct (the joined clause was counted as 1). Mutation candidate: rule-based prompt without few-shot examples (every questioning/imperative clause = 1 quest, even joined with "and"; greetings = 0; strict JSON) — 12/12 on the benchmark, 8/8 on every control case (1s, 2s-de, greeting+task), because small models tend to reproduce few-shot examples rather than analyze the user prompt. Measured in the measurement window against a holdout prompt set, the winner is taken into the lineage as a child version (commit `d846a30`). The same measurement (scoring mutations of a slot param against each other) is exactly what the evolution step automates in operation.
+3. **Lineage:** every model change (swap, evolution, manual edit) creates a new model version with a
+   parent reference — persisted project-locally in `<project>/.wood/harness/lineage.json` (versionId,
+   parentId, created, changeDescription, statsSnapshot, slots). Rollback = point the instance at an
+   older version; continuing = child version from the current state.
+4. **Parameter errors as a mutation measure (§6):** frequent `PARAM_ERROR` (category in the
+   MetricsStore, keyed per slot **and** per param `slotId@paramKey`, plus under `loop:…` keys for the
+   loop structure) are a separate threshold criterion of the feedback loop: if the PARAM_ERROR rate of
+   a slot/loop item exceeds a threshold in the measurement window, that is a strong hint at wrong or
+   too complex parameterization — the affected slot (resp. the loop item) becomes a **mutation
+   candidate** (point 2), e.g. fix the param or mutate prompt/guardrails. The `structureScore` (§6)
+   combines SCORE, FAIL_RATE and PARAM_ERROR into one structure evaluation that feeds evolution and
+   swap alike.
 
-## 8. Kopplung lokal ↔ global: aggregierte Kennzahlen, nie Harnesses, keine Event-Sammlung
+## 8. Coupling local ↔ global: aggregated metrics, never harnesses, no event collection
 
-Kein Harness-Merge nötig — Kopplungseinheit ist die **aggregierte Kennzahl**, nicht das Event. Der globale
-Store sammelt **keine Einträge** (kein append-only Log, keine nachträgliche Generations-Filterung):
+No harness merge needed — the coupling unit is the **aggregated metric**, not the event. The global
+store collects **no entries** (no append-only log, no retroactive generation filtering):
 
-- Global liegt `~/.wood/harness/metrics.json`: pro Harness-Knoten (Signatur = Modell-Version + Slot-Signatur
-  + projectIdHash) **genau eine vererbbare Kennzahlenliste der Größe M × 3** — M Metrik-Kategorien
-  (z. B. score, tokensOut, dauerMs, failRate, retryCount), je an **3 Tiefen** der Aufruf-Kette
-  (parent1/2/3 aus §6). Pro Bucket genau eine Metrikaussage.
-- **Update-Regel pro lokalem Aufruf:** count += 1, sum/max/min akkumulieren, und **Fade**:
-  `ema = 0.9 * ema_alt + 0.1 * wert_neu`. Es wird nur aufaddiert/maximiert/minimiert/gefded — nie gespeichert,
-  welche Generation den Wert produzierte.
-- **Lokale Sicht** = die Kennzahlenliste des eigenen Knotens (konsistent zur lokalen Lineage);
-  **globale Sicht** = Aggregation über alle Knoten. Kein Abgleich, kein Konflikt.
-- Global → lokal fließt nur lesend: **Priors** (Ø-Score, EMA etc. aus der globalen Liste) speisen
-  Zuverlässigkeitsschwelle und Kandidatenwahl der 3 Evolutions-Alternativen. Entscheidungen bleiben lokal.
-- **Vererbung beim Klonen (Evolution):** Das Kind übernimmt die Kennzahlenliste des Eltern-Knotens komplett,
-  setzt aber die Buckets der **mutierten Quest/Slot-Stellen** zurück (unmeasured) — Baseline bleibt die
-  ungemutete Historie.
-- **Lessons Learned** wandern kontrolliert global: bei signifikantem Vorsprung über das globale Prior wird
-  die siegreiche **Slot-Konfig** (nicht Prompts, nicht Task-Daten) als Lesson nach `~/.wood/harness/lessons.json`
-  exportiert; andere Projekte importieren opt-in.
+- Globally there is `~/.wood/harness/metrics.json`: per harness node (signature = model version + slot
+  signature + projectIdHash) **exactly one inheritable metrics list of size M × 3** — M metric
+  categories (e.g. score, tokensOut, durationMs, failRate, retryCount), each at **3 depths** of the
+  call chain (parent1/2/3 from §6). Exactly one metric statement per bucket.
+- **Update rule per local call:** count += 1, sum/max/min accumulate, and **fade**:
+  `ema = 0.9 * ema_old + 0.1 * new_value`. Only add/maximize/minimize/fade — never stored which
+  generation produced the value.
+- **Local view** = the metrics list of one's own node (consistent with the local lineage);
+  **global view** = aggregation over all nodes. No reconciliation, no conflict.
+- Global → local flows read-only: **priors** (Ø score, EMA etc. from the global list) feed the
+  reliability threshold and candidate choice of the 3 evolution alternatives. Decisions stay local.
+- **Inheritance on cloning (evolution):** the child takes over the parent node's metrics list
+  completely but resets the buckets of the **mutated quest/slot positions** (unmeasured) — the baseline
+  remains the unmutated history.
+- **Lessons learned** migrate to global in a controlled way: with a significant lead over the global
+  prior, the winning **slot config** (not prompts, not task data) is exported as a lesson to
+  `~/.wood/harness/lessons.json`; other projects import opt-in.
 
-## 9. ML-Analogie (bewusst eng geführt)
+## 9. ML analogy (deliberately kept narrow)
 
-- **Globaler Lesson-Harness = Pretraining/Trainig** (allgemeine Priors aus vielen Projekten).
-- **Projekt-Harness = Fine-tuning** (kleine Diffs am Slot-Config, gemessen an Projekttasks).
-- Generationen speichern nur **Diffs** (LoRA-Prinzip; Interface und Engine bleiben frozen).
-- Messfenster + Zuverlässigkeitsschwelle = **Early Stopping**; Evolutions-Selektion (3 Kandidaten, messen, 2 verwerfen) ersetzt den Gradienten (statistisch/evolutionär, kein Backprop).
-- **Catastrophic Forgetting** = Overfitting an Projekt-Eigenheiten; Guard: globale Priors laufen mit, Rollback via Stammbaum.
-- **Holdout-Tasks** im Projekt: nie zur Kandidatenwahl, nur zur finalen Bewertung einer Generation.
-- **Explizit ausgeschlossen:** Die Ollama-Modelle selbst werden NICHT fine-tuned.
+- **Global lesson harness = pretraining/training** (general priors from many projects).
+- **Project harness = fine-tuning** (small diffs on the slot config, measured on project tasks).
+- Generations store only **diffs** (LoRA principle; interface and engine stay frozen).
+- Measurement window + reliability threshold = **early stopping**; evolution selection (3 candidates,
+  measure, discard 2) replaces the gradient (statistical/evolutionary, no backprop).
+- **Catastrophic forgetting** = overfitting to project peculiarities; guard: global priors run along,
+  rollback via lineage.
+- **Holdout tasks** in the project: never for candidate choice, only for the final evaluation of a generation.
+- **Explicitly excluded:** the Ollama models themselves are NOT fine-tuned.
 
-## 10. Package-Layout und Schichtenarchitektur (WoodHarness als eigenes Produkt)
+## 10. Package layout and layer architecture (WoodHarness as its own product)
 
-**Ecosystem-Schichten:** `jsonCasted` (Base-Lib) → `jsonCasted_edit` (Editor-Framework) → **WoodHarness** → WoodJsonJack.
-WoodHarness ist host-agnostisch: Es liegt in `src_jh/` und darf **nichts** aus dem WJJ-`src` importieren und
-**kein Swing/AWT** — wohl aber `jsonCasted` **und `jsonCasted_edit`** (verifiziert: jsonCasted_edit hat 0
-Swing-Imports, ist reiner Editor-Kern; die Schichtordnung erlaubt die Abhängigkeit, und eine TUI ohne Swing
-kann jsonCasted_edit mitbenutzen). Die Kopplung an den Host (WJJ-Swing, Settings, Dialoge) läuft ausschließlich
-über die SPI:
+**Ecosystem layers:** `jsonCasted` (base lib) → `jsonCasted_edit` (editor framework) → **WoodHarness** → WoodJsonJack.
+WoodHarness is host-agnostic: it lives in `src_jh/` and must import **nothing** from the WJJ `src` and
+**no Swing/AWT** — but it may use `jsonCasted` **and `jsonCasted_edit`** (verified: jsonCasted_edit has 0
+Swing imports, it is a pure editor core; the layer order allows the dependency, and a TUI without Swing
+can co-use jsonCasted_edit). The coupling to the host (WJJ Swing, settings, dialogs) runs exclusively
+via the SPI:
 
 ```
-src_jh/de/jare/harness/          // WoodHarness (Produkt), host-agnostisch, kein Swing, kein WJJ-src
+src_jh/de/jare/harness/          // WoodHarness (product), host-agnostic, no Swing, no WJJ-src
   HarnessCalculator.java, CalcContext.java, CalcResult.java, Kind.java
   TaskData.java, TaskTree.java, HarnessModel.java, HarnessInstance.java, HarnessEngine.java
-  //   TaskData/TaskTree = persistierte PROJEKTION (Trace) des Laufs, siehe §3
-  memory/                  // MEMORY = Runtime-Wahrheit eines Laufs (§3, design-quest-work-order.md):
-                           //   MemoryQuest (WorkOrder + WorkCache + WorkResponse) — Logik läuft hier unabhängig
+  //   TaskData/TaskTree = persisted PROJECTION (trace) of the run, see §3
+  memory/                  // MEMORY = runtime truth of a run (§3, design-quest-work-order.md):
+                           //   MemoryQuest (WorkOrder + WorkCache + WorkResponse) — logic runs here independently
   CallLogEntry, metrics/, HarnessLineage.java, EvolutionRunner.java, GlobalWood.java, Lessons.java
   prompts/  rag/  skills/  tools/  signals/  mindset/  io/  model/
   impl/deterministic/  impl/ollama/  impl/hosted/
-  spi/HarnessHost.java       // Host-SPI: hostedApiKey, harnessModelJson (JsonEdit-Handover), openInEditor,
-                             // askUser, addRunListener — implementiert vom Host (WJJ oder TUI)
-  spi/HarnessView.java       // View-SPI: bind(instance, engine) — implementiert vom Host (kein Swing hier)
+  spi/HarnessHost.java       // host SPI: hostedApiKey, harnessModelJson (JsonEdit handover), openInEditor,
+                             // askUser, addRunListener — implemented by the host (WJJ or TUI)
+  spi/HarnessView.java       // view SPI: bind(instance, engine) — implemented by the host (no Swing here)
 ```
 
-Der Host startet den Harness und übergibt seine JsonEdit-Strukturen:
-**WoodJsonJack** (`src/`, Swing) stellt `de.jare.tree.ui.harness.HarnessController` (Host-Impl: WoodSettings-Api-Key,
-`loadJsonFile` für editor.open, JOptionPane für askUser) und `HarnessViewPanel implements HarnessView` (Dialog).
-Eine **TUI** implementiert später nur `HarnessHost` + `HarnessView` — ohne Swing.
+The host starts the harness and hands over its JsonEdit structures:
+**WoodJsonJack** (`src/`, Swing) provides `de.jare.tree.ui.harness.HarnessController` (host impl: WoodSettings API key,
+`loadJsonFile` for editor.open, JOptionPane for askUser) and `HarnessViewPanel implements HarnessView` (dialog).
+A **TUI** later implements only `HarnessHost` + `HarnessView` — without Swing.
 
-**Plugin-Landschaft (Ausblick, NICHT in diesem Konzept):** WJJ soll langfristig eine Plugin-Plattform werden
-(weitere Editoren wie ein LaTeX-Editor ladbar). WoodHarness ist durch die SPI-Grenze bereits herauslösbar;
-die TUI ist der zweite Host.
+**Plugin landscape (outlook, NOT in this concept):** WJJ is to become a plugin platform long-term
+(further editors like a LaTeX editor loadable). WoodHarness is already detachable through the SPI
+boundary; the TUI is the second host.
 
-## 11. Projekt-RAG (projekt-lokal, nie global)
+## 11. Project RAG (project-local, never global)
 
-Jedes Projekt bekommt eine eigene RAG-Datenbank unter `<projekt>/.wood/rag/` (Chunks + Embedding-Index).
-**Ausnahmslos projekt-lokal — nie global.** Der globale Metric-Log bleibt kennzahlen-only; RAG-Texte
-wandern niemals in die globale Ebene (vgl. §8).
+Every project gets its own RAG database under `<project>/.wood/rag/` (chunks + embedding index).
+**Exclusively project-local — never global.** The global metric log stays metrics-only; RAG texts
+never migrate to the global level (cf. §8).
 
-- **Einbettung:** kleines lokales Ollama-Embedding-Modell (Modelclass `rag`, z. B. `nomic-embed-text`) — alles lokal, kein externer Dienst.
-- **Nur ein RAG-Modell gleichzeitig:** Es ist immer nur **eine** `rag`-Modelclass aktiv. **Modellwechsel = Reset:** Beim Wechsel des Embedding-Modells wird die RAG geleert und neu aufgebaut — Skills etc. werden neu gelesen, die RAG-Historie stirbt. Ein Wechsel ist **nur möglich, wenn keine Prompt-Bearbeitung läuft** (kein aktiver Harness-Lauf / Prompt-Fenster in Arbeit); bei laufender Bearbeitung wird der Wechsel verweigert.
-- **Deklarierter Fallback:** Die `system`-Modelclass mit `purpose: "rag"` (z. B.
+- **Embedding:** small local Ollama embedding model (modelclass `rag`, e.g. `nomic-embed-text`) — all local, no external service.
+- **Only one RAG model at a time:** always only **one** `rag` modelclass is active. **Model switch = reset:** when the embedding model is switched, the RAG is cleared and rebuilt — skills etc. are read again, the RAG history dies. A switch is **only possible when no prompt editing is running** (no active harness run / prompt window in progress); with a running edit the switch is refused.
+- **Declared fallback:** the `system` modelclass with `purpose: "rag"` (e.g.
   `{ "provider": "system", "model": "hash-embedding", "purpose": "rag", "size": 0, "costFactor": 0.0, "toolCapable": false }`
-  im gebündelten Modell) ist das Hash-Embedding als eigener, persistierter Store
-  (`.wood/harness/rag/hash-embedding.json`). `activeRag()` bevorzugt immer ein echtes
-  rag-Modell (ollama/hosted); erst wenn keines deklariert ist, greift der `system`-Fallback.
-- **Tabellenspalten der Embedding-RAG (Chunk-Tabelle):**
+  in the bundled model) is the hash embedding as its own persisted store
+  (`.wood/harness/rag/hash-embedding.json`). `activeRag()` always prefers a real rag model
+  (ollama/hosted); only if none is declared does the `system` fallback kick in.
+- **Table columns of the embedding RAG (chunk table):**
 
-| Spalte | Inhalt |
+| Column | Content |
 |---|---|
-| `id` / `contentHash` | eindeutige ID + Hash des Inhalts (Dedup, siehe `RAG_PRUNE` unten) |
-| `docType` | Dokumenttyp, z. B. `SKILL`, `RESULT`, `FILE` (§12) |
-| `document` | der Inhalt selbst (Text des Chunks) |
-| `meta` | `{taskId, aufrufId, taskType, kind, score, ts, scope, source}` (bei SKILL: `skillId, descIndex, scope, source`) |
-| `embedding` | Vektor der aktiven `rag`-Modelclass |
-| **RAG-Defaults** | globale Default-Spalten/Konfig pro RAG: `topK`, `minScore` (Schwelle für STORE und Retrieval), `maxChunks` (Größenbudget), `ttl` |
-- **Drei RAG-Kalkulatoren** (neue Kinds, Interface unverändert):
+| `id` / `contentHash` | unique ID + hash of the content (dedup, see `RAG_PRUNE` below) |
+| `docType` | document type, e.g. `SKILL`, `RESULT`, `FILE` (§12) |
+| `document` | the content itself (chunk text) |
+| `meta` | `{taskId, callId, taskType, kind, score, ts, scope, source}` (for SKILL: `skillId, descIndex, scope, source`) |
+| `embedding` | vector of the active `rag` modelclass |
+| **RAG defaults** | global default columns/config per RAG: `topK`, `minScore` (threshold for STORE and retrieval), `maxChunks` (size budget), `ttl` |
+- **Three RAG calculators** (new kinds, interface unchanged):
 
-| Kind | Aufgabe |
+| Kind | Task |
 |---|---|
-| `RAG_STORE` | Chunk ablegen: Inhalt + Metadaten `{taskId, aufrufId, taskType, kind, docType, score, ts, contentHash}` |
-| `RAG_RETRIEVE` | Relevante Chunks suchen — **nur über Vektor-Ähnlichkeit** (Embedding-Cosine), top-k mit hartem Budget → landet als DATA-Segment in der Prompt-Liste des RelevanceCalculators |
-| `RAG_PRUNE` | Veraltetes entfernen: contentHash-Dedup, Supersede-Kette (neuerer Chunk zum selben taskId macht ältere obsolet), Score-Pruning, Größenbudget; läuft z. B. nach jedem CLOSE |
+| `RAG_STORE` | Store chunk: content + metadata `{taskId, callId, taskType, kind, docType, score, ts, contentHash}` |
+| `RAG_RETRIEVE` | Search relevant chunks — **only via vector similarity** (embedding cosine), top-k with hard budget → lands as DATA segment in the prompt list of the RelevanceCalculator |
+| `RAG_PRUNE` | Remove outdated: contentHash dedup, supersede chain (a newer chunk for the same taskId makes older ones obsolete), score pruning, size budget; runs e.g. after every CLOSE |
 
-- **Schreiben nur bei Erfolg:** RAG_STORE schreibt nur, wenn EVALUATE `score ≥ Schwelle` meldet (konfigurierbar), sonst landet das Ergebnis nur im Log.
-- **Vertrauen:** Retrieval gewichtet `score × similarity`; EVALUATE kann „Quelle war RAG-Chunk mit Score X" mitbewerten.
+- **Write only on success:** RAG_STORE writes only if EVALUATE reports `score ≥ threshold` (configurable), otherwise the result only lands in the log.
+- **Trust:** retrieval weights `score × similarity`; EVALUATE can co-evaluate "source was a RAG chunk with score X".
 
-## 12. Skills: global lagerbar, projekt-lokal importiert/approved, Description als RAG-Chunks
+## 12. Skills: globally storable, project-locally imported/approved, description as RAG chunks
 
-- **Ablage:** Skills können **global** liegen und werden **gezielt oder pro Projekt** importiert/approved;
-  das Projekt kann aber auch eigene Skills haben. Konkrete Pfade mit Typ-Segment (der User hat volle
-  Kontrolle auf Dateiebene — Skills sind normale Dateien/Ordner, direkt anleg-/editier-/löschbar):
+- **Storage:** skills can lie **globally** and are imported/approved **selectively or per project**; the
+  project can also have its own skills. Concrete paths with type segment (the user has full control at
+  file level — skills are normal files/folders, directly creatable/editable/deletable):
   - global: `~/.wood/skills/skill/`
-  - projekt-lokal: `<projekt>/.wood/skills/skill/`
+  - project-local: `<project>/.wood/skills/skill/`
 
-  Der Typ-Ordner `skill` ist bewusst nur der erste unter `.skills/` — weitere Typen (z. B. andere
-  Doc-Arten) können später daneben liegen, ohne die Struktur zu ändern.
-  **Sichtbar im linken Projektbaum:** Der Partition-Typ `skill` mountet beide Ordner im Sidebar-Tree
-  (lokal editierbar, global readonly zum Browsen/Importieren) — siehe `project-view.md` §2/§3.
-- **Import = RAG-Eintrag:** Wird ein Skill importiert bzw. lokal approved, wird er in die **Projekt-RAG** geschrieben mit `docType = SKILL`.
-- **N Descriptions = N RAG-Chunks:** Anders als übliche Harnesses muss der Skill seine Description nicht im Fenster halten — jede Description wird als **eigener RAG-Chunk** abgelegt (Metadaten: `{skillId, docType: SKILL, descIndex, scope, source}`). Beispiel: Desc 1 beschreibt, dass der Skill greift, wenn der User **sucht/analysiert** (scope `search`), Desc 2, wenn der User **Änderungen vornehmen** will (scope `edit`). Getrennte Scopes, getrenntes Matching gegen den User-Prompt — aber **ein Skill**.
-- **Matching:** RAG_RETRIEVE matcht das AUFTRAG-Segment (User-Prompt) gegen die SKILL-Chunks *pro Scope*; der RelevanceCalculator baut daraus das SKILL-Segment der Prompt-Liste — als Verweis auf die Skill-ID, nicht als Volltext (der Volltext liegt in der RAG).
-- **SKILL-Quest am START der main loop (§15.6):** Puzzle-Sequenz `[skill.collect, skill.match]`. `skill.collect`
-  lädt die SkillRegistry (global + projekt-lokal) und zählt sie in den WorkCache. `skill.match` matcht den
-  User-Prompt per Cosinus gegen **alle** SKILL-Descriptions in der RAG des gewählten Embedding-Modells —
-  optional gefiltert nach Namen (`filter`, kommasepariert = ODER) und mit Akzeptanzschwelle `minSimilarity`
-  (default = RAG-Default). Alle Treffer landen im laufenden Speicher (WorkCache: `skills.matched`,
-  `skills.matched.count`, `skill.match.<skillId>`, `skills.matched.detail`). `embedModel` wählt die
-  rag-Modelclass (z. B. `manutic/nomic-embed-code:latest`, Fallback purpose `rag`).
-- **Ein RAG-Store pro Embedding-Modell:** Die Stores liegen keyed by `modelName` in der Instanz —
-  **zwei rag Modelle = zwei getrennte DBs**, persistiert je Modell als `.wood/harness/rag/<model>.json`.
-  `RagStore.retrieve(query, docType, topK, minScore)` filtert den docType **vor** top-k.
+  The type folder `skill` is deliberately only the first under `.skills/` — further types (e.g. other
+  doc kinds) can sit next to it later without changing the structure.
+  **Visible in the left project tree:** the partition type `skill` mounts both folders in the sidebar
+  tree (locally editable, global read-only for browsing/importing) — see `project-view.md` §2/§3.
+- **Import = RAG entry:** when a skill is imported resp. locally approved, it is written into the
+  **project RAG** with `docType = SKILL`.
+- **N descriptions = N RAG chunks:** unlike usual harnesses, the skill need not keep its description
+  in the window — every description is stored as its **own RAG chunk** (metadata: `{skillId,
+  docType: SKILL, descIndex, scope, source}`). Example: desc 1 describes that the skill applies when
+  the user **searches/analyzes** (scope `search`), desc 2 when the user wants to **make changes**
+  (scope `edit`). Separate scopes, separate matching against the user prompt — but **one skill**.
+- **Matching:** RAG_RETRIEVE matches the AUFTRAG segment (user prompt) against the SKILL chunks
+  *per scope*; the RelevanceCalculator builds the SKILL segment of the prompt list from that — as a
+  reference to the skill ID, not as full text (the full text lies in the RAG).
+- **SKILL quest at the START of the main loop (§15.6):** puzzle sequence `[skill.collect, skill.match]`.
+  `skill.collect` loads the SkillRegistry (global + project-local) and counts it into the WorkCache.
+  `skill.match` matches the user prompt by cosine against **all** SKILL descriptions in the RAG of the
+  chosen embedding model — optionally filtered by name (`filter`, comma-separated = OR) and with an
+  acceptance threshold `minSimilarity` (default = RAG default). All hits land in the running memory
+  (WorkCache: `skills.matched`, `skills.matched.count`, `skill.match.<skillId>`,
+  `skills.matched.detail`). `embedModel` chooses the rag modelclass (e.g.
+  `manutic/nomic-embed-code:latest`, fallback purpose `rag`).
+- **One RAG store per embedding model:** the stores are keyed by `modelName` in the instance — **two rag
+  models = two separate DBs**, persisted per model as `.wood/harness/rag/<model>.json`.
+  `RagStore.retrieve(query, docType, topK, minScore)` filters the docType **before** top-k.
 
-## 13. Tooling & Composite Calculators (WORK-Zugriff)
+## 13. Tooling & composite calculators (WORK access)
 
-Der WORK-Kalkulator muss auf Tooling zugreifen können. Grundsätzliche Festlegung: Das WJJ-Tooling ist
-**standardmäßig ein MCP-Server — im Harness binden wir es als direkte Java-SST (in-process) an**, kein
-MCP-Hop. Über dasselbe Interface können später aber auch MCP-backed Tools eingehängt werden.
+The WORK calculator must be able to access tooling. Basic decision: the WJJ tooling is **by default an
+MCP server — in the harness we bind it as a direct Java SST (in-process)**, no MCP hop. Later, MCP-backed
+tools can also be hooked in via the same interface.
 
-### Tool-Katalog mit Scopes
+### Tool catalog with scopes
 
 ```java
 interface HarnessTool {
-    String name();          // z. B. "fs.read", "git.commit"
-    String scope();         // Domäne: fs | git | process | search | editor
-    JsonSchema args();      // hartes Schema
+    String name();          // e.g. "fs.read", "git.commit"
+    String scope();         // domain: fs | git | process | search | editor
+    JsonSchema args();      // hard schema
     ToolResult run(ToolArgs a);
 }
 ```
 
-Standardaktionen: `fs.*` (read/write/list/delete — sandboxed auf das Projekt), `process.*` (Tests/Build
-laufen lassen), `git.*` (status/diff/log/add/commit), `search.*` (grep/semantische Suche), `editor.*`
-(open im Tab).
+Standard actions: `fs.*` (read/write/list/delete — sandboxed to the project), `process.*` (run
+tests/builds), `git.*` (status/diff/log/add/commit), `search.*` (grep/semantic search), `editor.*`
+(open in tab).
 
-### Berechtigungsebene für Agenten
+### Permission level for agents
 
-- **Alle lesenden Tools** dürfen im Modus **`automode`** laufen (nie genehmigungspflichtig).
-- **Schreibende Tools** sind nach **Kategorie** aufgeteilt:
-  `editor` (lokal im Editor), `disk-in` (Festplatte innerhalb des Projekts), `disk-out` (Festplatte
-  außerhalb des Projekts), `external` (externe Dienste/Netz), `system` (Systemebene).
-- Pro Kategorie gibt es eine **Einstellung: `nein` | `fragen` | `automode`** (Projekt-Konfig).
-  Bei `fragen` erscheint eine **UI-Genehmigungsabfrage** (welches Tool, welche Kategorie, welcher Task).
-- Jedes Tool trägt weiterhin ein Risk-Level (`read` / `write` / `destructive`); `destructive` (z. B.
-  `git.commit`, Löschen außerhalb des Projekts) ist immer mindestens `fragen`, auch wenn die Kategorie
-  auf `automode` steht.
+- **All reading tools** may run in **`automode`** (never require approval).
+- **Writing tools** are split by **category**: `editor` (locally in the editor), `disk-in` (disk inside
+  the project), `disk-out` (disk outside the project), `external` (external services/network),
+  `system` (system level).
+- Per category there is a **setting: `nein` (no) | `fragen` (ask) | `automode`** (project config). With
+  `fragen` a **UI approval prompt** appears (which tool, which category, which task).
+- Every tool still carries a risk level (`read` / `write` / `destructive`); `destructive` (e.g.
+  `git.commit`, deleting outside the project) is always at least `fragen`, even if the category is on
+  `automode`.
 
-### Das „zu viele Tools"-Problem: Composite Calculators + Exposure-Budget
+### The "too many tools" problem: composite calculators + exposure budget
 
-Wie der Executor aus dem Tooling die richtigen Tools herauszieht, ist gelöst über **zwei Mechanismen**:
+How the executor picks the right tools from the tooling is solved via **two mechanisms**:
 
-1. **Composite Calculators:** Jeder Kalkulator darf selbst als **Teilbaum von Komposit-Kalkulatoren**
-   auftreten — Kalkulatoren bilden also selbst einen Baum (wie die Tasks). Tools sind nach Domäne in
-   Komposit-Kalkulatoren gruppiert (`FsTools`, `GitTools`, `ProcessTools`, `SearchTools`); ein Komposit
-   exponiert nur die kleine, feste Sub-Schnittstelle seiner Kinder. Der Treiber behandelt ein Komposit
-   wie eine Task-Zerlegung: Kinder werden als Sub-Kalkulatoren ausgeführt.
-2. **Exposure-Budget:** Pro WORK-Aufruf werden höchstens **K Tools (z. B. 5)** als JSON-Schemas in den
-   Prompt serialisiert — ausgewählt nach Task-Typ × Scope (gleiches Adressierungsmuster wie Skills/RAG,
-   siehe §12), vom Treiber hart gedeckelt. Das kleine Modell sieht nie den ganzen Katalog, nur die
-   passenden Tools.
+1. **Composite calculators:** every calculator may itself appear as a **subtree of composite
+   calculators** — calculators thus form a tree themselves (like the tasks). Tools are grouped by
+   domain into composite calculators (`FsTools`, `GitTools`, `ProcessTools`, `SearchTools`); a
+   composite exposes only the small, fixed sub-interface of its children. The driver treats a
+   composite like a task decomposition: children are executed as sub-calculators.
+2. **Exposure budget:** per WORK call at most **K tools (e.g. 5)** are serialized into the prompt as
+   JSON schemas — selected by task type × scope (same addressing pattern as skills/RAG, see §12),
+   hard-capped by the driver. The small model never sees the whole catalog, only the matching tools.
 
-`CalcContext` trägt damit eine **Facade** (`HarnessTools`), nicht den Roh-Katalog: `tools.allowed(taskType)`
-liefert die bounded Auswahl, `tools.call(name, args)` führt mit Permission-Check aus.
+`CalcContext` thus carries a **facade** (`HarnessTools`), not the raw catalog:
+`tools.allowed(taskType)` delivers the bounded selection, `tools.call(name, args)` executes with a
+permission check.
 
-### Tool-Call-Loop, Signale und compact (AI-Kalkulatoren)
+### Tool-call loop, signals and compact (AI calculators)
 
-- **Tool-Fähigkeit deklariert die Modelclass:** `investigation`, `edit` (und `plan`) tragen
-  `toolCapable: true` im `modelclasses`-Mapping; `evaluation`/`rag` typischerweise nicht. Der Treiber
-  weiß daraus, ob das Exposure-Budget gilt.
-- **Bounded Tool-Loop im AI-Kalkulator:** Ein Kalkulator mit `impl: "ai"` fährt eine ReAct-Schleife —
-  Modell nennt Tool aus dem exponierten Katalog (max. K), Treiber führt mit Permission-Check aus,
-  Tool-Ergebnis kommt als nächster Prompt-Bestandteil zurück. Gedeckelt durch neues Abort-Limit
-  `maxToolCalls` (neben maxIterations/maxDepth/maxRetries).
-- **Signale als modellierte Methoden:** Jeder `HarnessCalculator` im Modell kann ein **`on`-Mapping**
-  tragen: `Signal → Child-Calculator`. Feste Signal-Vokabel des Treibers: `TOOL_RESULT`, `TOOL_ERROR`,
-  `ANSWER_RECEIVED`, `ANSWER_VERBOSE`, `RETRY`. Beispiel: `TOOL_ERROR → CHECK` (Retry), oder eine eigene
-  ReAct-Methode — konfigurierbar pro Slot, nicht hartkodiert.
-- **`compact`-Methode:** Bei `ANSWER_VERBOSE` („brauchbar aber überschwänglich") kann optional eine
-  `compact`-Methode am Kalkulator die bisherigen Calls + Antworten nachträglich über eigenen Prompt
-  verdichten. Das Ergebnis landet als HISTORY-Segment mit Markierung **`[compacted]`** im nächsten
-  Versuch — hart gedeckelt durch das HISTORY-Budget (max. 3 Segmente, §4).
-- **Catch-Kalkulatoren (analog catch-Block):** Jeder `HarnessCalculator` im Modell kann optional ein
-  **`catch`-Mapping** tragen: Fehlertyp → Catch-Kalkulator. Fehlertypen (Treiber-Vokabel):
-  `MODEL_UNAVAILABLE` (Provider-Ausfall, §2), `SCHEMA_VIOLATION` (JSON-Parse-Fail), `TOOL_ERROR`,
-  `TIMEOUT`, `LIMIT`, `ABORTED`. Der Treiber fängt den Fehler des Blatts, loggt ihn und ruft den
-  Catch-Kalkulator (z. B. Fallback auf deterministischen Slot, Retry mit anderem Provider). Die globale
-  Endlos-Schutz-Quest (`ABORT`) bleibt davon unberührt und läuft zusätzlich in jedem Loop.
-- **`LIMIT`-Ausnahme:** Ein Kalkulator kann im Ausnahmefall **bis zu 2 extra Zähler genehmigen**
-  (z. B. 2 zusätzliche Tool-Calls über `maxToolCalls` hinaus), wenn er es **begründet** (Begründung landet
-  im Log); alternativ ruft er **`compact` + Abbruch** auf (Antwort verdichten, dann kontrolliert stoppen).
+- **Tool capability is declared by the modelclass:** `investigation`, `edit` (and `plan`) carry
+  `toolCapable: true` in the `modelclasses` mapping; `evaluation`/`rag` typically not. The driver
+  knows from this whether the exposure budget applies.
+- **Bounded tool loop in the AI calculator:** a calculator with `impl: "ai"` runs a ReAct loop —
+  the model names a tool from the exposed catalog (max K), the driver executes with permission check,
+  the tool result comes back as the next prompt component. Capped by the new abort limit
+  `maxToolCalls` (besides maxIterations/maxDepth/maxRetries).
+- **Signals as modeled methods:** every `HarnessCalculator` in the model can carry an **`on` mapping**:
+  `Signal → child calculator`. Fixed signal vocabulary of the driver: `TOOL_RESULT`, `TOOL_ERROR`,
+  `ANSWER_RECEIVED`, `ANSWER_VERBOSE`, `RETRY`. Example: `TOOL_ERROR → CHECK` (retry), or an own ReAct
+  method — configurable per slot, not hardcoded.
+- **`compact` method:** on `ANSWER_VERBOSE` ("usable but verbose") an optional `compact` method on the
+  calculator can retroactively condense the previous calls + answers via its own prompt. The result
+  lands as a HISTORY segment marked **`[compacted]`** in the next attempt — hard-capped by the HISTORY
+  budget (max 3 segments, §4).
+- **Catch calculators (analogous to a catch block):** every `HarnessCalculator` in the model can
+  optionally carry a **`catch` mapping**: error type → catch calculator. Error types (driver
+  vocabulary): `MODEL_UNAVAILABLE` (provider failure, §2), `SCHEMA_VIOLATION` (JSON parse fail),
+  `TOOL_ERROR`, `TIMEOUT`, `LIMIT`, `ABORTED`. The driver catches the leaf's error, logs it and calls
+  the catch calculator (e.g. fallback to a deterministic slot, retry with another provider). The
+  global infinite-loop protection quest (`ABORT`) remains unaffected and additionally runs in every
+  loop.
+- **`LIMIT` exception:** a calculator may, in an exceptional case, **approve up to 2 extra counters**
+  (e.g. 2 additional tool calls beyond `maxToolCalls`) if it **justifies** them (justification lands in
+  the log); alternatively it calls **`compact` + abort** (condense the answer, then stop in a
+  controlled way).
 
-## 14. Harness-API — die Operationen, die Kalkulatoren am Treiber aufrufen können
+## 14. Harness API — the operations calculators can call on the driver
 
-Alles läuft über `CalcContext ctx` (Facades, nie Roh-Zugriff). Direkt in §2–§13 genannt oder dort
-abgeleitet; mit `*` markiert: bisher nicht explizit erwähnt, aber benötigt.
+Everything runs via `CalcContext ctx` (facades, never raw access). Named directly in §2–§13 or derived
+there; marked with `*`: not yet explicitly mentioned, but needed.
 
 ```java
-ctx.task        // TaskNode des aktuellen Aufrufs
+ctx.task        // TaskNode of the current call
   .getId() .getTaskType() .getStatus() .getScore() .getAttempt()
-  .getCalculatorLog()                 // eigene History (HISTORY-Quelle, §4)
-  .addSubtask(taskType, title)        // SPLIT / COMPLETE (Reasoning-Subtask)
-  .rewriteAsSummary()                 // SPLIT: Task wird Zusammenfassungsaufgabe
+  .getCalculatorLog()                 // own history (HISTORY source, §4)
+  .addSubtask(taskType, title)        // SPLIT / COMPLETE (reasoning subtask)
+  .rewriteAsSummary()                 // SPLIT: task becomes a summary task
   .setStatus(status) .setScore(0..100)// EVALUATE
-  .appendPromptSupplement(text)       // CHECK: Retry mit verbesserter Aufgabenstellung
-  .close(artifact)                    // CLOSE: finalisieren + Status nach oben rollen
-  .parent1() .parent2()               // Aufruf-Kette (§6)
+  .appendPromptSupplement(text)       // CHECK: retry with improved task statement
+  .close(artifact)                    // CLOSE: finalize + roll status up
+  .parent1() .parent2()               // call chain (§6)
 
-ctx.prompts     // Prompt-Liste (§4)
+ctx.prompts     // prompt list (§4)
   .relevance(taskType, attempt, kind, modelVersion)  → List<PromptSegment>   // RELEVANCE
-  .current()                          // die eigene, bereits assemblierte Liste
+  .current()                          // one's own, already assembled list
 
-ctx.tools       // HarnessTools-Facade (§13)
-  .allowed(taskType)                  // bounded Auswahl (max. K, Exposure-Budget)
-  .call(name, args)                   // Permission-Check + Ausführung → ToolResult
-  .requestApproval(tool, category, reason) → boolean   // * UI-Genehmigung bei Einstellung "fragen"
+ctx.tools       // HarnessTools facade (§13)
+  .allowed(taskType)                  // bounded selection (max K, exposure budget)
+  .call(name, args)                   // permission check + execution → ToolResult
+  .requestApproval(tool, category, reason) → boolean   // * UI approval when setting is "fragen" (ask)
 
-ctx.signals     // Signal-Vokabel (§13)
-  .emit(TOOL_RESULT | TOOL_ERROR | ANSWER_RECEIVED | ANSWER_VERBOSE | RETRY)  // → on-Mapping
+ctx.signals     // signal vocabulary (§13)
+  .emit(TOOL_RESULT | TOOL_ERROR | ANSWER_RECEIVED | ANSWER_VERBOSE | RETRY)  // → on mapping
 
-ctx.catch       // Catch-Kalkulatoren (§13)
+ctx.catch       // catch calculators (§13)
   .handle(MODEL_UNAVAILABLE | SCHEMA_VIOLATION | TOOL_ERROR | TIMEOUT | LIMIT | ABORTED)
-  .approveExtraCounters(n ≤ 2, justification) → boolean   // * LIMIT-Ausnahme, Begründung ins Log
-  .compact()                          // * ruft compact-Calculator, Ergebnis als [compacted]-HISTORY
-  .abort(reason)                      // * kontrollierten Abbruch einleiten
+  .approveExtraCounters(n ≤ 2, justification) → boolean   // * LIMIT exception, justification into the log
+  .compact()                          // * calls compact calculator, result as [compacted] HISTORY
+  .abort(reason)                      // * initiate controlled abort
 
-ctx.limits      // ABORT-Zähler (§2, §5 abortLimits)
+ctx.limits      // ABORT counters (§2, §5 abortLimits)
   .getCounter(iterations|depth|retries|toolCalls) .remaining(name) .isAborted()
 
-ctx.rag         // Projekt-RAG (§11)
-  .store(docType, document, meta)     // RAG_STORE (nur bei score ≥ minScore)
-  .retrieve(embedding, topK)          // RAG_RETRIEVE — nur Vektor-Ähnlichkeit
+ctx.rag         // project RAG (§11)
+  .store(docType, document, meta)     // RAG_STORE (only at score ≥ minScore)
+  .retrieve(embedding, topK)          // RAG_RETRIEVE — only vector similarity
   .prune()                            // RAG_PRUNE
 
-ctx.skills      // Skills (§12)
-  .importSkill(source, scope)         // * Import/Approve → SKILL-Chunks in die RAG
-  .skillChunks(skillId, scope)        // * Skill-Descriptions als Chunks lesen
+ctx.skills      // skills (§12)
+  .importSkill(source, scope)         // * import/approve → SKILL chunks into the RAG
+  .skillChunks(skillId, scope)        // * read skill descriptions as chunks
 
-ctx.mindset     // Mindset der AI (§16) — global, kategorisiert
-  .get(category)                      // * Mindset einer Kategorie lesen (z. B. "analysis", "answer")
-  .set(category, text)               // * AI legt User-Vorliebe ab; max. 1024 Chars, nur Warnung bei Überschreitung
+ctx.mindset     // mindset of the AI (§16) — global, categorized
+  .get(category)                      // * read a mindset category (e.g. "analysis", "answer")
+  .set(category, text)               // * AI stores a user preference; max 1024 chars, only warning on overflow
 
-ctx.metrics     // Kennzahlen (§6, §8)
-  .logCall(metrics)                   // lokaler Roh-Log + globales Aggregat (count/sum/max/min/ema, M×3)
-  .stats(slotSignature, depth)       // lokale Sicht
-  .globalPriors(slotSignature)        // * globale Sicht, read-only
+ctx.metrics     // metrics (§6, §8)
+  .logCall(metrics)                   // local raw log + global aggregate (count/sum/max/min/ema, M×3)
+  .stats(slotSignature, depth)       // local view
+  .globalPriors(slotSignature)        // * global view, read-only
 
-ctx.lineage     // Stammbaum / Evolution (§7) — nur nach Lauf-Ende (Feedback-Schleife)
-  .proposeSwap(slotId, newImpl, reason)   // Kind-Version erzeugen, wirksam ab nächstem Lauf *
-  .requestEvolution(questId, candidates[3])  // 3 parallele Kandidaten an evolvable Quest *
-  .cloneWithStats(resetSlots[])       // Kind erbt Kennzahlen, mutierte Buckets reset *
-  .rollbackTo(versionId)              // * Rollback auf ältere Version
+ctx.lineage     // lineage / evolution (§7) — only after run end (feedback loop)
+  .proposeSwap(slotId, newImpl, reason)   // create child version, effective from next run *
+  .requestEvolution(questId, candidates[3])  // 3 parallel candidates on an evolvable quest *
+  .cloneWithStats(resetSlots[])       // child inherits metrics, mutated buckets reset *
+  .rollbackTo(versionId)              // * rollback to older version
 
-ctx.model       // Modelclass (§2, §5)
+ctx.model       // modelclass (§2, §5)
   .modelclass()                       // { provider, model, costFactor, toolCapable, available }
-  .isProviderAvailable()              // * Provider-Ausfall merken/marks (§2)
+  .isProviderAvailable()              // * remember/mark provider failure (§2)
 
-ctx.ids         // interne Zähler (§6)
-  .nextTaskId() .nextAufrufId()       // persistierter nextId
+ctx.ids         // internal counters (§6)
+  .nextTaskId() .nextCallId()       // persisted nextId
 
-ctx.ui          // * neu: Harness-Fenster
-  .notify(text) .focusTask(taskId) .askUser(question, options) → answer   // Genehmigung/Info
+ctx.ui          // * new: harness window
+  .notify(text) .focusTask(taskId) .askUser(question, options) → answer   // approval/info
 ```
 
-## 15. Entschiedene Punkte (früher offen)
+## 15. Decided points (formerly open)
 
-1. **Abbruch-Defaults — entschieden:** `maxIterations: 50`, `maxDepth: 5`, `maxRetries: 3`,
-   `maxToolCalls: 10`. Diese finalen Defaults stehen im gebündelten Modell
-   (`assets/harness/harness-model.json`) und sind die Code-Defaults in `HarnessModel`;
-   pro Projekt überschreibbar via `abortLimits` im eigenen `harness-model.json`.
-   (Die Werte im §5-Beispiel waren illustrativ und sind jetzt genau diese finalen Defaults.)
-2. **UI des Harness-Fensters — entschieden:** eigener Dialog `HarnessViewPanel` (Live-Taskbaum
-   mit Status-Farben/Score-Badges, Detail-Pane mit Kalkulator-Protokoll pro Knoten), geöffnet
-   über das Harness-Menü in `JackMainMenu` („Show Harness Window“; „Run Task…“ startet einen
-   Lauf gegen das aktuelle Projekt). Kein eigenes Andock-Panel.
-3. **Task-Baum als plain POJO im Harness (entschieden, revidiert — ehemals EditTree, §10.11):**
-   `TaskData` ist ein plain Data-Object; JSON (`toJson/fromJson`) ist direkt die Persistenzform.
-   Jede Mutation feuert Change-Events (Subtask-Events bubblen zur Root, die `HarnessInstance` an die
-   UI durchreicht). Pro atomarem Kalkulator-Schritt hängt der Engine einen `CalcCall` an `calls[]`
-   (input, payload, loopAction) — die Datenbewegung (Input→Output) ist damit direkt im Baum sichtbar.
-4. **Schichtung Runtime vs. Projektion (entschieden, §3):** `de.jare.harness.memory` (MemoryQuest /
-   WorkOrder / WorkCache / WorkResponse) + `HarnessInstance` sind die **Runtime-Wahrheit** eines Laufs;
-   `TaskData` ist die **persistierte Projektion** — Struktur + überschreibbare Status-Zelle
-   (status/score/attempt, Fortschrittsbalken-Semantik) + append-only Call-Log (`calculatorLog[]`) +
-   projizierte Kalkulator-Schritte (`calls[]`). Der Engine mutiert die Runtime; TaskData-Mutationen
-   laufen als Commands über die Command-History (§18), die Change-Events feuert. TaskData ist der Trace, nie der State.
-5. **Steuerung objektorientiert via HarnessAction (entschieden):** Ein Kalkulator steuert den Automaten
-   nicht über Decision-Strings, sondern indem er ein **`HarnessAction`**-Objekt im `CalcResult` erzeugt.
-   Das Interface liegt in `de.jare.harness`, die Repräsentanten in **`de.jare.harness.main.actions`**
-   (`None`, `Split(prompts, parts)`, `ReasoningSubtask`, `Retry(reason)`, `Abort(reason)`; Factory
-   `Actions.fromDecision` für das Legacy-Mapping) — neue Actions werden dort als neue Implementierungen
-   des Interfaces ergänzt.
-   Die Action trägt die Payload (z. B. die N atomaren Subprompts bei Split). Der Driver führt sie
-   polymorph aus: `action.execute(driver, task, result)` auf dem `HarnessDriver` (implementiert vom
-   `HarnessEngine`) — keine if-Kaskaden auf Strings. Der `decision`-String bleibt nur als
-   serialisierte Log-Form; `HarnessAction.fromDecision` mappt ihn zurück. Ergebnisse zwischen
-   Kalkulatoren einer Puzzle-Sequenz laufen über den WorkCache (`ctx.workCache()`).
-6. **Freie Loop-Konfiguration (entschieden, Details + Umsetzungsplan in `docs/working/design-loops.md`):**
-   Die Main-Loop des Treibers ist nicht mehr hartkodiert, sondern als benannte **Loops** in der
-   Modell-JSON konfigurierbar (`loops[]`, §5); fehlt sie, gilt die bisherige harte Reihenfolge als
-   default `"main"`. Jeder Loop ist eine Liste von **LoopItems** `{ id, kind, loop?, trigger, skipAfter? }`
-   mit festem Attributsatz; `trigger` ∈ `START | EXECUTE | CATCH | CLOSE` (default `EXECUTE`) steuert den
-   Lifecycle: START einmalig beim Eintritt, EXECUTE pro Iteration, CATCH bei **fachlichem** Fehler,
-   CLOSE einmalig beim Verlassen (finally — CLOSE feuert immer, auch nach CATCH und Break).
-   **Main-START mit GUARD + SKILL (nur in `"main"`, nicht im Subloop):** Der `"main"`-Loop startet
-   mit `{ kind: "GUARD", trigger: "START" }` (Entry-Guard: blanker Prompt oder kein verfügbares Modell
-   → DOMAIN-`ErrorSignal`, CATCH feuert) und `{ kind: "SKILL", trigger: "START" }` (Slot mit dem
-   benannten Kalkulator `skill.collect`: prüft und sammelt die aktuellen Skills der SkillRegistry
-   (global + projekt-lokal) in den WorkCache — `skills.count`/`skills.ids`/`skills.descriptions`).
-   Der `"sub"`-Loop behält sein `ABORT`-START. Fällt `loops[]` ganz weg, baut `defaultMainLoop()`
-   GUARD+SKILL programmatisch, `defaultSubLoop()` das alte ABORT-START.
-   **Zwei Action-Kanäle, klar getrennt:** die fachliche `HarnessAction` (Was passiert am Task —
-   Split/Retry/Abort, §15.5) und die neue **LoopAction** (Wohin geht der Flow) im `CalcResult` —
-   `Continue` (nächstes Item), `Restart` (aktueller Loop ab erstem EXECUTE-Item neu; START feuert
-   nicht erneut), `Break` (aktueller Loop verlassen, CLOSE läuft, Rückgabe an den Aufrufer),
-   `SubLoop(loopId)` (benannten Loop auf den Call-Stack pushen, Depth-Check), `ThrowError(errorSignal)`.
-   **`LoopSplit(prompts, loopId)`** (default `loopId="sub"`): der Split legt pro Subtask einen
-   **Subloop-Start** an — der in der JSON als Duplikat von `"main"` konfigurierte `"sub"`-Loop
-   (Fallback: programmatischer Default-Subloop) —, **keine neue main-Loop**; nach Rückkehr der N
-   Subloops werden die Consumption-Deltas (Slot + N Kinder) summiert und als aktuelles Output geschrieben.
-   Interface `LoopAction` in `de.jare.harness`, Repräsentanten in `de.jare.harness.main.actions`.
-   **Fehlerkanäle als Daten, nie als Throwable:** `ErrorSignal { kind: DOMAIN | TECHNICAL, reason,
-   source }` — DOMAIN (Kalkulator meldet fachlichen Fehler, z. B. kein valides JSON vom Modell)
-   feuert CATCH; TECHNICAL (Bug/Infrastruktur — Provider nicht erreichbar, NPE, Codec-Fehler)
-   überspringt CATCH, setzt die Quest hart auf FAILED und entrollt bis ganz oben. Kein `Throwable`
-   überschreitet die Loop-Grenze: Die Engine fängt in genau einer Stelle (Kalkulator-Aufruf in
-   `runNode`) und verpackt in ein TECHNICAL-`ErrorSignal` (ggf. aus `HarnessException`, §13-Typen
-   bleiben das Vokabular); ein äußerster Fang in `HarnessEngine.run` garantiert das auch für Code
-   außerhalb des Loops. `maxIterations` zählt EXECUTE-Iterationen global über alle verschachtelten
-   Loops, `maxDepth` begrenzt die SubLoop-Verschachtelung. Guards (z. B. RAG_STORE erst ab
-   `minScore`, SUMMARIZE nur mit Children) sitzen in den Kalkulatoren, Schwellen als Slot-Params —
-   nicht mehr als Konstanten in der Engine.
-   **`skipAfter` (entschieden):** optionales Item-Attribut `skipAfter: [itemIds]` — feuert eines der
-   gelisteten Items in derselben EXECUTE-Iteration und steuert (nicht-CONTINUE-LoopAction), wird
-   dieses Item in dieser Iteration übersprungen. Die `steered`-Menge ist pro Iteration frisch
-   (z. B. `main`: complete/work/rag_store/summarize mit `"skipAfter": ["split"]`; evaluate/check
-   bewusst nicht). **Per-Iteration-Reset (entschieden):** zu jeder EXECUTE-Iteration werden transiente
-   Werte zurückgesetzt (`ClearScore`-Command; `promptSupplement` bleibt als Retry-Feedback stehen),
-   `ctx.iterationCallBase` = Call-Index am Iterationsanfang. **Stagnations-Guard (entschieden):** ab
-   Iteration 2 feuert bei exakt gleicher Iterations-Signatur (steered + Kinder-Titel + letztes
-   CHECK-Vergebnis) und nicht besserem Score ein DOMAIN-`ErrorSignal` („stagnation: … ich finde
-   diese Antwort nicht ausreichend“) → CATCH.
+1. **Abort defaults — decided:** `maxIterations: 50`, `maxDepth: 5`, `maxRetries: 3`,
+   `maxToolCalls: 10`. These final defaults stand in the bundled model
+   (`assets/harness/harness-model.json`) and are the code defaults in `HarnessModel`; per project
+   overridable via `abortLimits` in one's own `harness-model.json`.
+   (The values in the §5 example were illustrative and are now exactly these final defaults.)
+2. **UI of the harness window — decided:** own dialog `HarnessViewPanel` (live task tree with status
+   colors/score badges, detail pane with calculator protocol per node), opened via the harness menu in
+   `JackMainMenu` ("Show Harness Window"; "Run Task…" starts a run against the current project). No own
+   dock panel.
+3. **Task tree as plain POJO in the harness (decided, revised — formerly EditTree, §10.11):**
+   `TaskData` is a plain data object; JSON (`toJson/fromJson`) is directly the persistence form. Every
+   mutation fires change events (subtask events bubble to the root, which `HarnessInstance` forwards to
+   the UI). Per atomic calculator step the engine appends a `CalcCall` to `calls[]` (input, payload,
+   loopAction) — the data movement (input→output) is thus directly visible in the tree.
+4. **Layering runtime vs. projection (decided, §3):** `de.jare.harness.memory` (MemoryQuest /
+   WorkOrder / WorkCache / WorkResponse) + `HarnessInstance` are the **runtime truth** of a run;
+   `TaskData` is the **persisted projection** — structure + overwritable status cell (status/score/attempt,
+   progress-bar semantics) + append-only call log (`calculatorLog[]`) + projected calculator steps
+   (`calls[]`). The engine mutates the runtime; TaskData mutations run as commands via the command
+   history (§18), which fires the change events. TaskData is the trace, never the state.
+5. **Control object-oriented via HarnessAction (decided):** a calculator does not steer the automaton via
+   decision strings, but by creating a **`HarnessAction`** object in the `CalcResult`. The interface
+   lies in `de.jare.harness`, the representatives in **`de.jare.harness.main.actions`** (`None`,
+   `Split(prompts, parts)`, `ReasoningSubtask`, `Retry(reason)`, `Abort(reason)`; factory
+   `Actions.fromDecision` for the legacy mapping) — new actions are added there as new
+   implementations of the interface. The action carries the payload (e.g. the N atomic sub-prompts
+   for Split). The driver executes it polymorphically: `action.execute(driver, task, result)` on the
+   `HarnessDriver` (implemented by `HarnessEngine`) — no if-cascades on strings. The `decision` string
+   remains only as the serialized log form; `HarnessAction.fromDecision` maps it back. Results between
+   calculators of a puzzle sequence run via the WorkCache (`ctx.workCache()`).
+6. **Free loop configuration (decided, details + implementation plan in `docs/working/design-loops.md`):**
+   the driver's main loop is no longer hardcoded but configurable as named **loops** in the model JSON
+   (`loops[]`, §5); if missing, the previous hard order applies as default `"main"`. Every loop is a
+   list of **LoopItems** `{ id, kind, loop?, trigger, skipAfter? }` with a fixed attribute set;
+   `trigger` ∈ `START | EXECUTE | CATCH | CLOSE` (default `EXECUTE`) controls the lifecycle: START once
+   on entry, EXECUTE per iteration, CATCH on **domain** error, CLOSE once on leaving (finally — CLOSE
+   always fires, also after CATCH and Break). **Main-START with GUARD + SKILL (only in `"main"`, not in
+   the subloop):** the `"main"` loop starts with `{ kind: "GUARD", trigger: "START" }` (entry guard:
+   blank prompt or no available model → DOMAIN `ErrorSignal`, CATCH fires) and
+   `{ kind: "SKILL", trigger: "START" }` (slot with the named calculator `skill.collect`: checks and
+   collects the current skills of the SkillRegistry (global + project-local) into the WorkCache —
+   `skills.count`/`skills.ids`/`skills.descriptions`). The `"sub"` loop keeps its `ABORT` START. If
+   `loops[]` is missing entirely, `defaultMainLoop()` builds GUARD+SKILL programmatically,
+   `defaultSubLoop()` the old ABORT START.
+   **Two action channels, clearly separated:** the domain `HarnessAction` (what happens to the task —
+   Split/Retry/Abort, §15.5) and the new **LoopAction** (where the flow goes) in the `CalcResult` —
+   `Continue` (next item), `Restart` (current loop again from the first EXECUTE item; START does not
+   fire again), `Break` (leave current loop, CLOSE runs, return to caller), `SubLoop(loopId)` (push
+   named loop onto the call stack, depth check), `ThrowError(errorSignal)`.
+   **`LoopSplit(prompts, loopId)`** (default `loopId="sub"`): the split creates a **subloop start** per
+   subtask — the `"sub"` loop configured in the JSON as a duplicate of `"main"` (fallback:
+   programmatic default subloop) —, **no new main loop**; after the N subloops return, the consumption
+   deltas (slot + N children) are summed and written as the current output.
+   Interface `LoopAction` in `de.jare.harness`, representatives in `de.jare.harness.main.actions`.
+   **Error channels as data, never as Throwable:** `ErrorSignal { kind: DOMAIN | TECHNICAL, reason,
+   source }` — DOMAIN (calculator reports a domain error, e.g. no valid JSON from the model) fires
+   CATCH; TECHNICAL (bug/infrastructure — provider unreachable, NPE, codec error) skips CATCH, hard-sets
+   the quest to FAILED and unwinds all the way up. No `Throwable` crosses the loop boundary: the engine
+   catches in exactly one place (calculator call in `runNode`) and wraps it in a TECHNICAL `ErrorSignal`
+   (from `HarnessException` if needed, §13 types remain the vocabulary); an outermost catch in
+   `HarnessEngine.run` guarantees this also for code outside the loop. `maxIterations` counts EXECUTE
+   iterations globally across all nested loops, `maxDepth` limits subloop nesting. Guards (e.g.
+   RAG_STORE only from `minScore`, SUMMARIZE only with children) sit in the calculators, thresholds as
+   slot params — no longer constants in the engine.
+   **`skipAfter` (decided):** optional item attribute `skipAfter: [itemIds]` — if one of the listed items
+   fires in the same EXECUTE iteration and steers (non-CONTINUE LoopAction), this item is skipped in
+   this iteration. The `steered` set is fresh per iteration (e.g. `main`: complete/work/rag_store/
+   summarize with `"skipAfter": ["split"]`; evaluate/check deliberately not). **Per-iteration reset
+   (decided):** at every EXECUTE iteration, transient values are reset (`ClearScore` command;
+   `promptSupplement` remains as retry feedback), `ctx.iterationCallBase` = call index at iteration
+   start. **Stagnation guard (decided):** from iteration 2 on, with exactly the same iteration signature
+   (steered + child titles + last CHECK result) and no better score, a DOMAIN `ErrorSignal` fires
+   ("stagnation: … I find this answer insufficient") → CATCH.
 
-## 16. Mindset of the AI (nur global, analog zu Skills)
+## 16. Mindset of the AI (global only, analogous to skills)
 
-- **Ablage nur global:** `~/.wood/mindset/` (§12-Pattern analog zu `.skills/skill/`) —
-  **nie projekt-lokal, nie in die Projekt-RAG**. Der User hat volle Kontrolle auf Dateiebene.
-- **Inhalt:** der Mindset der AI, darin legt die AI auch die **Vorlieben des Users** ab.
-- **Kategorien:** verschiedene Kategorien, die **verschiedene Kalkulatoren lesen** können — adressiert
-  über `ctx.mindset.get(category)` (§14) bzw. als Segment in der Prompt-Liste (RelevanceCalculator
-  kann eine Mindset-Kategorie als SKILL/SYSTEM-Segment ziehen). Beispiele:
-  - Kategorie `analysis`: „Starte die Analyse in drei Rollen: technisch, kreativ, wirtschaftlich"
-  - Kategorie `answer`: „Antworte wie ein Mathematiker" (**wird zuerst getestet**) / „wie Captain Hook"
-    / „Peter Pan" / „Jack Sparrow" …
-- **Schreibrecht:** die AI selbst legt Vorlieben via `ctx.mindset.set(category, text)` ab.
-- **Limit:** max. **1024 Chars** pro Eintrag — bei Überschreitung nur eine **Warnung**, kein Abbruch.
+- **Storage only global:** `~/.wood/mindset/` (§12 pattern analogous to `.skills/skill/`) — **never
+  project-local, never into the project RAG**. The user has full control at file level.
+- **Content:** the mindset of the AI; the AI also stores the **user's preferences** in it.
+- **Categories:** different categories that **different calculators** can read — addressed via
+  `ctx.mindset.get(category)` (§14) resp. as a segment in the prompt list (the RelevanceCalculator can
+  pull a mindset category as SKILL/SYSTEM segment). Examples:
+  - category `analysis`: "Start the analysis in three roles: technical, creative, business"
+  - category `answer`: "Answer like a mathematician" (**tested first**) / "like Captain Hook" /
+    "Peter Pan" / "Jack Sparrow" …
+- **Write right:** the AI itself stores preferences via `ctx.mindset.set(category, text)`.
+- **Limit:** max **1024 chars** per entry — on overflow only a **warning**, no abort.
 
-## 17. Projektgedächtnis (ProjectMemory) + Chat-Befehle (entschieden)
+## 17. Project memory (ProjectMemory) + chat commands (decided)
 
-**Drei Ebenen des Gedächtnisses, klar getrennt:**
+**Three levels of memory, clearly separated:**
 
-| Ebene | Inhalt | Ablage |
+| Level | Content | Storage |
 |---|---|---|
-| Run-Gedächtnis | WorkOrder/WorkCache/WorkResponse eines Laufs | RAM, flüchtig (`de.jare.harness.memory`) |
-| Projektgedächtnis | Chat-Verlauf + Nuggets über Runs hinweg | `<projekt>/.wood/harness/memory.json` (neu, §17) |
-| Globales Gedächtnis | Metriken, Lessons, Mindset — kennzahlen-only | `~/.wood/…` (§8, §16) |
+| Run memory | WorkOrder/WorkCache/WorkResponse of a run | RAM, volatile (`de.jare.harness.memory`) |
+| Project memory | chat history + nuggets across runs | `<project>/.wood/harness/memory.json` (new, §17) |
+| Global memory | metrics, lessons, mindset — metrics-only | `~/.wood/…` (§8, §16) |
 
-- **Ablage:** `<projekt>/.wood/harness/memory.json`, atomar via `AtomicFileWrite` (wie `lineage.json`).
-  `HarnessService` kennt `projectDir` bereits — **kein neues Host-API nötig**, der Host übergibt den
-  Projektpfad wie gehabt. Nie global: Chat-Texte und Nuggets wandern niemals nach `~/.wood` (§8-Prinzip).
-- **Eintrag (Nugget):** `{ id, ts, kind: CHAT | NUGGET | DECISION, role?, text, source?, ttlMs?, uses, hits }`
-  - `CHAT`: User/Assistant-Paar des Chatverlaufs (`role: user|assistant`).
-  - `NUGGET`: Fakt, den ein dedizierter Kalkulator (eigener Slot in der Loop, §15.6) aus dem Run extrahiert; `source` = Kalkulator-Name.
-  - `DECISION`: stehende User-Entscheidung (z. B. „nicht mehr commiten“, „ab jetzt nach jedem Schritt commiten“), z. B. via `/decide <text>`; lange TTL (90 Tage), wird als **SYSTEM-Segment** in jeden Folge-Prompt eingespeist.
-  - `uses` / `hits`: Feedback-Felder — wie oft das Nugget in einen Folge-Prompt eingegangen ist (`uses`) und wie viele dieser Runs mit `score ≥ Schwelle` endeten (`hits`). **Das ist die konstruierte erste Ableitung der Kostenfunktion** (ML-Analogie §9): damit lässt sich nicht nur der Slot/Loop, sondern **jeder Kalkulator scoren** — auch Nugget-Produzenten und -Konsumenten laufen über dieselbe Metric-Pipeline wie §7/§8.
-- **Verfall („gestern stört nicht heute"):** TTL pro Eintrag (`ttlMs`, Default z. B. 7 Tage CHAT, länger NUGGET; `0` = nie), plus explizite Steuerung via `/clear` und `/forget <id>`. Später optional score-basiertes Verdrängen bei Größenbudget (niedriges `hits/uses`-Verhältnis zuerst).
-- **Einspeisung in Prompts:** CHAT-Einträge als **HISTORY-Segment** (Budget `promptBudgets.HISTORY` greift automatisch), NUGGETs als DATA-Segment, DECISIONs als **SYSTEM-Segment** — alles lesbar auch direkt über `CalcContext`, **getrennt von der RAG** (RagStore bleibt eigener Zyklus, §11).
-- **Chat-Befehle:** eigener Service **`de.jare.harness.main.chat.ChatCommandService`** (Tendenz: immer mehr `/cmd`). Vor jedem Run prüft der Service, ob die Eingabe mit `/` beginnt: `/clear` (ProjectMemory leeren), `/forget <id>`, `/decide <text>` (DECISION anlegen), `/decisions` (Liste `<id> <text>`), `/memory` (Liste), `/help` … Kein `/`-Prefix → normaler Harness-Run. Die UI bleibt dumm: Enter/Ask-AI → Handler → `ChatCommandService.dispatch(input)` entscheidet Befehl vs. Run. Das Popup-Menü der KI-Pane (host-seitig) ruft nur dieselben Service-Befehle — keine doppelte Logik.
+- **Storage:** `<project>/.wood/harness/memory.json`, atomic via `AtomicFileWrite` (like `lineage.json`).
+  `HarnessService` already knows `projectDir` — **no new host API needed**, the host passes the project
+  path as before. Never global: chat texts and nuggets never migrate to `~/.wood` (§8 principle).
+- **Entry (nugget):** `{ id, ts, kind: CHAT | NUGGET | DECISION, role?, text, source?, ttlMs?, uses, hits }`
+  - `CHAT`: user/assistant pair of the chat history (`role: user|assistant`).
+  - `NUGGET`: a fact extracted from the run by a dedicated calculator (own slot in the loop, §15.6);
+    `source` = calculator name.
+  - `DECISION`: a standing user decision (e.g. "no more commits", "commit after every step from now
+    on"), e.g. via `/decide <text>`; long TTL (90 days), is injected as a **SYSTEM segment** into
+    every follow-up prompt.
+  - `uses` / `hits`: feedback fields — how often the nugget went into a follow-up prompt (`uses`) and
+    how many of those runs ended with `score ≥ threshold` (`hits`). **This is the constructed first
+    derivation of the cost function** (ML analogy §9): with it, not only the slot/loop but **every
+    calculator** can be scored — nugget producers and consumers also run through the same metric
+    pipeline as §7/§8.
+- **Decay ("yesterday does not bother today"):** TTL per entry (`ttlMs`, default e.g. 7 days CHAT,
+  longer NUGGET; `0` = never), plus explicit control via `/clear` and `/forget <id>`. Later optionally
+  score-based displacement at size budget (low `hits/uses` ratio first).
+- **Injection into prompts:** CHAT entries as **HISTORY segment** (budget `promptBudgets.HISTORY`
+  applies automatically), NUGGETs as DATA segment, DECISIONs as **SYSTEM segment** — all also
+  readable directly via `CalcContext`, **separate from the RAG** (RagStore remains its own cycle, §11).
+- **Chat commands:** own service **`de.jare.harness.main.chat.ChatCommandService`** (tendency: more and
+  more `/cmd`). Before every run the service checks whether the input starts with `/`: `/clear` (clear
+  ProjectMemory), `/forget <id>`, `/decide <text>` (create DECISION), `/decisions` (list `<id> <text>`),
+  `/memory` (list), `/help` … No `/` prefix → normal harness run. The UI stays dumb: Enter/Ask-AI →
+  handler → `ChatCommandService.dispatch(input)` decides command vs. run. The popup menu of the AI pane
+  (host-side) only calls the same service commands — no duplicated logic.
 
-## 18. Command-History für TaskData-Mutationen (entschieden)
+## 18. Command history for TaskData mutations (decided)
 
-**Grundsatz:** `TaskData` wird **nie direkt mutiert** — jede Änderung läuft als **`TaskCommand`**
-(Record, JSON-serialisierbar) über einen **Command-Dispatcher**, der das Command ausführt, in die
-**Command-History** der laufenden MemoryQuest einträgt und genau einmal den Change-Event feuert.
-Die History ist reines Audit/Protokoll (noch **kein Undo**), Commands sind Daten — ein späteres
-Undo/Redo ergänzt nur `undo()` an den invertierbaren Commands, ohne Redesign.
+**Principle:** `TaskData` is **never mutated directly** — every change runs as a **`TaskCommand`**
+(record, JSON-serializable) via a **command dispatcher**, which executes the command, records it in the
+**command history** of the running MemoryQuest and fires exactly one change event. The history is a
+pure audit/protocol (still **no undo**), commands are data — a later undo/redo only adds `undo()` to the
+invertible commands, without redesign.
 
-1. **Facade gegen Umgehung (entschieden):** Kalkulatoren sehen über `CalcContext.task()` nur noch
-eine Read-Only-Fassade **`TaskView`** (Getter: id/taskType/title/**prompt**/status/score/attempt/
-children/depth/promptSupplement/calls). `prompt` ist der Modell-Prompt-Text (default = title;
-Reasoning-Subtasks tragen im Titel „reasoning about X“, im Prompt den Originaltext) — getrennt
-vom Anzeige-Titel. Die zwei externen Mutationsaufrufe werden in Commands verlagert:
-`appendCalcCall` (Engine-seitig, HarnessEngine.runNode) und `close` (CLOSE-Kalkulator) laufen über
-einen Command-Kanal auf `CalcContext` (z. B. `ctx.commands().apply(new CloseTask(artifact))`).
-Damit ist „keine direkten Änderungen" keine Konvention, sondern durch die Schnittstelle erzwungen.
-2. **Composite-Commands (entschieden):** `handleSplit` erzeugt **ein** Command `SplitInto(loopId,
-prompts[])` — atomar `rewriteAsSummary` + N×`addSubtask` + Statuswechsel, **ein** History-Eintrag,
-**ein** `fire()`. Der Command umfasst nur die Baum-Mutation; das Ausführen der N Subloops bleibt
-Engine-Flow. Die erzeugten Child-IDs werden im Command mitgeführt.
-3. **Kein Undo jetzt (entschieden):** Commands werden aufgezeichnet, aber nicht invertiert.
-Voraussetzung fürs spätere Undo ist nur, dass jedes Command ein Daten-Record mit `invertible`-Feld ist.
-4. **Lebensdauer der History (entschieden):** pro **User-Call** auf der `MemoryQuest` (RAM), weg mit
-der WorkResponse. **Keine** volle Persistenz in `<projekt>/.wood/harness/memory.json` — `calls[]` im
-TaskData speichert bereits jedes Kalkulator-Ergebnis, eine persistente Command-History wäre doppelt
-gemoppelt. Persistiert wird später höchstens ein bounded tail (Cap), falls Audit über Sitzungen
-gebraucht wird.
-5. **Invertible-Flag: default true, Demotion per Pull-Scan (entschieden):** Jedes Command startet
-mit `invertible=true`. Fällt der **Trigger einer Systemmutation zu Opfer** (LoopItem per Evolution
-aus der Loop-Konfig entfernt/geändert), wird bei der Undo-/Validierungs-Auswertung **lazy gegen die
-aktuelle Loop-Konfig geprüft** (Pull, nie Push-Event): Entry-Key ist das Tripel
-**`loopId / loopItemId / trigger`** (gleiches Schlüssel-Tripel wie `CallLogEntry`; LoopItem-IDs sind
-nur pro Loop eindeutig — `main` und `sub` teilen sich z. B. `"split"` — das Tripel macht sie global
-eindeutig). Fehlt Loop oder Item in der aktuellen Konfig → `invertible=false`, dauerhaft im Entry
-persistiert. Engine-originierte Commands (z. B. `SplitInto`, Retry) haben keinen LoopItem als Origin
-und können zusätzlich **explizit durch den Engine-Dispatcher demotiert** werden — beides nutzt
-dieselbe Flag-Mechanik. Beim Config-Load wird pro Loop auf doppelte Item-IDs geprüft (PARAM_ERROR).
+1. **Facade against circumvention (decided):** via `CalcContext.task()` calculators only see a read-only
+   facade **`TaskView`** (getters: id/taskType/title/**prompt**/status/score/attempt/children/depth/
+   promptSupplement/calls). `prompt` is the model prompt text (default = title; reasoning subtasks
+   carry "reasoning about X" in the title, the original text in the prompt) — separate from the display
+   title. The two external mutation calls are moved into commands: `appendCalcCall` (engine-side,
+   HarnessEngine.runNode) and `close` (CLOSE calculator) run via a command channel on `CalcContext`
+   (e.g. `ctx.commands().apply(new CloseTask(artifact))`). Thus "no direct changes" is not a
+   convention but enforced by the interface.
+2. **Composite commands (decided):** `handleSplit` creates **one** command `SplitInto(loopId, prompts[])`
+   — atomic `rewriteAsSummary` + N×`addSubtask` + status change, **one** history entry, **one** `fire()`.
+   The command covers only the tree mutation; executing the N subloops remains engine flow. The
+   generated child IDs are carried in the command.
+3. **No undo now (decided):** commands are recorded but not inverted. The prerequisite for a later
+   undo is only that every command is a data record with an `invertible` field.
+4. **Lifespan of the history (decided):** per **user call** on the `MemoryQuest` (RAM), gone with the
+   WorkResponse. **No** full persistence in `<project>/.wood/harness/memory.json` — `calls[]` in the
+   TaskData already stores every calculator result, a persistent command history would be double. At
+   most a bounded tail (cap) is persisted later, if audit across sessions is needed.
+5. **Invertible flag: default true, demotion via pull scan (decided):** every command starts with
+   `invertible=true`. If the **trigger of a system mutation falls victim** (loop item removed/changed
+   from the loop config by evolution), this is checked **lazily against the current loop config** during
+   undo/validation evaluation (pull, never push event): the entry key is the triple
+   **`loopId / loopItemId / trigger`** (the same key triple as `CallLogEntry`; loop item IDs are only
+   unique per loop — `main` and `sub` share e.g. `"split"` — the triple makes them globally unique).
+   If the loop or item is missing in the current config → `invertible=false`, persisted permanently in
+   the entry. Engine-originated commands (e.g. `SplitInto`, Retry) have no loop item as origin and can
+   additionally be **explicitly demoted by the engine dispatcher** — both use the same flag mechanics.
+   On config load, each loop is checked for duplicate item IDs (PARAM_ERROR).
 
-**Command-Katalog (Start):** `SetStatus`, `SetScore`, `IncrementAttempt`, `AppendPromptSupplement`,
+**Command catalog (start):** `SetStatus`, `SetScore`, `IncrementAttempt`, `AppendPromptSupplement`,
 `AppendCalcCall`, `LogCall`, `AddSubtask`, `CloseTask`, `RewriteAsSummary`, `SplitInto` (composite).
-Dispatcher + History liegen im memory-Package; die `TaskData`-Setter werden package-private und
-wandern in die Command-Implementierungen.
+Dispatcher + history live in the memory package; the `TaskData` setters become package-private and
+move into the command implementations.
 
-**Orator-Prinzip (§18.6):** Weder Controller noch Service halten UI-Referenzen. Alle
-Oratoren (`TaskData`, `HarnessInstance`, `CommandHistory`, `WorkResponse`) benutzen die
-jsonCasted-core-Klasse **`de.jare.tree.control.Orator`** (Swing-frei, src_jh darf jsonCasted
-benutzen) und halten ihre Listener **nur weak** — jeder Anmelder muss seinen Listener als
-**Feld** festhalten, sonst deregistriert der GC ihn unbemerkt (KI-Pane: `commandListener`/
-`responseListener`-Felder; TaskData-Bubble und HarnessInstance-Root-Forwarder sind solche
-Felder). Die `CommandHistory` feuert bei jedem `apply` den neuen Entry, die `WorkResponse`
-bei jedem `update`; `HarnessService` reicht Registrierungen an die jeweilige MemoryQuest
-durch, die UI (KI-Pane) abonniert direkt die Memory-Objekte — Loop-Actions als graue
-Zeilen (60% fg + 40% bg) während des Laufs, die terminale Antwort in Normalfarbe.
-`HarnessEngine.addListener` bleibt strong — der Engine lebt nur einen Run.
+**Orator principle (§18.6):** neither controller nor service hold UI references. All orators (`TaskData`,
+`HarnessInstance`, `CommandHistory`, `WorkResponse`) use the jsonCasted-core class
+**`de.jare.tree.control.Orator`** (Swing-free, src_jh may use jsonCasted) and hold their listeners
+**only weakly** — every registrar must keep its listener as a **field**, otherwise the GC deregisters
+it unnoticed (AI pane: `commandListener`/`responseListener` fields; TaskData bubble and
+HarnessInstance root forwarder are such fields). The `CommandHistory` fires the new entry on every
+`apply`, the `WorkResponse` on every `update`; `HarnessService` forwards registrations to the
+respective MemoryQuest, the UI (AI pane) subscribes directly to the memory objects — loop actions as
+gray rows (60% fg + 40% bg) during the run, the terminal answer in normal color. `HarnessEngine.addListener`
+stays strong — the engine lives only one run.

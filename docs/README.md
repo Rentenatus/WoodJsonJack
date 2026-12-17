@@ -1,6 +1,6 @@
-# Doku-Übersicht — WoodJsonJack (wjj)
+# Documentation Overview — WoodJsonJack (wjj)
 
-Alle Projektdokumentation liegt unter `docs/` (README.md bleibt im Root):
+All project documentation lives under `docs/` (the README stays in the root):
 
-- `docs/concepts/` — alle CONCEPT_*.md (Harness, ModelEditor, ModelView, ObjectPane_WoodLinks, ProjectImports, ProjectView, SearchScopes, TreeDiffView, ValidationMarkers)
-- `docs/working/` — Pläne, Designs, Progress (PLAN_ProjectImports, PROGRESS_Harness, DESIGN_*, UI_INTEGRATION_*)
+- `docs/concepts/` — concepts (artifact-generation, generator-as-model, harness, model-editor, model-view, object-pane-wood-links, project-imports, project-view, search-scopes, tree-diff-view, validation-markers)
+- `docs/working/` — plans, designs, progress (plan-project-imports, progress-harness, design-calculator-factory-builder, design-loops, design-quest-work-order, ui-integration-on-the-fly-parser)

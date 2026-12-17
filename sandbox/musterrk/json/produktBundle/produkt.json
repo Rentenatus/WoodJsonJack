@@ -1,0 +1,20 @@
+{
+  "_woodModel": {
+    "modelName": "Produkt",
+    "fileName": "produkt_model.json"
+  },
+  "_woodObjectId": 1,
+  "produktName": "PrivatPaket",
+  "produktArt": "paket",
+  "tarif": {
+    "_woodLink": "tarifBundle::1"
+  },
+  "seed": {
+    "_woodLink": "rkSeedBundle::1"
+  },
+  "details": {
+    "_woodObjectId": 2,
+    "beschreibung": "Demo-Produkt aus dem musterrk-Arbeitstisch",
+    "aktiv": true
+  }
+}

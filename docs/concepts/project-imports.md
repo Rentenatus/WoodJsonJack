@@ -1,155 +1,155 @@
-# Konzept: Projekt-Imports — Verlinken über Bundle-Namen (imports in .woodbundle.json)
+# Concept: Project Imports — linking via bundle names (imports in .woodbundle.json)
 
-**Status:** umgesetzt (v1) und gemergt auf `develop` (Merge `e359453` von `feature/project-imports`, plus `feature/bundle-duplicate-dialog` in `ae961a4`) — siehe `docs/working/plan-project-imports.md` (Phasen 1-5 erledigt). Umgesetzt: `BundleResolver`/`ResolvedBundle` + `BundleImport.item` (jc), `JsonBundle.open(mainFile, resolver, debug)` mit Wiring (jc), `EditBundle.open(mainFile, resolver)` (jce), `ProjectBundleResolver` + Öffnen über Projekt + Dialog (wjj), Shallow-Clone schreibt `imports` statt `../` + `ProjectImportsMaintenance.rewriteImporterNames` (wjj), Re-Open-Semantik (§9), Bundle-BAK-Stände als ISOLATED (§10), Clone-Dialog deep/shallow/mixed + Rename + Copy-as-Path/Show-in-Explorer. Hinweis: das File ging im develop-Merge 6432c0c verloren und wurde aus 9dab0f1 wiederhergestellt.
-**Geltungsbereich:** jsonCasted (Loader + Resolver-Interface + Import-Objekt), jsonCasted_edit (EditBundle), WoodJsonJack (Projekt-Implementierung des Resolvers, Imports-Dialog, Clone).
-**Baut auf:** `project-view.md` §5 (Clone), §6 (Imports: Maven-Analogie), Cross-bundle-sharing-Entscheidung (namensbasiert, kein bundle-qualifiziertes Link-Syntax in v1); `json-bundle.md` (Provider/Namensräume, Strategy B).
-**Siehe auch:** `jsonCasted/src/de/jare/jsoncasted/model/dependent-models.md` — Modell-Imports (`JsonModelDescriptor.imports`) als Analogon zu Bundle-Imports; PUBLIC-Export eines Modells entspricht dem Bundle-Export auf Datei-Ebene.
+**Status:** implemented (v1) and merged to `develop` (merge `e359453` from `feature/project-imports`, plus `feature/bundle-duplicate-dialog` in `ae961a4`) — see `docs/working/plan-project-imports.md` (phases 1-5 done). Implemented: `BundleResolver`/`ResolvedBundle` + `BundleImport.item` (jc), `JsonBundle.open(mainFile, resolver, debug)` with wiring (jc), `EditBundle.open(mainFile, resolver)` (jce), `ProjectBundleResolver` + opening via project + dialog (wjj), shallow clone writes `imports` instead of `../` + `ProjectImportsMaintenance.rewriteImporterNames` (wjj), re-open semantics (§9), bundle BAK stands as ISOLATED (§10), clone dialog deep/shallow/mixed + rename + copy-as-path/show-in-explorer. Note: the file was lost in the develop merge 6432c0c and restored from 9dab0f1.
+**Scope:** jsonCasted (loader + resolver interface + import object), jsonCasted_edit (EditBundle), WoodJsonJack (project implementation of the resolver, imports dialog, clone).
+**Builds on:** `project-view.md` §5 (clone), §6 (imports: Maven analogy), cross-bundle sharing decision (name-based, no bundle-qualified link syntax in v1); `json-bundle.md` (provider/namespaces, strategy B).
+**See also:** jc `docs/concepts/dependent-models.md` — model imports (`JsonModelDescriptor.imports`) as the analogon to bundle imports; PUBLIC export of a model corresponds to bundle export at file level.
 
-**Entscheidungen (festgelegt):**
+**Decisions (fixed):**
 
-1. **Datei → Datei über Bundle-Grenzen hinweg wird gestrichen, ersatzlos.** Cross-Bundle-Verlinkung geschieht ausschließlich über das Feld `imports` in der Bundle-Strukturdatei `.woodbundle.json`. `_woodProviders[].filename` bleibt file-relativ und lokal (gleiches Bundle oder lockere Datei ohne eigenes Bundle) — es gibt kein `bundle`-Feld im Provider-Eintrag. In einer einzelnen JSON-Datei ist ein Fremd-Bundle-Verweis konzeptionell nicht vorgesehen.
-2. **Das Projekt stellt ein Interface `BundleResolver` bereit. Das Bundle bekommt offiziell nur diesen Resolver injiziert, nicht das Projekt in aller Schönheit** (Dependency Inversion: der Loader hängt nur an der Schnittstelle, nicht am Projekt-Dokument).
-3. **Der `imports`-Eintrag ist ein strukturiertes Objekt mit eigener Klasse** (Erweiterung von `BundleImport`): `{ "bundle": "base", "item": "x.json"?, "path": "../base"?, "version": "1.2"? }` — `bundle` ist die Identität des Links, `item` die Ressource innerhalb des importierten Bundles (default: dessen `main`), `path`/`version` bestimmen den Kanal. Damit ist die Auflösung des Imports strukturiert gewährleistet, nicht über lose String-Felder.
+1. **File → file across bundle boundaries is dropped without replacement.** Cross-bundle linking happens exclusively via the `imports` field in the bundle structure file `.woodbundle.json`. `_woodProviders[].filename` stays file-relative and local (same bundle or loose file without own bundle) — there is no `bundle` field in the provider entry. In a single JSON file a foreign-bundle reference is conceptually not intended.
+2. **The project provides a `BundleResolver` interface. The bundle is officially injected only with this resolver, not the project in all its glory** (dependency inversion: the loader depends only on the interface, not on the project document).
+3. **The `imports` entry is a structured object with its own class** (extension of `BundleImport`): `{ "bundle": "base", "item": "x.json"?, "path": "../base"?, "version": "1.2"? }` — `bundle` is the identity of the link, `item` the resource inside the imported bundle (default: its `main`), `path`/`version` determine the channel. This guarantees structured resolution of the import, not via loose string fields.
 
 ---
 
-## 1. Ausgangslage (Ist-Zustand)
+## 1. Starting point (current state)
 
-- `BundleImport { bundle, path?, version? }` existiert als strukturiertes Objekt (`WoodProjectDefinition`: `imports` als Liste von `BundleImport`), Kanäle: Reactor (`path`) vs. Dependency (`version`) vs. name-only.
-- `BundleImportResolver.resolveImports(projectRoot, bundleFolder)` löst die Kanäle auf (PATH → PROJECT_LOCAL → ISOLATED-last-resort → REPOSITORY → UNRESOLVED) — wird aber **nur vom `BundleImportsDialog` (wjj) angezeigt**. Der Loader (`JsonBundle.open`, `EditBundle.open`, `WoodProxyResolver`) liest `getImports()` nirgends: Imports sind heute **view-only**, die Namensraum-Wiring ins Projekt fehlt.
-- Shallow/Mixed-Clone hält nicht kopierte externe Items als file-relative `../`-Links auf die Original-Dateien (Sibling Convention); es wird **kein Import** in den Klon-Descriptor geschrieben.
-- `_woodLink` ist `synonym::id`; Provider werden lokal pro Datei deklariert. Gleicher Synonym an anderer Datei derselben Namespace → Konflikt (Strategy B); über Bundle-Grenzen hinweg erlaubt.
+- `BundleImport { bundle, path?, version? }` exists as a structured object (`WoodProjectDefinition`: `imports` as a list of `BundleImport`), channels: reactor (`path`) vs. dependency (`version`) vs. name-only.
+- `BundleImportResolver.resolveImports(projectRoot, bundleFolder)` resolves the channels (PATH → PROJECT_LOCAL → ISOLATED-last-resort → REPOSITORY → UNRESOLVED) — but is **only displayed by the `BundleImportsDialog` (wjj)**. The loader (`JsonBundle.open`, `EditBundle.open`, `WoodProxyResolver`) never reads `getImports()`: imports are **view-only** today, the namespace wiring into the project is missing.
+- Shallow/mixed clone keeps non-copied external items as file-relative `../` links to the original files (sibling convention); **no import** is written into the clone descriptor.
+- `_woodLink` is `synonym::id`; providers are declared locally per file. Same synonym at another file of the same namespace → conflict (strategy B); across bundle boundaries allowed.
 
-## 2. Link-Modell
+## 2. Link model
 
-- **Identität ist der Bundle-Name, nie ein absoluter Pfad.** In committeten Dateien steht nur der Name; die physische Lage löst das Projekt zur Laufzeit über den `BundleResolver` auf.
-- **Nur Bundle-Ebene:** `imports` im `.woodbundle.json` ist das einzige Cross-Bundle-Mittel. `syn::id` bleibt die Link-Syntax innerhalb des kombinierten Namensraums; ohne deklarierten Import existiert keine Cross-Bundle-Auflösung.
-- **Namespace-Merge:** der Import hängt den Namensraum des importierten Bundles in den Resolution-Scope des fragenden Bundles ein. Der Merge-Punkt bleibt `JsonBundle.mergeIntoMain` / `WoodProxyResolver.mergeLinkingSets` — `syn::id`-Kollision über die gemergten Namespaces verweigert den Merge (Remedy: Reroll, nie silent overwrite).
+- **Identity is the bundle name, never an absolute path.** In committed files only the name stands; the physical location is resolved by the project at runtime via the `BundleResolver`.
+- **Bundle level only:** `imports` in `.woodbundle.json` is the only cross-bundle means. `syn::id` remains the link syntax inside the combined namespace; without a declared import there is no cross-bundle resolution.
+- **Namespace merge:** the import attaches the namespace of the imported bundle to the resolution scope of the asking bundle. The merge point remains `JsonBundle.mergeIntoMain` / `WoodProxyResolver.mergeLinkingSets` — `syn::id` collision across the merged namespaces refuses the merge (remedy: reroll, never silent overwrite).
 
-## 3. BundleResolver — die Schnittstelle (neu, in jsonCasted)
+## 3. BundleResolver — the interface (new, in jsonCasted)
 
 ```java
 public interface BundleResolver {
-    /** Auflösung eines Import-Eintrags;liefert Kanal + Bundle-Ordner oder unresolved mit Guidance. */
+    /** Resolves one import entry; returns channel + bundle folder or unresolved with guidance. */
     ResolvedBundle resolve(BundleImport entry);
-    /** Projekt-lokale Namenssuche in den live json-Partitionen. */
+    /** Project-local name lookup in the live json partitions. */
     Optional<File> findBundleByName(String name);
 }
 
 record ResolvedBundle(BundleImport entry, Channel channel, File bundleFolder, String problem) {}
 ```
 
-- `JsonBundle.open(File mainFile, BundleResolver resolver)` als neue Overload; ohne Resolver verhält sich das Bundle wie heute (alle Imports UNRESOLVED, Laden nicht blockiert) — Standalone-Benutzung bleibt möglich.
-- Implementierung `ProjectBundleResolver` liegt in wjj am Projekt-Dokument (`ProjectDocument`): `findBundleByName` scannt die live `json`-Partitionen; `resolve` wendet die Kanal-Reihenfolge an und materialisiert Repository/ISOLATED-Importe genau einmal in `.wood/cache/<name>/<version>/` (deep-copy, frozen).
-- Das Bundle sieht nur `BundleResolver` — nicht `ProjectDocument`, nicht Partitionen, nicht Dateisystem-Details des Projekts.
+- `JsonBundle.open(File mainFile, BundleResolver resolver)` as a new overload; without a resolver the bundle behaves as today (all imports UNRESOLVED, loading not blocked) — standalone use remains possible.
+- Implementation `ProjectBundleResolver` lives in wjj on the project document (`ProjectDocument`): `findBundleByName` scans the live `json` partitions; `resolve` applies the channel order and materializes repository/ISOLATED imports exactly once into `.wood/cache/<name>/<version>/` (deep copy, frozen).
+- The bundle sees only `BundleResolver` — not `ProjectDocument`, not partitions, not project filesystem details.
 
-## 4. Das Import-Objekt (eigene Struktur)
+## 4. The import object (own structure)
 
-`BundleImport` wird um `item` erweitert und bleibt die eine strukturierte Quelle pro Import:
+`BundleImport` is extended with `item` and remains the one structured source per import:
 
-| Feld | Pflicht | Bedeutung |
+| Field | Mandatory | Meaning |
 |---|---|---|
-| `bundle` | ja | Identität des Links — Bundle-Name (Descriptor-`name`), nie ein Pfad |
-| `item` | nein | Ressource innerhalb des importierten Bundles (Datei aus dessen Descriptor-`files`); default: `main` |
-| `path` | nein | Reactor-Hinweis, projekt-relativ; nur gültig wenn der aufgelöste Ordner wirklich `bundle` heißt (Mismatch = Konfliktfehler) |
-| `version` | nein | Repository-Pin; materialisiert gefrorene Kopie aus `~/.wood/repository` bzw. Projekt-Cache |
+| `bundle` | yes | identity of the link — bundle name (descriptor `name`), never a path |
+| `item` | no | resource inside the imported bundle (file from its descriptor `files`); default: `main` |
+| `path` | no | reactor hint, project-relative; only valid if the resolved folder is really named `bundle` (mismatch = conflict error) |
+| `version` | no | repository pin; materializes a frozen copy from `~/.wood/repository` or the project cache |
 
-Kanal-Regel (unverändert, jetzt mit `item`): `version` gesetzt → DEPENDENCY; sonst `path` gesetzt → REACTOR; sonst name-only → PROJECT_LOCAL. Genau ein Kanal, Validator meldet Mischformen. Auflösung des `item` gegen die `files` des Ziel-Descriptors; unbekanntes `item` → UNRESOLVED mit Guidance.
+Channel rule (unchanged, now with `item`): `version` set → DEPENDENCY; else `path` set → REACTOR; else name-only → PROJECT_LOCAL. Exactly one channel, a validator reports mixed forms. Resolution of `item` against the `files` of the target descriptor; unknown `item` → UNRESOLVED with guidance.
 
-## 5. Auflösungs-Reihenfolge (binding)
+## 5. Resolution order (binding)
 
-1. **PROJECT_LOCAL**: Name in einer live `json`-Partition finden → Bundle-Ordner, `item` darin auflösen.
-2. **PATH**: Reactor-Hinweis projekt-relativ auflösen, Name gegen Descriptor prüfen.
-3. **REPOSITORY**: `version`-Pin → Cache-Stand materialisieren (einmalig, frozen).
-4. **ISOLATED**: letzter Ausweg, nur FIND, materialisiert in den Cache — nie live (Phase-9-Regel).
-5. **UNRESOLVED**: Name nicht im Projekt → Eintrag bleibt bestehen, markiert, siehe §6.
+1. **PROJECT_LOCAL**: find the name in a live `json` partition → bundle folder, resolve `item` inside it.
+2. **PATH**: resolve the reactor hint project-relative, check the name against the descriptor.
+3. **REPOSITORY**: `version` pin → materialize the cache stand (once, frozen).
+4. **ISOLATED**: last resort, FIND only, materialized into the cache — never live (phase-9 rule).
+5. **UNRESOLVED**: name not in the project → entry stays, marked, see §6.
 
-Keine transitive Auflösung: die Imports des importierten Bundles sind dessen eigene Wiring.
+No transitive resolution: the imports of the imported bundle are its own wiring.
 
-## 6. Unresolved-Policy — „nie alles zerstören“
+## 6. Unresolved policy — "never destroy anything"
 
-Unresolved darf in keinem Lebenszyklus hart fehlschlagen oder Daten kosten:
+Unresolved must never hard-fail or cost data in any lifecycle:
 
-- **Laden:** unresolved Imports/Items werden übersprungen und als `UnresolvedLink(bundle, item, reason)` in die Parse-Problems/Validation-Marker gelegt; der Rest des Bundles lädt normal. `_woodLink`s auf unresolved Synonyme bleiben dangling → Warnung, kein Fehler.
-- **Anzeigen:** `BundleImportsDialog` zeigt UNRESOLVED mit Guidance; zusätzlich Marker an der betroffenen Stelle. Re-Resolution bei Projekt-Refresh (Bundle taucht auf) — kein Neustart.
-- **Speichern:** Round-trip verbatim (Phase-8a-Regel für `_woodProviders` gilt sinngemäß für `imports`): unresolved Einträge werden nie gedroppt oder umgeschrieben.
-- **Clone (Shallow/Mixed):** externe Items, die zu einem fremden Bundle gehören, werden als `imports`-Eintrag (Bundle-Name des Originals, ggf. `item`) in den Klon-Descriptor geschrieben — statt `../`-Pfad. Lockere externe Dateien (kein eigenes Bundle) bleiben file-relativ. Deep kopiert wie gehabt.
-- **Rename/Duplicate/Reroll:** Bundle-Rename im Projekt aktualisiert die `bundle`-Felder aller Importer (projekt-weiter Descriptor-Scan); Duplicator erhält Import-Einträge; Reroll behandelt unresolved wie ISOLATED — außerhalb der Identity-World.
-- **Diff/Model-View:** unresolved Links sind reine View-Sache; Diff gegen Disk bleibt uneingeschränkt möglich.
+- **Load:** unresolved imports/items are skipped and placed as `UnresolvedLink(bundle, item, reason)` into parse problems/validation markers; the rest of the bundle loads normally. `_woodLink`s to unresolved synonyms stay dangling → warning, not error.
+- **Display:** `BundleImportsDialog` shows UNRESOLVED with guidance; additionally markers at the affected spot. Re-resolution on project refresh (bundle appears) — no restart.
+- **Save:** round-trip verbatim (the phase-8a rule for `_woodProviders` applies analogously to `imports`): unresolved entries are never dropped or rewritten.
+- **Clone (shallow/mixed):** external items belonging to a foreign bundle are written as an `imports` entry (bundle name of the original, optionally `item`) into the clone descriptor — instead of a `../` path. Loose external files (no own bundle) stay file-relative. Deep copies as before.
+- **Rename/Duplicate/Reroll:** a bundle rename in the project updates the `bundle` fields of all importers (project-wide descriptor scan); the duplicator preserves import entries; reroll treats unresolved like ISOLATED — outside the identity world.
+- **Diff/Model-View:** unresolved links are purely a view matter; diff against disk remains unrestricted.
 
-## 7. Migration & Kompatibilität
+## 7. Migration & compatibility
 
-- Die bestehende `filename`-Form der Provider (inkl. `../`) bleibt voll gültig — keine Migration; die `bundle`-Ebene ist additiv.
-- Alte Bundles ohne `imports`: unverändert byte-identical ladbar (Strategy B).
+- The existing `filename` form of providers (incl. `../`) remains fully valid — no migration; the `bundle` level is additive.
+- Old bundles without `imports`: loadable byte-identical (strategy B).
 
-## 8. Offene Punkte — in v1 entschieden (umgesetzt)
+## 8. Open points — decided in v1 (implemented)
 
-1. Shallow-Clone bei bundle-geneigten externen Items: **ausschließlich Import**, kein file-relativer Fallback-Provider (sonst doppelte Wiring). Lockere externe Dateien (kein eigenes Bundle) bleiben file-relativ.
-2. `item`-Links auf Nicht-Main-Dateien: **in v1 erlaubt**, default `main`. Import-Synonym: Bundle-Name für die Main, Datei-Basisname für Items.
-3. Unresolved-UX: **Warnung + Dialog, kein Ghost-Node** — unresolved Imports landen als Warnings beim Öffnen (fastLog) und im `BundleImportsDialog` mit Guidance; Re-Resolution bei jedem Anzeigen des Dialogs.
-4. Import auf ISOLATED-Bundle: **FIND-only** (wie heute) — materialisiert einmalig in `.wood/cache`, nie live gebunden.
-
----
-
-## 9. Re-Open-Semantik — eine offene Datei wird nie zweimal geöffnet (umgesetzt, wjj 8037399)
-
-Das Import-Konzept macht Doppel-Kopien gefährlich: ein zweiter, frisch geparster EditTree derselben Datei wäre eine eigene Welt — seine Links nehmen nicht an der Import-Wiring der offenen Session teil. Daher gilt:
-
-- **Doppelklick / „Open" im Projektbaum** (`ProjectSidebar.openNode`, FILE und BUNDLE-Main): Ist die Datei bereits in einem Tab offen, wird **nur dieser Tab selektiert und angezeigt** (`WoodWindow.selectOpenTab`, kanonische Pfad-Identität über `WoodWindow.findByFile`). Es wird nichts neu geparst.
-- **Explizites Öffnen** (File→Open JSON / Bundle→Open Bundle, `JackMainActions.loadJsonFile`/`loadJsonBundle`): Ist die Datei bereits offen, kommt eine **Warnung**, dass die Kopie als **ISOLATED** geöffnet wird — Legacy-Lane ohne `BundleResolver`, read-only, nimmt nicht am Import-System teil. Der explizite Neu-Open bleibt damit möglich (bewusste Zweitsicht), ist aber klar markiert.
-- **Deps-Navigation** (`BundleSessionController.openProviderTree`): selektiert den offenen Tab ohne Warnung — Navigation darf nicht warnen.
-
-ISOLATED ist damit die einheitliche Semantik für „zweite, nicht verdrahtete Sicht auf eine Datei": die bewusste Doppelkopie beim Öffnen ebenso wie die persistenten Stände aus §10/§11.
-
-## 10. Bundle-BAK-Stände als ISOLATED (umgesetzt v1, wjj feature/project-imports)
-
-Umgesetzt: `BundleBakStore` (Snapshot = self-contained deep copy nach `.wood/bak/<bundle>/<contentHash>/`, Stand-Name IST der content hash → Dedupe gratis, Pruning auf neueste 20 via `DEFAULT_KEEP`), Popup am Bundle („Snapshot (BAK) now“, „BAK stands...“ mit `BundleBakDialog`: Liste + „Open as ISOLATED“), isolierter Open über `JackMainActions.loadJsonBundleIsolated` (Legacy-Lane ohne Resolver, read-only — der Stand nimmt nicht an der Import-Wiring teil). Diff gegen Working tree über den bestehenden Diff-Mode der offenen Tabs.
-
-Ursprüngliche Analyse (gültig geblieben):
-
-**Ziel:** Bundles als Backup-Stände zwischenspeichern, um bei Fehlerentwicklung den früheren Stand als ISOLATED „nachschlagen" zu können.
-
-**Vorhandene Anker:** `PartitionType.ISOLATED` (view-only, read-only, FIND-only, nie live gewired — `BundleImportResolver`), `.wood/cache/<name>/<version>/` (frozen stands, materialize-once), `.wood/tmp/base/` (`BaseSnapshotFiles` — heute pro *Datei* content-hash-basiert, Pruning max 200 Dateien / 7 Tage).
-
-**Vorschlag:** Bundle-Ebene analog: komplettes Bundle (Descriptor + files) deep-copy nach `.wood/bak/<bundleName>/<timestamp|contenthash>/`, als temporäre ISOLATED-Partition (in-memory ins ProjectDocument, nicht persistiert) mounten. Öffnen read-only, Diff gegen Working tree über die bestehende Diff-View (BAK als theirs-Seite).
-
-**Regeln:** BAK-Stand muss self-contained sein (deep copy wie `.wood/cache`), sonst danglen interne `syn::id`-Links — ISOLATED bindet nie live, also muss der Stand allein auflösbar sein. Pruning analog `MAX_BASE_FILES` (letzte N Stände pro Bundle), Duplikat-Erkennung über content hash des Folders.
-
-**Offen:** Trigger (on save / on validation error / manuell „Snapshot jetzt"), UI (BAK-Liste im Bundle-Popup: „Öffnen als ISOLATED", „Diff gegen BAK").
-
-## 11. Ausblick (Analyse, nicht umgesetzt): ISOLATED aus älteren git-Commits
-
-**Ziel:** Stände aus der git-History als ISOLATED nachschlagen, sobald der Editor an git angebunden ist.
-
-**Vorschlag:** gleicher frozen-stand-Rail wie `.wood/cache`: `git show <commit>:<pfad>` materialisiert nach `.wood/git/<commit-short>/<relpath>/`, Mount als ISOLATED-Partition — read-only, FIND-only, keine Wiring. Trennung: working tree = live json-Partition, git-Stände = ISOLATED. Diff git-Stand ↔ working tree über die bestehende Diff-View.
-
-**Voraussetzung:** read-only Git-Adapter (libgit2/jgit oder `git`-CLI nur mit `show`/`ls-tree` — Schreiboperationen nie). **Akzeptiertes v1-Risiko:** Pfad-Mapping bei Renames (git folgt History, wir nicht) — der Diff zeigt die Abweichung.
+1. Shallow clone with bundle-affine external items: **import only**, no file-relative fallback provider (otherwise double wiring). Loose external files (no own bundle) stay file-relative.
+2. `item` links to non-main files: **allowed in v1**, default `main`. Import synonym: bundle name for the main, file base name for items.
+3. Unresolved UX: **warning + dialog, no ghost node** — unresolved imports land as warnings on open (fastLog) and in the `BundleImportsDialog` with guidance; re-resolution every time the dialog is shown.
+4. Import of an ISOLATED bundle: **FIND-only** (as today) — materialized once into `.wood/cache`, never bound live.
 
 ---
 
-## 12. Nebenerkenntnis (Analyse 2026-12-12, nicht umgesetzt): externes Modell vs. unsere Builder — Mehrstufigkeit
+## 9. Re-open semantics — an open file is never opened twice (implemented, wjj 8037399)
 
-**Auslöser:** Bei externen `imports` besteht das Risiko, dass das importierte Bundle ein anderes Modell fährt als wir. Frage: Müssen importierte Objekte mit den Buildern des *externen* Modells in unsere LinkingSet aufgenommen und später mit unserem Modell deserialisiert werden? Muss der Builder Mehrstufigkeit (Modellwechsel über Bundle-Grenzen) beherrschen?
+The import concept makes double copies dangerous: a second, freshly parsed EditTree of the same file would be its own world — its links would not participate in the import wiring of the open session. Therefore:
 
-**Befund gegen den Code (jc/jce develop):**
+- **Double-click / "Open" in the project tree** (`ProjectSidebar.openNode`, FILE and BUNDLE main): if the file is already open in a tab, **only that tab is selected and shown** (`WoodWindow.selectOpenTab`, canonical path identity via `WoodWindow.findByFile`). Nothing is re-parsed.
+- **Explicit open** (File→Open JSON / Bundle→Open Bundle, `JackMainActions.loadJsonFile`/`loadJsonBundle`): if the file is already open, a **warning** appears that the copy is opened as **ISOLATED** — legacy lane without `BundleResolver`, read-only, does not participate in the import system. The explicit re-open remains possible (deliberate second view) but is clearly marked.
+- **Deps navigation** (`BundleSessionController.openProviderTree`): selects the open tab without warning — navigation must not warn.
 
-1. **Ein Modell pro Session, nicht pro Ressource.** `JsonBundle.open(mainFile, resolver, debug)` (jc `JsonBundle.java:193`) parst alle registrierten Ressourcen — inklusive der import-gewirten — mit der *aufrufenden* Definition (`JsonSystem.of(main.getExpectedBox(), main)`, `JsonBundle.java:737`; `WoodProviderBox` trägt keinen eigenen Descriptor). Es gibt auf Parse-Ebene keine per-resource Modell-Adoption (`RootParser` liest `_woodModel` nicht aus).
-2. **Edit-Layer übernimmt unser Modell aktiv.** `EditBundle.open(mainFile, resolver)` (jce `EditBundle.java:78`) konvertiert alle registrierten Ressourcen; Sub-Ressourcen *ohne* eigenes `_woodModel` bekommen via `adoptBundleModelFromMain` das Modell der Main (`:130-136`). Nur Ressourcen mit eigener Description adoptieren ihr Meta-Modell (`adoptMetaDescriptorIfDescription`, `:128`).
-3. **Keine transitive Imports.** `BundleImportResolver` ist "strict by decision": *no transitive resolution* (`BundleImportResolver.java:33`) — die Imports des importierten Bundles werden nicht aufgelöst/registriert. Die Wiring-Closure (`enqueueWiredSynonyms`, `JsonBundle.java:792`) ist nur die transitive Hülle bereits *verdrahteter* Namespaces, kein Import-of-Import.
-4. **BuilderService ist single-model.** Builder werden pro Typ innerhalb genau eines `JsonModelDescriptor` aufgelöst; ein Modellwechsel über Bundle-Grenzen hinweg (externes Modell für importierte Objekte) ist im Convert-Layer nicht vorgesehen.
+ISOLATED is thus the uniform semantics for "second, unwired view of a file": the deliberate duplicate copy on open as well as the persistent stands from §10/§11.
 
-**Konsequenz / Risiko (bestätigt):** Importierte Objekte landen mit **unserem** Modell in unserer LinkingSet und werden mit **unseren** Buildern deserialisiert — auch wenn das externe Bundle ein anderes Modell deklariert. Gleiche Modelle (Regelfall) sind unkritisch; unterschiedliche Modelle werden heute *nicht* erkannt und nicht mit externen Buildern behandelt — die Deserialisierung kann fehlschlagen oder falsch typisieren, ohne klaren Fehler.
+## 10. Bundle BAK stands as ISOLATED (implemented v1, wjj feature/project-imports)
 
-**Optionen (zur Diskussion, nichts umgesetzt):**
-- (a) Strikt: Import nur zulassen, wenn das importierte Bundle kein eigenes `_woodModel` trägt oder es identisch (Hash) zu unserem ist; sonst Warnung/refuse. Günstig, klar.
-- (b) Mehrstufig: pro importierter Ressource deren eigenes Modell laden und beim Convert pro Ressource wechseln (Builder pro Namespace). Aufwändig: LinkingSet-IDs über Modelle hinweg, Builder-Wechsel in `BuilderService`, Zyklen über Bundle-Grenzen.
-- (c) Mitte: importierte Ressourcen mit eigenem `_woodModel` einzeln konvertieren (Edit-Layer: `adoptMetaDescriptorIfDescription` tut das schon), aber LinkingSet/Link-Auflösung bleibt auf unserem Modell — Links in fremde Modelle typisieren als unser Feldtyp.
+Implemented: `BundleBakStore` (snapshot = self-contained deep copy to `.wood/bak/<bundle>/<contentHash>/`, stand name IS the content hash → dedup for free, pruning to newest 20 via `DEFAULT_KEEP`), popup on the bundle ("Snapshot (BAK) now", "BAK stands..." with `BundleBakDialog`: list + "Open as ISOLATED"), isolated open via `JackMainActions.loadJsonBundleIsolated` (legacy lane without resolver, read-only — the stand does not participate in the import wiring). Diff against the working tree via the existing diff mode of the open tabs.
 
-**Empfehlung v1:** (a) — Modell-Identität beim Wiring prüfen (Descriptor-Hash), abweichende Imports als Warning mit Guidance (konsistent mit unresolved-soft), (b) als Ausblick.
+Original analysis (still valid):
 
-### TODO (§12, noch offen)
+**Goal:** store bundles as backup stands to be able to look up the earlier stand as ISOLATED during error development.
 
-- [ ] Beim Wiring Modell-Identität prüfen: Hash des importierten Bundles' `_woodModel`/Descriptor gegen ours vergleichen; abweichend → Warning mit Guidance (unresolved-soft-Stil), nie still falsch typisieren (Option a).
-- [ ] Entscheidung dokumentieren, ob Ressourcen mit eigenem `_woodModel` im Import erlaubt sind (Option c) oder ganz verweigert (a).
-- [ ] Test: Bundle importiert Ressource mit anderem Modell → erwartete Warnung, Session öffnet trotzdem, Links danglen soft.
-- [ ] Ausblick (b) Mehrstufigkeit (Builder pro Namespace) als eigenes Konzept ausarbeiten, wenn Bedarf besteht.
+**Existing anchors:** `PartitionType.ISOLATED` (view-only, read-only, FIND-only, never live-wired — `BundleImportResolver`), `.wood/cache/<name>/<version>/` (frozen stands, materialize-once), `.wood/tmp/base/` (`BaseSnapshotFiles` — today per *file* content-hash-based, pruning max 200 files / 7 days).
+
+**Proposal:** bundle level analogously: complete bundle (descriptor + files) deep-copied to `.wood/bak/<bundleName>/<timestamp|contenthash>/`, mounted as a temporary ISOLATED partition (in-memory into the ProjectDocument, not persisted). Open read-only, diff against working tree via the existing diff view (BAK as theirs side).
+
+**Rules:** a BAK stand must be self-contained (deep copy like `.wood/cache`), otherwise internal `syn::id` links dangle — ISOLATED never binds live, so the stand must be resolvable on its own. Pruning analogous to `MAX_BASE_FILES` (last N stands per bundle), duplicate detection via content hash of the folder.
+
+**Open:** trigger (on save / on validation error / manual "Snapshot now"), UI (BAK list in the bundle popup: "Open as ISOLATED", "Diff against BAK").
+
+## 11. Outlook (analysis, not implemented): ISOLATED from older git commits
+
+**Goal:** look up stands from the git history as ISOLATED once the editor is connected to git.
+
+**Proposal:** same frozen-stand rail as `.wood/cache`: `git show <commit>:<path>` materializes to `.wood/git/<commit-short>/<relpath>/`, mounted as ISOLATED partition — read-only, FIND-only, no wiring. Separation: working tree = live json partition, git stands = ISOLATED. Diff git stand ↔ working tree via the existing diff view.
+
+**Prerequisite:** read-only git adapter (libgit2/jgit or `git` CLI with only `show`/`ls-tree` — never write operations). **Accepted v1 risk:** path mapping on renames (git follows history, we don't) — the diff shows the deviation.
+
+---
+
+## 12. Side finding (analysis 2026-12-12, not implemented): external model vs. our builders — multi-level
+
+**Trigger:** with external `imports` there is the risk that the imported bundle runs a different model than we do. Question: must imported objects be added to our LinkingSet with the builders of the *external* model and later deserialized with our model? Must the builder handle multi-level (model switch across bundle boundaries)?
+
+**Findings against the code (jc/jce develop):**
+
+1. **One model per session, not per resource.** `JsonBundle.open(mainFile, resolver, debug)` (jc `JsonBundle.java:193`) parses all registered resources — including the import-wired ones — with the *calling* definition (`JsonSystem.of(main.getExpectedBox(), main)`, `JsonBundle.java:737`; `WoodProviderBox` carries no own descriptor). There is no per-resource model adoption at parse level (`RootParser` does not read `_woodModel`).
+2. **Edit layer actively adopts our model.** `EditBundle.open(mainFile, resolver)` (jce `EditBundle.java:78`) converts all registered resources; sub-resources *without* own `_woodModel` get the main's model via `adoptBundleModelFromMain` (`:130-136`). Only resources with their own description adopt their meta model (`adoptMetaDescriptorIfDescription`, `:128`).
+3. **No transitive imports.** `BundleImportResolver` is "strict by decision": *no transitive resolution* (`BundleImportResolver.java:33`) — the imports of the imported bundle are not resolved/registered. The wiring closure (`enqueueWiredSynonyms`, `JsonBundle.java:792`) is only the transitive hull of already *wired* namespaces, no import-of-import.
+4. **BuilderService is single-model.** Builders are resolved per type within exactly one `JsonModelDescriptor`; a model switch across bundle boundaries (external model for imported objects) is not provided in the convert layer.
+
+**Consequence / risk (confirmed):** imported objects land in our LinkingSet with **our** model and are deserialized with **our** builders — even if the external bundle declares a different model. Same models (the normal case) are uncritical; different models are currently *not* detected and not treated with external builders — deserialization can fail or mis-type without a clear error.
+
+**Options (for discussion, nothing implemented):**
+- (a) Strict: allow an import only if the imported bundle carries no own `_woodModel` or it is identical (hash) to ours; otherwise warning/refuse. Cheap, clear.
+- (b) Multi-level: load each imported resource's own model and switch per resource during convert (builder per namespace). Costly: LinkingSet IDs across models, builder switch in `BuilderService`, cycles across bundle boundaries.
+- (c) Middle: convert imported resources with their own `_woodModel` individually (edit layer: `adoptMetaDescriptorIfDescription` already does that), but LinkingSet/link resolution stays on our model — links into foreign models type as our field type.
+
+**Recommendation v1:** (a) — check model identity during wiring (descriptor hash), divergent imports as warning with guidance (consistent with unresolved-soft), (b) as outlook.
+
+### TODO (§12, still open)
+
+- [ ] During wiring, check model identity: compare the hash of the imported bundle's `_woodModel`/descriptor against ours; divergent → warning with guidance (unresolved-soft style), never silently mis-typed (option a).
+- [ ] Document the decision whether resources with their own `_woodModel` are allowed in an import (option c) or refused entirely (a).
+- [ ] Test: bundle imports a resource with a different model → expected warning, session still opens, links dangle soft.
+- [ ] Outlook (b) multi-level (builder per namespace) to be elaborated as its own concept if needed.

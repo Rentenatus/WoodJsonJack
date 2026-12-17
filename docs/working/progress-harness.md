@@ -1,506 +1,500 @@
-# PROGRESS_Harness — Fortschrittsdokument zur Harness-Implementierung
+# PROGRESS_Harness — Progress Document for the Harness Implementation
 
-**Stand:** 2026-12-11, Branch `develop` — aktualisiert nach den Merges `e359453`/`ae961a4` (`feature/harness-impl` längst in develop UND main, `787b24e`); wjj-Suite aktuell **309/309 grün** (die 272/272 von 2026-12-06 @ `bcc6add` waren der Stand damals)
-**Produktname:** WoodHarness — Architektur `jsonCasted → jsonCasted_edit → WoodHarness (src_jh/) → WoodJsonJack (src/)`
-**Konzept:** `docs/concepts/harness.md` (18 Abschnitte)
-**Verifikation:** frischer Build (javac, WJJ + jsonCasted + jsonCasted_edit + ndimcol) und
-TestNG-Suite `test_assets/wjj_testng.xml` von Repo-Root aus — **272/272 bestanden, 0 Failures**
-(Stand develop `bcc6add`, 2026-12-06: 42 Suite-Klassen = 272 @Test; letzter gespeicherter test-output-Lauf
-270/270 vom 2026-12-05; Harness allein: 185 @Test in 30 Klassen unter `test_jh/`).
-Die Suite-Zahlen in §5/§10.x (233/233, 253/253, …) sind historische Zwischenstaende.
+**Status:** 2026-12-11, branch `develop` — updated after merges `e359453`/`ae961a4` (`feature/harness-impl` long since in develop AND main, `787b24e`); wjj suite currently **309/309 green** (the 272/272 of 2026-12-06 @ `bcc6add` were the state back then)
+**Product name:** WoodHarness — architecture `jsonCasted → jsonCasted_edit → WoodHarness (src_jh/) → WoodJsonJack (src/)`
+**Concept:** `docs/concepts/harness.md` (18 sections)
+**Verification:** fresh build (javac, WJJ + jsonCasted + jsonCasted_edit + ndimcol) and
+TestNG suite `test_assets/wjj_testng.xml` from the repo root — **272/272 passed, 0 failures**
+(state develop `bcc6add`, 2026-12-06: 42 suite classes = 272 @Test; last saved test-output run
+270/270 from 2026-12-05; Harness alone: 185 @Test in 30 classes under `test_jh/`).
+The suite numbers in §5/§10.x (233/233, 253/253, …) are historical intermediate states.
 
 ---
 
-## 1. Branch-Lage
+## 1. Branch Situation
 
-| Branch | Stand | Inhalt |
+| Branch | State | Content |
 |---|---|---|
-| `feature/harness-impl` | via `787b24e` in `develop` UND `main` gemergt | komplette Implementierung `de.jare.harness` (131 Java-Dateien in `src_jh/`), 30 Testklassen in `test_jh/` |
-| `feature/projectview` | eigene Linie | Konzept-Ausbau von `harness.md` (Quest/Slot-Modell, Modelclasses als JsonMap, M×3-Metriken, RAG, Skills, Tooling, Mindset) + ProjectView-Phasen (Sidebar, Bundles, Reroll-ID) |
-| `develop` | 1 Commit vor `main` | nur JsonBundle-Rename in der UI; `main` = Merge von `develop` |
+| `feature/harness-impl` | merged into `develop` AND `main` via `787b24e` | complete implementation `de.jare.harness` (131 Java files in `src_jh/`), 30 test classes in `test_jh/` |
+| `feature/projectview` | own line | concept expansion of `harness.md` (quest/slot model, modelclasses as JsonMap, M×3 metrics, RAG, skills, tooling, mindset) + ProjectView phases (sidebar, bundles, reroll-ID) |
+| `develop` | 1 commit ahead of `main` | only JsonBundle rename in the UI; `main` = merge of `develop` |
 
-**Erledigt:** `feature/harness-impl` ist via `787b24e` nach `develop` und `main` gemergt — alle Harness-Commits sind dort enthalten.
+**Done:** `feature/harness-impl` is merged into `develop` and `main` via `787b24e` — all Harness commits are included there.
 
-## 2. Umsetzungsstand gegen das Konzept
+## 2. Implementation State vs. the Concept
 
-| Konzept | Stand | Code |
+| Concept | State | Code |
 |---|---|---|
-| §1 Kernentscheidung (deterministischer Treiber, eine Frage pro Call) | ✅ umgesetzt | `HarnessEngine` (Pipeline ABORT → SPLIT → COMPLETE → WORK → EVALUATE → CHECK → SUMMARIZE → CLOSE), `HarnessCalculator`/`CalcResult` |
-| §2 Zwölf Kalkulator-Kinds, ein Interface | ✅ alle 12 in `Kind.java` | `RELEVANCE, SPLIT, COMPLETE, WORK, EVALUATE, CHECK, ABORT, SUMMARIZE, CLOSE, RAG_STORE, RAG_RETRIEVE, RAG_PRUNE` |
-| §2 Modelclass-Binding + Provider ollama/hosted + Ausfall-Markierung | ✅ | `model/Modelclass`, `impl/ollama/OllamaProvider`, `impl/hosted/HostedProvider` — beide über jsonCasteds `PostJsonClient` (typed chat), Outage an der Modelclass; Stub-Server-Tests |
-| §3 Task-Baum als Single Source of Truth | ✅ | `TaskNode`, `HarnessInstance`, Persistierung `<projekt>/.wood/harness.json` per write-temp-rename (`io/AtomicFileWrite`) |
-| §4 Prompt-Segment-Liste mit Budgets + HISTORY-Anti-Vergessen | ✅ | `prompts/PromptSegment`, `PromptAssembler`, `RelevanceRegistry`; `buildSegments` leitet vorkondensierte HISTORY-Segmente (max. 3, gemeinsames Budget mit compact) aus dem calculatorLog ab |
-| §5 Modell (JsonItemDefinition) vs. Instanz | ✅ | `io/def/JsonHarnessModelDefinition` + Beans + `HarnessModelBeanConverter`; `harness-model.json` parst/validiert/editiert wie jedes Bundle; gebundeltes Asset `assets/harness/harness-model.json` |
-| §6 Metrik-only Call-Log, parent-Kette, persistierter nextId | ✅ | `CallLogEntry`, `metrics/MetricsStore` (M×3-Buckets), `CalcContext.nextTaskId/nextAufrufId` |
-| §7 Swap/Evolution/Stammbaum (nie mitten im Lauf) | ✅ | `HarnessLineage`, `EvolutionRunner` (3 Kandidaten, +15 Ø-Score & halbierte Fail-Rate), Feedback-Loop nach CLOSE des Root-Tasks; `.wood/harness/lineage.json` persistiert über Läufe |
-| §8 Globaler Metrik-Store (aggregiert, nie Events) | ✅ inkl. globaler Ablage | `metrics/MetricsStore`, `Lessons`, `GlobalWood` — `~/.wood/harness/metrics.json` + `lessons.json` werden pro Lauf geladen/akkumuliert/atomar zurückgeschrieben; Lesson-Export bei Ø-Score-Vorsprung ≥ 10 über das globale Prior; Priors read-only via `ctx.metrics.globalPriors()` |
-| §11 Projekt-RAG inkl. Modellwechsel-Reset | ✅ inkl. Pipeline | `rag/RagStore`, `RagChunk`, `EmbeddingProvider`; RAG_STORE nach EVALUATE ≥ 50, RAG_RETRIEVE als DATA-Segmente, RAG_PRUNE nach CLOSE; `RagStore.load` vergleicht `ragModel` mit dem aktiven Embedder — Mismatch leert die RAG (Reset), verweigert aber bei aktiver Prompt-Bearbeitung (`setPromptEditActive`) |
-| §12 Skills (Import → SKILL-RAG-Chunks, Matching pro Scope → SKILL-Segment als Verweis) | ✅ inkl. Prompt-Liste | `skills/Skill`, `SkillRegistry`; `HarnessEngine.buildSegments` matcht AUFTRAG gegen SKILL-Chunks und trägt nur `skill:<id>`-Verweis als SKILL-Segment (Volltext bleibt in der RAG, landet nicht als DATA) |
-| §13 Tooling, Permission-Levels, ReAct-Loop, Signale, Catch | ✅ voller Katalog | `tools/`: `FsTools` (read/list/write/delete), `ProcessTools.run` (system, timeout, cwd=Projekt), `GitTools` (status/diff/log read, add write, commit destructive), `SearchTools.grep` (read, sandboxed), `EditorTools.open` (editor-Kategorie, UI-Handler via `HarnessEngine.setEditorOpenHandler`); alle 12 in der Engine registriert; bounded Tool-Loop gegen `maxToolCalls`; `signals/Signal` + on-Mapping; Catch-Mapping; LIMIT-Ausnahme; `[compacted]` |
-| §14 Harness-API über `CalcContext` | ✅ vollständig | `task(), prompts()/relevance(), tools()/callTool(), rag(), metrics()/globalPriors(), skills(), lineage(), mindset(), modelclass()/isProviderAvailable(), limits(), emit(), approveExtraCounters(), compact(), abort(), focusTask(), askUser(), notify()` |
-| §16 Mindset (global, kategorisiert, 1024-Chars-Limit, als Prompt-Segment) | ✅ inkl. `~/.wood/mindset/` + Prompt | `mindset/Mindset` + `GlobalWood` — eine Datei pro Kategorie unter `~/.wood/mindset/`, Load/Save um den Lauf in `HarnessService`, Facade `ctx.mindset()`; `buildSegments` zieht die Kategorie (`analysis` für RELEVANCE/EVALUATE/CHECK, sonst `answer`) als SYSTEM-Segment `mindset:<cat>` |
-| UI Harness-Fenster + beide Entry Points (§3) | ✅ | `ui/HarnessViewPanel` (Live-Taskbaum, Status-Farben, Score-Badges, Detail mit Kalkulator-Protokoll), `ui/HarnessController`, Harness-Menü in `JackMainMenu` (Run Task…, **Run Task from Selection…** — Selektion wird zum Prompt, §3 Entry Point 2, Show Harness Window) |
-| AI-Antwort-Vertrag (strict JSON) | ✅ | `impl/AiCalculator` — Parse-Fail → `SCHEMA_VIOLATION`, Provider down → `MODEL_UNAVAILABLE` |
+| §1 Core decision (deterministic driver, one question per call) | ✅ implemented | `HarnessEngine` (pipeline ABORT → SPLIT → COMPLETE → WORK → EVALUATE → CHECK → SUMMARIZE → CLOSE), `HarnessCalculator`/`CalcResult` |
+| §2 Twelve calculator kinds, one interface | ✅ all 12 in `Kind.java` | `RELEVANCE, SPLIT, COMPLETE, WORK, EVALUATE, CHECK, ABORT, SUMMARIZE, CLOSE, RAG_STORE, RAG_RETRIEVE, RAG_PRUNE` |
+| §2 Modelclass binding + provider ollama/hosted + outage marking | ✅ | `model/Modelclass`, `impl/ollama/OllamaProvider`, `impl/hosted/HostedProvider` — both via jsonCasted's `PostJsonClient` (typed chat), outage at the modelclass; stub-server tests |
+| §3 Task tree as single source of truth | ✅ | `TaskNode`, `HarnessInstance`, persistence `<project>/.wood/harness.json` via write-temp-rename (`io/AtomicFileWrite`) |
+| §4 Prompt segment list with budgets + HISTORY anti-forgetting | ✅ | `prompts/PromptSegment`, `PromptAssembler`, `RelevanceRegistry`; `buildSegments` derives pre-condensed HISTORY segments (max. 3, shared budget with compact) from the calculatorLog |
+| §5 Model (JsonItemDefinition) vs. instance | ✅ | `io/def/JsonHarnessModelDefinition` + beans + `HarnessModelBeanConverter`; `harness-model.json` parses/validates/edits like any bundle; bundled asset `assets/harness/harness-model.json` |
+| §6 Metric-only call log, parent chain, persisted nextId | ✅ | `CallLogEntry`, `metrics/MetricsStore` (M×3 buckets), `CalcContext.nextTaskId/nextAufrufId` |
+| §7 Swap/evolution/lineage (never mid-run) | ✅ | `HarnessLineage`, `EvolutionRunner` (3 candidates, +15 avg score & halved fail rate), feedback loop after CLOSE of the root task; `.wood/harness/lineage.json` persisted across runs |
+| §8 Global metric store (aggregated, never events) | ✅ incl. global storage | `metrics/MetricsStore`, `Lessons`, `GlobalWood` — `~/.wood/harness/metrics.json` + `lessons.json` loaded/accumulated/atomically written back per run; lesson export on avg-score lead ≥ 10 over the global prior; priors read-only via `ctx.metrics.globalPriors()` |
+| §11 Project RAG incl. model-change reset | ✅ incl. pipeline | `rag/RagStore`, `RagChunk`, `EmbeddingProvider`; RAG_STORE after EVALUATE ≥ 50, RAG_RETRIEVE as DATA segments, RAG_PRUNE after CLOSE; `RagStore.load` compares `ragModel` with the active embedder — mismatch clears the RAG (reset), but refuses during active prompt editing (`setPromptEditActive`) |
+| §12 Skills (import → SKILL RAG chunks, matching per scope → SKILL segment as reference) | ✅ incl. prompt list | `skills/Skill`, `SkillRegistry`; `HarnessEngine.buildSegments` matches AUFTRAG against SKILL chunks and carries only `skill:<id>` reference as SKILL segment (full text stays in the RAG, does not land as DATA) |
+| §13 Tooling, permission levels, ReAct loop, signals, catch | ✅ full catalog | `tools/`: `FsTools` (read/list/write/delete), `ProcessTools.run` (system, timeout, cwd=project), `GitTools` (status/diff/log read, add write, commit destructive), `SearchTools.grep` (read, sandboxed), `EditorTools.open` (editor category, UI handler via `HarnessEngine.setEditorOpenHandler`); all 12 registered in the engine; bounded tool loop against `maxToolCalls`; `signals/Signal` + on-mapping; catch mapping; LIMIT exception; `[compacted]` |
+| §14 Harness API via `CalcContext` | ✅ complete | `task(), prompts()/relevance(), tools()/callTool(), rag(), metrics()/globalPriors(), skills(), lineage(), mindset(), modelclass()/isProviderAvailable(), limits(), emit(), approveExtraCounters(), compact(), abort(), focusTask(), askUser(), notify()` |
+| §16 Mindset (global, categorized, 1024-char limit, as prompt segment) | ✅ incl. `~/.wood/mindset/` + prompt | `mindset/Mindset` + `GlobalWood` — one file per category under `~/.wood/mindset/`, load/save around the run in `HarnessService`, facade `ctx.mindset()`; `buildSegments` pulls the category (`analysis` for RELEVANCE/EVALUATE/CHECK, else `answer`) as SYSTEM segment `mindset:<cat>` |
+| UI Harness window + both entry points (§3) | ✅ | `ui/HarnessViewPanel` (live task tree, status colors, score badges, detail with calculator protocol), `ui/HarnessController`, Harness menu in `JackMainMenu` (Run Task…, **Run Task from Selection…** — selection becomes the prompt, §3 entry point 2, Show Harness Window) |
+| AI answer contract (strict JSON) | ✅ | `impl/AiCalculator` — parse fail → `SCHEMA_VIOLATION`, provider down → `MODEL_UNAVAILABLE` |
 
-## 3. Teststand
+## 3. Test Status
 
-- Suite `test_assets/wjj_testng.xml`: **272 Tests, 272 grün** (Stand develop `bcc6add`; 233/233 war der Branch-Stand von 2026-11-27, Commit `74a4ce4`).
-- 30 Harness-Testklassen (`test_jh/de/jare/harness/`, 185 @Test), inkl. Stub-Server-Tests für beide Provider
-  (Ollama `/api/chat` + `/api/tags`, Hosted Chat-Completions mit `Authorization: Bearer`),
-  Tool-Loop, RAG-Pipeline, Evolution, Feedback, Signale/Catch, AI-Answer, Codecs, Definition, View, Controller,
-  globale Ebene (`GlobalWood`-Pfade, globaler Metrik-Record, Service schreibt `~/.wood/harness/*` + `~/.wood/mindset/`).
+- Suite `test_assets/wjj_testng.xml`: **272 tests, 272 green** (state develop `bcc6add`; 233/233 was the branch state of 2026-11-27, commit `74a4ce4`).
+- 30 Harness test classes (`test_jh/de/jare/harness/`, 185 @Test), incl. stub-server tests for both providers
+  (Ollama `/api/chat` + `/api/tags`, hosted chat completions with `Authorization: Bearer`),
+  tool loop, RAG pipeline, evolution, feedback, signals/catch, AI answer, codecs, definition, view, controller,
+  global level (`GlobalWood` paths, global metric record, service writes `~/.wood/harness/*` + `~/.wood/mindset/`).
 
-## 4. Offene Punkte / nächste Schritte
+## 4. Open Points / Next Steps
 
-1. **Merge:** `feature/harness-impl` nach `main` bringen (62 Commits fehlen dort; `develop` ist bereits enthalten).
-2. ~~Konzept-Statuszeile~~ **erledigt:** `harness.md` verweist auf dieses Dokument (Commit `d96c49b`).
-3. ~~§15 finale Defaults~~ **erledigt:** Abbruch-Defaults festgezurrt auf `maxIterations 50 / maxDepth 5 / maxRetries 3 / maxToolCalls 10` (Code-Defaults in `HarnessModel` = gebündeltes Asset = `HarnessService.defaultModel()`, Guard-Test in `HarnessServiceNGTest`); UI entschieden als Dialog `HarnessViewPanel` + Harness-Menü. §15 im Konzept umgeschrieben von „offen“ auf „entschieden“. Verbleibend offen im Konzept: keine.
-4. ~~Globale Ebene `~/.wood/`~~ **erledigt:** `GlobalWood` verdrahtet `~/.wood/harness/metrics.json` + `lessons.json` und `~/.wood/mindset/` (Load vor Lauf, atomares Save nach Lauf, Lesson-Export bei signifikantem Vorsprung, Priors read-only via `ctx.metrics.globalPriors()`, Mindset via `ctx.mindset()`). Test-Override über System Property `de.jare.harness.woodHome` bzw. `HarnessService.setWoodHome()`.
-5. ~~SKILL-/Mindset-Segmente in der Prompt-Liste~~ **erledigt:** `HarnessEngine.buildSegments` (nutzt von `execute` und `onSignal`) matcht AUFTRAG gegen SKILL-Chunks pro Scope → SKILL-Segment als `skill:<id>`-Verweis (nie Volltext, nie als DATA), und zieht die Mindset-Kategorie als `SYSTEM:mindset:<cat>`-Segment (§12/§16). Test in `HarnessSkillsMindsetNGTest`.
-6. ~~Freie Loop-Konfiguration~~ **erledigt** (CONCEPT §5 Loop-Regel + §15.6, Spec in
-   `docs/working/design-loops.md`, Commits `c05f360`, `3a2d13e`, `28cdf1a`, `8786625`):
-   `loops[]` (benannte Loops) + LoopItem `{id, kind, loop?, trigger}` (START/EXECUTE/CATCH/CLOSE) in der
-   Modell-JSON inkl. Codec-Validierung; LoopAction als Flow-Kanal neben HarnessAction
-   (Continue/Restart/Break/SubLoop/ThrowError in `main.actions`); ErrorSignal DOMAIN/TECHNICAL, kein
-   Throwable über die Loop-Grenze (Fangnetz in `runNode` + `run`); Engine führt Loops nur aus
-   (`runLoop`, START einmalig, CLOSE immer im finally, CATCH nur bei DOMAIN, TECHNICAL unwindet);
-   Guards (RAG_STORE minScore, SUMMARIZE no-children) sitzen in den Kalkulatoren; Asset + Service-Default
-   tragen `loops.main`. Tests: `LoopConfigCodecNGTest`, `LoopActionNGTest`, `LoopEngineNGTest`.
+1. **Merge:** bring `feature/harness-impl` to `main` (62 commits were missing there; `develop` is already included).
+2. ~~Concept status line~~ **done:** `harness.md` references this document (commit `d96c49b`).
+3. ~~§15 final defaults~~ **done:** abort defaults locked to `maxIterations 50 / maxDepth 5 / maxRetries 3 / maxToolCalls 10` (code defaults in `HarnessModel` = bundled asset = `HarnessService.defaultModel()`, guard test in `HarnessServiceNGTest`); UI decided as dialog `HarnessViewPanel` + Harness menu. §15 rewritten in the concept from "open" to "decided". Still open in the concept: none.
+4. ~~Global level `~/.wood/`~~ **done:** `GlobalWood` wires `~/.wood/harness/metrics.json` + `lessons.json` and `~/.wood/mindset/` (load before run, atomic save after run, lesson export on significant lead, priors read-only via `ctx.metrics.globalPriors()`, mindset via `ctx.mindset()`). Test override via system property `de.jare.harness.woodHome` resp. `HarnessService.setWoodHome()`.
+5. ~~SKILL/mindset segments in the prompt list~~ **done:** `HarnessEngine.buildSegments` (used by `execute` and `onSignal`) matches AUFTRAG against SKILL chunks per scope → SKILL segment as `skill:<id>` reference (never full text, never as DATA), and pulls the mindset category as `SYSTEM:mindset:<cat>` segment (§12/§16). Test in `HarnessSkillsMindsetNGTest`.
+6. ~~Free loop configuration~~ **done** (CONCEPT §5 loop rule + §15.6, spec in
+   `docs/working/design-loops.md`, commits `c05f360`, `3a2d13e`, `28cdf1a`, `8786625`):
+   `loops[]` (named loops) + LoopItem `{id, kind, loop?, trigger}` (START/EXECUTE/CATCH/CLOSE) in the
+   model JSON incl. codec validation; LoopAction as flow channel next to HarnessAction
+   (Continue/Restart/Break/SubLoop/ThrowError in `main.actions`); ErrorSignal DOMAIN/TECHNICAL, no
+   Throwable across the loop boundary (safety net in `runNode` + `run`); engine only executes loops
+   (`runLoop`, START once, CLOSE always in finally, CATCH only on DOMAIN, TECHNICAL unwinds);
+   guards (RAG_STORE minScore, SUMMARIZE no-children) live in the calculators; asset + service default
+   carry `loops.main`. Tests: `LoopConfigCodecNGTest`, `LoopActionNGTest`, `LoopEngineNGTest`.
 
-## 5. Review 2026-11-06 (Code vs. Konzept, Branch geprüft)
+## 5. Review 2026-11-06 (Code vs. Concept, branch reviewed)
 
-Branch sauber, Suite frisch **226/226 grün**. Umgesetzt und konform: alle 12 Kinds, Engine-Pipeline + harte Limits, Signale/Catch, Tool-Loop, Call-Log mit parent-Kette + persistiertem nextId, atomare Writes, Lineage/Evolution/Feedback, Provider-Outage an der Modelclass, strict-JSON-Antwortvertrag, globale `~/.wood`-Ebene, SKILL/Mindset-Segmente, §15 entschieden, UI.
+Branch clean, suite fresh **226/226 green**. Implemented and conformant: all 12 kinds, engine pipeline + hard limits, signals/catch, tool loop, call log with parent chain + persisted nextId, atomic writes, lineage/evolution/feedback, provider outage at the modelclass, strict-JSON answer contract, global `~/.wood` level, SKILL/mindset segments, §15 decided, UI.
 
-**Lücken gegen das Konzept (Review-Findings) — Stand nach Umsetzung:**
+**Gaps vs. the concept (review findings) — status after implementation:**
 
-1. ~~**§13 Tool-Katalog unvollständig**~~ **erledigt** (`fed8412`): voller Katalog — `fs.delete`, `process.run`, `git.status/diff/log/add/commit`, `search.grep`, `editor.open`; 12 Tools in der Engine registriert; 4 Tests (Katalog/Risiko/Kategorien, destructive-in-automode verweigert, grep-Sandbox, editor-Handler).
-2. ~~**§4 HISTORY-Segmente fehlten**~~ **erledigt** (`1149da9`): `buildSegments` leitet vorkondensierte HISTORY-Segmente aus dem calculatorLog ab (max. 3, assembler-enforced); 1 Test.
-3. ~~**§11 RAG-Modellwechsel-Reset fehlte**~~ **erledigt** (`2b8bc10`): `RagStore.load` vergleicht `ragModel` — Mismatch leert die RAG, verweigert aber bei aktiver Prompt-Bearbeitung (`setPromptEditActive`); 1 Test (keep/reset/refused).
-4. ~~**§14 Facaden unvollständig**~~ **erledigt** (`6b5c84c`): `ctx.skills/lineage/ui.focusTask/askUser/prompts.relevance/modelclass/isProviderAvailable` + Skill-Registry-Loading aus global+lokal in `HarnessService`; 1 Facaden-Test. (`parent1()/parent2()` bleiben am `CallLogEntry` — die Kette ist dort persistiert, §6; als Task-Methoden nicht nötig.)
-5. ~~**§3 Entry Point (2) fehlte**~~ **erledigt** (`a7cbfc7`): Harness-Menü „Run Task from Selection…“ — Selektion wird zum Prompt (`HarnessController.runTaskFromSelection`).
-6. **§12 Skill-Partition im Projektbaum** — weiterhin offen, aber **Cross-Branch**: Sidebar-Mount der Skill-Ordner ist ProjectView-Feature (`feature/projectview`), nicht Teil dieses Branches.
+1. ~~**§13 tool catalog incomplete**~~ **done** (`fed8412`): full catalog — `fs.delete`, `process.run`, `git.status/diff/log/add/commit`, `search.grep`, `editor.open`; 12 tools registered in the engine; 4 tests (catalog/risk/categories, destructive-in-automode refused, grep sandbox, editor handler).
+2. ~~**§4 HISTORY segments missing**~~ **done** (`1149da9`): `buildSegments` derives pre-condensed HISTORY segments from the calculatorLog (max. 3, assembler-enforced); 1 test.
+3. ~~**§11 RAG model-change reset missing**~~ **done** (`2b8bc10`): `RagStore.load` compares `ragModel` — mismatch clears the RAG, but refuses during active prompt editing (`setPromptEditActive`); 1 test (keep/reset/refused).
+4. ~~**§14 facades incomplete**~~ **done** (`6b5c84c`): `ctx.skills/lineage/ui.focusTask/askUser/prompts.relevance/modelclass/isProviderAvailable` + skill-registry loading from global+local in `HarnessService`; 1 facade test. (`parent1()/parent2()` stay on the `CallLogEntry` — the chain is persisted there, §6; not needed as task methods.)
+5. ~~**§3 entry point (2) missing**~~ **done** (`a7cbfc7`): Harness menu "Run Task from Selection…" — selection becomes the prompt (`HarnessController.runTaskFromSelection`).
+6. **§12 skill partition in the project tree** — still open, but **cross-branch**: sidebar mount of the skill folders is a ProjectView feature (`feature/projectview`), not part of this branch.
 
-**Nächste Schritte:** ~~Merge nach `main`~~ erledigt via `787b24e`; Skill-Partition im Sidebar-Tree auf dem ProjectView-Branch (weiterhin offen, `PartitionType` kennt noch keinen SKILL-Typ).
+**Next steps:** ~~merge to `main`~~ done via `787b24e`; skill partition in the sidebar tree on the ProjectView branch (still open, `PartitionType` does not know a SKILL type yet).
 
-## 6. Runtime-Modell: Quest umschließt WorkOrder + WorkCache + WorkResponse
+## 6. Runtime Model: Quest Wraps WorkOrder + WorkCache + WorkResponse
 
-Entschieden (engl. Design-Docs: `docs/working/design-quest-work-order.md` und
-`docs/working/design-calculator-factory-builder.md`): `HarnessInstance` = **Rezept**;
-die **MemoryQuest** (Package `de.jare.harness.memory`, pro Lauf) umschließt einen **WorkOrder**
-(Memory der Berechnung: id, `userPrompt`-Feld, Taskbaum, Call-Log, Status), einen **WorkCache**
-(Zwischenergebnisse) und eine **WorkResponse** (lebende Antwort an die UI). Benannte Kalkulatoren
-(`"calculator": "scoring.countQuests", "params": {…}}`) werden über Registry + `CalculatorBuilder`
-uniform aus den Config-Params gebaut — die Fabrik kennt keine Kalkulator-Details.
+Decided (English design docs: `docs/working/design-quest-work-order.md` and
+`docs/working/design-calculator-factory-builder.md`): `HarnessInstance` = **recipe**;
+the **MemoryQuest** (package `de.jare.harness.memory`, per run) wraps a **WorkOrder**
+(memory of the computation: id, `userPrompt` field, task tree, call log, status), a **WorkCache**
+(intermediate results), and a **WorkResponse** (living answer to the UI). Named calculators
+(`"calculator": "scoring.countQuests", "params": {…}}`) are built uniformly from the config params via registry + `CalculatorBuilder`
+— the factory knows no calculator details.
 
-## 7. Trennung WoodHarness vom Editor (committet in `74a4ce4`)
+## 7. Separation of WoodHarness from the Editor (committed in `74a4ce4`)
 
-- **Quellen nach `src_jh/`** (Package `de.jare.harness` bleibt); `src_jh` importiert **nichts** aus WJJ-`src` und **kein Swing/AWT** — allein kompilierbar gegen jsonCasted/jsonpost (verifiziert, 0 Fehler).
-- **Neue SPI in `src_jh/de/jare/harness/spi/`:** `HarnessHost` (hostedApiKey, `harnessModelJson(File)` als JsonEdit-Handover, openInEditor, askUser, addRunListener, `wireInto(engine)`) und `HarnessView` (bind/setVisible, ohne Swing-Typen).
-- **`HarnessService`** nimmt `HarnessHost` injiziert (WoodSettings-Zugriff eliminiert); `loadModel()` nimmt zuerst das vom Host übergebene JsonNode.
-- **Swing-UI host-seitig:** `ui/` → `src/de/jare/tree/ui/harness/` (`HarnessController` als WJJ-Host-Impl, `HarnessViewPanel implements HarnessView`); `JackMainMenu` angepasst.
-- **Tests** nach `test_jh/` verschoben (20 Klassen), UI-Test-Imports aktualisiert.
-- **Verifiziert:** `src_jh` standalone grün, `src`+`src_jh` grün. Committet (`74a4ce4`, in develop enthalten); aktueller Suite-Stand siehe Kopf (272/272).
-- **Ziel erreicht:** TUI ohne Swing möglich — zweiter Host implementiert nur `HarnessHost` + `HarnessView`.
+- **Sources moved to `src_jh/`** (package `de.jare.harness` stays); `src_jh` imports **nothing** from WJJ `src` and **no Swing/AWT** — compilable standalone against jsonCasted/jsonpost (verified, 0 errors).
+- **New SPI in `src_jh/de/jare/harness/spi/`:** `HarnessHost` (hostedApiKey, `harnessModelJson(File)` as JsonEdit handover, openInEditor, askUser, addRunListener, `wireInto(engine)`) and `HarnessView` (bind/setVisible, without Swing types).
+- **`HarnessService`** takes `HarnessHost` injected (WoodSettings access eliminated); `loadModel()` first takes the JsonNode handed over by the host.
+- **Swing UI host-side:** `ui/` → `src/de/jare/tree/ui/harness/` (`HarnessController` as WJJ host impl, `HarnessViewPanel implements HarnessView`); `JackMainMenu` adjusted.
+- **Tests** moved to `test_jh/` (20 classes), UI test imports updated.
+- **Verified:** `src_jh` standalone green, `src`+`src_jh` green. Committed (`74a4ce4`, contained in develop); current suite state see header (272/272).
+- **Goal reached:** TUI without Swing possible — a second host only implements `HarnessHost` + `HarnessView`.
 
-## 8. Reroll-Semantik invertiert (ProjectView §7.1, committet)
+## 8. Reroll Semantics Inverted (ProjectView §7.1, committed)
 
-Umgesetzt in `git_jsonCasted` (`BundleReroller.plan(..., rerollIds, rerollSynonyms)`),
-`git_WoodJsonJack` (`RerollIdsDialog`: zwei Checkboxen): **Synonym-Reroll ist Default (an)**,
-**ID-Reroll nur als Ausnahme (aus)**. Begründung: IDs sind bundle-scoped — Kopien einer Datei
-dürfen dieselben Nummern behalten (starker Hinweis für den Compare); Synonyme sind Wiring-Namen
-im gemeinsamen Namensraum und müssen pro Baum frisch sein. 5-arg-`plan` = Default
-(`rerollIds=false, rerollSynonyms=true`); interne Links werden nur umgeschrieben, wenn sich etwas
-ändert; dangling-Validierung bleibt in jeder Schalterstellung. Tests: `BundleRerollerNGTest` 8/8,
-`RerollCommandsNGTest` 1/1 grün. Konzept: `project-view.md` §7.1 + Entscheidung 8.
+Implemented in `git_jsonCasted` (`BundleReroller.plan(..., rerollIds, rerollSynonyms)`),
+`git_WoodJsonJack` (`RerollIdsDialog`: two checkboxes): **synonym reroll is default (on)**,
+**ID reroll only as exception (off)**. Rationale: IDs are bundle-scoped — copies of a file may keep the same numbers (strong hint for the compare); synonyms are wiring names in the shared namespace and must be fresh per tree. 5-arg `plan` = default (`rerollIds=false, rerollSynonyms=true`); internal links are only rewritten when something changes; dangling validation stays in every switch position. Tests: `BundleRerollerNGTest` 8/8, `RerollCommandsNGTest` 1/1 green. Concept: `project-view.md` §7.1 + decision 8.
 
-## 9. Verworfen (nie umgesetzt): Task-Baum als EditTree im Harness — siehe Vermerk am Ende
+## 9. Discarded (never implemented): Task Tree as EditTree in the Harness — see note at the end
 
-Entschieden in `harness.md` §3/§10/§15 (Diskussion ViewNode vs. EditNode-Ableitung vs. JsonNode-Speicher):
+Decided in `harness.md` §3/§10/§15 (discussion ViewNode vs. EditNode derivation vs. JsonNode storage):
 
-1. **Build:** src_jh gegen jsonCasted_edit kompilieren lassen (Sourcepath um `D:\git_jsonCasted_edit\src` erweitern; jsonCasted_edit ist Swing-frei — verifiziert 0 AWT/Swing-Imports).
-2. **TaskNode → TaskData (Facade mit Back-Reference, §3/§15 Konzept):** `TaskData` hält den belegten `EditNodeObject`; Getter/Setter (status, score, attempt, close, logCall, appendPromptSupplement, rewriteAsSummary, addSubtask) lesen/schreiben durch in die Captured Attributes (`getAttributes()`, primitive Werte) und feuern das Change-Event — kein manuelles Attach. Kein parent/children/depth mehr in TaskData; children/parent navigieren über den EditNode + Registry. Umbenennen nach `TaskData` (Name klärt die zwei Node-Ebenen: fachlicher Task vs. EditNode der Anzeige).
-3. **WorkOrder/MemoryQuest halten eine EditTree** als Task-Baum plus eine Registry `IdentityHashMap<EditNode, TaskData>` (Node→TaskData). Codec (`HarnessInstanceCodec.taskToJson/taskFromJson`) entfällt für den Baum — Persistierung läuft über die JsonNode-Wurzel der EditTree; Attributes serialisieren als primitive Werte.
-4. **Sync-Brücke:** Harness mutiert EditTree über deren notify-API (`TypeParserListener`, `notifyChildAdded/Removed/…`); WJJ hängt sich als Listener ein und ruft `JackTreeModel.rebuildFromDomain()`/`structureChanged` — DefaultMutableTreeNode bleibt dünne Shell um dieselben EditNode-Instanzen (kein Kopieren). EDT-Marshalling via `SwingUtilities.invokeLater` im Host-Listener.
-5. **Read-only-Schutz:** Harness-Bäume sind für die UI nicht editierbar — `readOnly`-Flag an der EditTree (jede `CommandAvailability` verweigert) oder Harness-Panel ohne Edit-Commands; einziger Mutationspfad = Harness-API.
-6. **Verifikations-/Testplan:** Engine-Tests (TaskData-Payload statt TaskNode), Codec-Test, Sync-Test (Harness-Mutation → Listener-Event), Read-only-Test (Command verweigert auf Harness-Baum); danach volle WJJ-Suite.
+1. **Build:** let src_jh compile against jsonCasted_edit (extend sourcepath with `D:\\git_jsonCasted_edit\\src`; jsonCasted_edit is Swing-free — verified 0 AWT/Swing imports).
+2. **TaskNode → TaskData (facade with back-reference, §3/§15 concept):** `TaskData` holds the occupied `EditNodeObject`; getters/setters (status, score, attempt, close, logCall, appendPromptSupplement, rewriteAsSummary, addSubtask) read/write through into the Captured Attributes (`getAttributes()`, primitive values) and fire the change event — no manual attach. No more parent/children/depth in TaskData; children/parent navigate via the EditNode + registry. Rename to `TaskData` (name clarifies the two node levels: domain task vs. EditNode of the display).
+3. **WorkOrder/MemoryQuest hold an EditTree** as task tree plus a registry `IdentityHashMap<EditNode, TaskData>` (node→TaskData). Codec (`HarnessInstanceCodec.taskToJson/taskFromJson`) is dropped for the tree — persistence runs via the JsonNode root of the EditTree; attributes serialize as primitive values.
+4. **Sync bridge:** Harness mutates the EditTree via its notify API (`TypeParserListener`, `notifyChildAdded/Removed/…`); WJJ hooks in as listener and calls `JackTreeModel.rebuildFromDomain()`/`structureChanged` — DefaultMutableTreeNode stays a thin shell around the same EditNode instances (no copying). EDT marshalling via `SwingUtilities.invokeLater` in the host listener.
+5. **Read-only protection:** Harness trees are not editable for the UI — `readOnly` flag on the EditTree (every `CommandAvailability` refuses) or Harness panel without edit commands; only mutation path = Harness API.
+6. **Verification/test plan:** engine tests (TaskData payload instead of TaskNode), codec test, sync test (Harness mutation → listener event), read-only test (command refused on Harness tree); then full WJJ suite.
 
-**Verworfene Alternativen (festgehalten):** TaskNode extends EditNode (sealed permits), ViewNode als 5. permit in jsonCasted_edit (src_jh dürfte ihn nicht nutzen), ViewNode als eigener Baum in jsonCasted (Editor müsste konvertieren), TaskNode als JsonNode-Facade (Zwei-Welten-Problem bleibt für die Anzeige bestehen).
+**Discarded alternatives (recorded):** TaskNode extends EditNode (sealed permits), ViewNode as 5th permit in jsonCasted_edit (src_jh must not use it), ViewNode as own tree in jsonCasted (editor would have to convert), TaskNode as JsonNode facade (two-worlds problem for the display remains).
 
-**Veraltet — überholt durch §10.11:** die hier beschriebene EditTree-Kopplung (`TaskTree`, Facade auf `EditNodeObject`) wurde verworfen; umgesetzt wurde §10.11 (TaskData als plain POJO, JSON als Persistenzform). §9 bleibt als verworfene Alternative dokumentiert.
+**Obsolete — superseded by §10.11:** the EditTree coupling described here (`TaskTree`, facade on `EditNodeObject`) was discarded; implemented was §10.11 (TaskData as plain POJO, JSON as persistence form). §9 remains documented as a discarded alternative.
 
-## 10. Projektgedächtnis + Chat-Befehle (Konzept §17 entschieden, umgesetzt + committet)
+## 10. Project Memory + Chat Commands (concept §17 decided, implemented + committed)
 
-Entschieden (siehe `harness.md` §17):
+Decided (see `harness.md` §17):
 
-1. **ProjectMemory** in `de.jare.harness.memory.project` (o. ä.): Datei `<projekt>/.wood/harness/memory.json`, atomar via `AtomicFileWrite`, geladen/geschrieben von `HarnessService` (projectDir ist bereits bekannt — kein neues Host-API). Einträge `{id, ts, kind: CHAT|NUGGET, role?, text, source?, ttlMs?, uses, hits}` mit TTL-Verfall + `/clear`/`/forget`.
-2. **Nugget-Feedback/Scoring:** `uses`/`hits` pro Eintrag = konstruierte erste Ableitung der Kostenfunktion (§9-Analogie) — erlaubt das Scoren **jedes** Kalkulators (auch Nugget-Produzenten im Slot), über dieselbe Metric-Pipeline wie §7/§8. Nugget-Extraktor-Kalkulatoren kommen später als eigene Slots in der Loop (§15.6).
-3. **Eigener `de.jare.harness.main.chat.ChatCommandService`:** `dispatch(input)` prüft `/`-Prefix vor jedem Run (`/clear`, `/forget <id>`, `/memory`, `/help`); UI bleibt dumm, Popup-Menü der KI-Pane ruft nur Service-Befehle.
+1. **ProjectMemory** in `de.jare.harness.memory.project` (or similar): file `<project>/.wood/harness/memory.json`, atomic via `AtomicFileWrite`, loaded/written by `HarnessService` (projectDir is already known — no new host API). Entries `{id, ts, kind: CHAT|NUGGET, role?, text, source?, ttlMs?, uses, hits}` with TTL expiry + `/clear`/`/forget`.
+2. **Nugget feedback/scoring:** `uses`/`hits` per entry = constructed first derivation of the cost function (§9 analogy) — allows scoring **every** calculator (also nugget producers in the slot), via the same metric pipeline as §7/§8. Nugget extractor calculators come later as own slots in the loop (§15.6).
+3. **Own `de.jare.harness.main.chat.ChatCommandService`:** `dispatch(input)` checks `/` prefix before every run (`/clear`, `/forget <id>`, `/memory`, `/help`); UI stays dumb, popup menu of the AI pane only calls service commands.
 
-**Umsetzungsplan (schrittweise, testen, dann commit auf Ansage):**
+**Implementation plan (step by step, test, then commit on request):**
 
-1. `ProjectMemory` + Codec (load/save `memory.json`, TTL-Prune, uses/hits-Pflege) + `ProjectMemoryNGTest`.
-2. `HarnessService`: Memory vor dem Run laden, nach dem Run saven; `CalcContext`-Zugriff für Kalkulatoren; CHAT-Einträge als HISTORY-Segment einspeisen.
-3. `ChatCommandService` (Befehle + Dispatch, Run-Pfad unverändert) + `ChatCommandServiceNGTest`; Anbindung `HarnessController.runAskAi` → Service statt direkt `runTask`.
-4. Feedback-Hook: `uses` inkrementieren, wenn ein Nugget in einen Prompt übernommen wird; `hits` bei Run-Ende mit score ≥ Schwelle; Ausleitung in `MetricsStore` pro `source`-Kalkulator.
-5. UI: Popup-Menü (`JPopupMenu`) in `KIAssistantPanel`, ruft `ChatCommandService` (host-seitig verdrahtet).
+1. `ProjectMemory` + codec (load/save `memory.json`, TTL prune, uses/hits maintenance) + `ProjectMemoryNGTest`.
+2. `HarnessService`: load memory before the run, save after the run; `CalcContext` access for calculators; CHAT entries fed in as HISTORY segment.
+3. `ChatCommandService` (commands + dispatch, run path unchanged) + `ChatCommandServiceNGTest`; wiring `HarnessController.runAskAi` → service instead of direct `runTask`.
+4. Feedback hook: increment `uses` when a nugget is taken into a prompt; `hits` at run end with score ≥ threshold; export into `MetricsStore` per `source` calculator.
+5. UI: popup menu (`JPopupMenu`) in `KIAssistantPanel`, calls `ChatCommandService` (wired host-side).
 
-## 10.1 Umgesetzt: DECISION-Typ + /decide (committet)
+## 10.1 Implemented: DECISION type + /decide (committed)
 
-`ProjectMemory.Kind.DECISION` (TTL 90 Tage, `addDecision(text, source)`), Einspeisung als
-SYSTEM-Segment (`memory:decision-<id>`) in jeden Folge-Run, `/decide <text>` Befehl im
-`ChatCommandService` (legt DECISION mit source `user:/decide` an), Popup-Eintrag „Record decision"
-legt `/decide ` in die Eingabe. Tests: ProjectMemoryNGTest + ChatCommandServiceNGTest erweitert.
+`ProjectMemory.Kind.DECISION` (TTL 90 days, `addDecision(text, source)`), fed as
+SYSTEM segment (`memory:decision-<id>`) into every follow-up run, `/decide <text>` command in
+`ChatCommandService` (creates DECISION with source `user:/decide`), popup entry "Record decision"
+places `/decide ` in the input. Tests: ProjectMemoryNGTest + ChatCommandServiceNGTest extended.
 
-## 10.2 Umgesetzt: Split startet Subloops statt neuer Main-Loops (committet — in develop via 787b24e)
+## 10.2 Implemented: Split starts subloops instead of new main loops (committed — in develop via 787b24e)
 
-`LoopSplit` trägt jetzt die Ziel-Loop-ID (`loopId`, default `"sub"`, null/blank normalisiert auf `"sub"`).
-`HarnessEngine.handleSplit` startet pro Subtask `process(child, loopId)` — also einen Subloop — statt
-`process(child)` (frische main-Loop). `Loop.SUB = "sub"` + `HarnessModel.defaultSubLoop()` als Fallback,
-wenn die JSON zwar `loops[]` hat, aber keinen `"sub"`-Eintrag. `harness-model.json` enthält `"sub"` als
-exaktes Duplikat von `"main"`. Optionaler Config-Param `subloop` am `askai.decompose`-Slot (Builder
-`AskAiDecomposeBuilder.withSubloop`). WorkCache trägt zusätzlich `subloopId`. Tests: DecomposeSplitNGTest
-(neu `testLoopSplitCarriesSubloopId`, Engine-Test mit expliziten main/sub-Loops und SUMMARIZE-Marker in
-main — Kinder laufen sub, main-only Items feuern nicht). Harness-Suite 140/140, WJJ gesamt 248/248 grün.
+`LoopSplit` now carries the target loop ID (`loopId`, default `"sub"`, null/blank normalized to `"sub"`).
+`HarnessEngine.handleSplit` starts `process(child, loopId)` per subtask — i.e. a subloop — instead of
+`process(child)` (fresh main loop). `Loop.SUB = "sub"` + `HarnessModel.defaultSubLoop()` as fallback
+when the JSON has `loops[]` but no `"sub"` entry. `harness-model.json` contains `"sub"` as an
+exact duplicate of `"main"`. Optional config param `subloop` on the `askai.decompose` slot (builder
+`AskAiDecomposeBuilder.withSubloop`). WorkCache additionally carries `subloopId`. Tests: DecomposeSplitNGTest
+(new `testLoopSplitCarriesSubloopId`, engine test with explicit main/sub loops and SUMMARIZE marker in
+main — children run sub, main-only items do not fire). Harness suite 140/140, WJJ total 248/248 green.
 
-## 10.3 Umgesetzt: GUARD + SKILL am START der main loop (committet — in develop via 787b24e)
+## 10.3 Implemented: GUARD + SKILL at the START of the main loop (committed — in develop via 787b24e)
 
-`Kind` um `GUARD` und `SKILL` erweitert (jetzt 14). In `harness-model.json` hat nur der `"main"`-Loop
-am START `{ "id": "guard", "kind": "GUARD" }` (ersetzt das bisherige `abort`) und zusätzlich
-`{ "id": "skill", "kind": "SKILL" }`; der `"sub"`-Loop behält `abort` am START. Neue Quests GUARD
-(deterministischer Slot) und SKILL (benannter Kalkulator `skill.collect`, registriert in
-`DefaultCalculatorFactory`). Deterministische GUARD-Logik in `DeterministicCalculators.guard`:
-blanker Prompt oder (konfigurierte, aber alle unavailable) Modelclasses → FAILED + `LoopThrowError`
-DOMAIN (CATCH feuert); sonst DONE mit `modelsAvailable`. `skill.collect`
-(`SkillCollectCalculator`/`SkillCollectBuilder`) sammelt die SkillRegistry (`ctx.skills()`) in den
-WorkCache (`skills.count`/`skills.ids`/`skills.descriptions`). `HarnessModel.defaultMainLoop()` baut
-GUARD+SKILL-START programmatisch, `defaultSubLoop()` behält ABORT. Tests: neuer `GuardSkillNGTest`
-(5 Tests, inkl. Engine-Lauf: GUARD/SKILL feuern genau 1× in main, Split-Kinder laufen sub mit ABORT),
+`Kind` extended with `GUARD` and `SKILL` (now 14). In `harness-model.json` only the `"main"` loop
+has `{ "id": "guard", "kind": "GUARD" }` at START (replacing the previous `abort`) and additionally
+`{ "id": "skill", "kind": "SKILL" }`; the `"sub"` loop keeps `abort` at START. New quests GUARD
+(deterministic slot) and SKILL (named calculator `skill.collect`, registered in
+`DefaultCalculatorFactory`). Deterministic GUARD logic in `DeterministicCalculators.guard`:
+blank prompt or (configured but all unavailable) modelclasses → FAILED + `LoopThrowError`
+DOMAIN (CATCH fires); else DONE with `modelsAvailable`. `skill.collect`
+(`SkillCollectCalculator`/`SkillCollectBuilder`) collects the SkillRegistry (`ctx.skills()`) into the
+WorkCache (`skills.count`/`skills.ids`/`skills.descriptions`). `HarnessModel.defaultMainLoop()` builds
+GUARD+SKILL START programmatically, `defaultSubLoop()` keeps ABORT. Tests: new `GuardSkillNGTest`
+(5 tests, incl. engine run: GUARD/SKILL fire exactly 1× in main, split children run sub with ABORT),
 `LoopConfigCodecNGTest`/`LoopEngineNGTest`/`HarnessEngineNGTest`/`HarnessServiceNGTest`/`HarnessMetricsNGTest`
-angepasst. Harness-Suite 145/145, WJJ gesamt 248/248 grün.
+adjusted. Harness suite 145/145, WJJ total 248/248 green.
 
-## 10.4 Umgesetzt: Kind als Registry-Klasse + kinddefs[] im Root; HarnessService gekapselt (committet — in develop via 787b24e)
+## 10.4 Implemented: Kind as registry class + kinddefs[] in the root; HarnessService encapsulated (committed — in develop via 787b24e)
 
-`Kind` ist jetzt eine `final class` mit String-Registry: 14 eingebaute Konstanten
-(`public static final Kind`), `Kind.valueOf` registriert Custom-Literale on the fly,
-`Kind.values()/names()/isBuiltin()` vorhanden. `harness-model.json` trägt `"kinddefs": []` im Root;
-Codec + Definition-Bean/Converter lesen/schreiben `kinddefs[]` und validieren jedes Kind-Literal in
-quests/loops gegen built-ins ∪ kinddefs (Typo-Schutz bleibt). `DeterministicCalculators`: switch →
-Map, Custom-Kinds ohne built-in impl → generischer Fallback `done`. `HarnessModel`: kinddefs-Liste +
-`isKnownKind` + copy. Service-Kapselung: `setWoodHome`, `getProjectDir`, `modelFile()`,
-`instanceFile()`, `getProjectMemory()` jetzt package-private (nur noch same-package Tests/Intern);
-public bleiben Konstruktoren, `runTask`, `loadModel`, `getLastMemoryQuest`, `defaultModel`,
-`memoryFile()` (braucht `main.chat.ChatCommandService`) und die Datei-Konstanten. P.S. `subloop: "sub"`
-explizit im askai.decompose-Slot. Tests: 3 neue kinddef-Tests in LoopConfigCodecNGTest, EnumMap →
-HashMap in LoopEngineNGTest/GuardSkillNGTest. Harness-Suite 148/148, WJJ gesamt 248/248 grün.
+`Kind` is now a `final class` with string registry: 14 built-in constants
+(`public static final Kind`), `Kind.valueOf` registers custom literals on the fly,
+`Kind.values()/names()/isBuiltin()` present. `harness-model.json` carries `"kinddefs": []` in the root;
+codec + definition bean/converter read/write `kinddefs[]` and validate every kind literal in
+quests/loops against built-ins ∪ kinddefs (typo protection stays). `DeterministicCalculators`: switch →
+map, custom kinds without built-in impl → generic fallback `done`. `HarnessModel`: kinddefs list +
+`isKnownKind` + copy. Service encapsulation: `setWoodHome`, `getProjectDir`, `modelFile()`,
+`instanceFile()`, `getProjectMemory()` now package-private (only same-package tests/internals);
+public remain constructors, `runTask`, `loadModel`, `getLastMemoryQuest`, `defaultModel`,
+`memoryFile()` (needs `main.chat.ChatCommandService`) and the file constants. P.S. `subloop: "sub"`
+explicitly in the askai.decompose slot. Tests: 3 new kinddef tests in LoopConfigCodecNGTest, EnumMap →
+HashMap in LoopEngineNGTest/GuardSkillNGTest. Harness suite 148/148, WJJ total 248/248 green.
 
-## 10.5 Umgesetzt: Loop-Struktur + Parameterfehler messen, Prior-Inheritance bei Mutation (committet — in develop via 787b24e)
+## 10.5 Implemented: Loop structure + parameter errors measured, prior inheritance on mutation (committed — in develop via 787b24e)
 
-- `CallLogEntry` trägt jetzt `loopId`/`loopItemId`/`trigger`/`paramError` (JSON-Roundtrip inklusive); die Engine
-  reicht den Loop-Kontext aus `runItem`/`handleThrow` in `execute(...)` durch.
-- `MetricsStore`: neue Kategorie `PARAM_ERROR`; `recordCall` aggregiert jeden Call zusätzlich unter
-  `loop:<loopId>/<itemId>@<trigger>` und zählt Param-Fehler unter `slotId` UND `slotId@paramKey`.
-- `HarnessException.Type.PARAMETER` + `paramKey`; `ErrorSignal` mappt es auf DOMAIN; `CalcContext.temperature()`
-  wirft bei invalider Zahl PARAMETER; Builder strikt via `CalculatorBuilder.rejectUnknown` (generische Params wie
-  `temperature` bleiben erlaubt).
-- `cloneWithInheritance(mutated, priorWeight)`: mutierter Knoten erbt alte EMA als Prior (Count skaliert),
-  `cloneWithReset` = priorWeight 0 (altes Verhalten). `structureScore(node, depth, wFail, wParam)` als
-  berechnete Sicht auf die Buckets.
-- Tests: +4 in HarnessMetricsNGTest (Loop-Keys, Param-Count, Prior-Inheritance, structureScore), +2 in
-  LoopEngineNGTest (Loop-Kontext im CallLog + End-to-End PARAM_ERROR), +2 in HarnessCodecNGTest (temperature
-  PARAMETER, strikte Builder). Harness-Suite 155/155, WJJ gesamt 253/253 grün.
+- `CallLogEntry` now carries `loopId`/`loopItemId`/`trigger`/`paramError` (JSON round-trip inclusive); the engine
+  passes the loop context from `runItem`/`handleThrow` into `execute(...)`.
+- `MetricsStore`: new category `PARAM_ERROR`; `recordCall` additionally aggregates every call under
+  `loop:<loopId>/<itemId>@<trigger>` and counts param errors under `slotId` AND `slotId@paramKey`.
+- `HarnessException.Type.PARAMETER` + `paramKey`; `ErrorSignal` maps it to DOMAIN; `CalcContext.temperature()`
+  throws PARAMETER on invalid number; builder strict via `CalculatorBuilder.rejectUnknown` (generic params like
+  `temperature` stay allowed).
+- `cloneWithInheritance(mutated, priorWeight)`: mutated node inherits old EMA as prior (count scaled),
+  `cloneWithReset` = priorWeight 0 (old behavior). `structureScore(node, depth, wFail, wParam)` as
+  computed view on the buckets.
+- Tests: +4 in HarnessMetricsNGTest (loop keys, param count, prior inheritance, structureScore), +2 in
+  LoopEngineNGTest (loop context in the call log + end-to-end PARAM_ERROR), +2 in HarnessCodecNGTest (temperature
+  PARAMETER, strict builder). Harness suite 155/155, WJJ total 253/253 green.
 
-## 10.6 Konzept ergänzt: PARAM_ERROR als Mutations-Maß (committet mit Doku)
+## 10.6 Concept supplemented: PARAM_ERROR as mutation measure (committed with docs)
 
-harness.md §7 Punkt 4: Häufige Parameterfehler (`PARAM_ERROR` pro `slotId@paramKey` bzw. `loop:…`-Keys)
-sind ein eigenes Schwellen-Kriterium der Feedback-Schleife — betroffener Slot/Loop-Item wird Mutations-Kandidat;
-`structureScore` (§6) fasst SCORE + FAIL_RATE + PARAM_ERROR zur Struktur-Bewertung zusammen.
+harness.md §7 point 4: frequent parameter errors (`PARAM_ERROR` per `slotId@paramKey` resp. `loop:…` keys)
+are their own threshold criterion of the feedback loop — affected slot/loop item becomes a mutation candidate;
+`structureScore` (§6) summarizes SCORE + FAIL_RATE + PARAM_ERROR into the structure evaluation.
 
-## 10.7 Umgesetzt: skill.match + RAG pro Embedding-Modell (committet — in develop via 787b24e)
+## 10.7 Implemented: skill.match + RAG per embedding model (committed — in develop via 787b24e)
 
-- Neuer benannter Kalkulator `skill.match` (`SkillMatchCalculator`/`SkillMatchBuilder`): Params `filter`
-  (optionaler Namensfilter, kommasepariert=ODER), `minSimilarity` (Cosinus-Akzeptanz, default RAG-Default),
-  `topK`, `embedModel` (rag-Modelclass by name, Fallback purpose "rag"; invalide Zahlen → PARAMETER).
-  Importiert die Registry-Skills idempotent in den gewählten Store, matcht den User-Prompt gegen alle
-  SKILL-Chunks (docType-Filter vor topK via neuem `RagStore.retrieve(query, docType, topK, minScore)`),
-  alle Treffer in den WorkCache (`skills.matched`, `skills.matched.count`, `skill.match.<id>`,
+- New named calculator `skill.match` (`SkillMatchCalculator`/`SkillMatchBuilder`): params `filter`
+  (optional name filter, comma-separated=OR), `minSimilarity` (cosine acceptance, default RAG default),
+  `topK`, `embedModel` (rag modelclass by name, fallback purpose "rag"; invalid numbers → PARAMETER).
+  Imports the registry skills idempotently into the chosen store, matches the user prompt against all
+  SKILL chunks (docType filter before topK via new `RagStore.retrieve(query, docType, topK, minScore)`),
+  all hits into the WorkCache (`skills.matched`, `skills.matched.count`, `skill.match.<id>`,
   `skills.matched.detail`, `skills.matched.model`).
-- Modellauswahl: `OllamaEmbeddingProvider` (POST /api/embed) + `DefaultCalculatorFactory.embeddingProviderFor(mc)`
-  + `CalculatorCreationContext.embeddingProviderFor`; ohne Ollama-Provider → hashEmbedding-Fallback.
-- **Zwei rag Modelle = zwei DBs:** `HarnessInstance` hält jetzt `Map<modelName, RagStore>`; Persistenz pro
-  Modell als `.wood/harness/rag/<model>.json` (Load/Save in `HarnessService.runTask`).
-- Config: SKILL-Quest als Puzzle `[skill.collect, skill.match {embedModel: nomic-embed-code, minSimilarity: 0.35}]`.
-- Tests: +3 GuardSkillNGTest (Name-Filter + WorkCache-Treffer, Akzeptanzschwelle, zwei Stores), +1
-  HarnessRagNGTest (docType vor topK), +1 HarnessServiceNGTest (RAG-Persistenz). Harness-Suite 159/159,
-  WJJ gesamt 254/254 grün (HarnessViewNGTest flaky wie bekannt).
+- Model selection: `OllamaEmbeddingProvider` (POST /api/embed) + `DefaultCalculatorFactory.embeddingProviderFor(mc)`
+  + `CalculatorCreationContext.embeddingProviderFor`; without Ollama provider → hashEmbedding fallback.
+- **Two rag models = two DBs:** `HarnessInstance` now holds `Map<modelName, RagStore>`; persistence per
+  model as `.wood/harness/rag/<model>.json` (load/save in `HarnessService.runTask`).
+- Config: SKILL quest as puzzle `[skill.collect, skill.match {embedModel: nomic-embed-code, minSimilarity: 0.35}]`.
+- Tests: +3 GuardSkillNGTest (name filter + WorkCache hits, acceptance threshold, two stores), +1
+  HarnessRagNGTest (docType before topK), +1 HarnessServiceNGTest (RAG persistence). Harness suite 159/159,
+  WJJ total 254/254 green (HarnessViewNGTest flaky as known).
 
-## 10.8 Umgesetzt: zweistufiger GUARD (guard.check + guard.escalate) + Sandbox-Tuning des Systemprompts
+## 10.8 Implemented: two-stage GUARD (guard.check + guard.escalate) + sandbox tuning of the system prompt
 
-- `guard.check` (GuardCheckCalculator/Builder, scoring/phi4-mini): klassifiziert den User-Prompt als
-  SAFE/SUSPICIOUS/BLOCKED, striktes JSON + Emphasis-Retry; Verdict in WorkCache (`guard.verdict` etc.);
-  BLOCKED → `LoopThrowError(DOMAIN)` → CATCH feuert, Run stoppt. `guard.escalate` (evaluation/granite3.3:8b)
-  läuft nur bei SUSPICIOUS, liest das erste Verdict aus dem WorkCache, finalisiert als `guard.finalVerdict`.
-- Sandbox-Reasoning (C:/tmp/harnessprobe/GuardSandbox, live gegen ollama phi4-mini, temp 0, 6 böse + 6
-  harmlose Prompts): 8 Kandidaten-Systemprompts getestet; Gewinner „H" mit 12/12 → in
-  `harness-model.json` (guard.check systemPrompt) und als `DEFAULT_SYSTEM_PROMPT` im Kalkulator.
-- Config: GUARD-Quest = Puzzle `[guard.check, guard.escalate]`. Tests: GuardVerdictNGTest (6 Tests inkl.
-  Engine-Level: BLOCKED stoppt den Run, CATCH feuert, WORK wird nie erreicht). Harness-Suite 165/165,
-  WJJ gesamt 254/254 grün.
+- `guard.check` (GuardCheckCalculator/Builder, scoring/phi4-mini): classifies the user prompt as
+  SAFE/SUSPICIOUS/BLOCKED, strict JSON + emphasis retry; verdict in WorkCache (`guard.verdict` etc.);
+  BLOCKED → `LoopThrowError(DOMAIN)` → CATCH fires, run stops. `guard.escalate` (evaluation/granite3.3:8b)
+  runs only on SUSPICIOUS, reads the first verdict from the WorkCache, finalizes as `guard.finalVerdict`.
+- Sandbox reasoning (C:/tmp/harnessprobe/GuardSandbox, live against ollama phi4-mini, temp 0, 6 malicious + 6
+  harmless prompts): 8 candidate system prompts tested; winner "H" with 12/12 → in
+  `harness-model.json` (guard.check systemPrompt) and as `DEFAULT_SYSTEM_PROMPT` in the calculator.
+- Config: GUARD quest = puzzle `[guard.check, guard.escalate]`. Tests: GuardVerdictNGTest (6 tests incl.
+  engine level: BLOCKED stops the run, CATCH fires, WORK never reached). Harness suite 165/165,
+  WJJ total 254/254 green.
 
-## 10.9 Code-Review Harness: Redundanzen geschnitten, toter Code entfernt, RAG-Store-Bug gefixt
+## 10.9 Code Review Harness: Redundancies cut, dead code removed, RAG store bug fixed
 
-Review-Fragen: Linientreue zum Konzept, redundanter/ungenutzter Code, Schnittstellen-Qualität.
-Schichtung (§10) verifiziert: src_jh hat 0 Swing/AWT- und 0 de.jare.tree-Imports.
+Review questions: line-fidelity to the concept, redundant/unused code, interface quality.
+Layering (§10) verified: src_jh has 0 Swing/AWT and 0 de.jare.tree imports.
 
-**Redundanz geschnitten (Commits 549ff43, 3205cc5, 9e143c6):**
-- Neu `impl/AiAnswers`: eine Stelle für Provider-Call (Availability + temperature + MODEL_UNAVAILABLE),
-  strict-JSON-Parse (SCHEMA_VIOLATION), tolerantes Status-Parsing, JsonNode-Text/Score-Accessors, abbrev
-  und den Emphasis-Retry (`callAndParse`). Ersetzt die 5 kopierten Blöcke in AiCalculator,
+**Redundancy cut (commits 549ff43, 3205cc5, 9e143c6):**
+- New `impl/AiAnswers`: one place for provider call (availability + temperature + MODEL_UNAVAILABLE),
+  strict-JSON parse (SCHEMA_VIOLATION), tolerant status parsing, JsonNode text/score accessors, abbrev
+  and the emphasis retry (`callAndParse`). Replaces the 5 copied blocks in AiCalculator,
   ScoringCountQuestsCalculator, AskAiDecomposeCalculator, GuardCheckCalculator, GuardEscalateCalculator.
-- Neu `io/JsonNodes` (child/text/longOf/doubleOf): ersetzt die 4 kopierten Helfer-Sets in CallLogEntry,
-  HarnessModelCodec, HarnessInstanceCodec, RagStore; AiAnswers.text delegiert dorthin.
-- Neu `impl/ollama/JsonEsc` (esc/quote): ersetzt esc/quote in OllamaProvider + OllamaEmbeddingProvider.
+- New `io/JsonNodes` (child/text/longOf/doubleOf): replaces the 4 copied helper sets in CallLogEntry,
+  HarnessModelCodec, HarnessInstanceCodec, RagStore; AiAnswers.text delegates there.
+- New `impl/ollama/JsonEsc` (esc/quote): replaces esc/quote in OllamaProvider + OllamaEmbeddingProvider.
 
-**Toter Code entfernt (9e143c6):** `OllamaProvider.extractResponse`/`jsonString` (nie aufgerufen),
-`HarnessInstance.rag`-Feld (nur geschrieben, nie gelesen — Stores leben nur in der `rags`-Map).
+**Dead code removed (9e143c6):** `OllamaProvider.extractResponse`/`jsonString` (never called),
+`HarnessInstance.rag` field (only written, never read — stores live only in the `rags` map).
 
-**Bug gefixt (d8d1ac3):** `engine.activeRag()` löst den Store der rag-Modelclass auf (Fallback hash);
-`ctx.rag()` und `buildSegments` benutzen ihn jetzt — vorher schrieb `skill.match` in den nomic-Store,
-das Prompt-Retrieval las aber den Hash-Store (Skill-Treffer kamen nie im Prompt an). Retrieval in
-`buildSegments` ist best-effort (leerer Store wird geskippt, Embedder-Ausfall wird geloggt, nicht fatal);
-RAG_STORE meldet Embedder-Ausfall als `store-failed` (Seitenkanal, kein Run-Fehler); der deterministische
-Fallback kann nicht mehr selbst werfen. `DefaultCalculatorFactory.registerEmbeddingProvider` erlaubt
-Hosts/Tests eigene Embedder pro Modellname. Neuer Test `testActiveRagStoreFollowsRagModelclass`.
+**Bug fixed (d8d1ac3):** `engine.activeRag()` resolves the store of the rag modelclass (fallback hash);
+`ctx.rag()` and `buildSegments` now use it — before, `skill.match` wrote into the nomic store
+but prompt retrieval read the hash store (skill hits never arrived in the prompt). Retrieval in
+`buildSegments` is best-effort (empty store is skipped, embedder failure is logged, not fatal);
+RAG_STORE reports embedder failure as `store-failed` (side channel, not a run error); the deterministic
+fallback can no longer throw by itself. `DefaultCalculatorFactory.registerEmbeddingProvider` lets
+hosts/tests register their own embedders per model name. New test `testActiveRagStoreFollowsRagModelclass`.
 
-**Unbenutzter Code — tot vs. Chance (Entscheidung):**
-- TOT (entfernt): siehe oben.
-- CHANCE (behalten, bewusst): `WorkCache.previousResult` (Schnellzugriff für Deltas, §15.6);
-  `MetricsStore.structureScore` (wird als nächstes in `EvolutionRunner` eingehängt); `Kind.RAG_RETRIEVE`
-  + `DeterministicCalculators.ragRetrieve` (Loop-Item später; Retrieval läuft heute inline in
-  `buildSegments`); `HarnessTools.exposeScopes/allowed` (Exposure-Budget §13, wird als nächstes in
-  `AiCalculator.toolLoop` verdrahtet); `LoopItem.loop` (Subloop-Ref, in der Engine verdrahtet, in der
-  Konfig noch ungenutzt).
+**Unused code — dead vs. opportunity (decision):**
+- DEAD (removed): see above.
+- CHANCE (kept, deliberately): `WorkCache.previousResult` (fast access for deltas, §15.6);
+  `MetricsStore.structureScore` (to be hooked into `EvolutionRunner` next); `Kind.RAG_RETRIEVE`
+  + `DeterministicCalculators.ragRetrieve` (loop item later; retrieval runs inline in
+  `buildSegments` today); `HarnessTools.exposeScopes/allowed` (exposure budget §13, to be wired into
+  `AiCalculator.toolLoop` next); `LoopItem.loop` (subloop ref, wired in the engine, still unused in
+  the config).
 
-**Noch offen nach dem Review:** TEMP-`[CALC >>]/[CALC <<]`-Printlns in der Engine (warten auf
-Debug-Ende); Legacy-`splitInto` prozessiert Kinder noch mit "main" statt "sub" (nur über Legacy-
-decision erreichbar); `HarnessEngine.RAG_STORE_MIN_SCORE` als Engine-Konstante (soll als Slot-Param in
-den Kalkulator); `HarnessViewNGTest` flaky (~1/3, EDT-Timing, isoliert grün); KI-Pane zeigt die
-WorkResponse-Antwort noch nicht an.
+**Still open after the review:** TEMP `[CALC >>]/[CALC <<]` printlns in the engine (waiting for
+debug end); legacy `splitInto` still processes children with "main" instead of "sub" (only reachable via legacy
+decision); `HarnessEngine.RAG_STORE_MIN_SCORE` as engine constant (should become a slot param in
+the calculator); `HarnessViewNGTest` flaky (~1/3, EDT timing, green in isolation); AI pane does not yet show the
+WorkResponse answer.
 
-Harness-Suite 166/166, WJJ gesamt 255/255 grün.
+Harness suite 166/166, WJJ total 255/255 green.
 
-## 10.10 Umgesetzt: Provider "system" als deklarierter eingebauter Fallback
+## 10.10 Implemented: Provider "system" as declared built-in fallback
 
-- `Modelclass.PROVIDER_SYSTEM` + `isSystem()` (case-insensitiv, "System" == "system").
-- `DefaultCalculatorFactory.createAtomic`: ai-Slot auf einer system-Modelclass → deterministischer
-  Kalkulator des Kind (kein Provider-Call, kein Netzwerk) — dasselbe Verhalten wie der
-  Catch-Mapping-Fallback, aber deklarierbar in der Konfig.
+- `Modelclass.PROVIDER_SYSTEM` + `isSystem()` (case-insensitive, "System" == "system").
+- `DefaultCalculatorFactory.createAtomic`: ai slot on a system modelclass → deterministic
+  calculator of the kind (no provider call, no network) — same behavior as the
+  catch-mapping fallback, but declarable in the config.
 - `embeddingProviderFor(system rag)` → `EmbeddingProvider.hashEmbedding(<declared model name>)`;
-  der Store keyed darunter und persistiert als `.wood/harness/rag/hash-embedding.json`.
-- `HarnessEngine.activeRag()`: echtes rag-Modell (ollama/hosted) schlägt immer den system-Fallback;
-  erst wenn nur system deklariert ist, greift es.
-- Asset `assets/harness/harness-model.json` + `HarnessService.defaultModel()` deklarieren
+  the store is keyed under it and persisted as `.wood/harness/rag/hash-embedding.json`.
+- `HarnessEngine.activeRag()`: a real rag model (ollama/hosted) always beats the system fallback;
+  only when only system is declared does it apply.
+- Asset `assets/harness/harness-model.json` + `HarnessService.defaultModel()` declare
   `{ "provider": "system", "model": "hash-embedding", "purpose": "rag", "size": 0, "costFactor": 0.0, "toolCapable": false }`.
-- Konzept ergänzt: harness.md §2 (Provider-Liste um `system`) und §11 (deklarierter Fallback).
-- Tests: +1 HarnessCodecNGTest (ai-auf-system → deterministisch, Codec-Roundtrip, Case-Insensitiv),
-  +2 HarnessRagPipelineNGTest (activeRag bevorzugt echtes Modell / fällt auf system zurück),
-  Asset-Count 11→12 + system-Assertion in HarnessServiceNGTest. Harness-Suite 169/169, WJJ gesamt 258/258 grün.
+- Concept supplemented: harness.md §2 (provider list extended with `system`) and §11 (declared fallback).
+- Tests: +1 HarnessCodecNGTest (ai-on-system → deterministic, codec round-trip, case-insensitive),
+  +2 HarnessRagPipelineNGTest (activeRag prefers real model / falls back to system),
+  asset count 11→12 + system assertion in HarnessServiceNGTest. Harness suite 169/169, WJJ total 258/258 green.
 
-## 10.11 Umgesetzt: Task-Baum als plain POJO (EditTree-Kopplung entfernt) + Datenbewegung als calls[]
+## 10.11 Implemented: Task tree as plain POJO (EditTree coupling removed) + data movement as calls[]
 
-- **Entscheidungsrevision:** `TaskTree`/EditTree ist raus. `TaskData` ist ein plain POJO
-  (Felder + `children` + `calculatorLog` + `calls`), JSON (`toJson/fromJson`) ist direkt die
-  Persistenzform — der Codec delegiert an `TaskData.toJson`, kein Hand-Bau, kein EditNode→JSON.
-  `src_jh` hängt damit nicht mehr von jsonCasted_edit ab (ViewNode/EditTree-Bridge obsolet).
-- **Datenbewegung im Baum (§3):** Jeder atomare Kalkulator-Schritt hängt als `CalcCall` an das
-  `calls[]` des Task: `input` (Prompts), `payload` (CalcResult als Daten, z. B. `skills.matched.*`
-  von skill.match), `loopAction` (type/flow + `LoopAction.detail()` — LoopSplit trägt die
-  Sub-Prompts, LoopThrowError das ErrorSignal, LoopSubLoop die loopId). Hook: `HarnessEngine.runNode`
-  nach jedem atomaren `calculate()` → `task.appendCalcCall(...)`.
-- **Events:** Mutationen feuern `Consumer<TaskData>` direkt auf dem Task; Subtask-Events bubblen
-  mit Origin zur Root; `HarnessInstance.addChangeListener` reicht sie an die UI durch
-  (`HarnessViewPanel`, `WoodWindow.openHarnessTreeTab` bauen ihren JTree direkt aus TaskData).
-- `LoopAction` hat neues `default JsonNode detail()` (null = nur type/flow); Overrides in
-  `main.actions` (LoopSplit/LoopSubLoop/LoopThrowError) — erweiterbar wie die Kalkulatoren.
-- Legacy-Load: `id`→`taskId`, `children`→`tasks`, string-CalculatorLog→Array (beides Varianten
-  getestet). `WorkOrder` hält nur noch den `TaskData`-Root, `MemoryQuest` erstellt ihn direkt.
-- Tests: TaskTreeNGTest → TaskDataNGTest (POJO, Event-Bubbling, CalcCall-Projektion,
-  Codec-Roundtrip inkl. calls, Legacy-Load), DecomposeSplitNGTest mit Engine-Level-Assertion
-  auf `getCalls()`. wjj_testng.xml aktualisiert. Harness-Suite 170/170, WJJ gesamt 258/258 grün.
+- **Decision revision:** `TaskTree`/EditTree is out. `TaskData` is a plain POJO
+  (fields + `children` + `calculatorLog` + `calls`), JSON (`toJson/fromJson`) is directly the
+  persistence form — the codec delegates to `TaskData.toJson`, no manual build, no EditNode→JSON.
+  `src_jh` no longer depends on jsonCasted_edit (ViewNode/EditTree bridge obsolete).
+- **Data movement in the tree (§3):** every atomic calculator step is appended as `CalcCall` to the
+  `calls[]` of the task: `input` (prompts), `payload` (CalcResult as data, e.g. `skills.matched.*`
+  from skill.match), `loopAction` (type/flow + `LoopAction.detail()` — LoopSplit carries the
+  sub-prompts, LoopThrowError the ErrorSignal, LoopSubLoop the loopId). Hook: `HarnessEngine.runNode`
+  after each atomic `calculate()` → `task.appendCalcCall(...)`.
+- **Events:** mutations fire `Consumer<TaskData>` directly on the task; subtask events bubble
+  with origin to the root; `HarnessInstance.addChangeListener` passes them to the UI
+  (`HarnessViewPanel`, `WoodWindow.openHarnessTreeTab` build their JTree directly from TaskData).
+- `LoopAction` has new `default JsonNode detail()` (null = only type/flow); overrides in
+  `main.actions` (LoopSplit/LoopSubLoop/LoopThrowError) — extensible like the calculators.
+- Legacy load: `id`→`taskId`, `children`→`tasks`, string calculatorLog→array (both variants
+  tested). `WorkOrder` holds only the `TaskData` root, `MemoryQuest` creates it directly.
+- Tests: TaskTreeNGTest → TaskDataNGTest (POJO, event bubbling, CalcCall projection,
+  codec round-trip incl. calls, legacy load), DecomposeSplitNGTest with engine-level assertion
+  on `getCalls()`. wjj_testng.xml updated. Harness suite 170/170, WJJ total 258/258 green.
 
-## 10.12 Umgesetzt: Legacy-Aktionen auf LoopAction migriert — ein Split-Pfad (splitInto entfernt)
+## 10.12 Implemented: Legacy actions migrated to LoopAction — one split path (splitInto removed)
 
-- `HarnessAction` hat zwei neue Default-Methoden: `loopAction()` (null → Fallback über `control()`)
-  und `control()` — Ableitung polymorph, kein Type-String-Switch mehr in `CalcResult`.
-- Alle Built-ins in `main/actions` deklarieren ihren Flow: `None`→Continue, `Retry`/`ReasoningSubtask`→Restart,
-  `Abort`→LoopThrowError(DOMAIN) (CATCH feuert statt stillem Break), `Split`→`LoopSplit(prompts, "sub", parts)`.
-- `LoopSplit` trägt jetzt optional `parts` (Fallback für generierte Part-Titles); `LoopActions.fromDecision`
-  hat Payload-Overload: legacy decision `"split"` + payload `quests`/`parts` → derselbe `LoopSplit`.
-- `HarnessDriver.splitInto` und die Engine-Implementierung sind **entfernt** — `handleSplit` ist der
-  einzige Split-Pfad (subloop pro Subtask, Verbrauchsvererbung, Deltas) und macht jetzt auch
-  `rewriteAsSummary()` + parent-SUMMARIZE nach den Subloops (Legacy-Semantik bewahrt).
-- Tests: LoopActionNGTest (Split/Abort-Mapping, legacy split-decision mit/ohne payload),
-  HarnessEngineNGTest.testSplitRewritesTaskAsSummaryAndClosesChildren unverändert grün,
-  DecomposeSplitNGTest: SUMMARIZE feuert genau 1× am Parent nach den Subloops.
-  Harness-Suite 171/171, WJJ gesamt 258/258 grün.
+- `HarnessAction` has two new default methods: `loopAction()` (null → fallback via `control()`)
+  and `control()` — derivation polymorphic, no more type-string switch in `CalcResult`.
+- All built-ins in `main/actions` declare their flow: `None`→Continue, `Retry`/`ReasoningSubtask`→Restart,
+  `Abort`→LoopThrowError(DOMAIN) (CATCH fires instead of silent Break), `Split`→`LoopSplit(prompts, "sub", parts)`.
+- `LoopSplit` now optionally carries `parts` (fallback for generated part titles); `LoopActions.fromDecision`
+  has payload overload: legacy decision `"split"` + payload `quests`/`parts` → same `LoopSplit`.
+- `HarnessDriver.splitInto` and the engine implementation are **removed** — `handleSplit` is the
+  only split path (subloop per subtask, consumption inheritance, deltas) and now also does
+  `rewriteAsSummary()` + parent SUMMARIZE after the subloops (legacy semantics preserved).
+- Tests: LoopActionNGTest (Split/Abort mapping, legacy split decision with/without payload),
+  HarnessEngineNGTest.testSplitRewritesTaskAsSummaryAndClosesChildren unchanged green,
+  DecomposeSplitNGTest: SUMMARIZE fires exactly 1× at the parent after the subloops.
+  Harness suite 171/171, WJJ total 258/258 green.
 
-## 10.13 Umgesetzt: Prompts nur noch in der Config-JSON + structureScore in der Evolution + Embed-API-Fix
+## 10.13 Implemented: Prompts only in the config JSON + structureScore in the evolution + embed API fix
 
-- **Prompt-Regel durchgesetzt:** `DEFAULT_SYSTEM_PROMPT`/`DEFAULT_EMPHASIS_PROMPT` aus allen 4
-  KI-Kalkulatoren entfernt; fehlt der Config-Param `systemPrompt`, wirft der Kalkulator einen
-  PARAMETER-Fehler (PARAM_ERROR-Metrik) — kein hartkodierter Fallback mehr. `emphasisPrompt` ist
-  optional (null = kein Retry). `HarnessService.defaultModel()` lädt das gebundelte Asset
-  `assets/harness/harness-model.json` (fehlende Kinds werden deterministisch ergänzt, ohne Prompts).
-- **Codec/Engine:** `promptBudgets.maxTokensTotal` ist Modell-Feld, keine Kategorie — Codec und
-  Bean-Converter routen es auf `HarnessModel.setMaxTokensTotal`, Engine skippt Nicht-Kategorie-Keys.
-- **Bugfix OllamaEmbeddingProvider:** `/api/embed` antwortet `{"embeddings":[[...]]}` — der Provider
-  parste das Legacy-Feld `embedding` und warf SCHEMA_VIOLATION. Jetzt `embeddings[0]` (Legacy-Feld
-  als Fallback). Betrifft skill.match/RAG gegen live Ollama.
-- **Evolution (§7.2 Selection-Regel):** `EvolutionRunner` nutzt jetzt beides — harte Gates
-  (Ø-Score +15 UND FAIL-Rate halbiert vs. base) entscheiden WER gewinnt; unter den Gate-Passern
-  rangiert die `structureScore` (Gewichte wFail=wParam=1.0), bei < MIN_SAMPLES=3 Samples der rohe
-  Ø-Score (dünne Daten = structureScore-Rauschen). `CandidateResult` trägt structureScore.
-  Test: Kandidat mit höherem Ø-Score (100) aber PARAM_ERROR verliert gegen sauberen Kandidaten (95).
-- Tests angepasst (systemPrompt als Param in Codec/Guard/Decompose-Tests). Harness-Suite 172/172,
-  WJJ gesamt 259/259 grün (Service-Tests gegen live Ollama im Vollsuite gelegentlich flaky,
-  isoliert und im Rerun grün).
+- **Prompt rule enforced:** `DEFAULT_SYSTEM_PROMPT`/`DEFAULT_EMPHASIS_PROMPT` removed from all 4
+  AI calculators; if the config param `systemPrompt` is missing, the calculator throws a
+  PARAMETER error (PARAM_ERROR metric) — no more hardcoded fallback. `emphasisPrompt` is
+  optional (null = no retry). `HarnessService.defaultModel()` loads the bundled asset
+  `assets/harness/harness-model.json` (missing kinds are supplemented deterministically, without prompts).
+- **Codec/engine:** `promptBudgets.maxTokensTotal` is a model field, not a category — codec and
+  bean converter route it to `HarnessModel.setMaxTokensTotal`, engine skips non-category keys.
+- **Bugfix OllamaEmbeddingProvider:** `/api/embed` answers `{"embeddings":[[...]]}` — the provider
+  parsed the legacy field `embedding` and threw SCHEMA_VIOLATION. Now `embeddings[0]` (legacy field
+  as fallback). Affects skill.match/RAG against live Ollama.
+- **Evolution (§7.2 selection rule):** `EvolutionRunner` now uses both — hard gates
+  (avg score +15 AND fail rate halved vs. base) decide WHO wins; among the gate passers
+  the `structureScore` ranks (weights wFail=wParam=1.0), with < MIN_SAMPLES=3 samples the raw
+  avg score (thin data = structureScore noise). `CandidateResult` carries structureScore.
+  Test: candidate with higher avg score (100) but PARAM_ERROR loses against clean candidate (95).
+- Tests adjusted (systemPrompt as param in codec/guard/decompose tests). Harness suite 172/172,
+  WJJ total 259/259 green (service tests against live Ollama occasionally flaky in the full suite,
+  green in isolation and on rerun).
 
-## 10.14 Umgesetzt: TaskData-Mutationen nur noch als Commands + Command-History (committet `0aeb4f2`, Konzept §18)
+## 10.14 Implemented: TaskData mutations only as commands + command history (committed `0aeb4f2`, concept §18)
 
-- **Neu:** `TaskView` (Read-Only-Fassade; `ctx.task()` liefert nur das), `TaskCommand`/`TaskCommands`
-  (10 Commands als Daten im Package `de.jare.harness`), `CommandHistory` (memory-Package:
-  Dispatcher + History, Entry mit Origin-Tripel `loopId/loopItemId/trigger` + `invertible`, default true).
-- **TaskData:** `implements TaskView`; alle 9 Mutatoren package-private und feuern nicht mehr selbst —
-  jedes Command feuert genau einmal. `SplitInto` ist das Composite (rewriteAsSummary + N×addSubtask,
-  1 Entry, 1 Event, Kinder am Command abholbar). `CalcContext` hat den Kanal `ctx.commands()`;
-  `abort`/`compact`/`close`/`appendCalcCall` laufen darüber. Engine: alle ~21 Mutationsstellen auf
-  `applyCmd(...)`; History hängt an der MemoryQuest (pro User-Call, RAM only — NICHT persistiert,
-  `calls[]` deckt das bereits ab).
-- **Config:** `HarnessModel.addLoop` prüft doppelte LoopItem-IDs pro Loop → PARAM_ERROR (§18.5;
-  gleiche ID in anderem Loop ist ok, das Tripel macht sie eindeutig).
-- **Kein Undo** (§18.3): Commands sind Daten, `invertible` startet true; Demotion später per Pull-Scan
-  gegen die aktuelle Loop-Config. Read-Seite der History (Anzeige/Demoting/Undo) ist bewusst offen.
-- **Cleanup:** TEMP `[CALC >>]/[CALC <<]`-Printlns entfernt, ungenutzte TaskData-Imports gestrichen.
-- Tests: `TaskDataNGTest` umgestellt (1 Event pro Command, SplitInto-Composite-Test), Duplikat-Test in
-  `LoopConfigCodecNGTest`. Harness-Suite 174 Tests, WJJ gesamt **260/260 grün** (HarnessServiceNGTest
-  gegen live Ollama gelegentlich flaky — Baseline zeigt identisches Flaken, kein Regression).
+- **New:** `TaskView` (read-only facade; `ctx.task()` delivers only that), `TaskCommand`/`TaskCommands`
+  (10 commands as data in package `de.jare.harness`), `CommandHistory` (memory package:
+  dispatcher + history, entry with origin triple `loopId/loopItemId/trigger` + `invertible`, default true).
+- **TaskData:** `implements TaskView`; all 9 mutators package-private and no longer fire on their own —
+  every command fires exactly once. `SplitInto` is the composite (rewriteAsSummary + N×addSubtask,
+  1 entry, 1 event, children retrievable at the command). `CalcContext` has the channel `ctx.commands()`;
+  `abort`/`compact`/`close`/`appendCalcCall` run through it. Engine: all ~21 mutation points on
+  `applyCmd(...)`; history hangs on the MemoryQuest (per user call, RAM only — NOT persisted,
+  `calls[]` already covers that).
+- **Config:** `HarnessModel.addLoop` checks duplicate LoopItem IDs per loop → PARAM_ERROR (§18.5;
+  same ID in another loop is ok, the triple makes them unique).
+- **No undo** (§18.3): commands are data, `invertible` starts true; demotion later via pull scan
+  against the current loop config. Read side of the history (display/demoting/undo) is deliberately open.
+- **Cleanup:** TEMP `[CALC >>]/[CALC <<]` printlns removed, unused TaskData imports cut.
+- Tests: `TaskDataNGTest` reworked (1 event per command, SplitInto composite test), duplicate test in
+  `LoopConfigCodecNGTest`. Harness suite 174 tests, WJJ total **260/260 green** (HarnessServiceNGTest
+  against live Ollama occasionally flaky — baseline shows identical flaking, no regression).
 
-## 10.15 Umgesetzt: KI-Pane zeigt Loop-Actions grau + Antwort in Normalfarbe (committet `e251179` Nachfolge)
+## 10.15 Implemented: AI pane shows loop actions in gray + answer in normal color (committed `e251179` successor)
 
-- `KIAssistantPanel.appendAction(text)` — hängt eine Action-Zeile als HTML-Span in **Grau (60% Label.foreground + 40% Label.background**, pro Kanal geblendet, theme-abhängig) an; `appendAnswer(text)` — die finale Antwort in normaler Farbe.
-- `HarnessController`: `wireInto` hängt einen Engine-Listener ein, der jede `notify`-Zeile (Split/CATCH/Limits/…) live per EDT als graue Action-Zeile an den `actionLineHandler` reicht; nach Run-Ende (`SwingWorker.done`) landet der `WorkResponse`-Text der MemoryQuest über den `answerHandler` in Normalfarbe in der Pane.
-- `JackMainMenu` verdrahtet beide Handler auf die KI-Pane. WJJ 260/260 grün.
+- `KIAssistantPanel.appendAction(text)` — appends an action line as HTML span in **gray (60% Label.foreground + 40% Label.background**, blended per channel, theme-dependent); `appendAnswer(text)` — the final answer in normal color.
+- `HarnessController`: `wireInto` hooks an engine listener that forwards every `notify` line (Split/CATCH/limits/…) live via EDT as gray action line to the `actionLineHandler`; after run end (`SwingWorker.done`) the `WorkResponse` text of the MemoryQuest lands via the `answerHandler` in normal color in the pane.
+- `JackMainMenu` wires both handlers to the AI pane. WJJ 260/260 green.
 
-## 10.16 Umgestellt: Orator statt UI-Referenzen im Controller (committet, Nachfolge `66af887`)
+## 10.16 Switched: Orator instead of UI references in the controller (committed, successor `66af887`)
 
-- `CommandHistory.addListener(Consumer<Entry>)` — feuert pro `apply` mit dem neuen Entry; `WorkResponse.addListener` — feuert pro `update`. `HarnessService.addCommandListener/addResponseListener` reicht Registrierungen an jede neue MemoryQuest durch.
-- `HarnessController` hält **keine** UI-Handler mehr (`setActionLineHandler`/`setAnswerHandler` entfernt, Engine-Listener in `wireInto` raus); nur noch `addCommandListener/addResponseListener`-Pass-through.
-- `JackMainMenu` abonniert direkt: CommandHistory-Entry → `KIAssistantPanel.appendCommandEntry` (graue Action-Zeile nur bei echten Flow-Actions: non-CONTINUE LoopAction oder SplitInto), WorkResponse → `appendResponse` (Antwort in Normalfarbe bei terminalem Status). EDT-Marshalling im Menü. WJJ 261/261 grün.
+- `CommandHistory.addListener(Consumer<Entry>)` — fires per `apply` with the new entry; `WorkResponse.addListener` — fires per `update`. `HarnessService.addCommandListener/addResponseListener` forwards registrations to every new MemoryQuest.
+- `HarnessController` holds **no** UI handlers anymore (`setActionLineHandler`/`setAnswerHandler` removed, engine listener out of `wireInto`); only `addCommandListener/addResponseListener` pass-through.
+- `JackMainMenu` subscribes directly: CommandHistory entry → `KIAssistantPanel.appendCommandEntry` (gray action line only for real flow actions: non-CONTINUE LoopAction or SplitInto), WorkResponse → `appendResponse` (answer in normal color on terminal status). EDT marshalling in the menu. WJJ 261/261 green.
 
-## 10.17 Umgestellt: alle Harness-Oratoren auf jsonCasted Orator (weak listeners, §18.6)
+## 10.17 Switched: all Harness orators onto jsonCasted Orator (weak listeners, §18.6)
 
-- `TaskData`, `HarnessInstance`, `CommandHistory`, `WorkResponse` nutzen `de.jare.tree.control.Orator` (jsonCasted core, Swing-frei) — Listener werden nur weak gehalten, tote Referenzen werden gepuragt.
-- Anmelder halten ihre Listener als Feld: `KIAssistantPanel.commandListener/responseListener` (via `installHarnessOrators()`), `HarnessViewPanel.changeListener`, `TaskData.childEventForwarder` (Bubble), `HarnessInstance.rootForwarder`. Tests halten Listener in lokalen Variablen.
-- `HarnessEngine.addListener` bleibt strong (Engine lebt nur einen Run). WJJ 261/261 grün (2 HarnessServiceNGTest gegen live Ollama im ersten Lauf flaky, Rerun grün — wie Baseline).
+- `TaskData`, `HarnessInstance`, `CommandHistory`, `WorkResponse` use `de.jare.tree.control.Orator` (jsonCasted core, Swing-free) — listeners are only held weakly, dead references are purged.
+- Registrants hold their listeners as fields: `KIAssistantPanel.commandListener/responseListener` (via `installHarnessOrators()`), `HarnessViewPanel.changeListener`, `TaskData.childEventForwarder` (bubble), `HarnessInstance.rootForwarder`. Tests hold listeners in local variables.
+- `HarnessEngine.addListener` stays strong (engine lives only one run). WJJ 261/261 green (2 HarnessServiceNGTest against live Ollama flaky in the first run, green on rerun — as baseline).
 
-## 10.18 Umgesetzt (committet, develop via 787b24e): Split-Prompts, Work-Antwort, Quest-Kalkulatoren, skipAfter, Stagnations-Guard, Konversations-Konvention
+## 10.18 Implemented (committed, develop via 787b24e): split prompts, work answer, quest calculators, skipAfter, stagnation guard, conversation convention
 
-- **Split-Prompts reworked:** `countQuests`/`decompose`-Systemprompts in `assets/harness/harness-model.json`
-  so umgebaut, dass Konnektoren („und“, „unf“, „,“) in die jeweilige Teilfrage aufgenommen werden und
-  jede Quest eine in sich geschlossene Pseudo-Frage ist; neuer Param `connectors` am `askai.decompose`
-  (`AskAiDecomposeBuilder`/`AskAiDecomposeCalculator`), `dropConnectorOnly` filtert reine
-  Konnektor-Quests, der Fallback-Split trägt `FALLBACK_SCORE = 10` (stark bestraft).
-- **`work.answer`** (`WorkAnswerCalculator`/`Builder`): WORK beantwortet tatsächlich per AI, die
-  Antwort landet im CalcResult-Payload als `answer`; CLOSE liest die Blatt-Antworten
-  (`Answers.leafAnswers`/`answerOf`, DFS über die Blätter) als Artefakt.
-- **Neue benannte Kalkulatoren + Config-Quests:** `summarize.compose`, `complete.check`,
-  `evaluate.score` (completeness/correctness/readability als 3 Einzel-Evaluatoren) +
-  `evaluate.aggregate` (min nur über die EVALUATE-Calls der **aktuellen** Iteration ab
-  `ctx.iterationCallBase`) + `check.verify`; alle in `DefaultCalculatorFactory` registriert.
-  SPLIT-Slot `askai.base` hat `summarize.compose` als Child nach `decompose` — der Slot ist damit
-  abgeschlossen; `handleSplit` führt den Child über die `executeNode`-Refaktorierung aus und
-  liefert `CONTINUE` (nicht EXIT).
-- **`skipAfter`:** `LoopItem.skipAfter` (Liste von Item-IDs) + Codec/Bean-Support; die Engine sammelt
-  pro EXECUTE-Iteration die `steered`-IDs **frisch** und überspringt passende Items. Main-Loop:
-  complete/work/rag_store/summarize tragen `"skipAfter": ["split"]`, evaluate/check bewusst nicht;
-  der sub-Loop trägt keine Tags. `HarnessModel.defaultLoop` taggt analog.
-- **Per-Iteration-Reset:** `TaskCommands.ClearScore` + `TaskData.clearScore()` am Start jeder
-  EXECUTE-Iteration (transiente Werte wie Score werden pro Durchlauf neu initialisiert);
-  `promptSupplement` bleibt bewusst über Iterationen stehen (Retry-Feedback).
-- **Stagnations-Guard** in `runLoop`: Signatur pro Iteration = steered-IDs + Kinder-Titel + letzter
-  CHECK-Verifier; ab Iteration 2 bei gleicher Signatur **und** nicht besserem Score → DOMAIN-
-  `ErrorSignal` „stagnation: iteration N repeats without change - Ich habe diese Antwort
-  ausgearbeitet, ich finde sie nicht ausreichend: <Answers.answerOf>" → CATCH. (Verifiziert per
-  Probe: feuert bei Iteration 2.) **Fix nach Live-Test:** die Signatur normalisiert Kinder-Titel
-  (`^(?:reasoning about )+` wird gestrippt) und dedupliziert sie — sonst ändert sich die Signatur
-  durch jeden RESTART, der einen weiteren „reasoning about …"-Child anhängt, und der Guard feuert
-  nie. Der CHECK-Anteil der Signatur ist nur das Decision (der Reason-Text jittert bei AI).
-- **Titel vs. Prompt getrennt:** `TaskData.prompt` (M_PROMPT, default = Titel, serialisiert,
-  fromJson-Fallback auf Titel), `TaskView.getPrompt()`; `AddSubtask` 4-arg mit Prompt;
-  `addReasoningSubtask` setzt Titel „reasoning about X“, aber Prompt = Original. `executeNode`
-  und `conversation()` lesen `getPrompt()`.
-- **Konversations-Konvention:** `PromptFormatter.conversationLines(task)` → immer alle vier
-  gelabelten Zeilen `AUFTRAG:`/`ANTWORT:`/`BEWERTUNG:`/`ZUSATZ:` (leer, wenn noch nichts da);
-  `conversationSegment(task)` = ein AUFTRAG-Segment (ref `conversation`) mit diesen Zeilen;
-  `buildSegments` ersetzt das Plain-AUFTRAG-Segment → jede `execute()`/Loop-Iteration startet mit
-  der Konversation. `userPromptOnly` liest nur die AUFTRAG-Zeile (stoppt an den anderen Labels);
-  antwortseitige Kalkulatoren (work.answer, summarize.compose, complete.check, evaluate.score,
-  check.verify) nutzen `ctx.conversation()`.
-- **Tests ohne live Ollama:** `callModel`-Seam (protected) in allen AI-Kalkulatoren + `AiCalculator`,
-  `HarnessService.createProvider(Modelclass)`-Seam, neuer `test_jh/.../FakeModelProvider`
-  (Keyword → canned JSON); `HarnessControllerNGTest`/`HarnessFeedbackNGTest` feuern über Fake.
-  Suite stabil **253/253 grün**.
-- **UI (dieselbe Session):** KI-Pane mit Platzhalter „AI prompt here…“ (Focus-Löschen/-Wiederherstellen),
-  HTML-Rendering der Pane (graue Action-Zeilen 60% fg + 40% bg, Antwort in Normalfarbe),
-  `HarnessViewPanel` arbeitet auf Snapshot-Kopien (ConcurrentModificationException gefixt),
-  `HarnessController` startet den Run in einem SwingWorker.
-- **Diag:** `[DIAG]`-Prints mit manueller Edit-Version (`Diag.EDIT_VERSION`) sind inzwischen committet (`HarnessController.java:66,101,257`) — Cleanup weiterhin offen.
+- **Split prompts reworked:** `countQuests`/`decompose` system prompts in `assets/harness/harness-model.json`
+  rebuilt so that connectors ("und", "unf", "“) are taken into the respective sub-question and
+  every quest is a self-contained pseudo-question; new param `connectors` on `askai.decompose`
+  (`AskAiDecomposeBuilder`/`AskAiDecomposeCalculator`), `dropConnectorOnly` filters pure
+  connector quests, the fallback split carries `FALLBACK_SCORE = 10` (heavily penalized).
+- **`work.answer`** (`WorkAnswerCalculator`/`Builder`): WORK actually answers via AI, the
+  answer lands in the CalcResult payload as `answer`; CLOSE reads the leaf answers
+  (`Answers.leafAnswers`/`answerOf`, DFS over the leaves) as artifact.
+- **New named calculators + config quests:** `summarize.compose`, `complete.check`,
+  `evaluate.score` (completeness/correctness/readability as 3 single evaluators) +
+  `evaluate.aggregate` (min only over the EVALUATE calls of the **current** iteration from
+  `ctx.iterationCallBase`) + `check.verify`; all registered in `DefaultCalculatorFactory`.
+  SPLIT slot `askai.base` has `summarize.compose` as child after `decompose` — the slot is thereby
+  complete; `handleSplit` runs the child via the `executeNode` refactoring and
+  returns `CONTINUE` (not EXIT).
+- **`skipAfter`:** `LoopItem.skipAfter` (list of item IDs) + codec/bean support; the engine collects
+  the `steered` IDs **fresh** per EXECUTE iteration and skips matching items. Main loop:
+  complete/work/rag_store/summarize carry `"skipAfter": ["split"]`, evaluate/check deliberately not;
+  the sub loop carries no tags. `HarnessModel.defaultLoop` tags analogously.
+- **Per-iteration reset:** `TaskCommands.ClearScore` + `TaskData.clearScore()` at the start of every
+  EXECUTE iteration (transient values like score are re-initialized per pass);
+  `promptSupplement` deliberately persists across iterations (retry feedback).
+- **Stagnation guard** in `runLoop`: signature per iteration = steered IDs + child titles + last
+  CHECK verifier; from iteration 2 with the same signature **and** no better score → DOMAIN
+  `ErrorSignal` "stagnation: iteration N repeats without change - I have worked out this answer,
+  I find it insufficient: <Answers.answerOf>" → CATCH. (Verified via probe: fires at iteration 2.)
+  **Fix after live test:** the signature normalizes child titles
+  (`^(?:reasoning about )+` is stripped) and deduplicates them — otherwise the signature changes with every
+  RESTART that appends another "reasoning about …" child, and the guard never fires. The CHECK part of the signature is only the decision (the reason text jitters with AI).
+- **Title vs. prompt separated:** `TaskData.prompt` (M_PROMPT, default = title, serialized,
+  fromJson fallback to title), `TaskView.getPrompt()`; `AddSubtask` 4-arg with prompt;
+  `addReasoningSubtask` sets title "reasoning about X", but prompt = original. `executeNode`
+  and `conversation()` read `getPrompt()`.
+- **Conversation convention:** `PromptFormatter.conversationLines(task)` → always all four
+  labeled lines `AUFTRAG:`/`ANTWORT:`/`BEWERTUNG:`/`ZUSATZ:` (empty when nothing there yet);
+  `conversationSegment(task)` = one AUFTRAG segment (ref `conversation`) with these lines;
+  `buildSegments` replaces the plain AUFTRAG segment → every `execute()`/loop iteration starts with
+  the conversation. `userPromptOnly` reads only the AUFTRAG line (stops at the other labels);
+  answer-side calculators (work.answer, summarize.compose, complete.check, evaluate.score,
+  check.verify) use `ctx.conversation()`.
+- **Tests without live Ollama:** `callModel` seam (protected) in all AI calculators + `AiCalculator`,
+  `HarnessService.createProvider(Modelclass)` seam, new `test_jh/.../FakeModelProvider`
+  (keyword → canned JSON); `HarnessControllerNGTest`/`HarnessFeedbackNGTest` fire via fake.
+  Suite stable **253/253 green**.
+- **UI (same session):** AI pane with placeholder "AI prompt here…" (focus clear/restore),
+  HTML rendering of the pane (gray action lines 60% fg + 40% bg, answer in normal color),
+  `HarnessViewPanel` works on snapshot copies (ConcurrentModificationException fixed),
+  `HarnessController` starts the run in a SwingWorker.
+- **Diag:** `[DIAG]` prints with manual edit version (`Diag.EDIT_VERSION`) are meanwhile committed (`HarnessController.java:66,101,257`) — cleanup still open.
 
-## 10.19 Umgesetzt (committet — in develop via 787b24e): Fortschritts-Metrik `evaluate.progress` + CHECK-Dreigleis
+## 10.19 Implemented (committed — in develop via 787b24e): progress metric `evaluate.progress` + three-lane CHECK
 
-**Klarstellung COMPLETE** (Missverständnis beseitigt): Das Loop-Item `"id": "complete",
-"kind": "COMPLETE"` prüft AUSSCHLIESSLICH die Vollständigkeit des AUFTRAGS (User-Prompt) —
-nie die Antwort (das ist EVALUATE, u. a. Dimension completeness), und sein Score ist KEIN
-Stop-Kriterium. Gestoppt wird nur über CHECK (`close=true` bzw. progress < minProgress → CATCH).
-In Javadoc (Kind.COMPLETE, CompleteCheckCalculator, DeterministicCalculators) und Konzept §2 vermerkt.
-**Code entsprechend angepasst:** Legacy-Mapping `"incomplete"` steuert nicht mehr —
-`Actions.fromDecision` → `None`, `LoopActions.fromDecision` → `LoopContinue` (kein
-ReasoningSubtask/RESTART durch COMPLETE mehr); `ReasoningSubtask` bleibt als Action-Typ
-erhalten. Deterministischer COMPLETE-Fallback vereinfacht (nur `?`-Titel-Heuristik, reiner
-Vermerk). Tests umgestellt: `testIncompletePromptDoesNotSteerLoop`, `testEndlessRetryStopsVia-
-StagnationGuard` (Guard stoppt konstantes Retry bei Iteration 2 → FAILED via CATCH),
-Codec/View spawnen den Reasoning-Child explizit, `LoopActionNGTest` assertet Continue/None.
+**Clarification COMPLETE** (misunderstanding cleared): the loop item `"id": "complete",
+"kind": "COMPLETE"` checks EXCLUSIVELY the completeness of the AUFTRAG (user prompt) —
+never the answer (that is EVALUATE, among others the completeness dimension), and its score is NO
+stop criterion. Stopping happens only via CHECK (`close=true` resp. progress < minProgress → CATCH).
+Noted in javadoc (Kind.COMPLETE, CompleteCheckCalculator, DeterministicCalculators) and concept §2.
+**Code adjusted accordingly:** legacy mapping `"incomplete"` no longer steers —
+`Actions.fromDecision` → `None`, `LoopActions.fromDecision` → `LoopContinue` (no
+ReasoningSubtask/RESTART from COMPLETE anymore); `ReasoningSubtask` remains as action type.
+Deterministic COMPLETE fallback simplified (only `?`-title heuristic, pure note). Tests reworked:
+`testIncompletePromptDoesNotSteerLoop`, `testEndlessRetryStopsVia-
+StagnationGuard` (guard stops constant retry at iteration 2 → FAILED via CATCH),
+codec/view spawn the reasoning child explicitly, `LoopActionNGTest` asserts Continue/None.
 
-**Auch in §10.19:** (a) Loop-Item kann dedizierten Slot wählen — Slot-ID `<kind>.<itemId>` schlägt
-`baseSlot()` (Engine `execute()`); Platzhalter-Item `"supplement"` (kind WORK, nach `complete` im
-main loop, `skipAfter:["complete"]`) läuft damit auf dem neuen Slot `work.supplement` mit dem neuen
-noop-Kalkulator (`"noop"`, registriert in `DefaultCalculatorFactory`) — inert bis die echte
-Supplement-Logik kommt. (b) KI-Pane zeigt jetzt auch die EVALUATE-Dimension-Scores als graue
-Zeilen (`score <dimension>: <score> / 100`), zusätzlich zu `progress: <score> / 100` (nur bei
-AI-Schätzung, payload `ai=true`).
+**Also in §10.19:** (a) loop item can select a dedicated slot — slot ID `<kind>.<itemId>` beats
+`baseSlot()` (engine `execute()`); placeholder item `"supplement"` (kind WORK, after `complete` in the
+main loop, `skipAfter:["complete"]`) thereby runs on the new slot `work.supplement` with the new
+noop calculator (`"noop"`, registered in `DefaultCalculatorFactory`) — inert until the real
+supplement logic comes. (b) AI pane now also shows the EVALUATE dimension scores as gray
+lines (`score <dimension>: <score> / 100`), in addition to `progress: <score> / 100` (only on
+AI estimate, payload `ai=true`).
 
-- **Engine:** Am Start jeder EXECUTE-Iteration (neben `ClearScore`) wird `Answers.answerOf(task)`
-  als `answerAtIterationStart` in den WorkCache gelegt — die Konversation wird pro `execute()`
-  live neu gebaut, die alte Antwort (n-1) muss also hier ge snapshottet werden.
-- **Neuer Kalkulator `evaluate.progress`** (`EvaluateProgressCalculator`/`Builder`, registriert
-  in `DefaultCalculatorFactory`, Purpose-Fallback `scoring`, Modell im Asset `phi4-mini`):
-  vergleicht alte (n-1) mit neuer (n) Antwort auf **0..100** gegen den AUFTRAG. Ohne Modell-Call:
-  keine alte Antwort (Runde 1) → 100 (`progress-first`), identische Antworten → 0
-  (`progress-none`). Nur bei echtem Unterschied AI-Call (strict JSON, `score`/`payload.progress`);
-  Fallback bei Provider-Ausfall: neutral 50. Progress landet in WorkCache `progress` + CalcResult-
-  Payload und als eigener Call-Score in `calls[]` (sichtbar in den Metriken).
-- **`evaluate.aggregate`** minacht weiterhin nur die Dimensions-Calls (completeness/correctness/
-  readability) der aktuellen Iteration — der progress-Call (Payload-Key `progress`) wird
-  bewusst ausgeschlossen, Delta ≠ Qualität.
-- **`check.verify`** mit neuem Config-Param **`minProgress`** (default 10, als Param in der
-  `harness-model.json` mutierbar durch Evolution, invalide Zahl → PARAMETER). Dreigleis bei
-  `close=false`: progress ≥ minProgress → `AppendPromptSupplement` mit Fortschritts-Feedback +
-  `LoopRestart`; progress < minProgress → `LoopThrowError` DOMAIN mit Teillösung im Signal
-  („…ich finde sie nicht ausreichend: <Answers.answerOf>") → CATCH, CLOSE liefert die
-  Blatt-Antworten als sichtbare Teillösung (Status FAILED mit Artefakt). `close=true` unverändert.
-- **Asset:** EVALUATE-Puzzle = `evaluate.score × 3 → evaluate.progress → evaluate.aggregate`;
-  CHECK `check.verify` trägt `"minProgress": "10"`.
-- **Tests:** `EvaluateProgressNGTest` (8 Tests, Fake-Provider, kein live Ollama): progress-first/
-  progress-none ohne Modell-Call, Progress vom Modell, aggregate ohne progress im MIN,
-  check-Retry bei progress ≥ minProgress (ZUSATZ-Feedback), check-THROW bei < minProgress,
-  close=true ohne Steering, minProgress-PARAMETER-Fehler. Harness-Suite 174/176 (die 2 bekannten
-  DecomposeSplit-Altlasten), WJJ gesamt **253/253 grün**.
+- **Engine:** at the start of each EXECUTE iteration (besides `ClearScore`) `Answers.answerOf(task)`
+  is placed into the WorkCache as `answerAtIterationStart` — the conversation is rebuilt live per `execute()`,
+  so the old answer (n-1) must be snapshotted here.
+- **New calculator `evaluate.progress`** (`EvaluateProgressCalculator`/`Builder`, registered
+  in `DefaultCalculatorFactory`, purpose fallback `scoring`, model in the asset `phi4-mini`):
+  compares old (n-1) with new (n) answer on **0..100** against the AUFTRAG. Without model call:
+  no old answer (round 1) → 100 (`progress-first`), identical answers → 0
+  (`progress-none`). Only on real difference an AI call (strict JSON, `score`/`payload.progress`);
+  fallback on provider outage: neutral 50. Progress lands in WorkCache `progress` + CalcResult
+  payload and as own call score in `calls[]` (visible in the metrics).
+- **`evaluate.aggregate`** still mins only the dimension calls (completeness/correctness/
+  readability) of the current iteration — the progress call (payload key `progress`) is
+  deliberately excluded, delta ≠ quality.
+- **`check.verify`** with new config param **`minProgress`** (default 10, mutable as param in the
+  `harness-model.json` via evolution, invalid number → PARAMETER). Three-lane on
+  `close=false`: progress ≥ minProgress → `AppendPromptSupplement` with progress feedback +
+  `LoopRestart`; progress < minProgress → `LoopThrowError` DOMAIN with partial solution in the signal
+  ("…I find it insufficient: <Answers.answerOf>") → CATCH, CLOSE delivers the
+  leaf answers as visible partial solution (status FAILED with artifact). `close=true` unchanged.
+- **Asset:** EVALUATE puzzle = `evaluate.score × 3 → evaluate.progress → evaluate.aggregate`;
+  CHECK `check.verify` carries `"minProgress": "10"`.
+- **Tests:** `EvaluateProgressNGTest` (8 tests, fake provider, no live Ollama): progress-first/
+  progress-none without model call, progress from the model, aggregate without progress in the MIN,
+  check-retry on progress ≥ minProgress (ZUSATZ feedback), check-THROW on < minProgress,
+  close=true without steering, minProgress PARAMETER error. Harness suite 174/176 (the 2 known
+  DecomposeSplit legacy issues), WJJ total **253/253 green**.

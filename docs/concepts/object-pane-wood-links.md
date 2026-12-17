@@ -1,770 +1,724 @@
-# Konzept: Wood-Links im Editor-Core und Object-Pane
+# Concept: Wood Links in the Editor Core and the Object Pane
 
-**Status**: Phase A umgesetzt (jsonCasted_edit, Branch `feature/woodLinks`, Commits 4b8b899–89554b7), Phase B umgesetzt (WoodJsonJack, Branch `feature/fieldsPane`, Commit 6c12e7b) — das Fields-Pane heißt seit dem Umbenennen **Object-Pane** (es zeigt das Objekt mit seinen Feldern; Klassen `JsonJackObjectPane`/`JsonJackObjectTableModel`, Tab-Label „Object"). Beide Zweige sind nach develop gemergt; offen bleibt die Auswahl-Semantik (Kapitel 6). Beide Panes sind Sandbox-Ansichten: Änderungen werden nie in den EditNode zurückgespielt (Kapitel 5.1) — mit vier Ausnahmen: Renames im Soft-Modus als Freitext bzw. im Hard-Modus über die Kandidaten-Combobox, primitive Werte in beiden Modi, jsonField-Kombination (Feld-Auswahl der Parent-Description) in beiden Modi und die Erzeugung fehlender Felder (AddNodeCommand) in der Object-Pane.
-**Betroffene Projekte**: `jsonCasted_edit` (Phase A, Editor-Core), `WoodJsonJack` (Phase B, Swing-UI)
-**Abhängigkeiten**: `JsonTreeConverter`, `EditTreeWriter`, `EditTree`, `EditNodeObject`, `EditLinkingSet`, `JsonModelDescriptor`, `JsonTerms`
-**Vorbedingung**: Phase A vor Phase B — die Combobox des Object-Pane filtert Objekt-Instanzen, die der Editor heute noch verliert.
-
----
-
-## Inhaltsverzeichnis
-
-1. [Ausgangslage](#1-ausgangslage)
-2. [Zielbild](#2-zielbild)
-3. [Phase A: Wood-Links in der Editor-Core](#3-phase-a-wood-links-in-der-editor-core)
-4. [Phase B: Object-Pane](#4-phase-b-object-pane)
-5. [Selektions- und Fokus-Semantik](#5-selektions-und-fokus-semantik)
-6. [Offene Punkte / bewusst vertagt](#6-offene-punkte--bewusst-vertagt)
-7. [Aufwand und Reihenfolge](#7-aufwand-und-reihenfolge)
-8. [Risiken](#8-risiken)
-9. [Umsetzungsnotizen (Abweichungen vom Konzept)](#9-umsetzungsnotizen-abweichungen-vom-konzept)
-10. [editString: Anzeige-Templates als Annotation (nachgetragen)](#10-editstring-anzeige-templates-als-annotation-nachgetragen)
-11. [Dependencies-Modus: rechtes Pane als Link-Target-Viewer](#11-dependencies-modus-rechtes-pane-als-link-target-viewer)
-12. [Link-Leaf-Kompaktierung im Swing-Tree (feature/link-leaf-compact)](#12-link-leaf-kompaktierung-im-swing-tree-featurelink-leaf-compact)
+**Status**: phase A implemented (jsonCasted_edit, branch `feature/woodLinks`, commits 4b8b899–89554b7), phase B implemented (WoodJsonJack, branch `feature/fieldsPane`, commit 6c12e7b) — the fields pane has been called **Object Pane** since the rename (it shows the object with its fields; classes `JsonJackObjectPane`/`JsonJackObjectTableModel`, tab label "Object"). Both branches are merged to develop; the selection semantics remain open (chapter 6). Both panes are sandbox views: changes are never written back into the EditNode (chapter 5.1) — with four exceptions: renames in soft mode as free text resp. in hard mode via the candidate combo box, primitive values in both modes, the jsonField combo (field selection of the parent description) in both modes, and the creation of missing fields (AddNodeCommand) in the object pane.
+**Affected projects**: `jsonCasted_edit` (phase A, editor core), `WoodJsonJack` (phase B, Swing UI)
+**Dependencies**: `JsonTreeConverter`, `EditTreeWriter`, `EditTree`, `EditNodeObject`, `EditLinkingSet`, `JsonModelDescriptor`, `JsonTerms`
+**Precondition**: phase A before phase B — the object pane's combo box filters object instances that the editor still loses today.
 
 ---
 
-## 1. Ausgangslage
+## Table of contents
 
-### 1.1 Link-System in jsonCasted (funktioniert)
+1. [Starting point](#1-starting-point)
+2. [Target state](#2-target-state)
+3. [Phase A: Wood links in the editor core](#3-phase-a-wood-links-in-the-editor-core)
+4. [Phase B: Object pane](#4-phase-b-object-pane)
+5. [Selection and focus semantics](#5-selection-and-focus-semantics)
+6. [Open points / deliberately deferred](#6-open-points--deliberately-deferred)
+7. [Effort and order](#7-effort-and-order)
+8. [Risks](#8-risks)
+9. [Implementation notes (deviations from the concept)](#9-implementation-notes-deviations-from-the-concept)
+10. [editString: display templates as annotation (added later)](#10-editstring-display-templates-as-annotation-added-later)
+11. [Dependencies mode: right pane as link target viewer](#11-dependencies-mode-right-pane-as-link-target-viewer)
+12. [Link leaf compaction in the Swing tree (feature/link-leaf-compact)](#12-link-leaf-compaction-in-the-swing-tree-featurelink-leaf-compact)
 
-Ein Objekt kann in der Deserialisierung N-mal verlinkt sein. Writer und Parser lösen das über
-Metadaten-Member, die in `JsonTerms` definiert sind:
+---
+
+## 1. Starting point
+
+### 1.1 Link system in jsonCasted (working)
+
+An object can be linked N times during deserialization. Writer and parser resolve this via
+metadata members defined in `JsonTerms`:
 
 ```
-"_woodObjectId": "123456"        // Term: TERM_WOOD_OBJECT_ID — Identität des Originals
-"_woodLink": "save::123456"     // Term: TERM_WOOD_LINK     — Referenz auf eine woodId
+"_woodObjectId": "123456"        // term: TERM_WOOD_OBJECT_ID — identity of the original
+"_woodLink": "save::123456"     // term: TERM_WOOD_LINK     — reference to a woodId
 ```
 
-Der `WoodIdFinder` baut daraus eine `LinkingSet` (objectIdMap, linkMap, unconnected-Set),
-`WoodResolution`/`WoodProxyResolver` lösen die Referenzen beim Casten auf. Der Writer
-emittiert die Terme wieder. Ein Roundtrip über `JsonParser` → `JsonObjectWriter` ist verlustfrei.
+The `WoodIdFinder` builds a `LinkingSet` from them (objectIdMap, linkMap, unconnected set),
+`WoodResolution`/`WoodProxyResolver` resolve the references during the cast. The writer
+emits the terms again. A roundtrip via `JsonParser` → `JsonObjectWriter` is lossless.
 
-Dazu kommt der **Systemknoten** `JsonTerms.TERM_WOOD_DEFINITIONS` (`_woodDefinitions`):
-Objekte können außerhalb der Baumstruktur in der Ressourcen-/Definition-Sektion abgelegt
-werden. Das existiert vollständig — der Parser scannt die Knoten
-(`RootParser` → `JsonWoodProviderTinker` → `JsonResource.getDefinitionNodes()`),
-und der Writer sammelt über `DefinitionsContext`/`DefinitionsContextObjectRecord`
-Objekte, die referenziert statt inline serialisiert werden. Ein Objekt muss also
-nicht im Baum stehen, um als Link-Ziel zu existieren.
+Additionally there is the **system node** `JsonTerms.TERM_WOOD_DEFINITIONS` (`_woodDefinitions`):
+objects can be stored outside the tree structure in the resource/definition section. This exists
+fully — the parser scans the nodes (`RootParser` → `JsonWoodProviderTinker` →
+`JsonResource.getDefinitionNodes()`), and the writer collects objects referenced instead of
+inline-serialized via `DefinitionsContext`/`DefinitionsContextObjectRecord`. So an object does
+not have to sit in the tree to exist as a link target.
 
-### 1.2 Editor-Core jsonCasted_edit (unfertig, verlustbehaftet)
+### 1.2 Editor core jsonCasted_edit (unfinished, lossy)
 
-Der Ist-Zustand bei der Analyse:
+The state at analysis time:
 
-| Baustein | Zustand |
+| Building block | State |
 |---|---|
-| `EditLinkingSet` | existiert, ist das 1:1-Analogon zur `LinkingSet` (objectIdMap/linkMap über `EditNodeObject`) — **tot**: `registerObject`/`registerLink` haben null Aufrufstellen |
-| `EditTree` | hält ein `EditLinkingSet` über `getLinkingSet()`/`setLinkingSet()` — wird nie befüllt |
-| `JsonTreeConverter` | **verwirft** `_woodObjectId` und `_woodLink` beim Import (`isMetadataKey` filtert beide; nur `_class` wird als `castName` gerettet) |
-| `EditTreeWriter` | schreibt `_woodModel`, aber keine Wood-Terme — weder woodId noch Link |
-| `EditNodeObject` | kennt `castName` als Metadaten-Seitenkanal-Muster, aber keine `woodObjectId`, kein `linkTarget` |
+| `EditLinkingSet` | exists, the 1:1 analogon to `LinkingSet` (objectIdMap/linkMap over `EditNodeObject`) — **dead**: `registerObject`/`registerLink` have zero call sites |
+| `EditTree` | holds an `EditLinkingSet` via `getLinkingSet()`/`setLinkingSet()` — never filled |
+| `JsonTreeConverter` | **discards** `_woodObjectId` and `_woodLink` on import (`isMetadataKey` filters both; only `_class` is rescued as `castName`) |
+| `EditTreeWriter` | writes `_woodModel`, but no wood terms — neither woodId nor link |
+| `EditNodeObject` | knows `castName` as a metadata side-channel pattern, but no `woodObjectId`, no `linkTarget` |
 
-**Folge**: Ein N-fach verlinktes Objekt erscheint im Editor als das Original plus N leere
-`{}`-Knoten. Speichert man (`JackMainActions.saveActiveFile` → `EditTreeWriter.toJsonFile`),
-sind die Links endgültig verloren. Das ist ein heute existierender Datenverlust-Bug,
-unabhängig vom Object-Pane.
+**Consequence**: an object linked N times appears in the editor as the original plus N empty
+`{}` nodes. Saving (`JackMainActions.saveActiveFile` → `EditTreeWriter.toJsonFile`) loses the
+links permanently. That is a data-loss bug existing today, independent of the object pane.
 
-Wichtig für die Architektur: `JsonTreeConverter` baut den Baum, **bevor** das `EditTree`
-existiert (Kommentar im `EditTree`-Konstruktor). Die Link-Registrierung kann daher nicht
-während der Konvertierung ins EditTree schreiben — der bereits existierende
-`setLinkingSet`-Setter ist genau der vorgesehene Übergabepunkt dafür.
-
----
-
-## 2. Zielbild
-
-1. Der Editor kennt die Identität von Objekten: `EditNodeObject` trägt seine woodId und
-   Referenz-Knoten tragen ihr Link-Ziel. Import und Export sind verlustfrei, Undo/Redo
-   und Clipboard erhalten die Linkstruktur.
-2. Das Object-Pane zeigt zum selektierten Objekt eine Sicht auf das Modell: Kopfzeile mit
-   Json-Typ, eine Zeile pro Feld (Kindknoten) — und bei geparstem Objekt die deklarierten
-   Felder, die das JSON noch nicht trägt, als leere Zeilen (der Edit erzeugt den Kindknoten).
-   Bei Objekt-Feldern bietet eine Combobox nur die passenden Objekt-Instanzen aus der
-   bereits geparsten JSON an — bei Interfacetypen die Menge der implementierenden
-   Objekttypen, was nur eine Zusatzprüfung des Filters ist.
-3. Beide Panes (Attributes und Object) sind Sandbox-Ansichten: sie erlauben Änderungen, wo
-   es Sinn macht (Wertspalte inline, Collection-/Primitive-List-Editor, Detail-Dialog),
-   spielen diese aber nie in den EditNode zurück — unabhängig vom Parse-Modus (soft/hard)
-   des Baums (Details in Kapitel 5.1). Vier Ausnahmen: der Rename der „name"-Zeile im
-   Attributes-Pane schlägt im Soft-Modus als Command im Tree durch (im Hard-Modus editiert
-   eine Combobox der zulässigen Namen), primitive Werte
-   (Text, Zahl, Boolean) schlagen in beiden Modi durch — Primitive sind stets formkonform —,
-   die jsonField-Zeile des Attributes-Panes wird bei geparstem Parent-Objekt zur
-   Combobox der Felder des Parent-Typs (eine Auswahl bindet das Feld in beiden Modi neu),
-   und der Inline-Edit einer fehlenden Feld-Zeile der Object-Pane erzeugt den Kindknoten
-   als Command.
+Architecturally important: `JsonTreeConverter` builds the tree **before** the `EditTree`
+exists (comment in the `EditTree` constructor). Link registration therefore cannot write into
+the EditTree during conversion — the already existing `setLinkingSet` setter is exactly the
+intended hand-over point for it.
 
 ---
 
-## 3. Phase A: Wood-Links in der Editor-Core
+## 2. Target state
 
-### A1 — `EditNodeObject` erhält woodId und Link-Ziel
+1. The editor knows object identity: `EditNodeObject` carries its woodId and reference nodes
+   carry their link target. Import and export are lossless; undo/redo and clipboard keep the
+   link structure.
+2. The object pane shows a model view for the selected object: header row with the JSON type,
+   one row per field (child node) — and for a parsed object the declared fields the JSON does
+   not yet carry as empty rows (the edit creates the child node). For object fields a combo box
+   offers only the matching object instances from the already parsed JSON — for interface types
+   the set of implementing object types, which is only an additional filter check.
+3. Both panes (Attributes and Object) are sandbox views: they allow changes where it makes sense
+   (value column inline, collection/primitive list editor, detail dialog) but never write them
+   back into the EditNode — independent of the parse mode (soft/hard) of the tree (details in
+   chapter 5.1). Four exceptions: the rename of the "name" row in the attributes pane goes
+   through as a command in the tree in soft mode (in hard mode a combo box of the permissible
+   names edits it), primitive values go through in both modes — primitives are always
+   form-conformant —, the jsonField row of the attributes pane becomes a combo box of the
+   fields of the parent type when the parent object is parsed (a selection rebinds the field in
+   both modes), and the inline edit of a missing field row in the object pane creates the child
+   node as a command.
 
-Symmetrisch zum bewährten `castName`-Muster (Metadaten als Feld, nicht als Kindknoten):
+---
+
+## 3. Phase A: Wood links in the editor core
+
+### A1 — `EditNodeObject` gets woodId and link target
+
+Symmetric to the proven `castName` pattern (metadata as a field, not as a child node):
 
 ```java
-// EditNodeObject (neu)
-private String woodObjectId;   // Identität des Originals (aus _woodObjectId), null = unverlinkt
-private String linkTarget;     // "provider::id" (aus _woodLink), null = kein Referenz-Knoten
+// EditNodeObject (new)
+private String woodObjectId;   // identity of the original (from _woodObjectId), null = unlinked
+private String linkTarget;     // "provider::id" (from _woodLink), null = no reference node
 
 public String getWoodObjectId();
-public void setWoodObjectId(String woodObjectId);   // meldet sich beim EditTree-LinkingSet an/ab
+public void setWoodObjectId(String woodObjectId);   // registers/unregisters with the EditTree linking set
 public String getLinkTarget();
 public void setLinkTarget(String linkTarget);
 public boolean isLinkReference();                   // linkTarget != null
 ```
 
-Begleitende Arbeiten:
+Accompanying work:
 
-- `getAttributes()`: zusätzliche Einträge `"|woodId"` und `"|linkTarget"` — der
-  Prefix `|` kennzeichnet im Attributes-Pane bereits read-only Anzeigezeilen
-  (wie `"|cast name"`). Damit sind beide Werte ohne UI-Arbeit sichtbar.
-- `setAttributes(...)`: symmetrisch dazu (damit `SetValueCommand`-artige Pfade greifen).
-- `deepCopy(...)`: `woodObjectId` und `linkTarget` mitkopieren. **Diskussionspunkt**:
-  Eine Kopie des Originals behält zunächst dieselbe Identität — zwei Knoten mit
-  derselben woodId sind danach unterscheidbar, aber noch nicht eindeutig. Variante:
-  `regenerateEditId == true` erzeugt auch eine neue woodObjectId. Empfehlung für
-  Phase A: Identität mitkopieren und den Konfliktfall über A5 als WARNING markieren;
-  das echte Verhalten gehört zur Auswahl-Semantik (Kapitel 6).
-- `computeHash()` und Range-Logik unverändert — die Felder sind reine Metadaten
-  und beeinflussen kein Parsing.
-- Ein Referenz-Knoten (`isLinkReference()`) hat per Definition keine Kindknoten;
-  `canBeParentOf*()` gibt dafür `false` zurück, damit keine Felder unter eine
-  Referenz gehängt werden können.
+- `getAttributes()`: additional entries `"|woodId"` and `"|linkTarget"` — the prefix `|`
+  already marks read-only display rows in the attributes pane (like `"|cast name"`). Both
+  values are thus visible without UI work.
+- `setAttributes(...)`: symmetric (so `SetValueCommand`-like paths work).
+- `deepCopy(...)`: copy `woodObjectId` and `linkTarget` along. **Discussion point**:
+  a copy of the original initially keeps the same identity — two nodes with the same woodId
+  are distinguishable afterwards but not yet unique. Variant: `regenerateEditId == true` also
+  creates a new woodObjectId. Recommendation for phase A: copy the identity and mark the
+  conflict case as WARNING via A5; the real behavior belongs to the selection semantics
+  (chapter 6).
+- `computeHash()` and range logic unchanged — the fields are pure metadata and influence
+  no parsing.
+- A reference node (`isLinkReference()`) has no child nodes by definition; `canBeParentOf*()`
+  returns `false` for it, so no fields can be hung under a reference.
 
-**Erweiterung `EditLinkingSet`: Reverse-Index.** Zusätzlich zu den vorhandenen
-objectIdMap/linkMap pflegt das Set einen Reverse-Index:
-
-```java
-// EditLinkingSet (neu)
-private final Map<String, List<EditNodeObject>> referencesByTarget; // woodId -> Referenz-Stubs
-
-public List<EditNodeObject> getReferencesTo(String woodObjectId);   // nie null, ggf. leer
-```
-
-Pflege automatisch in `registerLink`/`removeLink`/`removeObject` (Letzteres
-entfernt auch den Eintrag des Ziels samt Referenzliste — Objekt endgültig weg,
-Zeiger mit). Damit wird der UI-Fan-out der Symlink-Anzeige (Kapitel 6.4) vom
-Filtern über die ganze linkMap zu einem einzigen Map-Lookups; dieselbe Methode
-dient dem Validator (A5, "Luft-Objekt ohne Referenzen") und dem Export (A3,
-"referenziert ja/nein"). Die Schleife über Referenzen bleibt reine Anzeige —
-Domäne, Commands und Undo bleiben Einzeltreffer.
-
-### A2 — Import: `JsonTreeConverter` registriert Links
-
-`convertJsonNodeToEditNode` behandelt die beiden Terme wie heute `TERM_CLASS`:
-
-```
-TERM_WOOD_OBJECT_ID -> node.setWoodObjectId(wert), linkingSet.registerObject(id, node)
-TERM_WOOD_LINK      -> node.setLinkTarget(wert),    linkingSet.registerLink(link, node)
-```
-
-Da der Konverter vor dem `EditTree` läuft, baut er selbst ein `EditLinkingSet` und
-übergibt es nach dem Bau des Baums an das `EditTree` (bereits vorhandener Setter):
+**Extension of `EditLinkingSet`: reverse index.** In addition to the existing
+objectIdMap/linkMap, the set maintains a reverse index:
 
 ```java
-// neue Signatur (Vorwärts-kompatibel überladbar)
+// EditLinkingSet (new)
+private final Map<String, List<EditNodeObject>> referencesByTarget; // woodId -> reference stubs
+
+public List<EditNodeObject> getReferencesTo(String woodObjectId);   // never null, maybe empty
+```
+
+Maintained automatically in `registerLink`/`removeLink`/`removeObject` (the latter also removes
+the entry of the target together with its reference list — object finally gone, pointers with
+it). This turns the UI fan-out of the symlink display (chapter 6.4) from filtering the whole
+linkMap into a single map lookup; the same method serves the validator (A5, "floating object
+without references") and the export (A3, "referenced yes/no"). The loop over references remains
+pure display domain; commands and undo stay single hits.
+
+### A2 — Import: `JsonTreeConverter` registers links
+
+`convertJsonNodeToEditNode` handles the two terms like `TERM_CLASS` today:
+
+```
+TERM_WOOD_OBJECT_ID -> node.setWoodObjectId(value), linkingSet.registerObject(id, node)
+TERM_WOOD_LINK      -> node.setLinkTarget(value),    linkingSet.registerLink(link, node)
+```
+
+Since the converter runs before the `EditTree`, it builds an `EditLinkingSet` itself and hands
+it to the `EditTree` after building the tree (already existing setter):
+
+```java
+// new signature (forward-compatible, overloadable)
 public static EditNodeAbstract importFromJsonNode(JsonNode jsonNode, String rootName,
         EditTimes weightMonitor, EditLinkingSet linkingSet) throws JsonParseException
 ```
 
-`EditTree` übernimmt das Set im Konstruktor bzw. direkt danach per `setLinkingSet`.
-Der `providerName` des Sets kommt aus der obersten `_woodProviders`-Angabe bzw. dem
-Dateikontext; Fallback: leeres Set (unverlinkte Dateien verhalten sich wie heute).
+`EditTree` takes over the set in the constructor resp. right after via `setLinkingSet`.
+The `providerName` of the set comes from the topmost `_woodProviders` entry resp. the file
+context; fallback: empty set (unlinked files behave as today).
 
-Randfälle:
+Edge cases:
 
-- `_woodLink`-Ziel existiert nicht in derselben Datei (Cross-Provider-Referenz):
-  trotzdem registrieren; Bewertung übernimmt A5.
-- Link-Knoten, die vor ihrem Original im JSON stehen: Reihenfolge egal, da die
-  Maps erst nach dem kompletten Baum ausgewertet werden.
+- `_woodLink` target does not exist in the same file (cross-provider reference):
+  register anyway; evaluation is done by A5.
+- Link nodes that appear in the JSON before their original: order does not matter, since the
+  maps are only evaluated after the complete tree is built.
 
-**Systemknoten-Import**: Objekte unter `_woodDefinitions` sind per Definition keine
-Baumknoten. Sie werden als `EditNodeObject` erzeugt (vollständig, mit allen Feldern
-und `woodObjectId`), im `EditLinkingSet` registriert — aber **nicht** als Kind in
-den sichtbaren Baum eingehängt. Das LinkingSet ist damit nicht nur Register,
-sondern Halteraum: ein solches Objekt existiert editorseitig außerhalb des Baums
-und bleibt über seine woodId referenzierbar.
+**System node import**: objects under `_woodDefinitions` are by definition no tree nodes. They
+are created as `EditNodeObject` (complete, with all fields and `woodObjectId`), registered in
+the `EditLinkingSet` — but **not** hung into the visible tree as a child. The linking set is
+thus not only a registry but a holding area: such an object exists editor-side outside the tree
+and remains referenceable via its woodId.
 
-### A3 — Export: `EditTreeWriter` emittiert die Terme
+### A3 — Export: `EditTreeWriter` emits the terms
 
-Analog zu `writeWoodModel`:
+Analogous to `writeWoodModel`:
 
-- `writeObject(EditNodeObject obj, ...)`: hat `obj.getWoodObjectId()`, wird als
-  **erstes** Member `"_woodObjectId": "..."` geschrieben (Reihenfolge an der
-  Erwartung des Parsers/`WoodIdFinder` ausrichten — vor Implementierung prüfen,
-  wie der Writer in jsonCasted die Position hält).
-- Referenz-Knoten (`isLinkReference()`): nur `"_woodLink": "..."` schreiben,
-  keine Felder — das ist die serialisierte Form einer Referenz. Der Knoten hat
-  ohnehin keine Kinder (siehe A1).
-- **Systemknoten-Export**: Objekte, die das `EditLinkingSet` hält, aber nicht im
-  Baum hängen (nach A4 gelöscht, oder aus `_woodDefinitions` importiert), und die
-  noch referenziert werden (`!getReferencesTo(woodId).isEmpty()`), schreibt der
-  Writer in die `_woodDefinitions`-Sektion
-  der Ressource — nicht als Baumknoten. Referenzierte, aber im Baum nicht mehr
-  vorhandene Objekte gehen so nicht verloren. Nicht mehr referenzierte Luft-Objekte
-  werden beim Export weggelassen (ansonsten müllt sich die Datei mit Zombies zu).
+- `writeObject(EditNodeObject obj, ...)`: if `obj.getWoodObjectId()` is present, it is written as
+  the **first** member `"_woodObjectId": "..."` (align the order with the expectation of the
+  parser/`WoodIdFinder` — check before implementation how the writer in jsonCasted holds the
+  position).
+- Reference nodes (`isLinkReference()`): write only `"_woodLink": "..."`, no fields — that is
+  the serialized form of a reference. The node has no children anyway (see A1).
+- **System node export**: objects held by the `EditLinkingSet` but not hanging in the tree
+  (deleted per A4, or imported from `_woodDefinitions`) that are still referenced
+  (`!getReferencesTo(woodId).isEmpty()`) are written by the writer into the `_woodDefinitions`
+  section of the resource — not as tree nodes. Referenced but no-longer-in-tree objects are thus
+  not lost. No-longer-referenced floating objects are omitted on export (otherwise the file
+  fills with zombies).
 
-### A4 — Commands, Undo/Redo, Clipboard
+### A4 — Commands, undo/redo, clipboard
 
-**Löschen ist ein Baum-Vorgang, kein Identitäts-Vorgang.** Löscht ein Anwender ein
-Original mit `woodObjectId`, wird der Knoten nur aus der Baumstruktur entfernt —
-das `EditLinkingSet` hält weiter eine starke Referenz auf das `EditNodeObject`
-(mit komplettem Unterbaum, der GC kann nichts einsammeln). Das Objekt hängt damit
-"in der Luft": aus der Sicht des Baums weg, aus der Sicht aller `_woodLink`-Referenzen
-weiterhin vorhanden und intakt. Wir müssen beim Editieren keine Referenzen zerstören.
+**Deletion is a tree operation, not an identity operation.** If a user deletes an original with
+`woodObjectId`, the node is only removed from the tree structure — the `EditLinkingSet` keeps a
+strong reference to the `EditNodeObject` (with the complete subtree, the GC cannot collect
+anything). The object thus hangs "in the air": gone from the tree's view, still present and
+intact from the view of all `_woodLink` references. We do not have to destroy any references
+while editing.
 
-Damit das funktioniert:
+For this to work:
 
-- `EditNodeAbstract.removeChild`/`sayOnRemoved`-Ketten dürfen die entfernten
-  Knoten **nicht** entdaten (Prüfung der `onChildObjectDataRemoved`-Hooks: sie
-  sind für den Abriß von Objekt-Daten gedacht, nicht fürs Verschieben ins
-  LinkingSet). Ggf. entfernt `DeleteNodeCommand` für woodId-Originalknoten den
-  Kind-Verweis ohne Abriß-Callbacks.
-- `DeleteNodeCommand` für ein Luft-Objekt endgültig (zweiter Löschen auf das
-  im LinkingSet gehaltene Objekt): erst dann `removeObject` aus dem LinkingSet.
-  Dafür braucht es später eine UI-Sicht auf den Halteraum (siehe Kapitel 6).
-- `AddNodeCommand`/`PasteFromStash`: neu eingefügte Knoten mit woodId oder
-  linkTarget registrieren (`registerObject`/`registerLink`).
-- Undo/Redo: Delete aus dem Baum macht das Objekt zum Luft-Objekt, Undo hängt es
-  wieder ein — Registrierung bleibt durchgehend im LinkingSet, nur die
-  Baumzugehörigkeit wird zurückgerollt. Das ist unkritisch, weil das LinkingSet
-  der stabile Halter ist und der Baum nur eine Sicht.
-- `CopyToStashCommand`: Referenz-Knoten kopieren ist unproblematisch (Ziel zeigt
-  weiter auf dasselbe Original); Original-Kopie siehe A1.
+- `EditNodeAbstract.removeChild`/`sayOnRemoved` chains must **not** un-data the removed nodes
+  (check the `onChildObjectDataRemoved` hooks: they are meant for tearing down object data, not
+  for moving into the linking set). If needed, `DeleteNodeCommand` removes the child reference
+  for woodId original nodes without teardown callbacks.
+- `DeleteNodeCommand` for a floating object finally (second delete on the object held in the
+  linking set): only then `removeObject` from the linking set. That later needs a UI view on
+  the holding area (see chapter 6).
+- `AddNodeCommand`/`PasteFromStash`: register newly inserted nodes with woodId or linkTarget
+  (`registerObject`/`registerLink`).
+- Undo/redo: deleting from the tree turns the object into a floating object, undo re-hangs it —
+  registration stays continuously in the linking set, only the tree membership is rolled back.
+  That is uncritical because the linking set is the stable holder and the tree only one view.
+- `CopyToStashCommand`: copying reference nodes is unproblematic (the target keeps pointing to
+  the same original); original copy see A1.
 
-### A5 — Validierung: `DanglingLinkValidator`
+### A5 — Validation: `DanglingLinkValidator`
 
-Neuer Contributor in `de.jare.jsoncasted.editor.core.validation`, angebunden über die
-bestehende `ValidatorRegistry`/`EditValidationRunner`-Infrastruktur, Vorbild
+New contributor in `de.jare.jsoncasted.editor.core.validation`, attached via the existing
+`ValidatorRegistry`/`EditValidationRunner` infrastructure, precedent
 `EditNodeRequiredFieldsValidator`:
 
-- Referenz-Knoten, dessen `linkTarget` **weder im Baum noch im LinkingSet**
-  auflöst → **ERROR** (wirklich abgerissen). Ein Ziel, das nur als Luft-Objekt im
-  LinkingSet hängt, ist dagegen **ok** — genau dafür ist der Halteraum da.
-- Zwei Knoten mit derselben woodObjectId (nach Copy eines Originals) → **WARNING**
-  mit beiden Pfaden.
-- Luft-Objekt im LinkingSet, auf das keine Referenz mehr zeigt
-  (`getReferencesTo(woodId).isEmpty()`) → **INFO/Hinweis**
-  (Kandidat fürs Aufräumen; der Export lässt es ohnehin weg).
+- Reference node whose `linkTarget` resolves **neither in the tree nor in the linking set** →
+  **ERROR** (really dangling). A target that hangs only as a floating object in the linking set
+  is **ok** — that is exactly what the holding area is for.
+- Two nodes with the same woodObjectId (after copying an original) → **WARNING** with both
+  paths.
+- Floating object in the linking set that no reference points to anymore
+  (`getReferencesTo(woodId).isEmpty()`) → **INFO/hint** (candidate for cleanup; the export omits
+  it anyway).
 
 ### A6 — Tests (jsonCasted_edit, `test/de/jare/jsoncasted/editor/`)
 
-1. **Roundtrip**: JSON mit einem Original und N=3 `_woodLink`-Referenzen →
-   Import → Export → byte-genauer Vergleich der Wood-Terme (Original-Id bleibt,
-   alle Links bleiben).
-2. **Konverter**: `_woodObjectId`/`_woodLink` landen als Felder auf dem richtigen
-   `EditNodeObject`, LinkingSet enthält beide Maps korrekt; Reverse-Index
-   konsistent zu linkMap (jede registrierte Referenz erscheint unter ihrem Ziel,
-   `removeObject` räumt den Eintrag mit).
-3. **Commands**: Original aus dem Baum löschen, während N Referenzen existieren →
-   Referenzen bleiben intakt, Objekt hängt im LinkingSet, Export schreibt es nach
-   `_woodDefinitions`; Undo hängt es wieder in den Baum.
-4. **deepCopy**: woodObjectId/linkTarget werden transportiert.
-5. **Systemknoten**: JSON mit Objekt in `_woodDefinitions` → Import registriert es
-   im LinkingSet ohne Baumposition → Export schreibt es zurück in die Sektion.
+1. **Roundtrip**: JSON with one original and N=3 `_woodLink` references → import → export →
+   byte-exact comparison of the wood terms (original id stays, all links stay).
+2. **Converter**: `_woodObjectId`/`_woodLink` land as fields on the right `EditNodeObject`,
+   linking set contains both maps correctly; reverse index consistent with linkMap (every
+   registered reference appears under its target, `removeObject` clears the entry).
+3. **Commands**: delete an original from the tree while N references exist → references stay
+   intact, object hangs in the linking set, export writes it to `_woodDefinitions`; undo hangs
+   it back into the tree.
+4. **deepCopy**: woodObjectId/linkTarget are transported.
+5. **System nodes**: JSON with an object in `_woodDefinitions` → import registers it in the
+   linking set without a tree position → export writes it back into the section.
 
 ---
 
-## 4. Phase B: Object-Pane
+## 4. Phase B: Object pane
 
-*Ursprünglich als Fields-Pane geplant und gebaut; umbenannt, weil das Pane das Objekt mit
-seinen Feldern zeigt — Klassen, Tab-Label und Doku folgen dem Namen seither.*
+*Originally planned and built as the fields pane; renamed because the pane shows the object with
+its fields — classes, tab label and docs have followed the name ever since.*
 
-### B1 — `JsonJackObjectTableModel` (neu, `de.jare.tree.ui`)
+### B1 — `JsonJackObjectTableModel` (new, `de.jare.tree.ui`)
 
-Direktes Analogon zu `JsonJackAttrTableModel`, implementiert `TreeFocusListener`,
-registriert über `jackmaster.addSelectionListener(...)`:
+Direct analogon to `JsonJackAttrTableModel`, implements `TreeFocusListener`, registered via
+`jackmaster.addSelectionListener(...)`:
 
 ```
 onNodeSelected(node)
-  -> EditNode bestimmen (userObject des DefaultMutableTreeNode)
-  -> ist es EditNodeProperty (Feld): Parent-Objekt anzeigen (EditNodeAbstract.getParent()),
-     ausgewähltes Feld wird Fokus-Zeile
-  -> ist es EditNodeObject: dieses Objekt anzeigen
-  -> Zeilen: [Kopf "jsonType" = getJsonType()?.getTypeName() oder jsonType-Attribut]
-             [pro Kindknoten: name = child.getName(),
-                             value = child.getValue() (primitiv)
-                                    oder Objektname + Typ (Objekt-Kind)]
+  -> determine EditNode (userObject of the DefaultMutableTreeNode)
+  -> if it is an EditNodeProperty (field): show the parent object (EditNodeAbstract.getParent()),
+     the selected field becomes the focus row
+  -> if it is an EditNodeObject: show this object
+  -> rows: [header "jsonType" = getJsonType()?.getTypeName() or the jsonType attribute]
+             [per child node: name = child.getName(),
+                             value = child.getValue() (primitive)
+                                    or object name + type (object child)]
 ```
 
-Fokus-Zeile wird über `getEditId()` des Kindknotens gesucht (nicht über den Namen —
-bei Arrays/`EditNodePropertyArr` sind Namen mehrdeutig), dann
-`setSelectionInterval(row, row)` + `scrollRectToVisible(...)`.
+The focus row is looked up via the `getEditId()` of the child node (not via the name — with
+arrays/`EditNodePropertyArr` names are ambiguous), then `setSelectionInterval(row, row)` +
+`scrollRectToVisible(...)`.
 
-### B2 — Combobox-Befüllung, dreistufig nach Parsbarkeit
+### B2 — Combo box population, three levels by parsability
 
-| Zustand des Feldes | Quelle | Combobox-Inhalt |
+| State of the field | Source | Combo box content |
 |---|---|---|
-| sauber geparst (`EditNodeProperty.getJsonField() != null`), Feldtyp Objekt | `JsonFieldDescriptor.getTypeName()` + `getCollectionType()` | alle Objekt-Instanzen aus der geparsten JSON, deren Typ passt |
-| Interfacetyp als Feldtyp | `JsonTypeDescriptor.getImplementors()`/`containsSuper()` | alle Instanzen implementierender Typen — Zusatzprüfung desselben Filters |
-| nicht geparst, Node-Typ primitiv | `EditNodeProperty.getType()` (`JsonNodeType`) | primitive Alternativen (STRING, NUMBER, LONG, BOOLEAN, NULL) |
-| nicht geparst, Node-Typ OBJECT | — | leer/deaktiviert |
+| cleanly parsed (`EditNodeProperty.getJsonField() != null`), field type object | `JsonFieldDescriptor.getTypeName()` + `getCollectionType()` | all object instances from the parsed JSON whose type matches |
+| interface type as field type | `JsonTypeDescriptor.getImplementors()`/`containsSuper()` | all instances of implementing types — additional check of the same filter |
+| not parsed, node type primitive | `EditNodeProperty.getType()` (`JsonNodeType`) | primitive alternatives (STRING, NUMBER, LONG, BOOLEAN, NULL) |
+| not parsed, node type OBJECT | — | empty/disabled |
 
-Filterbasis für die Objekt-Instanzen: ein Walk über den aktiven `EditTree` über alle
-`EditNodeObject` mit aufgelöstem `getJsonType()` — **plus** die Einträge der objectIdMap
-des LinkingSets (Phase A): ein aus dem Baum gelöschtes, aber noch referenziertes
-Objekt bleibt damit wählbar, genau wie ein Objekt aus `_woodDefinitions`. Instanzen
-mit woodId werden bevorzugt angezeigt, da nur sie echte Link-Ziele sind.
-Im Combobox wählt man ausschließlich zwischen Objekten.
+Filter basis for the object instances: a walk over the active `EditTree` over all
+`EditNodeObject` with resolved `getJsonType()` — **plus** the entries of the objectIdMap of the
+linking set (phase A): an object deleted from the tree but still referenced remains selectable,
+just like an object from `_woodDefinitions`. Instances with a woodId are shown preferentially,
+since only they are real link targets. The combo box exclusively chooses between objects.
 
-### B3 — Combobox-Cell-Editor (neu, wiederverwendbar)
+### B3 — Combo box cell editor (new, reusable)
 
-`JsonJackAttrTableModel` hat die Modell-Seite (`isComboBoxCell`, `getComboBoxValues`)
-schon — nur ist im `WoodWindow` kein Cell-Editor dafür installiert; die Methoden sind
-derzeit tot. Neuer Editor (~50 Zeilen):
+`JsonJackAttrTableModel` already has the model side (`isComboBoxCell`, `getComboBoxValues`) —
+only no cell editor for it is installed in `WoodWindow`; the methods are currently dead. New
+editor (~50 lines):
 
 ```java
 public class JsonJackComboBoxCellEditor extends AbstractCellEditor implements TableCellEditor {
-    // getTableCellEditorComponent: delegiert an model.isComboBoxCell(row, col),
-    // baut JComboBox(model.getComboBoxValues(row)), sonst DefaultTextField
+    // getTableCellEditorComponent: delegates to model.isComboBoxCell(row, col),
+    // builds JComboBox(model.getComboBoxValues(row)), otherwise DefaultTextField
 }
 ```
 
-`installComboBoxEditor` im `WoodWindow` für beide Tabellen — rüstet damit auch den
-Attributes-Pane nach.
+`installComboBoxEditor` in `WoodWindow` for both tables — this also retrofits the attributes pane.
 
-### B4 — Asynchroner Refresh bei Typauflösung
+### B4 — Asynchronous refresh on type resolution
 
-Die Feld-Description trifft asynchron ein: `setJsonField` feuert
-`EditTree.notifyTypeDescriptorChanged` und `propagateElementTypeToChildren`. Das
-Object-Modell muss darauf reagieren und die sichtbaren Zeilen aktualisieren, sonst
-stehen leere Comboboxen, obwohl das Modell die Antwort längst kennt. Derselbe
-Refresh-Hook ist ein latenter Bugfix für das `JsonJackAttrTableModel` (refresht
-bisher nur auf `onNodeSelected`).
+The field description arrives asynchronously: `setJsonField` fires
+`EditTree.notifyTypeDescriptorChanged` and `propagateElementTypeToChildren`. The object model
+must react to this and update the visible rows, otherwise empty combo boxes stand there although
+the model has long known the answer. The same refresh hook is a latent bugfix for the
+`JsonJackAttrTableModel` (so far it refreshes only on `onNodeSelected`).
 
-### B5 — Einbindung in `WoodWindow`
+### B5 — Integration into `WoodWindow`
 
-- Konstante `TAB_FIELDS = "Object"` (Name der Konstante historisch, Label „Object");
+- Constant `TAB_FIELDS = "Object"` (constant name historical, label "Object");
   `bottomTabs.addTab(TAB_FIELDS, new JsonJackObjectPane(jackmaster, this))`
-  neben `TAB_ATTRIBUTES`.
-- Pane analog zur Attributes-Pane: Model bauen,
-  `jackmaster.addSelectionListener(...)`, JTable mit `EditStatusCellRenderer`,
-  Combobox-Editor aus B3.
-- Model als **Feld** in `WoodWindow` halten: der Orator des Master-Controls hält
-  Listener nur schwach referenziert, der GC deregistriert sie sonst still
-  (gleiche Falle wie Commit 9de659e — dort für Parse-Listener gefixt).
-- Rückkopplungsschutz: die Tabelle ist reiner Listener. Soll später ein
-  Zeilen-Klick den Baum steuern, ist der `trigger`-Parameter am Orator die
-  Loop-Protection — bereits vorhanden, nicht neu bauen.
+  next to `TAB_ATTRIBUTES`.
+- Pane analogous to the attributes pane: build model, `jackmaster.addSelectionListener(...)`,
+  JTable with `EditStatusCellRenderer`, combo box editor from B3.
+- Keep the model as a **field** in `WoodWindow`: the master control's orator only weakly
+  references listeners, the GC deregisters them otherwise silently (same trap as commit
+  9de659e — fixed there for parse listeners).
+- Feedback-loop protection: the table is a pure listener. If a row click should later steer the
+  tree, the `trigger` parameter on the orator is the loop protection — already existing, do not
+  rebuild.
 
 ---
 
-## 5. Selektions- und Fokus-Semantik
+## 5. Selection and focus semantics
 
-- Klick auf ein Objekt im Baum → Object-Pane zeigt dieses Objekt (jsonType + alle Felder,
-  plus die fehlenden deklarierten als leere Zeilen).
-- Klick auf ein Feld (Property) im Baum → Object-Pane zeigt das **Parent-Objekt**,
-  die Zeile des geklickten Feldes erhält den Fokus (Selection + Scroll).
-- Der Feld-Fokus bleibt auch beim Wechsel zwischen Attributes/Object-Tab erhalten
-  (Model behält seinen Zustand, Tab-Wechsel baut die Tabelle nicht neu).
+- Click on an object in the tree → object pane shows this object (jsonType + all fields, plus the
+  missing declared ones as empty rows).
+- Click on a field (property) in the tree → object pane shows the **parent object**, the row of
+  the clicked field gets the focus (selection + scroll).
+- The field focus is also kept when switching between the Attributes/Object tabs (the model keeps
+  its state, a tab switch does not rebuild the table).
 
-### 5.1 Sandbox-Semantik der Panes
+### 5.1 Sandbox semantics of the panes
 
-Beide Panes akzeptieren Änderungen — Wertspalte inline, Collection-/Primitive-List-Editor,
-Detail-Dialog — schreiben sie aber nie in den EditNode zurück. Damit lösen Pane-Edits in
-keinem Parse-Modus einen Parse aus (SOFT: der Hintergrund-Parser schläft, HARD: kein
-synchroner Lauf, keine Validierungsstatus-Änderung).
+Both panes accept changes — value column inline, collection/primitive list editor, detail
+dialog — but never write them back into the EditNode. Thus pane edits trigger no parse in any
+parse mode (SOFT: the background parser sleeps, HARD: no synchronous run, no validation status
+change).
 
-- **Speicherort**: `JsonJackObjectTableModel` hält lokale Overrides, geschlüsselt nach der
-  editId des Felds (`valueOverrides`, `objectListOverrides`, `primitiveListOverrides`); die
-  synthetische Wertzeile eines primitiven Objekts nutzt die editId des Objekts selbst. Das
-  `JsonJackAttrTableModel` ändert wie bisher nur die lokale PropertyRow.
-- **Lebenszyklus**: Overrides überstehen jeden Refresh desselben Objekts — im Soft-Modus den
-  asynchronen `onParseProblems`-Refresh, im Hard-Modus den `onCommand`-Refresh — und werden
-  bei Auswahl eines anderen Objekts oder einem Editor-Wechsel verworfen.
-- **Refresh-Verkabelung**: Beide Panes lauschen zusätzlich auf die UndoRedo-Events ihres
-  Editors (`addUndoRedoListener`): Execute, Redo und Undo — aus der Pane selbst, vom Tree oder
-  aus der jeweils anderen Pane — frischen die Zeilen des eigenen `JackTreeModel` auf
-  (Identitätsvergleich; ein zweiter Editor daneben löscht nichts). Der `ContentListener`-Pfad
-  (`fireCommand`) ist dagegen nie verkabelt — `fireCommand` hat keinen Aufrufer, `onCommand`
-  bleibt stummes Erbe.
-- **Anzeige**: Die Value-Spalte zeigt die Override-Vorschau (Instanztexte bzw. Werte,
-  kommasepariert); die Dialoge füllen sich über `getCurrentObjectList()`/
-  `getCurrentPrimitiveList()` aus dem Override — ein wieder geöffneter Editor sieht die
-  letzte Sandbox-Wahl. Die Schaltflächen-Spalte unterscheidet UX-seitig: „^" markiert eine
-  editierbare Zeile, „-" eine nur lesbare (deren Dialog öffnet read-only), „?" eine
-  Deskriptor-Zeile (jsonField/jsonType im Attributes-Pane, jsonType-Header im Object-Pane —
-  ihr Dialog zeigt die ausführliche Stringdarstellung des JsonField- bzw.
-  JsonType-Deskriptors; aktiviert nur, wenn der Parser einen aufgelöst hat, sonst bleibt
-  die Schaltfläche leer), leer bleibt der deaktivierte Zustand. Die jsonType-Zeile des
-  Attributes-Panes zeigt dafür nur noch den nackten Typnamen — die Details leben hinter
-  dem „?".
-- **Entfallene Write-back-Pfade**: `applyObjectListResult`/`applyPrimitiveListResult` erzeugen
-  keine Reference-Stubs mehr, registrieren nichts im LinkingSet und ändern keinen
-  `JsonNodeType`. Die Whole-List-Reference-Logik bleibt als lokale Anzeige erhalten (nur der
-  Array-Kandidat zählt, wie gehabt).
-- **Ausnahme Name (Attributes-Pane und Tree-Editor)**: Die „name"-Zeile ist eine Ausnahme
-  der Sandbox. Ein Rename wird im Soft-Modus (und ohne Semantik) als `RenameNodeCommand` über
-  den UndoManager ausgeführt und schlägt im Tree durch — neuer Name, anderes Feld, anderer
-  Typ rückt nach, der Soft-Parser folgt asynchron; Undo greift wie beim Tree-Rename. Im
-  Hard-Modus wird der Namens-Editor (Tree-Editor wie name-Zeile) zur Combobox der zulässigen
-  Namen: ALLE deklarierten Felder des Owner-Typs (Konstruktor-Parameter und Felder, Supertyp-Kette inklusive)
-  (`HardEditAdvisor.permissibleRenames`). Eine Kandidaten-Auswahl führt den Rename auch im
-  Hard-Modus aus (Entscheidung 2 des Parse-Modi-Konzepts — der Name ist modellbekannt, der
-  Parser bewertet den Inhalt); Freitext bleibt verweigert — Ablehnungen hinterlassen eine
-  Notiz im Fast Log. Ein Parse-ERROR nach dem Rename ist transaktional: der synchrone
-  Hard-Parse läuft im Command (`notifyNodeNameChanged` → `parseNow`), ein ERROR auf dem
-  Knoten oder in seinem Teilbaum rollt den Rename als Undo zurück
-  (`JsonJackHardRenameGuard`) — der Tree behält den alten Namen, der Fast Log erklärt
-  die Verweigerung, und das Fast-Log-Message-Fenster zeigt den Eintrag. Der Rename parst
-  den Knoten selbst, nie das Parent: die Kardinalität des Parents prüft der Guard selbst —
-  ein Feldname, den ein Geschwister schon trägt, ist kein Parse-Urteil, aber ein
-  ungültiger Objektzustand und wird genauso zurückgerollt. Der Soft-Modus
-  bleibt unguarded: der Hintergrund-Parser folgt asynchron, seine Probleme trägt der
-  Parse-Walk in den Fast Log. Dasselbe gilt für die jsonField-Kombination im Hard-Modus.
-  Ein leerer Name wird von der Pane abgefangen (der Command-Check existiert, wird vom
-  HistoryManager aber nicht erzwungen). Ein Durchreich-Array-Wrapper (`EditNodePropertyArr`,
-  der anonyme „array"-Knoten) trägt keine eigenen Daten: seine `name`- und `primValue`-Zeilen
-  sind read-only (auch gegen direkte `setValueAt`-Aufrufe), ein benanntes Array-Feld bleibt
-  umbenennbar.
-- **Ausnahme primitive Werte (beide Panes)**: Primitive Werte sind formkonform und werden in
-  BEIDEN Modi als `SetNodeValueCommand` (Typ `SET_VALUE`) über den UndoManager ausgeführt: Soft
-  parst asynchron nach, Hard validiert synchron, der Parser bewertet den Inhalt (ein Text im
-  Zahlenfeld wird markiert). Im Attributes-Pane betrifft das die `primValue` einer Property mit
-  primitivem Node-Typ (STRING, NUMBER, LONG, BOOLEAN, NULL) und den `value` eines primitiven
-  Zeilenobjekts (skalare Array-Zeile: keine Kinder, ein Wert); im Object-Pane die Inline-Wert
-  der synthetischen Zeile und den `setValueAt`-Weg des Detail-Dialogs. Die Listeneditoren und
-  Objektfelder bleiben Sandbox bis zur Auswahl-Semantik. `EditNodeObject` trägt dafür ein
-  echtes `setValue` mit Parse-Notifikation — vorher war es ein NoOp, auch `setAttributes` lief
-  dadurch ins Leere. Nach jedem Command-Ergebnis frischt der JTree zusätzlich die
-  Vorfahren-Kette auf (`JackTreeModel.refreshAncestorRendering`): aggregierte Labels
-  (Array-Vorschauen) und ihre Zeilenbreiten folgen dem neuen Inhalt.
-- **Ausnahme Feldbindung (jsonField, Attributes-Pane)**: Ist das Parent-Objekt des gewählten
-  Felds fertig geparst, kennt seine Description alle Felder des Typs: Die `jsonField`-Zeile
-  wird editierbar und zeigt eine Combobox dieser Felder (statt der bisherigen
-  Deskriptor-ToString zeigt die Zeile den gebundenen Feldnamen). Eine Auswahl bindet die
-  Property als Rename neu — als `RenameNodeCommand` über den UndoManager, in BEIDEN
-  Parse-Modi: Die Kandidaten stammen aus der Model-Description, der neue Name ist also
-  modellbekannt und formkonform; der Parser bewertet den Inhalt (im Hard-Modus synchron —
-  passt der Wert nicht zum neuen Feld, wird der Knoten markiert, der akzeptierte Versuch;
-  im Soft-Modus folgt der Parser asynchron). Ein Wert außerhalb der Kandidatenliste, eine
-  leere Wahl und der Durchreich-Array-Wrapper bleiben lokal (Ablehnung mit Fast-Log-Notiz);
-  ein freitextlicher Feldname bleibt der `name`-Zeile vorbehalten. Ohne geparsten Parent ist
-  die Zeile read-only (keine Kandidaten, kein freitextlicher Fallback).
-- **Ausnahme fehlende Felder (Object-Pane)**: Ein geparstes Objekt zeigt die deklarierten
-  Felder, die das JSON noch nicht trägt, als leere Zeilen unter den vorhandenen — die
-  Vorschläge kommen aus `HardEditAdvisor.permissibleChildren` (dieselbe Quelle wie das
-  Add-Menü des Hard-Modus: Skalare typisiert, Referenzen mit vorbereiteten Wertobjekten,
-  Collections als Array-Properties). Ein Inline-Edit einer skalaren Leerzeile erzeugt den
-  Kindknoten — als undoablem `AddNodeCommand` mit dem getippten Wert; der Parser bewertet
-  den Inhalt wie bei jedem Add. Referenz- und Array-Felder bleiben read-only (ihr Add
-  läuft über das Menü), ein leerer Tipp und das local-only-Modell ohne UndoManager
-  bleiben in der Pane. Nach dem Add verschwindet die Leerzeile: das Feld ist jetzt
-  vorhanden.
+- **Storage location**: `JsonJackObjectTableModel` holds local overrides, keyed by the editId of
+  the field (`valueOverrides`, `objectListOverrides`, `primitiveListOverrides`); the synthetic
+  value row of a primitive object uses the editId of the object itself. The
+  `JsonJackAttrTableModel` as before only changes the local property row.
+- **Lifecycle**: overrides survive every refresh of the same object — in soft mode the
+  asynchronous `onParseProblems` refresh, in hard mode the `onCommand` refresh — and are
+  discarded when another object is selected or the editor changes.
+- **Refresh wiring**: both panes additionally listen to the undo/redo events of their editor
+  (`addUndoRedoListener`): execute, redo and undo — from the pane itself, from the tree or from
+  the other pane — refresh the rows of their own `JackTreeModel` (identity comparison; a second
+  editor alongside deletes nothing). The `ContentListener` path (`fireCommand`) is never wired —
+  `fireCommand` has no caller, `onCommand` remains silent inheritance.
+- **Display**: the value column shows the override preview (instance texts resp. values,
+  comma-separated); the dialogs fill via `getCurrentObjectList()`/`getCurrentPrimitiveList()`
+  from the override — a reopened editor sees the last sandbox choice. The button column
+  distinguishes UX-side: "^" marks an editable row, "-" a read-only one (whose dialog opens
+  read-only), "?" a descriptor row (jsonField/jsonType in the attributes pane, jsonType header
+  in the object pane — its dialog shows the verbose string representation of the
+  JsonField/JsonType descriptor; only enabled when the parser has resolved one, otherwise the
+  button stays empty), empty remains the disabled state. The jsonType row of the attributes pane
+  now shows only the bare type name — the details live behind the "?".
+- **Removed write-back paths**: `applyObjectListResult`/`applyPrimitiveListResult` no longer
+  create reference stubs, register nothing in the linking set and change no `JsonNodeType`. The
+  whole-list reference logic remains as local display only (only the array candidate counts, as
+  before).
+- **Exception name (attributes pane and tree editor)**: the "name" row is an exception of the
+  sandbox. A rename is executed in soft mode (and without semantics) as a `RenameNodeCommand`
+  via the UndoManager and goes through in the tree — new name, different field, the type moves
+  along, the soft parser follows asynchronously; undo works like the tree rename. In hard mode
+  the name editor (tree editor like the name row) becomes a combo box of the permissible names:
+  ALL declared fields of the owner type (constructor params and fields, supertype chain included)
+  (`HardEditAdvisor.permissibleRenames`). A candidate selection also executes the rename in hard
+  mode (decision 2 of the parse-modes concept — the name is model-known, the parser evaluates the
+  content); free text remains refused — rejections leave a note in the fast log. A parse ERROR
+  after the rename is transactional: the synchronous hard parse runs in the command
+  (`notifyNodeNameChanged` → `parseNow`), an ERROR on the node or in its subtree rolls the
+  rename back as undo (`JsonJackHardRenameGuard`) — the tree keeps the old name, the fast log
+  explains the refusal, and the fast-log message window shows the entry. The rename parses the
+  node itself, never the parent: the parent's cardinality is checked by the guard itself — a
+  field name a sibling already carries is no parse verdict but an invalid object state and is
+  rolled back the same way. Soft mode stays unguarded: the background parser follows
+  asynchronously, its problems go into the fast log via the parse walk. The same applies to the
+  jsonField combo in hard mode. An empty name is intercepted by the pane (the command check
+  exists but is not enforced by the HistoryManager). A pass-through array wrapper
+  (`EditNodePropertyArr`, the anonymous "array" node) carries no own data: its `name` and
+  `primValue` rows are read-only (also against direct `setValueAt` calls), a named array field
+  remains renamable.
+- **Exception primitive values (both panes)**: primitive values are form-conformant and are
+  executed in BOTH modes as `SetNodeValueCommand` (type `SET_VALUE`) via the UndoManager: soft
+  re-parses asynchronously, hard validates synchronously, the parser evaluates the content (a
+  text in a number field gets marked). In the attributes pane this concerns the `primValue` of a
+  property with primitive node type (STRING, NUMBER, LONG, BOOLEAN, NULL) and the `value` of a
+  primitive row object (scalar array row: no children, one value); in the object pane the inline
+  value of the synthetic row and the `setValueAt` path of the detail dialog. The list editors
+  and object fields remain sandbox until the selection semantics. For this `EditNodeObject`
+  carries a real `setValue` with parse notification — before it was a no-op, `setAttributes` also
+  ran into the void because of it. After every command result the JTree additionally refreshes
+  the ancestor chain (`JackTreeModel.refreshAncestorRendering`): aggregated labels (array
+  previews) and their row widths follow the new content.
+- **Exception field binding (jsonField, attributes pane)**: if the parent object of the selected
+  field is fully parsed, its description knows all fields of the type: the `jsonField` row
+  becomes editable and shows a combo box of these fields (instead of the previous descriptor
+  toString the row shows the bound field name). A selection rebinds the property as a rename —
+  as `RenameNodeCommand` via the UndoManager, in BOTH parse modes: the candidates come from the
+  model description, so the new name is model-known and form-conformant; the parser evaluates
+  the content (in hard mode synchronously — if the value does not fit the new field, the node
+  gets marked, the accepted attempt; in soft mode the parser follows asynchronously). A value
+  outside the candidate list, an empty choice and the pass-through array wrapper stay local
+  (rejection with fast-log note); a free-text field name remains reserved for the `name` row.
+  Without a parsed parent the row is read-only (no candidates, no free-text fallback).
+- **Exception missing fields (object pane)**: a parsed object shows the declared fields the
+  JSON does not yet carry as empty rows below the existing ones — the proposals come from
+  `HardEditAdvisor.permissibleChildren` (the same source as the add menu of hard mode: scalars
+  typed, references with prepared value objects, collections as array properties). An inline
+  edit of a scalar empty row creates the child node — as an undoable `AddNodeCommand` with the
+  typed value; the parser evaluates the content like with every add. Reference and array fields
+  stay read-only (their add runs via the menu), an empty keystroke and the local-only model
+  without UndoManager stay in the pane. After the add the empty row disappears: the field is
+  now present.
 
 ---
 
-## 6. Offene Punkte / bewusst vertagt
+## 6. Open points / deliberately deferred
 
-1. **Auswahl-Semantik der Combobox** (der "später reden"-Punkt): Auswahl eines Objekts
-   setzt das Feld auf eine **Link-Referenz** (Kindknoten wird Referenz-Knoten mit
-   `linkTarget`, Export schreibt `_woodLink`) statt auf eine Kopie — sobald die
-   Auswahl-Semantik steht. Der frühere Write-through der Panes (Stub-Erzeugung und
-   LinkingSet-Registrierung in `applyObjectListResult`, `setType`-Spiegelung, primitive
-   Row-Ersetzung) ist mit der Sandbox-Semantik (Kapitel 5.1) entfernt; die Wahl landet nur
-   noch lokal. Ein späterer Write-back gehört in ein eigenes Command
-   (`SetFieldLinkCommand`), damit Undo greift. Klärungsfragen:
-   Verweisen auf Objekte mit oder ohne woodId? Wird beim Setzen automatisch eine
-   woodId ans Original vergeben?
-2. **woodId-Generierung**: Woher kommen Ids für neu angelegte Objekte? Kandidat ist
-   der bestehende `IdGenerator`; der Gültigkeitsraum ist seither entschieden
-   (project-view.md Abschnitt 7, Strategy B): woodIds sind **bundle-scoped**,
-   die Neuziehung frischer Identitäten ist das RerollID-Werkzeug - die Frage
-   editor-lokal vs. provider-global ist damit geklärt, offen bleibt nur der
-   Setz-Moment der Auswahl-Semantik.
-3. **UI-Sicht auf den Halteraum**: Luft-Objekte im LinkingSet sind unsichtbar, solange
-   kein Knoten auf sie zeigt. Für das endgültige Löschen und Aufräumen braucht es
-   eine Sicht (z. B. Sektion im Object-Pane oder eigener Baumabschnitt). Design offen.
-4. **Renderer**: Darstellung von Referenz-Knoten im Baum (Icon/Tooltip "ref: name").
-   Assets in `assets/icons/` erweitern. Zwei Varianten mit unterschiedlichem
-   UI-Aufwand:
-   - **Stub-Anzeige** (Standard im Konzept): Der Swing-Baum ist eine zweite
-     Materialisierung des EditNode-Baums (`JackTreeModel.buildSubtree`, userObject
-     = EditNode); Updates laufen positionslokal über
-     `JackEditTree` → `findNodeByIdAndRange` → `buildSubtreeStructureChanged`
-     (`nodeStructureChanged`). Da jeder Referenz-Stub ein eigenes EditNodeObject
-     mit eigenem editId an eigener Position ist, bleibt die 1:1-Positionsmapping
-     erhalten — ein Edit am Original informiert nur die Original-Position, keine
-     Fan-out-Mechanik nötig.
-   - **Symlink-Anzeige** (dereferenziert beim Zeichnen über `findLinkTarget`):
-     Dann hängen N UI-Positionen von einer fremden Position ab, die
-     positionslokalen Events erreichen sie nicht. Fan-out nötig: nach Edit am
-     Original `linkingSet.getReferencesTo(woodId)` (Reverse-Index, A1 — ein
-     Lookup statt Filterung), je Referenz
-     `findNodeById(ref.getEditId())` + `nodeChanged(uiNode)`. Nur-Lesen —
-     expandierbare dereferenzierte Kinder wären wieder Kopie-Synchronisation.
-5. **Multi-Tab**: `EditLinkingSet` ist pro `EditTree` — Cross-Tab-Verweise sind
-   bewusst out of scope; Validator meldet sie als ERROR.
-6. **Enum-Felder**: `JsonTypeDescriptor.getPermittedValues()` liefert fertige
-   Auswahllisten — gratis ausbaufähig, sobald Auswahl-Semantik steht.
-7. **Modellsicht ohne Instanz**: Modell-Felder des Typs ohne Kindknoten als
-   "fehlende" Zeilen anzeigen. Tür steht offen, kein Bestandteil dieses Konzepts.
+1. **Selection semantics of the combo box** (the "talk later" point): selecting an object sets
+   the field to a **link reference** (the child node becomes a reference node with `linkTarget`,
+   the export writes `_woodLink`) instead of a copy — once the selection semantics stand. The
+   earlier write-through of the panes (stub creation and linking-set registration in
+   `applyObjectListResult`, `setType` mirroring, primitive row replacement) was removed with
+   the sandbox semantics (chapter 5.1); the choice now only lands locally. A later write-back
+   belongs in its own command (`SetFieldLinkCommand`), so undo works. Clarification questions:
+   references to objects with or without woodId? Is a woodId automatically assigned to the
+   original when setting?
+2. **woodId generation**: where do ids for newly created objects come from? Candidate is the
+   existing `IdGenerator`; the scope of validity has since been decided (project-view.md
+   section 7, strategy B): woodIds are **bundle-scoped**, drawing fresh identities is the
+   rerollID tool's job — the question editor-local vs. provider-global is thus clarified, only
+   the moment of setting remains open with the selection semantics.
+3. **UI view on the holding area**: floating objects in the linking set are invisible as long as
+   no node points to them. For the final deletion and cleanup a view is needed (e.g. a section
+   in the object pane or its own tree section). Design open.
+4. **Renderer**: display of reference nodes in the tree (icon/tooltip "ref: name"). Extend
+   assets in `assets/icons/`. Two variants with different UI effort:
+   - **Stub display** (standard in the concept): the Swing tree is a second materialization of
+     the EditNode tree (`JackTreeModel.buildSubtree`, userObject = EditNode); updates run
+     position-locally via `JackEditTree` → `findNodeByIdAndRange` →
+     `buildSubtreeStructureChanged` (`nodeStructureChanged`). Since every reference stub is its
+     own EditNodeObject with its own editId at its own position, the 1:1 position mapping is
+     preserved — an edit on the original only informs the original position, no fan-out
+     mechanics needed.
+   - **Symlink display** (dereferenced when drawing via `findLinkTarget`): then N UI positions
+     depend on a foreign position, the position-local events do not reach them. Fan-out needed:
+     after an edit on the original `linkingSet.getReferencesTo(woodId)` (reverse index, A1 — one
+     lookup instead of filtering), per reference `findNodeById(ref.getEditId())` +
+     `nodeChanged(uiNode)`. Read-only — expandable dereferenced children would be copy
+     synchronization again.
+5. **Multi-tab**: `EditLinkingSet` is per `EditTree` — cross-tab references are deliberately out
+   of scope; the validator reports them as ERROR.
+6. **Enum fields**: `JsonTypeDescriptor.getPermittedValues()` delivers ready-made selection lists —
+   freely expandable once the selection semantics stand.
+7. **Model view without instance**: show model fields of the type without a child node as
+   "missing" rows. The door is open, not part of this concept.
 
 ---
 
-## 7. Aufwand und Reihenfolge
+## 7. Effort and order
 
-| Phase | Inhalt | Schätzung |
+| Phase | Content | Estimate |
 |---|---|---|
-| A1–A3 | woodId/linkTarget, Import, Export | 1–2 Tage |
-| A4–A5 | Commands/Undo, Validator | 1 Tag |
-| A6 | Tests | 0,5–1 Tag |
-| B1–B5 | Object-Pane (ursprünglich Fields-Pane) inkl. Editor + Refresh-Hook | 1 Tag |
+| A1–A3 | woodId/linkTarget, import, export | 1–2 days |
+| A4–A5 | commands/undo, validator | 1 day |
+| A6 | tests | 0.5–1 day |
+| B1–B5 | object pane (originally fields pane) incl. editor + refresh hook | 1 day |
 
-Reihenfolge zwingend A vor B: ohne Link-Trägerfähigkeit kann die Combobox nur
-Stufe 2/3 (primitive Fallbacks) liefern und der Editor verliert weiterhin Links.
-Innerhalb Phase A ist A2+A3 der kritische Pfad (schließen den Datenverlust-Bug),
-A4/A5 sind Härtung.
-
----
-
-## 8. Risiken
-
-- **Signaturänderung `importFromJsonNode`**: Aufrufer sind `EditTree` und
-  `JackMainActions` — überschaubar, aber Breaking Change innerhalb des Ökosystems.
-  Absicherung über überladene Methode mit Default-LinkingSet.
-- **Parser-Erwartung an Member-Reihenfolge**: Vor A3 klären, wo `_woodObjectId`
-  in der Ausgabe stehen muss, damit der Roundtrip garantiert (Test A6/1 deckt es ab).
-- **Undo-Konsistenz**: Registrierungs-Hooks in Commands müssen in beiden Richtungen
-  (execute/undo) sauber arbeiten — sonst Maps-Drift. Test A6/3 deckt es ab.
-- **Entfernungs-Callbacks**: `removeChild`/`sayOnRemoved`/`onChildObjectDataRemoved`
-  sind auf Abriß ausgelegt. Beim Lösen eines woodId-Originals aus dem Baum dürfen
-  sie die Nutzdaten nicht anfassen, sonst verliert das Luft-Objekt im LinkingSet
-  seinen Inhalt. Test A6/3 deckt es ab.
-- **Export-Müll**: Luft-Objekte, auf die keine Referenz zeigt, müssen beim Export
-  weggelassen werden — sonst sammelt die Datei Zombies aus jedem Löschen+rückgängig.
-- **Kopie-Konflikt**: zwei Knoten mit gleicher woodId nach Copy — bewusst erst
-  WARNING (A5), Endgültigkeit mit der Auswahl-Semantik.
+Order mandatory A before B: without link-carrier capability the combo box can only deliver
+levels 2/3 (primitive fallbacks) and the editor keeps losing links. Within phase A, A2+A3 are
+the critical path (they close the data-loss bug), A4/A5 are hardening.
 
 ---
 
-## 9. Umsetzungsnotizen (Abweichungen vom Konzept)
+## 8. Risks
 
-Beim Umsetzen haben sich vier Punkte gegenüber dem ursprünglichen Text vereinfacht
-oder verschoben:
-
-1. **woodObjectId = objektId.** `EditNodeObject` trägt bereits ein ungenutztes
-   `objektId`-Feld, und `EditLinkingSet` registriert schon danach — statt eines
-   Zweitfelds wird genau dieses befüllt und angezeigt (Attributzeile
-   `objektId` existiert im Attributes-Pane schon).
-2. **`_woodDefinitions` bleibt sichtbar.** Der Konverter hängt Definitions-
-   Objekte als normalen Array-Knoten in den Baum (heutiges Verhalten), statt
-   sie unsichtbar im LinkingSet zu halten. "Luft-Objekt" ist damit nur, was
-   zur Laufzeit aus dem Baum gelöscht wurde; der Export schreibt genau diese
-   nach `_woodDefinitions` zurück, der Re-Import zeigt sie wieder als Baum-
-   Knoten. Rundtrip-stabil und ehrlich.
-3. **Zombie-Regel verschärft.** Definitions-Einträge werden nur für Objekte
-   geschrieben, auf die auch Stubs zeigen, die selbst noch im exportierten
-   Baum hängen — abgerissene Stubs im Reverse-Index halten kein Ziel mehr am
-   Leben (`EditTreeWriter.isReferencedFromTree`).
-4. **Undo-Rebinding über addChild.** Die Commands fügen Snapshot-Kopien ein,
-   nicht die Originale. Die Wartung von objectIdMap und Reverse-Index hängt
-   deshalb zentral an `EditTree.addChild`/`removeChild`: jede eingefügte Kopie
-   registriert sich neu und überschreibt damit die Identity-Map-Einträge; das
-   Undo einer Löschung bindet die Identität so an die wieder eingefügte Kopie.
-   Gelöschte Stubs verlassen den Reverse-Index, Identitäten bleiben
-   (Halteraum).
-5. **Panes sind Sandboxes.** Beide Panes erlauben Änderungen, spielen sie aber nie in den
-   EditNode zurück (Kapitel 5.1): `JsonJackObjectTableModel.setValueAt`,
-   `applyObjectListResult` und `applyPrimitiveListResult` schreiben ausschließlich lokale
-   Overrides (nach editId), das `JsonJackAttrTableModel` ändert nur die lokale Zeile —
-   Ausnahmen (Kapitel 5.1): der Rename der „name"-Zeile als RenameNodeCommand im Soft-Modus
-   (Attributes-Pane), primitive Werte als SetNodeValueCommand in beiden Modi (beide Panes),
-   die jsonField-Kombination als RenameNodeCommand in beiden Modi (Attributes-Pane) und die
-   Erzeugung fehlender Felder als AddNodeCommand (Object-Pane). Der
-   `JsonJackObjectTableModelNGTest` (26) und der `JsonJackAttrTableModelNGTest` (19) sichern
-   den Vertrag: EditNode unangetastet, Override überlebt die Refreshes beider Parse-Modi,
-   Objektwechsel verwirft, Rename nur im Soft-Modus, primitive Werte, jsonField-Auswahl und
-   fehlende Felder in ihren Modi aus beiden Panes.
-6. **Gemeinsame Basisklasse der Pane-Modelle.** Die Querschnitts-Verkabelung — Editor-Selektion
-   (treeModel/editTree/Deskriptor-Fang), UndoRedo-Refresh mit Identitätsvergleich des eigenen
-   TreeModels, Write-back-Bereitschaft, `isPrimitiveType`/`asText` — lebt in
-   `AbstractJsonJackTableModel`; die Tabellen-Semantik (Zeilen, Sandbox-Overrides, Kandidaten,
-   Write-back-Gates) bleibt je Modell. Ein Tree-Wechsel meldet sich als Hook
-   (`onEditorTreeChanged`) — das Object-Modell verwirft dort seine Sandbox.
-
-Zusätzlich gilt im Validator-Umfeld: der `EditValidationRunner` läuft nur mit
-einem non-null Deskriptor — WoodLink-Diagnosen erscheinen also nur bei
-geladenem Modell (Verhalten aller Validatoren, nicht spezifisch für Wood-Links).
-
-Die Tests der Phase A liegen in jsonCasted_edit
-(`EditLinkingSetNGTest`, `WoodLinkImportNGTest`, `WoodLinkRoundTripNGTest`,
-`WoodLinkCommandNGTest`, `WoodLinkValidatorNGTest` — Suite 139 Tests, 0 Failures),
-die der Phase B in WoodJsonJack (`JsonJackObjectTableModelNGTest`,
-`JsonJackAttrTableModelNGTest` und die UI-Suiten — Stand der Sandbox-Verträge:
-126 Tests, 0 Failures).
-
-## 10. editString: Anzeige-Templates als Annotation (nachgetragen)
-
-editString ist quer durch alle vier Schichten umgesetzt (Detailkonzept:
-`annotations.md`, Entscheidung 12, jsonCasted):
-
-- **Modell (jsonCasted):** `JsonAnnotation.EDIT_STRING` ("editString"),
-  deklariert am `descriptType` der Selbstbeschreibung — damit kann jeder
-  Typ-Eintrag einer Description-Datei `@editString` tragen.
-  `JsonTypeDescriptor.editString` ist Laufzeit-Speicher; die Adoption läuft
-  ueber `JsonModelDescriptor.adoptEditStrings(raw)` aus dem ROHEN JsonNode-Baum
-  (der Builder ist @-blind, Entscheidung 3 des Annotations-Konzepts).
-- **Validator (jsonCasted_edit):** `EditStringAnnotationValidator`
-  (`editstring.singleElement`) — `@editString` muss ein ein-elementiges
-  String-Array sein; ein Inline-String zaehlt als sein ein Element.
-- **Editor (jsonCasted_edit):** `EditStringEvaluator` — `${param}` greift auf
-  die Kind-Properties zu (Spezialnamen `woodId`, `jsonType`), Filter `upper`,
-  `lower`, `trim`, `substr:a:b`, `number:pattern`, `default:x`, Escape `$${`.
-  `displayText()` Fallback-Kette: Template → name-Feld → woodId → Knotenname.
-  Die Adoption haengt im `JsonTreeConverter.loadDescrAndConvertRessourceToEditTree`
-  (ein Rohparse bedient Cast und Adoption).
-- **UI (WoodJsonJack):** `JsonJackObjectTableModel` zeigt Kandidaten-Labels
-  (Combobox, Collection-Dialog: text-Spalte) und die Value-Spalte
-  objektwertiger Felder ueber `EditStringEvaluator.displayText`.
-
-Der Baum-Renderer (Hauptbaum-Labels) zeigt weiter den strukturellen Namen —
-editString greift zunaechst nur in Pane, Comboboxen und Dialogen.
-
-**Nachtrag Deklarationswert (Annotations-Konzept, Entscheidung 13, korrigiert):**
-Annotationen duerfen einen Wert auf der Deklaration tragen -
-`profile.addAnnotation(JsonAnnotation.editString("${profile}"))` ist die
-Modell-Welt-Form des Templates, gesprochen im Code-Modell selbst. DIE
-DATEI-FORM IST IMMER DER @-KEY: describe/saveAs emittiert Wert-
-Annotationen als `"@name": [wert]` am Typ- und Feld-Eintrag (Traeger-
-Interface JsonAnnotationCarrier, Zeilen des Werts = Array-Elemente,
-javadoc-artig - @doc darf mehrzeilig sein), die Annotationsliste der
-Datei bleibt art-only. Der Parse spiegelt es:
-`JsonModelDescriptor.adoptAnnotationValues(raw)` setzt die @-Key-Werte auf
-die Deklarationen im Deskriptor (zeilenweise gejoint, fehlende Deklaration
-wird angelegt) - damit round-trippt der Wert durch die Description-Datei
-und eine Regeneration fischt ihn nicht mehr weg. Laufzeit-Speicher ist die
-Annotation selbst (kein Sonderfeld auf JsonTypeDescriptor), der Evaluator
-liest `type.getAnnotation("editString").getValue()`. Der Ein-Element-
-Validator gilt fuer @editString, @doc ist ausgenommen.
+- **Signature change of `importFromJsonNode`**: callers are `EditTree` and `JackMainActions` —
+  manageable, but a breaking change within the ecosystem. Safeguard via an overloaded method
+  with a default linking set.
+- **Parser expectation on member order**: before A3 clarify where `_woodObjectId` must stand in
+  the output so the roundtrip is guaranteed (test A6/1 covers it).
+- **Undo consistency**: registration hooks in commands must work cleanly in both directions
+  (execute/undo) — otherwise map drift. Test A6/3 covers it.
+- **Removal callbacks**: `removeChild`/`sayOnRemoved`/`onChildObjectDataRemoved` are built for
+  teardown. When detaching a woodId original from the tree they must not touch the payload,
+  otherwise the floating object in the linking set loses its content. Test A6/3 covers it.
+- **Export garbage**: floating objects that no reference points to must be omitted on export —
+  otherwise the file collects zombies from every delete+undo.
+- **Copy conflict**: two nodes with the same woodId after copy — deliberately only WARNING (A5),
+  finality comes with the selection semantics.
 
 ---
 
-## 11. Dependencies-Modus: rechtes Pane als Link-Target-Viewer
+## 9. Implementation notes (deviations from the concept)
 
-**Status: implemented (v1).** Interner Modus-Name: **`Dependencies`**
-(`DependenciesPaneController`). Ersetzt die bisherige
-„Dependents"-Ansicht des rechten Panes (gefrorene Eigenkopie, siehe
-`JackEditTreeContainer` Zeile ~71 und `toggleLinkView`): Das rechte Tree ist —
-bis auf die Diff-Ansicht — ab diesem Modus der **Quellen-Tree (theirs)** der
-selektierten Link-Referenz.
+During implementation, four points simplified or moved compared to the original text:
 
-### 11.1 Modus-Modell
+1. **woodObjectId = objektId.** `EditNodeObject` already carries an unused `objektId` field, and
+   `EditLinkingSet` already registers by it — instead of a second field, exactly this one is
+   filled and displayed (the `objektId` attribute row already exists in the attributes pane).
+2. **`_woodDefinitions` stays visible.** The converter hangs definition objects into the tree as
+   a normal array node (today's behavior), instead of holding them invisibly in the linking set.
+   "Floating object" is thus only what was detached from the tree at runtime; the export writes
+   exactly these back to `_woodDefinitions`, the re-import shows them as tree nodes again.
+   Roundtrip-stable and honest.
+3. **Zombie rule tightened.** Definition entries are only written for objects that stubs still
+   hanging in the exported tree point to — detached stubs in the reverse index no longer keep a
+   target alive (`EditTreeWriter.isReferencedFromTree`).
+4. **Undo rebinding via addChild.** The commands insert snapshot copies, not the originals. The
+   maintenance of objectIdMap and the reverse index therefore hangs centrally on
+   `EditTree.addChild`/`removeChild`: every inserted copy registers itself anew and thereby
+   overwrites the identity-map entries; the undo of a deletion binds the identity to the
+   re-inserted copy. Deleted stubs leave the reverse index, identities remain (holding area).
+5. **Panes are sandboxes.** Both panes allow changes but never write them back into the EditNode
+   (chapter 5.1): `JsonJackObjectTableModel.setValueAt`, `applyObjectListResult` and
+   `applyPrimitiveListResult` write exclusively local overrides (by editId), the
+   `JsonJackAttrTableModel` only changes the local row — exceptions (chapter 5.1): the rename of
+   the "name" row as RenameNodeCommand in soft mode (attributes pane), primitive values as
+   SetNodeValueCommand in both modes (both panes), the jsonField combo as RenameNodeCommand in
+   both modes (attributes pane) and the creation of missing fields as AddNodeCommand (object
+   pane). `JsonJackObjectTableModelNGTest` (26) and `JsonJackAttrTableModelNGTest` (19) secure
+   the contract: EditNode untouched, override survives the refreshes of both parse modes, object
+   switch discards, rename only in soft mode, primitive values, jsonField selection and missing
+   fields in their modes from both panes.
+6. **Common base class of the pane models.** The cross-cutting wiring — editor selection
+   (treeModel/editTree/descriptor capture), undo/redo refresh with identity comparison of the
+   own tree model, write-back readiness, `isPrimitiveType`/`asText` — lives in
+   `AbstractJsonJackTableModel`; the table semantics (rows, sandbox overrides, candidates,
+   write-back gates) remain per model. A tree switch reports as a hook (`onEditorTreeChanged`) —
+   the object model discards its sandbox there.
 
-- Das bestehende Pane-Modus-System bleibt: Link-Checkbox = Sichtbarkeit des rechten
-  Panes, Diff-Checkbox = Diff-Modus. **Neu:** `Dependencies` ist der Default-Modus
-  des sichtbaren rechten Panes (statt der gefrorenen Eigenkopie); Diff bleibt exklusiv
-  (bestehendes `syncingToggles`/Banner-Muster aus `JackEditTreeContainer`/`DiffViewController`
-  wird wiederverwendet — während ein Diff offen ist, ist der `Dependencies`-Modus pausiert).
-- **Einfacher Klick** (nicht Doppelklick — Doppelklick bleibt Inline-Edit) auf einen
-  Referenz-Stub im linken Tree (this) selektiert das Ziel im rechten Tree. Klick auf
-  einen Link in eine **andere Datei** (other) wechselt das rechte Tree auf deren Modell.
+Additionally in the validator environment: the `EditValidationRunner` runs only with a non-null
+descriptor — wood-link diagnoses therefore only appear with a loaded model (behavior of all
+validators, not specific to wood links).
 
-### 11.2 Auflösung (Schichtdisziplin: jce löst auf, wjj orchestriert nur UI)
+The phase A tests live in jsonCasted_edit (`EditLinkingSetNGTest`, `WoodLinkImportNGTest`,
+`WoodLinkRoundTripNGTest`, `WoodLinkCommandNGTest`, `WoodLinkValidatorNGTest` — suite 139 tests,
+0 failures), those of phase B in WoodJsonJack (`JsonJackObjectTableModelNGTest`,
+`JsonJackAttrTableModelNGTest` and the UI suites — state of the sandbox contracts: 126 tests,
+0 failures).
 
-1. Selektierter Node `isLinkReference()` → `getLinkTarget()` (beim Import normalisiert,
-   `this::`/`self::` gegen den Provider aufgelöst).
-2. Zuerst tree-lokal: `leftTree.getLinkingSet().findLinkTarget(link)` (O(1)).
-3. Sonst cross-provider: `WoodWindow.getEditBundle().resolveLink(link)` — liefert den
-   Node im SHARED tree des Providers (rein edit-layer seit dem Layer-1-Drop; Test:
+## 10. editString: display templates as annotation (added later)
+
+editString is implemented across all four layers (detail concept: `annotations.md`, decision 12,
+jsonCasted):
+
+- **Model (jsonCasted):** `JsonAnnotation.EDIT_STRING` ("editString"), declared on the
+  `descriptType` of the self-description — so every type entry of a description file can carry
+  `@editString`. `JsonTypeDescriptor.editString` is runtime storage; adoption runs via
+  `JsonModelDescriptor.adoptEditStrings(raw)` from the RAW JsonNode tree (the builder is
+  @-blind, decision 3 of the annotations concept).
+- **Validator (jsonCasted_edit):** `EditStringAnnotationValidator` (`editstring.singleElement`)
+  — `@editString` must be a single-element string array; an inline string counts as its one
+  element.
+- **Editor (jsonCasted_edit):** `EditStringEvaluator` — `${param}` accesses child properties
+  (special names `woodId`, `jsonType`), filters `upper`, `lower`, `trim`, `substr:a:b`,
+  `number:pattern`, `default:x`, escape `$${`. `displayText()` fallback chain: template → name
+  field → woodId → node name. Adoption hangs in
+  `JsonTreeConverter.loadDescrAndConvertRessourceToEditTree` (one raw parse serves cast and
+  adoption).
+- **UI (WoodJsonJack):** `JsonJackObjectTableModel` shows candidate labels (combo box,
+  collection dialog: text column) and the value column of object-valued fields via
+  `EditStringEvaluator.displayText`.
+
+The tree renderer (main tree labels) keeps showing the structural name — editString initially only
+applies in panes, combo boxes and dialogs.
+
+**Addendum declaration value (annotations concept, decision 13, corrected):** annotations may
+carry a value on the declaration — `profile.addAnnotation(JsonAnnotation.editString("${profile}"))`
+is the model-world form of the template, spoken in the code model itself. THE FILE FORM IS ALWAYS
+THE @-KEY: describe/saveAs emits value annotations as `"@name": [value]` on the type and field
+entry (carrier interface JsonAnnotationCarrier, value lines = array elements, javadoc-like — @doc
+may be multi-line), the annotation list of the file stays art-only. The parse mirrors it:
+`JsonModelDescriptor.adoptAnnotationValues(raw)` sets the @-key values on the declarations in the
+descriptor (joined line-wise, missing declaration is created) — so the value round-trips through
+the description file and a regeneration no longer sweeps it away. Runtime storage is the
+annotation itself (no special field on JsonTypeDescriptor), the evaluator reads
+`type.getAnnotation("editString").getValue()`. The single-element validator applies to @editString,
+@doc is exempt.
+
+---
+
+## 11. Dependencies mode: right pane as link target viewer
+
+**Status: implemented (v1).** Internal mode name: **`Dependencies`** (`DependenciesPaneController`).
+It replaces the previous "Dependents" view of the right pane (frozen own copy, see
+`JackEditTreeContainer` line ~71 and `toggleLinkView`): the right tree is — apart from the diff
+view — from this mode on the **source tree (theirs)** of the selected link reference.
+
+### 11.1 Mode model
+
+- The existing pane mode system remains: link checkbox = visibility of the right pane, diff
+  checkbox = diff mode. **New:** `Dependencies` is the default mode of the visible right pane
+  (instead of the frozen own copy); diff stays exclusive (existing `syncingToggles`/banner
+  pattern from `JackEditTreeContainer`/`DiffViewController` is reused — while a diff is open,
+  the `Dependencies` mode is paused).
+- **Single click** (not double click — double click stays inline edit) on a reference stub in
+  the left tree (this) selects the target in the right tree. Click on a link into **another
+  file** (other) switches the right tree to its model.
+
+### 11.2 Resolution (layer discipline: jce resolves, wjj only orchestrates UI)
+
+1. Selected node `isLinkReference()` → `getLinkTarget()` (normalized on import, `this::`/`self::`
+   resolved against the provider).
+2. First tree-local: `leftTree.getLinkingSet().findLinkTarget(link)` (O(1)).
+3. Otherwise cross-provider: `WoodWindow.getEditBundle().resolveLink(link)` — returns the node in
+   the SHARED tree of the provider (purely edit-layer since the layer-1 drop; test:
    `EditBundleNGTest.crossTabLinkResolutionFindsTheSharedNode`).
-4. Single-File-Fallback (kein Bundle): `EditTree.getProvidersNode()` (synonym→filename)
-   → Zieldatei on demand öffnen, dort tree-lokal auflösen.
+4. Single-file fallback (no bundle): `EditTree.getProvidersNode()` (synonym→filename) → open the
+   target file on demand, resolve tree-locally there.
 
-### 11.3 Rechte-Pane-Verhalten
+### 11.3 Right-pane behavior
 
-- **Ziel in derselben Tree** (this::/self::/gleicher Provider): kein Model-Swap —
-  nur `setSelectionPath` + `scrollPathToVisible` + kurzer Highlight im rechten Tree.
-  Billiger Pfad, kein Rebuild.
-- **Ziel in anderer Tree:** `rightTree.getTree().setModel(new JackTreeModel(targetTree))`
-  — dasselbe save/restore-Muster wie `DiffViewController` (`savedRightModel`); das rechte
-  Tree ist eh readonly. Danach Ziel selektieren + scrollen + highlighten.
-- **Kosten/Flackern zuerst beobachten:** Model-Swap bei jedem Klick kann bei großen
-  Bäumen flackern. Daher **2-Sekunden-Wartepuffer (Debounce, konfigurierbar)** zwischen
-  letzter Selektion im linken Tree und dem Sync des rechten Panes; schnelle Klickfolgen
-  thrashen das rechte Pane nicht. Ob der Puffer nötig ist, wird an großen Dateien gemessen
-  (Benchmark-Probe analog zum id-index-Punkt in model-editor.md §5), nicht im Voraus optimiert.
-- **Zurück/Verlauf:** kleiner Stack pro Container (Richtung `SelectionStackManager`) für
-  „zurück zur eigenen Datei". Selektion ist kein Command — Undo und Change-Journal bleiben unberührt.
+- **Target in the same tree** (this::/self::/same provider): no model swap — only
+  `setSelectionPath` + `scrollPathToVisible` + short highlight in the right tree. Cheap path,
+  no rebuild.
+- **Target in another tree:** `rightTree.getTree().setModel(new JackTreeModel(targetTree))` —
+  the same save/restore pattern as `DiffViewController` (`savedRightModel`); the right tree is
+  read-only anyway. Then select target + scroll + highlight.
+- **Observe cost/flicker first:** model swap on every click can flicker with large trees. Hence
+  a **2-second wait buffer (debounce, configurable)** between the last selection in the left tree
+  and the sync of the right pane; rapid click sequences do not thrash the right pane. Whether
+  the buffer is needed is measured on large files (benchmark probe analogous to the id-index
+  point in model-editor.md §5), not optimized in advance.
+- **Back/history:** small stack per container (direction `SelectionStackManager`) for "back to
+  own file". Selection is not a command — undo and the change journal remain untouched.
 
-### 11.4 Dangling links — kein Flackern
+### 11.4 Dangling links — no flicker
 
-`resolve` → null (dangling): das rechte Pane **behält seine Auswahl** (nichts deselektieren,
-nichts neu aufbauen). Die Meldung „unresolved: `dep::5`" wandert in ein **Status-Label**
-(im Pane-Header-/Banner-Bereich), nicht in den Baum. niedrigste Prio, rein informativ —
-der Validator meldet `woodlink.dangling` ohnehin schon fachlich.
+`resolve` → null (dangling): the right pane **keeps its selection** (deselect nothing, rebuild
+nothing). The message "unresolved: `dep::5`" goes into a **status label** (in the pane
+header/banner area), not into the tree. Lowest priority, purely informational — the validator
+already reports `woodlink.dangling` domain-wise.
 
-### 11.5 Glas-Pane mit Verbindungslinien (Overlay)
+### 11.5 Glass pane with connection lines (overlay)
 
-Oben auf dem Split-Pane liegt eine transparente Overlay-Schicht (Glass-Pane/JLayer über
-`JackEditTreeContainer`), die im `Dependencies`-Modus **zarte Linien zwischen den Knoten
-links und rechts** rendert: von den `getPathBounds` des Stub-Nodes im linken Tree zu den
-`getPathBounds` des Ziel-Nodes im rechten Tree (Koordinaten jeweils in Pane-Lokalkoordinaten,
-repaint bei Scroll/Selektion/Resize/Divider-Drag). Dezente Alpha-Linien, nur sichtbar wenn
-Modus aktiv AND beide Enden sichtbar; im Diff-Modus und bei Nicht-Link-Selektion ausgeblendet.
-**Umgesetzt:** Repaint-Trigger in `JackEditTreeContainer.hookOverlayRepaint()` — Viewport-Change-
-Listener beider Trees (Scroll), TreeExpansionListener (Expand/Collapse), Divider-PropertyChange
-sowie Resize der LayeredPane; die Endpunkte werden erst beim Paint neu berechnet
-(`linkLineEndpoints`), daher genügt der Repaint-Trigger.
+On top of the split pane lies a transparent overlay layer (glass pane/JLayer over
+`JackEditTreeContainer`) that in `Dependencies` mode renders **delicate lines between the nodes
+left and right**: from the `getPathBounds` of the stub node in the left tree to the
+`getPathBounds` of the target node in the right tree (coordinates each in pane-local coordinates,
+repaint on scroll/selection/resize/divider drag). Subtle alpha lines, only visible when the mode
+is active AND both ends are visible; hidden in diff mode and on non-link selection.
+**Implemented:** repaint triggers in `JackEditTreeContainer.hookOverlayRepaint()` —
+viewport-change listeners of both trees (scroll), TreeExpansionListener (expand/collapse),
+divider property change as well as resize of the layered pane; the endpoints are only computed
+at paint time (`linkLineEndpoints`), so the repaint trigger suffices.
 
 ### 11.6 Tests
 
-`DependenciesPaneControllerNGTest` (5/5): same-file link selektiert Ziel ohne Model-Rebuild
-(nach erstem Swap wird die Model-Instanz wiederverwendet); cross-file link (`dep::5`) wechselt
-das rechte Model auf B's Tree und selektiert den Ziel-Node, `back()` stellt das vorherige Model
-wieder her; dangling → Auswahl rechts bleibt, Status-Label „unresolved: …"; Debounce+Flush;
-Link-Checkbox schaltet den Modus. Tests nutzen `setSyncDelayMs(60_000)` + `flush()` (deterministisch,
-kein EDT-Timer-Rennen). **Weitere Umsetzungsabweichungen zum Konzept:** (a) kein separater
-kurzer Highlight im rechten Tree (§11.3) — Selektion + Scroll + Overlay-Verbindungslinie (§11.5)
-übernehmen die visuelle Rückmeldung; (b) die Parse-`linkMap` wird bei der
-Übersetzung NICHT übernommen (WoodIdFinder mappt den Link-Key auf den Stub selbst, nicht das
-Ziel — die Edit-`linkMap` baut der Walk via `registerLinkReference` + `resolveLinkTargets` korrekt
-allein auf; siehe `JsonTreeConverter.translateParseLinkingSet`).
+`DependenciesPaneControllerNGTest` (5/5): same-file link selects the target without model
+rebuild (after the first swap the model instance is reused); cross-file link (`dep::5`) switches
+the right model to B's tree and selects the target node, `back()` restores the previous model;
+dangling → selection on the right stays, status label "unresolved: …"; debounce+flush; link
+checkbox switches the mode. Tests use `setSyncDelayMs(60_000)` + `flush()` (deterministic, no
+EDT timer race). **Further implementation deviations from the concept:** (a) no separate short
+highlight in the right tree (§11.3) — selection + scroll + overlay connection line (§11.5) take
+over the visual feedback; (b) the parse `linkMap` is NOT taken over during translation
+(WoodIdFinder maps the link key to the stub itself, not the target — the edit `linkMap` is built
+correctly on its own by the walk via `registerLinkReference` + `resolveLinkTargets`; see
+`JsonTreeConverter.translateParseLinkingSet`).
 
 ---
 
-## 12. Link-Leaf-Kompaktierung im Swing-Tree (feature/link-leaf-compact)
+## 12. Link leaf compaction in the Swing tree (feature/link-leaf-compact)
 
-**Regel:** Ein Link-Referenz-Stub (`EditNodeObject` mit `linkTarget`), der direkt unter einer
-Property-Zeile hängt (`Object → Property → link Object`), bekommt **keine eigene Swing-Zeile**.
-Die Property-Zeile rendert den Link inline rechts als `= <Zieltext> → syn::id` in der Link-Farbe
-(`fore.link`, letzte Priorität nach ERROR/WARNING/Diff-Special). Nur die Swing-Präsentation
-kompaktiert — der `EditTree` bleibt unangetastet (Stub bleibt Kind der Property, Modell-Invariante
-gewahrt). Array-Items werden **nie** kompaktiert.
+**Rule:** a link reference stub (`EditNodeObject` with `linkTarget`) hanging directly under a
+property row (`Object → Property → link Object`) gets **no own Swing row**. The property row
+renders the link inline on the right as `= <target text> → syn::id` in the link color
+(`fore.link`, last priority after ERROR/WARNING/diff special). Only the Swing presentation
+compacts — the `EditTree` stays untouched (the stub remains a child of the property, model
+invariant preserved). Array items are **never** compacted.
 
-**Unterscheidungsmerkmal Array-Link vs. Array-Item (Struktur, nicht Heuristik):** Der Typ einer
-Property kommt immer vom JSON-Wert-Knoten (`JsonTreeConverter` Zeile ~673: `editNode.setType(
-jsonNode.getType())`); das Modell re-typisiert Properties **nicht** (es bindet nur Validierung/
-editString). Daraus folgt:
+**Distinguishing array link vs. array item (structure, not heuristic):** the type of a property
+always comes from the JSON value node (`JsonTreeConverter` line ~673: `editNode.setType(
+jsonNode.getType())`); the model does **not** re-type properties (it only binds validation/
+editString). From this follows:
 
-- `feld: <"syn::id">` (Diamond, gesamtes Array verlinkt): der Wert-Knoten ist der Stub-**Objekt**-
-  Knoten (`WoodIdParser` baut `objectNode` mit `_woodLink`) → Property-Typ **OBJECT** → der Stub
-  wird wie jeder Objekt-Link kompaktiert; die Feldzeile zeigt `= Array → syn::id` (Zieltext siehe
-  unten).
-- `feld: [ { "_woodLink": "syn::id" } ]` (Array mit gelinktem Item): Wert-Knoten ist **ARRAY** →
-  Property-Typ ARRAY → Items behalten ihre Zeilen, auch bei nur einem Element.
+- `field: <"syn::id">` (diamond, whole array linked): the value node is the stub **object** node
+  (`WoodIdParser` builds `objectNode` with `_woodLink`) → property type **OBJECT** → the stub is
+  compacted like every object link; the field row shows `= Array → syn::id` (target text see
+  below).
+- `field: [ { "_woodLink": "syn::id" } ]` (array with linked item): value node is **ARRAY** →
+  property type ARRAY → items keep their rows, even with only one element.
 
-Bewusst **kein** `childCount==1`- oder Parser-Flag-Heuristik: beides wäre Symptomdoktern; die
-JSON-Struktur trägt den Unterschied bereits bis in den EditTree. Ein 1-Element-Array mit
-gelinktem Item ist damit eindeutig ein Array (Item-Zeile bleibt), nie ein Whole-Array-Link.
+Deliberately **no** `childCount==1` or parser-flag heuristic: both would be symptom doctoring; the
+JSON structure already carries the difference into the EditTree. A 1-element array with a linked
+item is thus unambiguously an array (item row stays), never a whole-array link.
 
-**Zieltext vor dem Pfeil** (`JsonJackTreeCellRenderer.targetDisplayText`): exakt die Kette der
-Ressourcen-Zeile — `@editString`-Template des Ziel-Typs → `name`-Child-Property → Stub-Name
-(`Object`); **kein woodId-Fallback** (eine Id ist kein Anzeigetext). Ist das aufgelöste Ziel eine
-ARRAY-Property (z. B. `<"232">[...]`), ist der Zieltext `Array`. Unlösbar → `Object`.
-Auflösung: tree-lokal via `linkingSet.findLinkTarget`, cross-file via `CROSS_LINK_RESOLVER`
-(Session-Bundle, verdrahtet aus `EditBundle::resolveLink`).
+**Target text before the arrow** (`JsonJackTreeCellRenderer.targetDisplayText`): exactly the chain
+of the resource row — `@editString` template of the target type → `name` child property → stub
+name (`Object`); **no woodId fallback** (an id is not a display text). If the resolved target is
+an ARRAY property (e.g. `<"232">[...]`), the target text is `Array`. Unresolvable → `Object`.
+Resolution: tree-local via `linkingSet.findLinkTarget`, cross-file via `CROSS_LINK_RESOLVER`
+(session bundle, wired from `EditBundle::resolveLink`).
 
-**Anker-Mapping:** `JackTreeModel.swingAnchorOf` mappt einen versteckten Link-Leaf auf die
-Swing-Zeile der Eltern-Property (Deps-Linien, Validierungs-Marker, Selektions-Sync landen auf der
-Feldzeile); `resolveChildIndex` zählt nur sichtbare Kinder. Link-Stubs **in** Arrays behalten ihre
-eigenen Zeilen und rendern `name <Zieltext> → syn::id`.
+**Anchor mapping:** `JackTreeModel.swingAnchorOf` maps a hidden link leaf onto the Swing row of
+the parent property (deps lines, validation markers, selection sync land on the field row);
+`resolveChildIndex` counts only visible children. Link stubs **in** arrays keep their own rows and
+render `name <target text> → syn::id`.
 
-**Umgesetzt in:** `JackTreeModel.isHiddenLinkLeaf` (beide `buildSubtree`-Overloads filtern),
-`JsonJackTreeCellRenderer.linkTargetOfPropertyRow` + `targetDisplayText`, `JackEditTree`
-(repaint der Elternzeile bei hidden leaf), `DependenciesPaneController.selectedLinkStub` (scannt
-Property-Zeilen). **Tests:** `LinkLeafCompactNGTest` (13/13): Kompaktierung, Array-Items bleiben
-Zeilen, Whole-Array-Diamond zeigt `Array → …`, Zieltext ohne woodId-Fallback, ERROR schlägt
-Link-Farbe, Anchor-Mapping, `resolveChildIndex`.
+**Implemented in:** `JackTreeModel.isHiddenLinkLeaf` (both `buildSubtree` overloads filter),
+`JsonJackTreeCellRenderer.linkTargetOfPropertyRow` + `targetDisplayText`, `JackEditTree` (repaint
+of the parent row on hidden leaf), `DependenciesPaneController.selectedLinkStub` (scans property
+rows). **Tests:** `LinkLeafCompactNGTest` (13/13): compaction, array items stay rows, whole-array
+diamond shows `Array → …`, target text without woodId fallback, ERROR overrides link color,
+anchor mapping, `resolveChildIndex`.

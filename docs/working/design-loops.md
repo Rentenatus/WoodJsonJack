@@ -1,26 +1,25 @@
-# DESIGN_Loops — Freie Loop-Konfiguration des Harness (Umsetzungsspec + Plan)
+# DESIGN_Loops — Free Loop Configuration of the Harness (Implementation Spec + Plan)
 
-Beschlossen in `harness.md` §5 (Loop-Regel) und §15.6. Dieses Dokument ist die
-Ausführungs-Spec: Datenmodell, Lifecycle-Semantik, Fehlerkanäle und der schrittweise
-Umsetzungsplan. **Stand: umgesetzt** (Commits `c05f360` Modell+Codec, `3a2d13e` LoopAction/ErrorSignal,
-`28cdf1a` Engine-`runLoop`, `8786625` Asset-Migration; Tests `LoopConfigCodecNGTest`,
-`LoopActionNGTest`, `LoopEngineNGTest`) — ergänzt um `skipAfter`-Steering, Per-Iteration-Reset und
-Stagnations-Guard (uncommittet, siehe `progress-harness.md` §10.18).
+Decided in `harness.md` §5 (loop rule) and §15.6. This document is the
+execution spec: data model, lifecycle semantics, error channels, and the step-by-step
+implementation plan. **Status: implemented** (commits `c05f360` model+codec, `3a2d13e` LoopAction/ErrorSignal,
+`28cdf1a` engine `runLoop`, `8786625` asset migration; tests `LoopConfigCodecNGTest`,
+`LoopActionNGTest`, `LoopEngineNGTest`) — supplemented with `skipAfter` steering, per-iteration reset, and
+stagnation guard (uncommitted, see `progress-harness.md` §10.18).
 
-## 1. Ziel
+## 1. Goal
 
-Die Main-Loop des `HarnessEngine` ist heute hartkodiert (`ABORT → SPLIT → COMPLETE → WORK →
-EVALUATE → RAG_STORE → CHECK → SUMMARIZE → CLOSE`, bounded durch `abortLimits`). Sie soll als
-**benannte Loops** in `assets/harness/harness-model.json` konfigurierbar werden, inklusive
-verschachtelter SubLoops. Trennung der Verantwortlichkeiten:
+The main loop of the `HarnessEngine` is currently hardcoded (`ABORT → SPLIT → COMPLETE → WORK →
+EVALUATE → RAG_STORE → CHECK → SUMMARIZE → CLOSE`, bounded by `abortLimits`). It should be configurable as
+**named loops** in `assets/harness/harness-model.json`, including nested subloops. Separation of responsibilities:
 
-- **Loop (Konfig/Daten)** = „nur Ausführung nach Vorschrift“: wann feuert welches Item (Trigger),
-  in welcher Reihenfolge, welcher Loop wird wann aufgerufen.
-- **Kalkulator** = alle fachlichen Entscheidungen: Guards (count==null, score-Schwellen,
-  hasChildren), Ergebnisse in den WorkCache, fachliche `HarnessAction` (Split/Retry/…), und die
-  **LoopAction** (Flow-Steuerung).
+- **Loop (config/data)** = "only execution as prescribed": when does which item fire (trigger),
+  in which order, which loop is called when.
+- **Calculator** = all domain decisions: guards (count==null, score thresholds,
+  hasChildren), results into the WorkCache, domain `HarnessAction` (Split/Retry/…), and the
+  **LoopAction** (flow control).
 
-## 2. Datenmodell (JSON)
+## 2. Data Model (JSON)
 
 ```json
 "loops": [
@@ -40,134 +39,134 @@ verschachtelter SubLoops. Trennung der Verantwortlichkeiten:
 ]
 ```
 
-**LoopItem — fester Attributsatz:**
+**LoopItem — fixed attribute set:**
 
-| Attribut | Pflicht | Bedeutung |
+| Attribute | Required | Meaning |
 |---|---|---|
-| `id` | ja | Log-/Debug-Label (calculatorLog, Harness Tree); bei gleichem `kind` mehrfach im Loop nötig |
-| `kind` | ja | Quest-Kind, dessen Slots ausgeführt werden |
-| `loop` | nein | Ref auf anderen Loop-ID → SubLoop-Aufruf statt Quest-Ausführung |
-| `trigger` | nein (default `EXECUTE`) | `START` \| `EXECUTE` \| `CATCH` \| `CLOSE` |
-| `skipAfter` | nein (default leer) | Liste von Item-IDs: feuert eines davon in derselben EXECUTE-Iteration und steuert (nicht-CONTINUE-LoopAction), wird dieses Item in dieser Iteration übersprungen. Die `steered`-Menge ist pro Iteration frisch. Beispiel `main`: complete/work/rag_store/summarize mit `"skipAfter": ["split"]`; evaluate/check bewusst nicht getaggt |
+| `id` | yes | log/debug label (calculatorLog, Harness Tree); with the same `kind` multiple times in a loop is needed |
+| `kind` | yes | quest kind whose slots are executed |
+| `loop` | no | ref to another loop ID → subloop call instead of quest execution |
+| `trigger` | no (default `EXECUTE`) | `START` \| `EXECUTE` \| `CATCH` \| `CLOSE` |
+| `skipAfter` | no (default empty) | list of item IDs: if one of them fires in the same EXECUTE iteration and steers (non-CONTINUE LoopAction), this item is skipped in that iteration. The `steered` set is fresh per iteration. Example `main`: complete/work/rag_store/summarize with `"skipAfter": ["split"]`; evaluate/check deliberately untagged |
 
-**Validierung beim Laden (Codec, fail-fast):** unbekannter `kind` (nicht in `quests[]` und nicht
-in `Kind`), unbekannte `loop`-Ref, doppelte Loop-`id`, doppelte Item-`id` innerhalb eines Loops,
-unbekannter `trigger` → Ladefehler mit klarer Meldung. Zirkuläre SubLoop-Referenzen sind
-erlaubt, aber durch `maxDepth` begrenzt.
+**Validation on load (codec, fail-fast):** unknown `kind` (not in `quests[]` and not
+in `Kind`), unknown `loop` ref, duplicate loop `id`, duplicate item `id` within a loop,
+unknown `trigger` → load error with a clear message. Circular subloop references are
+allowed but bounded by `maxDepth`.
 
-**Backward-Compat:** fehlt `loops[]` komplett, baut der Codec den Legacy-default `"main"` mit der
-bisher hartkodierten Reihenfolge (START: ABORT; EXECUTE: SPLIT, COMPLETE, WORK, EVALUATE,
+**Backward compat:** if `loops[]` is missing entirely, the codec builds the legacy default `"main"` with the
+previously hardcoded order (START: ABORT; EXECUTE: SPLIT, COMPLETE, WORK, EVALUATE,
 RAG_STORE, CHECK, SUMMARIZE; CLOSE: CLOSE).
 
-## 3. Lifecycle-Semantik (eiserne Regeln)
+## 3. Lifecycle Semantics (iron rules)
 
 `runLoop(task, loopId)`:
 
-1. **START**-Items feuern genau einmal beim Eintritt in diesen Loop (Reihenfolge wie in der Liste).
-2. Iterationsschleife: `limits.countIteration()`; `limits.isAborted(depth)` → harter Stopp.
-   Pro Iteration feuern die **EXECUTE**-Items in Listenreihenfolge. Dabei gilt pro Iteration:
-   - die `steered`-Menge (Items mit nicht-CONTINUE-LoopAction) ist **frisch** — `skipAfter` greift
-     nur innerhalb derselben Iteration;
-   - transiente Werte werden zurückgesetzt (`ClearScore`-Command am Iterationsanfang — Score startet
-     pro Durchlauf neu; `promptSupplement` bleibt bewusst stehen, es ist das Retry-Feedback);
-   - `ctx.iterationCallBase` = `task.getCalls().size()` am Iterationsanfang (z. B. wertet
-     `evaluate.aggregate` nur die EVALUATE-Calls ab diesem Index aus).
-3. Nach jedem Item wird die **LoopAction** des Kalkulators ausgewertet (s. §4).
-4. **CATCH**-Items feuern nur bei DOMAIN-`ErrorSignal` (s. §5); ein Throw *innerhalb* von CATCH
-   entrollt eine Loop-Ebene höher (kein erneutes CATCH im selben Loop).
-5. **CLOSE**-Items feuern genau einmal beim Verlassen des Loops — im `finally`, also auch nach
-   Break, CATCH und technischem Fehler (Cleanup garantiert).
-6. `maxIterations` zählt EXECUTE-Iterationen **global über alle verschachtelten Loops**;
-   `maxDepth` begrenzt die SubLoop-Verschachtelung (neben der Task-Tiefe).
-7. **Stagnations-Guard:** nach jeder Iteration wird eine Signatur gebildet (steered-IDs + Kinder +
-   letztes CHECK-Decision — NICHT Antwort/Score, die jittert). Kinder-Titel werden dafür
-   **normalisiert** (`^(?:reasoning about )+` strippen) und **dedupliziert**, sonst ändert sich die
-   Signatur durch jeden RESTART, der einen weiteren Reasoning-Child anhängt, und der Guard feuert
-   nie; der CHECK-Reason-Text jittert bei AI und bleibt daher außen vor. Ab Iteration 2 bei gleicher
-   Signatur **und** nicht besserem Score feuert ein DOMAIN-`ErrorSignal`
-   („stagnation: iteration N repeats without change - Ich habe diese Antwort ausgearbeitet, ich
-   finde sie nicht ausreichend: <Antwort>") → CATCH (§5).
+1. **START** items fire exactly once on entering this loop (order as in the list).
+2. Iteration loop: `limits.countIteration()`; `limits.isAborted(depth)` → hard stop.
+   Per iteration the **EXECUTE** items fire in list order. Per iteration:
+   - the `steered` set (items with non-CONTINUE LoopAction) is **fresh** — `skipAfter` only
+     applies within the same iteration;
+   - transient values are reset (`ClearScore` command at the start of the iteration — score starts
+     fresh per pass; `promptSupplement` deliberately persists, it is the retry feedback);
+   - `ctx.iterationCallBase` = `task.getCalls().size()` at the start of the iteration (e.g.
+     `evaluate.aggregate` only evaluates the EVALUATE calls from this index on).
+3. After each item the calculator's **LoopAction** is evaluated (see §4).
+4. **CATCH** items fire only on DOMAIN `ErrorSignal` (see §5); a throw *inside* CATCH
+   unwinds one loop level higher (no repeated CATCH in the same loop).
+5. **CLOSE** items fire exactly once when leaving the loop — in the `finally`, i.e. also after
+   break, CATCH, and technical error (cleanup guaranteed).
+6. `maxIterations` counts EXECUTE iterations **globally across all nested loops**;
+   `maxDepth` limits subloop nesting (besides the task depth).
+7. **Stagnation guard:** after each iteration a signature is formed (steered IDs + children +
+   last CHECK decision — NOT answer/score, those jitter). Child titles are **normalized**
+   (strip `^(?:reasoning about )+`) and **deduplicated**, otherwise the signature changes with every
+   RESTART that appends another reasoning child and the guard would never fire; the CHECK reason
+   text jitters with AI and is therefore left out. From iteration 2 on, with the same
+   signature **and** no better score, a DOMAIN `ErrorSignal` fires
+   ("stagnation: iteration N repeats without change - I have worked out this answer, I find it
+   insufficient: <answer>") → CATCH (§5).
 
-## 4. LoopAction — der Flow-Kanal (neben HarnessAction)
+## 4. LoopAction — the Flow Channel (alongside HarnessAction)
 
-Zwei Kanäle im `CalcResult`, nie vermischt:
+Two channels in the `CalcResult`, never mixed:
 
-- `action` (`HarnessAction`, §15.5) — fachliche Aktion am Task (Split legt Kinder an, Retry, Abort).
-- `loopAction` (`LoopAction`, default `Continue`) — Wohin geht der Loop-Flow.
+- `action` (`HarnessAction`, §15.5) — domain action on the task (Split creates children, Retry, Abort).
+- `loopAction` (`LoopAction`, default `Continue`) — where the loop flow goes.
 
-| LoopAction | Wirkung |
+| LoopAction | Effect |
 |---|---|
-| `Continue` | nächstes Item (default, auch bei `None`-Action) |
-| `Restart` | aktueller Loop ab erstem EXECUTE-Item neu; START feuert **nicht** erneut |
-| `Break` | aktuellen Loop verlassen; CLOSE feuert; Rückgabe an den aufrufenden Loop (nächstes Item) |
-| `SubLoop(loopId)` | benannten Loop auf den Call-Stack pushen und `runLoop(task, loopId)` rekursiv; Depth-Check gegen `maxDepth` |
-| `ThrowError(errorSignal)` | DOMAIN → CATCH-Items des aktuellen Loops; TECHNICAL → CATCH überspringen, Quest FAILED, Entrollen bis oben |
-| `Split(prompts, loopId)` | N Subtasks (Task-Starts) aus den Prompts anlegen, pro Subtask einen **Subloop** starten (`runLoop(child, loopId)`, default `"sub"` — Duplikat von `main` in der JSON, nie eine neue main-Loop); nach Rückkehr: Consumption-Deltas (Slot + N Kinder) summieren → WorkCache `consumption` |
+| `Continue` | next item (default, also on `None` action) |
+| `Restart` | restart current loop at the first EXECUTE item; START does **not** fire again |
+| `Break` | leave the current loop; CLOSE fires; return to the calling loop (next item) |
+| `SubLoop(loopId)` | push the named loop onto the call stack and `runLoop(task, loopId)` recursively; depth check against `maxDepth` |
+| `ThrowError(errorSignal)` | DOMAIN → CATCH items of the current loop; TECHNICAL → skip CATCH, quest FAILED, unwind to the top |
+| `Split(prompts, loopId)` | create N subtasks (task starts) from the prompts, start a **subloop** per subtask (`runLoop(child, loopId)`, default `"sub"` — duplicate of `main` in the JSON, never a new main loop); after return: sum consumption deltas (slot + N children) → WorkCache `consumption` |
 
-Platzierung: Interface `LoopAction` in `de.jare.harness` (neben `HarnessAction`), Repräsentanten
+Placement: interface `LoopAction` in `de.jare.harness` (next to `HarnessAction`), representatives
 in `de.jare.harness.main.actions` (`LoopContinue`, `LoopRestart`, `LoopBreak`, `LoopSubLoop`,
-`LoopThrowError`). Das alte `HarnessAction.Control`-Enum wird in `LoopAction` überführt
-(`Continue/Restart/Break` entsprechen `CONTINUE/LOOP/STOP`); `Actions.fromDecision` mappt den
-Legacy-Decision-String auf **beide** Kanäle (action + loopAction), sodass bestehende Kalkulatoren
-weiterlaufen.
+`LoopThrowError`). The old `HarnessAction.Control` enum is transferred into `LoopAction`
+(`Continue/Restart/Break` correspond to `CONTINUE/LOOP/STOP`); `Actions.fromDecision` maps the
+legacy decision string onto **both** channels (action + loopAction), so existing calculators
+keep running.
 
-## 5. Fehlerkanäle: ErrorSignal als Daten, nie Throwable im Loop
+## 5. Error Channels: ErrorSignal as Data, Never Throwable Across the Loop
 
-- **`ErrorSignal`** (neu, `de.jare.harness`): `{ kind: DOMAIN | TECHNICAL, reason: String, source: calculatorName }`.
-  Trägt die `LoopAction.ThrowError`.
-- **DOMAIN** (fachlich): Kalkulator meldet aktiv Fehler — count==null, Provider-JSON nicht
-  parsebar (SCHEMA_VIOLATION), Quest fachlich nicht lösbar. → CATCH feuert, Quest kann gefixt
-  oder sauber aborted werden.
-- **TECHNICAL** (Störung/Bug): Provider nicht erreichbar (MODEL_UNAVAILABLE), NPE, Codec-Fehler,
-  verletzte Invariante. → CATCH wird **übersprungen**, CLOSE läuft (finally), Quest hart FAILED,
-  Grund ins calculatorLog, kein weiterer Loop.
-- **Eiserne Regel: kein `Throwable` überschreitet die Loop-Grenze.** Fangnetz 1: Kalkulator-Aufruf
-  in `HarnessEngine.runNode` — jedes `Throwable` wird in `ErrorSignal(TECHNICAL)` verpackt und als
-  LoopAction `ThrowError` durchgereicht. Fangnetz 2 (äußerst): `HarnessEngine.run` — garantiert
-  sauberes FAILED auch für Code außerhalb des Loops (z. B. Anlegen der MemoryQuest).
-- **`HarnessException`** (existiert, §13) bleibt das interne Vokabular: ihre `Type`-Werte
-  (MODEL_UNAVAILABLE, SCHEMA_VIOLATION, TOOL_ERROR, TIMEOUT, LIMIT, ABORTED) werden beim Verpacken
-  auf DOMAIN/TECHNICAL gemappt: SCHEMA_VIOLATION, LIMIT, ABORTED → DOMAIN ( fachlich behandelbar);
-  MODEL_UNAVAILABLE, TIMEOUT, TOOL_ERROR, alles Unbekannte → TECHNICAL.
-- Provider-Schichtunterscheidung: „Ollama nicht erreichbar“ = TECHNICAL; „Ollama antwortet mit
-  Müll-JSON“ = DOMAIN.
+- **`ErrorSignal`** (new, `de.jare.harness`): `{ kind: DOMAIN | TECHNICAL, reason: String, source: calculatorName }`.
+  Carried by `LoopAction.ThrowError`.
+- **DOMAIN** (domain): calculator actively reports an error — count==null, provider JSON not
+  parseable (SCHEMA_VIOLATION), quest not solvable in domain terms. → CATCH fires, quest can be fixed
+  or cleanly aborted.
+- **TECHNICAL** (disturbance/bug): provider unreachable (MODEL_UNAVAILABLE), NPE, codec error,
+  violated invariant. → CATCH is **skipped**, CLOSE runs (finally), quest hard FAILED,
+  reason into the calculatorLog, no further loop.
+- **Iron rule: no `Throwable` crosses the loop boundary.** Safety net 1: calculator call
+  in `HarnessEngine.runNode` — every `Throwable` is wrapped into `ErrorSignal(TECHNICAL)` and passed
+  through as LoopAction `ThrowError`. Safety net 2 (outermost): `HarnessEngine.run` — guarantees
+  clean FAILED even for code outside the loop (e.g. creating the MemoryQuest).
+- **`HarnessException`** (exists, §13) remains the internal vocabulary: its `Type` values
+  (MODEL_UNAVAILABLE, SCHEMA_VIOLATION, TOOL_ERROR, TIMEOUT, LIMIT, ABORTED) are mapped to
+  DOMAIN/TECHNICAL when wrapping: SCHEMA_VIOLATION, LIMIT, ABORTED → DOMAIN (domain-treatable);
+  MODEL_UNAVAILABLE, TIMEOUT, TOOL_ERROR, anything unknown → TECHNICAL.
+- Provider-layer distinction: "Ollama unreachable" = TECHNICAL; "Ollama answers with
+  garbage JSON" = DOMAIN.
 
-## 6. Umsetzungsplan (Schritte, jeweils kompilieren + Tests grün, kein Commit bis Freigabe)
+## 6. Implementation Plan (steps, each compile + tests green, no commit until approval)
 
-1. **Modell + Codec**
-   - `model/Loop.java`, `model/LoopItem.java`, `Trigger`-Enum (`de.jare.harness.model`).
+1. **Model + Codec**
+   - `model/Loop.java`, `model/LoopItem.java`, `Trigger` enum (`de.jare.harness.model`).
    - `io/def/HarnessModelBeans.java`: `LoopBean`, `LoopItemBean` (id, kind, loop, trigger).
-   - `io/def/JsonHarnessModelDefinition.java`: `loops` ergänzen.
-   - `io/HarnessModelCodec.java`: parsen + validieren (s. §2); default `"main"` bei fehlendem `loops`.
+   - `io/def/JsonHarnessModelDefinition.java`: add `loops`.
+   - `io/HarnessModelCodec.java`: parse + validate (see §2); default `"main"` when `loops` is missing.
    - `model/HarnessModel.java`: `Map<String, Loop> getLoops()`, `getLoop(id)`, `defaultMainLoop()`.
-   - Test: `LoopConfigCodecNGTest` — Round-Trip, Defaults, alle Validierungsfehler.
-2. **Flow-Typen**
-   - `de.jare.harness/LoopAction.java` (Interface, trägt `Control`-Semantik), `ErrorSignal.java`.
+   - Test: `LoopConfigCodecNGTest` — round-trip, defaults, all validation errors.
+2. **Flow types**
+   - `de.jare.harness/LoopAction.java` (interface, carries `Control` semantics), `ErrorSignal.java`.
    - `main/actions/LoopContinue|LoopRestart|LoopBreak|LoopSubLoop|LoopThrowError.java`.
-   - `CalcResult`: zusätzliches Feld `loopAction` (default `LoopContinue`); `HarnessAction.Control`
-     deprecated/remappt — `Actions.fromDecision` füllt beide Kanäle.
-   - Test: `LoopActionNGTest` — Factory-Mapping, Defaults.
+   - `CalcResult`: additional field `loopAction` (default `LoopContinue`); `HarnessAction.Control`
+     deprecated/remapped — `Actions.fromDecision` fills both channels.
+   - Test: `LoopActionNGTest` — factory mapping, defaults.
 3. **Engine**
-   - `HarnessEngine.processLoop` → `runLoop(task, loopId)` gemäß §3 (START einmal, EXECUTE-Schleife,
-     CATCH bei DOMAIN, CLOSE im finally, SubLoop rekursiv mit Depth-Check).
-   - Fangnetz 1 in `runNode` (Throwable → TECHNICAL-ErrorSignal), Fangnetz 2 in `run`.
-   - Guards aus der Engine entfernen: `RAG_STORE_MIN_SCORE` und hasChildren-Check wandern in die
-     RAG_STORE-/SUMMARIZE-Kalkulatoren (Schwellen als Slot-Params, z. B. `minScore`).
-   - Test: `LoopEngineNGTest` mit Fake-Kalkulatoren — START feuert genau einmal (auch bei Restart),
-     EXECUTE-Reihenfolge, Restart, Break mit CLOSE, SubLoop-Verschachtelung + maxDepth, CATCH bei
-     DOMAIN, TECHNICAL umgeht CATCH und setzt FAILED, CLOSE feuert in allen Exit-Pfaden.
-4. **Asset-Migration**
-   - `assets/harness/harness-model.json`: `loops[]` mit `"main"` eintragen (Legacy-Reihenfolge,
-     s. §2 Backward-Compat), inkl. CATCH-Item auf ABORT.
-   - `HarnessServiceNGTest` anpassen/erweitern (Guard: default model enthält loops.main).
-5. **Doku**
-   - progress-harness.md §4: dieser Plan als offener Punkt verlinken; nach Umsetzung Haken setzen.
+   - `HarnessEngine.processLoop` → `runLoop(task, loopId)` per §3 (START once, EXECUTE loop,
+     CATCH on DOMAIN, CLOSE in finally, subloop recursive with depth check).
+   - Safety net 1 in `runNode` (Throwable → TECHNICAL ErrorSignal), safety net 2 in `run`.
+   - Remove guards from the engine: `RAG_STORE_MIN_SCORE` and the hasChildren check move into the
+     RAG_STORE/SUMMARIZE calculators (thresholds as slot params, e.g. `minScore`).
+   - Test: `LoopEngineNGTest` with fake calculators — START fires exactly once (also on Restart),
+     EXECUTE order, Restart, Break with CLOSE, subloop nesting + maxDepth, CATCH on
+     DOMAIN, TECHNICAL bypasses CATCH and sets FAILED, CLOSE fires in all exit paths.
+4. **Asset migration**
+   - `assets/harness/harness-model.json`: enter `loops[]` with `"main"` (legacy order,
+     see §2 backward compat), incl. a CATCH item on ABORT.
+   - Adjust/extend `HarnessServiceNGTest` (guard: default model contains loops.main).
+5. **Docs**
+   - progress-harness.md §4: link this plan as an open point; tick it after implementation.
 
-## 7. Offene Punkte / Risiken
+## 7. Open Points / Risks
 
-- **Guard-Konvention:** Jeder Kalkulator muss vor dem teuren Provider-Call abbrechen
-  (idempotent guard-fähig, nie ungeprüft `Restart` liefern) — dokumentieren, Tests mitzählen.
-- **Kein konfigurierbarer Wiedereinstieg** bei Restart (immer Index 0 der EXECUTE-Gruppe) —
-  heute kein Bedarf, bei Bedarf später als LoopAction-Variante.
-- Re-Split nach RESTART kann doppelte Kinder erzeugen — durch den Stagnations-Guard (§3.7)
-  begrenzt, Verhalten wird noch beobachtet.
+- **Guard convention:** every calculator must abort before the expensive provider call
+  (idempotent guard-capable, never blindly return `Restart`) — document, count in tests.
+- **No configurable re-entry** on Restart (always index 0 of the EXECUTE group) —
+  no need today; if needed later, as a LoopAction variant.
+- Re-split after RESTART can create duplicate children — bounded by the stagnation guard (§3.7);
+  behavior still being observed.

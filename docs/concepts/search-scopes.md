@@ -1,104 +1,104 @@
-# Konzept: Such-Scopes (Active tab / Bundle / Project) mit Per-Row-Navigation
+# Concept: Search Scopes (Active tab / Bundle / Project) with per-row navigation
 
-**Status: implemented (v1). Kein Commit.** Umsetzungsnotizen in §7.
+**Status: implemented (v1). Not committed.** Implementation notes in §7.
 
-## 1. Ausgangslage
+## 1. Starting point
 
-`SearchToolbar.performSearch` scannt nur den aktiven Tab (eine `JackTreeModel`).
-`SearchResults` trägt einen einzigen `source`-Editor für alle Zeilen — korrekt für
-Active-tab-Suche und Parse-Problems, falsch für Multi-Scope-Suchen, deren Zeilen aus
-verschiedenen Trees/Dateien stammen.
+`SearchToolbar.performSearch` scans only the active tab (one `JackTreeModel`).
+`SearchResults` carries a single `source` editor for all rows — correct for
+active-tab search and parse problems, wrong for multi-scope searches whose rows come from
+different trees/files.
 
-## 2. Per-Row-Navigation (Schlüsseländerung)
+## 2. Per-row navigation (key change)
 
-Neues Zeilenmodell — statt paralleler Maps ein Item pro Zeile mit Fallback-Kette
-(nicht "Doppelmoral", sondern saubere Vererbung: Item-Eintrag gewinnt, sonst Default):
+New row model — instead of parallel maps, one item per row with a fallback chain
+(not "double standards", but clean inheritance: item entry wins, otherwise default):
 
 ```
 SearchResultItem { DefaultMutableTreeNode node; String message;
                    TreeFocusComponent source;   // null → results.defaultSource
-                   File file;                   // null → editor-basierte Navigation
-                   List<String> jsonPath; }     // für file-Hits: member-key-Pfad
+                   File file;                   // null → editor-based navigation
+                   List<String> jsonPath; }     // for file hits: member-key path
 SearchResults { String searchText; List<SearchResultItem> items;
                 TreeFocusComponent defaultSource; }
 ```
 
-- Alt-Konstruktor `SearchResults(text, List<DefaultMutableTreeNode>, source)` bleibt und baut
-  Items ohne Extras — alte Aufrufer (aktive Suche, Parse-Problems, Validation-Marker) laufen
-  unverändert mit defaultSource.
-- `getResults()` liefert weiter die Knoten-Liste (Kompatibilität), `getMessageFor(node)` liest
-  aus dem Item.
-- Navigation (`SearchResultPanel`, Doppelklick auf Zeile): Item mit `file != null` → Datei
-  öffnen (bzw. vorhandenen Tab nutzen) und per `jsonPath` selektieren; sonst
-  `item.source != null ? item.source : results.defaultSource` → Tab aktivieren, per editId
-  selektieren, scrollen (heutige Rails).
+- Old constructor `SearchResults(text, List<DefaultMutableTreeNode>, source)` remains and builds
+  items without extras — old callers (active search, parse problems, validation markers) run
+  unchanged with defaultSource.
+- `getResults()` still returns the node list (compatibility), `getMessageFor(node)` reads
+  from the item.
+- Navigation (`SearchResultPanel`, double-click on a row): item with `file != null` → open the
+  file (or reuse an existing tab) and select via `jsonPath`; otherwise
+  `item.source != null ? item.source : results.defaultSource` → activate tab, select by editId,
+  scroll (today's rails).
 
-## 3. Dedup-Regeln (Doppeltreffer vermeiden)
+## 3. Dedup rules (avoid double hits)
 
-Schlüssel ist der **canonical file path**:
-- Datei ist als Tab offen → die Live-Version gewinnt (ungespeicherte Edits inklusive), der
-  Datei-Scan liefert keinen zweiten Treffer.
-- Navigation: bevor ein neuer Tab geöffnet wird, wird in `editorFiles`/`editorTrees` nach einem
-  bestehenden Tab derselben Datei gesucht — gefunden → dieser Editor als Source, kein neuer Tab.
-- Bundle-intern: zwei Synonyme auf dieselbe Datei → erste Registrierung gewinnt (`treesByPath`).
+The key is the **canonical file path**:
+- File is open as a tab → the live version wins (including unsaved edits), the file scan
+  produces no second hit.
+- Navigation: before opening a new tab, `editorFiles`/`editorTrees` are searched for an existing
+  tab of the same file — found → that editor is the source, no new tab.
+- Inside a bundle: two synonyms on the same file → first registration wins (`treesByPath`).
 
 ## 4. Scopes
 
-Scope-Combo in der `SearchToolbar`: **Active tab** (Default, heutiges Verhalten) / **Bundle** /
+Scope combo in the `SearchToolbar`: **Active tab** (default, today's behavior) / **Bundle** /
 **Project**.
 
-- **Bundle:** alle Trees des offenen `EditBundle` (main + Synonyme) scannen — alles im Speicher,
-  synchron, vernachlässigbar teuer. Supplier wird von `WoodWindow` verdrahtet
-  (`bundleEditors()`: Tab-Editoren deren Tree im Bundle ist). Pro Zeile: source = Tab-Editor,
-  file = Tab-Datei.
-- **Project:** Dateien aus `ProjectDocument.getRoots()` → Partitionen → rekursiv `*.json`
-  (Cap: max. Dateianzahl/Größe, Rest ins FastLog). Pro Datei: Tab offen → live scannen;
-  sonst **transienter DOM-Scan** (`JsonParserService.parse` → `JsonNode`-Walk, DOM danach
-  verworfen — kein EditTree, kein Sidecar; konform zur Layer-1-Entscheidung). Kriterien-Matching
-  am DOM: name = member key, value = Knotentext, type = `_class`; editStatus nur für offene Tabs.
-  Hit = Item mit `file` + `jsonPath`.
-- **Progress + Cancel (ab Project):** `SwingWorker<SearchResultItem, SearchResultItem>` —
-  `doInBackground` iteriert Dateien, `isCancelled()` pro Datei, `publish()` je Treffer;
-  `process()` ist bewusst leer — die Tabelle aktualisiert sich gesammelt in `done()`;
-  ProgressBar (max = Dateianzahl) + Cancel-Button in der SearchToolbar, nur während
-  Project-Suche aktiv. Bundle bleibt synchron. Dateien über den Caps (2000 / 64 MB) werden
-  übersprungen (kein Log-Eintrag).
+- **Bundle:** scan all trees of the open `EditBundle` (main + synonyms) — everything in memory,
+  synchronous, negligibly expensive. The supplier is wired by `WoodWindow`
+  (`bundleEditors()`: tab editors whose tree is in the bundle). Per row: source = tab editor,
+  file = tab file.
+- **Project:** files from `ProjectDocument.getRoots()` → partitions → recursive `*.json`
+  (cap: max file count/size, remainder to FastLog). Per file: tab open → live scan;
+  otherwise **transient DOM scan** (`JsonParserService.parse` → `JsonNode` walk, DOM discarded
+  afterwards — no EditTree, no sidecar; conforms to the layer-1 decision). Criteria matching
+  on the DOM: name = member key, value = node text, type = `_class`; editStatus only for open tabs.
+  Hit = item with `file` + `jsonPath`.
+- **Progress + cancel (from Project on):** `SwingWorker<SearchResultItem, SearchResultItem>` —
+  `doInBackground` iterates files, `isCancelled()` per file, `publish()` per hit;
+  `process()` is deliberately empty — the table updates batched in `done()`;
+  progress bar (max = file count) + cancel button in the SearchToolbar, only while
+  a project search is active. Bundle stays synchronous. Files above the caps (2000 / 64 MB) are
+  skipped (no log entry).
 
-## 5. Anzeige
+## 5. Display
 
-Zusätzliche Spalte **„File"** (7 Spalten: Name, Value, Type, Status, Path, Message, File) —
-bei Bundle/Project der Dateiname der Zeile; bei Active-tab fällt die Spalte auf die Datei des
-aktiven Tabs zurück (`originFile`, leer nur bei nicht dateigestützten Trees). Reine Datei-Treffer
-(node == null) zeigen in Name/Path die jsonPath-Segmente. History/Sort/Clear unverändert
-(Sortierung null-sicher über die Items).
+Additional column **"File"** (7 columns: Name, Value, Type, Status, Path, Message, File) —
+for Bundle/Project the file name of the row; for Active tab the column falls back to the file of the
+active tab (`originFile`, empty only for non-file-backed trees). Pure file hits
+(node == null) show the jsonPath segments in Name/Path. History/sort/clear unchanged
+(sorting null-safe via the items).
 
-## 6. Umsetzungsschritte
+## 6. Implementation steps
 
-1. `SearchResultItem` + `SearchResults`-Refactor (defaultSource-Fallback) + Panel (Item-Tabelle,
-   File-Spalte, Row-Navigation, `FileNavigationHandler` für file-Hits).
-2. Scope-Combo + Bundle-Suche in `SearchToolbar` (+ Supplier-Verdrahtung in `WoodWindow`).
-3. Project-Suche: Worker + Progress + Cancel + transienter DOM-Scan + Dedup + Navigation
-   (open-or-reuse Tab, jsonPath-Auflösung).
-4. Tests: `SearchScopesNGTest` (Fallback-Kette, Bundle-Scope mit per-row source, Project-Scope
-   mit Tab/File-Hits und Dedup, File-Spalte), registriert in `wjj_testng.xml`; Suiten laufen lassen.
+1. `SearchResultItem` + `SearchResults` refactor (defaultSource fallback) + panel (item table,
+   File column, row navigation, `FileNavigationHandler` for file hits).
+2. Scope combo + bundle search in `SearchToolbar` (+ supplier wiring in `WoodWindow`).
+3. Project search: worker + progress + cancel + transient DOM scan + dedup + navigation
+   (open-or-reuse tab, jsonPath resolution).
+4. Tests: `SearchScopesNGTest` (fallback chain, bundle scope with per-row source, project scope
+   with tab/file hits and dedup, File column), registered in `wjj_testng.xml`; run suites.
 
-## 7. Umsetzungsnotizen
+## 7. Implementation notes
 
-- Item-Schnitt wie im Konzept: `SearchResultItem` (node, message, source, file, jsonPath);
-  `SearchResults.ofItems(...)` (Factory statt Konstruktor wegen Erasure), Alt-Konstruktoren
-  bauen Items mit Default-Verhalten. Fallback-Kette im Panel: `item.source` → `results.source` →
-  aktiver Editor; file-Hits über `FileNavigationHandler` (`WoodWindow.openFileAndSelect`:
-  Tab wiederverwenden wenn Datei offen, sonst öffnen, jsonPath per Kind-Namen auflösen).
-- Scope-Combo in der `SearchToolbar` (ACTIVE_TAB/BUNDLE/PROJECT); `runSearch` package-private für
-  Tests. Bundle-Scope synchron über `WoodWindow.bundleEditors()`; Project-Scope als
-  `ProjectSearchWorker` (SwingWorker) mit ProgressBar + Cancel in der Toolbar, Caps
-  (2000 Dateien / 64 MB), transienter DOM-Scan pro geschlossener Datei (DOM danach verworfen),
-  Dedup per canonical path (offener Tab gewinnt).
-- Panel: 7 Spalten (… Message, File); Doppelklick navigiert per Row-Item (Datei-Hits über
-  `FileNavigationHandler`, node == null). TableModel arbeitet item-basiert — Datei-Treffer
-  rendern und sortieren null-sicher (Name/Path aus jsonPath, File aus item.file; Regression-Test
+- Item shape as in the concept: `SearchResultItem` (node, message, source, file, jsonPath);
+  `SearchResults.ofItems(...)` (factory instead of constructor because of erasure), old constructors
+  build items with default behavior. Fallback chain in the panel: `item.source` → `results.source` →
+  active editor; file hits via `FileNavigationHandler` (`WoodWindow.openFileAndSelect`:
+  reuse tab if the file is open, otherwise open it, resolve jsonPath via child names).
+- Scope combo in the `SearchToolbar` (ACTIVE_TAB/BUNDLE/PROJECT); `runSearch` package-private for
+  tests. Bundle scope synchronous via `WoodWindow.bundleEditors()`; project scope as
+  `ProjectSearchWorker` (SwingWorker) with progress bar + cancel in the toolbar, caps
+  (2000 files / 64 MB), transient DOM scan per closed file (DOM discarded afterwards),
+  dedup via canonical path (open tab wins).
+- Panel: 7 columns (… Message, File); double-click navigates per row item (file hits via
+  `FileNavigationHandler`, node == null). TableModel is item-based — file hits render and
+  sort null-safe (Name/Path from jsonPath, File from item.file; regression test
   `resultPanelRendersFileHitRowsAndSortsThemWithoutNpe`).
-- `ProjectSearchWorker.process()` ist leer — Live-Update der Tabelle erst in `done()`
-  (Abweichung zum Konzept §4); Dateien über den Caps werden ohne Log übersprungen.
-- Tests 6/6 (`SearchScopesNGTest`). Suiten: wjj 270/270, harness 183/185 (2 bekannt pre-existing),
+- `ProjectSearchWorker.process()` is empty — live table update only in `done()`
+  (deviation from concept §4); files above the caps are skipped without logging.
+- Tests 6/6 (`SearchScopesNGTest`). Suites: wjj 270/270, harness 183/185 (2 known pre-existing),
   jc 214/214, jce 231/231.

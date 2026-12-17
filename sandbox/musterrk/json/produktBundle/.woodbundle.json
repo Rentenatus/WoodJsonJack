@@ -1,0 +1,19 @@
+{
+  "_woodObjectId": 1,
+  "name": "produktBundle",
+  "main": "produkt.json",
+  "files": [
+    "produkt.json", "produkt_model.json"],
+  "protected": [
+    "produkt_model.json"],
+  "imports": [
+    {
+      "bundle": "rkSeedBundle",
+      "path": "../rkSeedBundle"
+    },
+    {
+      "bundle": "tarifBundle",
+      "path": "../tarifBundle"
+    }
+  ]
+}

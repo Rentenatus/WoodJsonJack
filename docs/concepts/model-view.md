@@ -1,115 +1,115 @@
-# Konzept: Model View — dritter Right-Pane-Modus (Modellverständnis)
+# Concept: Model View — third right-pane mode (model understanding)
 
-**Status:** vollständig umgesetzt und gemergt auf `develop` (Phase 1: Modus-Trias + Banner + Model-Tree + Selektion links→rechts + shared Cache; Phase 2: inverses Highlighting rechts→links via Multi-Selektion + Descriptor-Index-Maps typeName/fieldName; wjj-Suite 309/309).
-**Geltungsbereich:** WoodJsonJack (`src/de/jare/tree/ui`), rechte Seite des Dual-Tree-Containers
-**Baut auf:** `tree-diff-view.md` (DIFF-Modus des rechten Pane), `object-pane-wood-links.md` §11 (DEPENDENCIES-Modus)
-**Entscheidungen (festgelegt):**
-1. Der rechte Model-Tree zeigt die **Description-Datei** (editierbare Quelle, konsistent mit dem Editor-Ansatz) — geladen als eigener `EditTree`.
-2. Inverses Highlighting (Klick rechts → alle Vorkommen links) ist **Phase 2**.
-3. **MODEL und DIFF schließen sich gegenseitig aus** („es kann nur einen geben“); zum Diffen kommt man jederzeit zurück (Modus-Historie / `rediff()`).
+**Status:** fully implemented and merged to `develop` (phase 1: mode triad + banner + model tree + selection left→right + shared cache; phase 2: inverse highlighting right→left via multi-selection + descriptor index maps typeName/fieldName; wjj suite 309/309).
+**Scope:** WoodJsonJack (`src/de/jare/tree/ui`), right side of the dual-tree container
+**Builds on:** `tree-diff-view.md` (DIFF mode of the right pane), `object-pane-wood-links.md` §11 (DEPENDENCIES mode)
+**Decisions (fixed):**
+1. The right model tree shows the **description file** (editable source, consistent with the editor approach) — loaded as its own `EditTree`.
+2. Inverse highlighting (click right → all occurrences left) is **phase 2**.
+3. **MODEL and DIFF are mutually exclusive** ("there can be only one"); you can always return to diffing (mode history / `rediff()`).
 
 ---
 
-## 1. Ausgangslage (Ist-Zustand auf develop)
+## 1. Starting point (current state on develop)
 
-Der rechte Pane von `JackEditTreeContainer` (`ui/JackEditTreeContainer.java:23`) hat heute zwei Modi, **pro Tab**:
+The right pane of `JackEditTreeContainer` (`ui/JackEditTreeContainer.java:23`) today has two modes, **per tab**:
 
-| Modus | Schalter | Controller | Inhalt rechts |
+| Mode | Switch | Controller | Content right |
 |---|---|---|---|
-| DEPENDENCIES (Default) | Link-Checkbox (`toggleLinkView`, Z.441) | `DependenciesPaneController` + `DependenciesLinkOverlay` + Statuslabel | Link-Ziel als Tree; Selektion links → Debounce (2 s) → `syncNow()` → `right.setModel(new JackTreeModel(result.tree()))` + `selectIn(right, target)` (`DependenciesPaneController.java:266-280`) |
-| DIFF | Diff-Checkbox (`onDiffToggle`) | `DiffViewController` + rotes Banner (Report/Take all/Re-diff/Close) | `deepCopy` des Gegenstücks; Selection-Coupler mit `syncingSelection`-Guard (Z.397-404) |
+| DEPENDENCIES (default) | link checkbox (`toggleLinkView`, line 441) | `DependenciesPaneController` + `DependenciesLinkOverlay` + status label | link target as tree; selection left → debounce (2 s) → `syncNow()` → `right.setModel(new JackTreeModel(result.tree()))` + `selectIn(right, target)` (`DependenciesPaneController.java:266-280`) |
+| DIFF | diff checkbox (`onDiffToggle`) | `DiffViewController` + red banner (Report/Take all/Re-diff/Close) | `deepCopy` of the counterpart; selection coupler with `syncingSelection` guard (lines 397-404) |
 
-Sichtbarkeitslogik heute: `dependencies = paneVisible && !diffOpen` (Z.221) — während ein Diff offen ist, ist DEPENDENCIES pausiert.
+Visibility logic today: `dependencies = paneVisible && !diffOpen` (line 221) — while a diff is open, DEPENDENCIES is paused.
 
-**Vorhandene Bausteine, die das Feature direkt nutzt:**
+**Existing building blocks the feature uses directly:**
 
-- Model-Tree laden: `JsonTreeConverter.fromJsonFile(File)` (jce `editor/core/JsonTreeConverter.java:59`) erzeugt einen standalone `EditTree`; `EditTree.getDescriptionFilePath()` (jce `editor/core/EditTree.java:1106`) liefert den Pfad; Auto-Load-Vorbild in `JackMainActions.loadJsonFile` (`ui/JackMainActions.java:86-94`).
-- In JTree hängen: `new JackTreeModel(editTree)` (`control/model/JackTreeModel.java:29`), Selektion via `findNodeById` (Z.133) / `selectIn` (DependenciesPaneController).
-- Read-only rechter Tree: `rightTree.setReadonly(true)` ist bereits im Container-Constructor gesetzt (Z.75).
-- Mapping Instanz → Deklaration existiert in jce: `EditNodeObject.getJsonType(): JsonTypeDescriptor` (`EditNodeObject.java:336`), `EditNodeProperty.getJsonField(): JsonFieldDescriptor` (`EditNodeProperty.java:182`); Namen über `JsonTypeDescriptor.getTypeName()` / `JsonFieldDescriptor.getFieldName()`.
-- Cross-Tab-/Datei-Navigation existiert: `WoodWindow.openFileAndSelect` (Z.420), `SearchResultPanel.selectNodeInTree` (Z.497).
+- Load model tree: `JsonTreeConverter.fromJsonFile(File)` (jce `editor/core/JsonTreeConverter.java:59`) creates a standalone `EditTree`; `EditTree.getDescriptionFilePath()` (jce `editor/core/EditTree.java:1106`) returns the path; auto-load precedent in `JackMainActions.loadJsonFile` (`ui/JackMainActions.java:86-94`).
+- Hang into JTree: `new JackTreeModel(editTree)` (`control/model/JackTreeModel.java:29`), selection via `findNodeById` (line 133) / `selectIn` (DependenciesPaneController).
+- Read-only right tree: `rightTree.setReadonly(true)` is already set in the container constructor (line 75).
+- Mapping instance → declaration exists in jce: `EditNodeObject.getJsonType(): JsonTypeDescriptor` (`EditNodeObject.java:336`), `EditNodeProperty.getJsonField(): JsonFieldDescriptor` (`EditNodeProperty.java:182`); names via `JsonTypeDescriptor.getTypeName()` / `JsonFieldDescriptor.getFieldName()`.
+- Cross-tab/file navigation exists: `WoodWindow.openFileAndSelect` (line 420), `SearchResultPanel.selectNodeInTree` (line 497).
 
-## 2. Kernidee
+## 2. Core idea
 
-Dritter Modus **MODEL** im rechten Pane:
+Third mode **MODEL** in the right pane:
 
-- **Links** der Instance-Tree des aktiven Tabs (mit geladenem `JsonModelDescriptor`).
-- **Rechts** die **Description-Datei als eigenes Modell** — eigener `EditTree`, read-only, im rechten Pane.
-- **Klick/Selektion links** auf einen Knoten mit Typ oder Feld → die Deklaration wird **rechts selektiert** (plus Scroll + kurzer Highlight).
+- **Left** the instance tree of the active tab (with loaded `JsonModelDescriptor`).
+- **Right** the **description file as its own model** — own `EditTree`, read-only, in the right pane.
+- **Click/selection left** on a node with a type or field → the declaration is **selected right** (plus scroll + short highlight).
 
-Damit liest man das Dokument (links) und sein Modell (rechts) nebeneinander — „Modellverständnis“ ohne Tab-Wechsel.
+This reads the document (left) and its model (right) side by side — "model understanding" without a tab switch.
 
-## 3. Modus-Modell
+## 3. Mode model
 
-`enum PaneMode { DEPENDENCIES, DIFF, MODEL }` pro `JackEditTreeContainer` (weiterhin pro Tab, nie global).
+`enum PaneMode { DEPENDENCIES, DIFF, MODEL }` per `JackEditTreeContainer` (still per tab, never global).
 
-Transitionen:
+Transitions:
 
 ```
-DEPENDENCIES ──model an──▶ MODEL
-MODEL ──model aus / close──▶ DEPENDENCIES (oder lastMode, s. u.)
-DEPENDENCIES ──diff an──▶ DIFF          (heute so)
-DIFF ──diff aus / close──▶ DEPENDENCIES (heute so)
-DIFF ──model an──▶ MODEL   (schließt DIFF; Diff-Kontext bleibt im DiffViewController erhalten → rediff()/Diff-Checkbox holt ihn zurück)
-MODEL ──diff an──▶ DIFF    (schließt MODEL)
+DEPENDENCIES ──model on──▶ MODEL
+MODEL ──model off / close──▶ DEPENDENCIES (or lastMode, see below)
+DEPENDENCIES ──diff on──▶ DIFF          (as today)
+DIFF ──diff off / close──▶ DEPENDENCIES (as today)
+DIFF ──model on──▶ MODEL   (closes DIFF; diff context remains in DiffViewController → rediff()/diff checkbox brings it back)
+MODEL ──diff on──▶ DIFF    (closes MODEL)
 ```
 
-„Zum Diffen zurückkommen“: Beim Öffnen von MODEL wird ein offener DIFF geschlossen, aber **nicht zerstört** — `DiffViewController` behält `oursTree/theirsRoot/kind` und `rediff()` (bzw. erneutes Anhaken der Diff-Checkbox) stellt den Diff wieder her. Umgekehrt schließt das Öffnen von DIFF ein aktives MODEL (zurück zu DEPENDENCIES oder lastMode). Es ist also immer nur **ein** Overlay-Modus (DIFF oder MODEL) aktiv; DEPENDENCIES ist der Default/Fallback.
+"Coming back to diffing": when MODEL is opened, an open DIFF is closed but **not destroyed** — `DiffViewController` keeps `oursTree/theirsRoot/kind` and `rediff()` (or re-checking the diff checkbox) restores the diff. Conversely, opening DIFF closes an active MODEL (back to DEPENDENCIES or lastMode). So only **one** overlay mode (DIFF or MODEL) is ever active; DEPENDENCIES is the default/fallback.
 
-Sichtbarkeit: heute `dependencies = paneVisible && !diffOpen` → erweitern zu `dependencies = paneVisible && !diffOpen && !modelOpen`; analog `modelOpen` steuert Banner + rechten Pane.
+Visibility: today `dependencies = paneVisible && !diffOpen` → extend to `dependencies = paneVisible && !diffOpen && !modelOpen`; analogously `modelOpen` controls banner + right pane.
 
-## 4. Model-Tree rechts (Description-Datei als Quelle)
+## 4. Model tree on the right (description file as source)
 
-1. Pfad: `leftEditTree.getDescriptionFilePath()`; falls `null` → zuerst **Bundle-Model-Check** (`isBundleModelTree`): Ist der linke Tab selbst das Bundle-Model (Description als Sub-Ressource geöffnet — Meta-Descriptor via `adoptMetaDescriptorIfDescription` adoptiert, `getDescriptionFilePath()==null`, und der Tree in den Bundle-Synonymen via `findBySynonym` identifizierbar), wird das **datei-lose Meta-Model** gezeigt: Meta-Descriptor (`JsonModelDescriptorDefinition.getInstance().getModel().getOrCreateDescriptor()`) per `JsonObjectWriter.writeToString(meta, def, def.getRootClass())` in-memory serialisiert und via `JsonTreeConverter.fromJsonString(json, "meta")` als EditTree rechts geladen, Banner „MODEL: meta-model (in-memory)“ — ganz ohne Datei. Sonst **Bundle-Fallback**: Description des Bundle-Main-Trees (`EditBundle.getMainTree().getDescriptionFilePath()`, aufgelöst gegen dessen Origin-Datei) — ein Sub-Ressourcen-Tab trägt kein eigenes `_woodModel`. Falls danach immer noch kein Descriptor → MODEL nicht verfügbar, Banner „keine Description“. Relative `_woodModel`-Pfade lösen gegen die Origin-Datei auf (`WoodElementResolver.findDescriptionFile`), nicht gegen das CWD.
-2. Laden: `modelEditTree = JsonTreeConverter.fromJsonFile(descrFile)`; `right.setModel(new JackTreeModel(modelEditTree))`; `rightTree.setReadonly(true)` (bestehend).
-3. **Cache:** `Map<String canonicalPath, EditTree>` (in `WoodWindow` oder `BundleSessionController`), Key = kanonischer Pfad; beim Öffnen mtime prüfen und bei Änderung neu laden (Invalidierung beim Speichern der Description über `SaveFileActions` sowieso). Gleiches Modell bei wiederholtem Öffnen → nur Selektion, kein Rebuild (analog `DependenciesPaneController.apply`: „swap only when the right pane does not already show the target's tree“).
-4. **Banner** (analog `diffBanner`, Z.88-119): Badge „MODEL“, Label mit Description-Dateinamen, Close-Button „x“ → zurück zu `lastMode` (Default DEPENDENCIES). Divider schmal wie im Dependencies-Modus (`EXPANDED_DIVIDER_SIZE = 2`).
-5. Editieren des Modells: rechts read-only; zum Bearbeiten eigener Tab via `openFileAndSelect(descrFile, …)`.
+1. Path: `leftEditTree.getDescriptionFilePath()`; if `null` → first **bundle-model check** (`isBundleModelTree`): if the left tab itself is the bundle model (description opened as a sub-resource — meta descriptor adopted via `adoptMetaDescriptorIfDescription`, `getDescriptionFilePath()==null`, and the tree identifiable in the bundle synonyms via `findBySynonym`), the **file-less meta model** is shown: meta descriptor (`JsonModelDescriptorDefinition.getInstance().getModel().getOrCreateDescriptor()`) serialized in-memory via `JsonObjectWriter.writeToString(meta, def, def.getRootClass())` and loaded as EditTree on the right via `JsonTreeConverter.fromJsonString(json, "meta")` — entirely without a file. Otherwise **bundle fallback**: description of the bundle main tree (`EditBundle.getMainTree().getDescriptionFilePath()`, resolved against its origin file) — a sub-resource tab carries no own `_woodModel`. If there is still no descriptor afterwards → MODEL unavailable, banner "no description". Relative `_woodModel` paths resolve against the origin file (`WoodElementResolver.findDescriptionFile`), not against the CWD.
+2. Load: `modelEditTree = JsonTreeConverter.fromJsonFile(descrFile)`; `right.setModel(new JackTreeModel(modelEditTree))`; `rightTree.setReadonly(true)` (existing).
+3. **Cache:** `Map<String canonicalPath, EditTree>` (in `WoodWindow` or `BundleSessionController`), key = canonical path; on open check mtime and reload on change (invalidation when saving the description happens via `SaveFileActions` anyway). Same model on repeated open → only selection, no rebuild (analogous to `DependenciesPaneController.apply`: "swap only when the right pane does not already show the target's tree").
+4. **Banner** (analogous to `diffBanner`, lines 88-119): badge "MODEL", label with the description file name, close button "x" → back to `lastMode` (default DEPENDENCIES). Divider narrow as in dependencies mode (`EXPANDED_DIVIDER_SIZE = 2`).
+5. Editing the model: read-only on the right; open own tab for editing via `openFileAndSelect(descrFile, …)`.
 
-## 5. Selektion links → rechts (Phase 1, Kernmechanik)
+## 5. Selection left → right (phase 1, core mechanics)
 
-Selection-Listener auf dem leftTree (wie `DependenciesPaneController.activate()`, gleicher Debounce `DEFAULT_SYNC_DELAY_MS = 2000`):
+Selection listener on the leftTree (like `DependenciesPaneController.activate()`, same debounce `DEFAULT_SYNC_DELAY_MS = 2000`):
 
-- `EditNodeObject` mit `getJsonType() != null` → Ziel im Model-Tree: Node, dessen Name == `jsonType.getTypeName()` (Typ-Deklaration).
-- `EditNodeProperty` mit `getJsonField() != null` → Ziel: Node mit Name == `jsonField.getFieldName()`, bevorzugt unter dem Parent-Typ-Node (`parentObject.getJsonType().getTypeName()`).
-- Knoten ohne Typ/Feld (Wert-Node, Objekt ohne aufgelöstem Typ) → rechts keine Selektion, Statuslabel „kein Typ/Feld am Knoten“.
+- `EditNodeObject` with `getJsonType() != null` → target in the model tree: node whose name == `jsonType.getTypeName()` (type declaration).
+- `EditNodeProperty` with `getJsonField() != null` → target: node with name == `jsonField.getFieldName()`, preferably under the parent type node (`parentObject.getJsonType().getTypeName()`).
+- Nodes without type/field (value node, object without resolved type) → no selection on the right, status label "no type/field on node".
 
-Umsetzung: `selectInRight(declaration)` + `scrollPathToVisible`, **`syncingSelection`-Guard** gegen Feedback-Loops (Vorbild `DiffViewController` Z.397-404). Die **sanfte Verbindungslinie auf der Glaspane** (`DependenciesLinkOverlay`, `layeredPane`) wird mitverwendet: im MODEL-Modus zeichnet sie von der linken Instanz zur rechten Deklaration (`ModelViewController.modelLineEndpoints`, `currentLeft`/`currentDecl`; `JackEditTreeContainer.updateDependenciesMode` aktiviert das Overlay für `dependencies || modelOpen`).
+Implementation: `selectInRight(declaration)` + `scrollPathToVisible`, **`syncingSelection` guard** against feedback loops (precedent `DiffViewController` lines 397-404). The **soft connection line on the glass pane** (`DependenciesLinkOverlay`, `layeredPane`) is reused: in MODEL mode it draws from the left instance to the right declaration (`ModelViewController.modelLineEndpoints`, `currentLeft`/`currentDecl`; `JackEditTreeContainer.updateDependenciesMode` activates the overlay for `dependencies || modelOpen`).
 
-Namens-Match ist v1; in der Implementierungsphase prüfen, ob der Model-Tree selbst einen Descriptor trägt (`modelTree.getJsonModelDescriptor()`) und das Mapping darüber robuster gemacht wird (statt reinem Name-Match).
+Name matching is v1; during implementation, check whether the model tree itself carries a descriptor (`modelTree.getJsonModelDescriptor()`) and make the mapping more robust through it (instead of pure name matching).
 
 ## 6. UI
 
-- Dritte Checkbox **„Model“** im Tree-Header neben link/diff (`JackEditTree.java:82-105`), über den bestehenden `syncingToggles`-Mechanismus an beide Trees gekoppelt.
-- Banner wie in §4. Statuslabel wiederverwenden (`dependenciesStatusLabel`-Pattern) für „keine Description“ / „kein Typ/Feld“.
-- Modus-Anzeige im rechten Pane-Header analog `TreeDiffSides`-Badge.
+- Third checkbox **"Model"** in the tree header next to link/diff (`JackEditTree.java:82-105`), coupled to both trees via the existing `syncingToggles` mechanism.
+- Banner as in §4. Reuse the status label (`dependenciesStatusLabel` pattern) for "no description" / "no type/field".
+- Mode display in the right pane header analogous to the `TreeDiffSides` badge.
 
-## 7. Phase 2: inverses Highlighting — **umgesetzt** (inkl. Overlay-**Linienbündel**: jede Instanz links → Deklaration rechts)
+## 7. Phase 2: inverse highlighting — **implemented** (incl. overlay **line bundle**: every instance left → declaration right)
 
-Selektion **rechts** auf einem Typ-/Feld-Node im Model-Tree → alle Instanzen **links** mit diesem Typ/Feld werden selektiert (Multi-Selektion, `DISCONTIGUOUS_TREE_SELECTION`) und der erste Treffer wird in den Viewport gescrollt. Umsetzung: `ModelViewController.instancesOf(declName)` traversiert den left `EditTree` und sammelt Objekte mit `getJsonType().getTypeName() == name` sowie Properties mit `getJsonField().getFieldName() == name`; `syncRightNow()` setzt die Selektion unter dem `syncingSelection`-Guard (kein Feedback-Loop zum links→rechts-Sync). Kein Treffer → die linke Selektion bleibt stehen. **Linienbündel:** Alle Treffer landen in `currentLefts`, `modelLinePairs(host)` liefert je Instanz ein Rechteck-Paar (gemessene Label-Boxen via `labelBoundsOf`, Cap 100); das Overlay zeichnet im MODEL-Modus für jedes Paar eine Linie via `drawLink` — rechts Selektion = ein Bündel von der Deklaration zu allen Instanzen, links Selektion = einzelne Linie (`currentLefts` = einelementig).
+Selection **right** on a type/field node in the model tree → all instances **left** with this type/field are selected (multi-selection, `DISCONTIGUOUS_TREE_SELECTION`) and the first hit is scrolled into the viewport. Implementation: `ModelViewController.instancesOf(declName)` traverses the left `EditTree` and collects objects with `getJsonType().getTypeName() == name` as well as properties with `getJsonField().getFieldName() == name`; `syncRightNow()` sets the selection under the `syncingSelection` guard (no feedback loop into the left→right sync). No hit → the left selection stays. **Line bundle:** all hits land in `currentLefts`, `modelLinePairs(host)` returns one rectangle pair per instance (measured label boxes via `labelBoundsOf`, cap 100); the overlay draws one line per pair via `drawLink` in MODEL mode — right selection = a bundle from the declaration to all instances, left selection = single line (`currentLefts` = singleton).
 
-## 8. Implementierungsschritte (Vorschlag, Branch `feature/modelview`)
+## 8. Implementation steps (proposal, branch `feature/modelview`)
 
-1. ~~`PaneMode`-Enum + Modus-Logik~~ **erledigt** (`PaneMode`, `modelOpen`/`showModelPane()`/`closeModelView(lastMode)`, Model-Checkbox in `JackEditTree`).
-2. ~~Neue Klasse `ui/ModelViewController.java`~~ **erledigt** (`activate()/deactivate()/flush()/syncNow()`, Debounce, Cache via `setModelCache`, Banner-Label).
-3. ~~Model-Tree-Laden + Cache~~ **erledigt** (`openModel(File)` mit mtime/size-Cache; shared Cache: `WoodWindow.modelCache`, verdrahtet in `BundleSessionController.wireDependenciesController`; read-only rightTree; Banner + Close → `lastMode`; DIFF↔MODEL-Ausschluss).
-4. ~~Mapping Selektion links → rechts~~ **erledigt** (`declarationOf(node)`: Typ via `getJsonType().getTypeName()`, Feld via `getJsonField().getFieldName()` bevorzugt unter dem Parent-Typ; `selectInRight` + Scroll; `syncingSelection`-Guard).
-5. ~~Tests + Doku~~ **erledigt** (`ModelViewModeNGTest` 3/3, `ModelViewControllerNGTest` 5/5, in `wjj_testng.xml`).
+1. ~~`PaneMode` enum + mode logic~~ **done** (`PaneMode`, `modelOpen`/`showModelPane()`/`closeModelView(lastMode)`, Model checkbox in `JackEditTree`).
+2. ~~New class `ui/ModelViewController.java`~~ **done** (`activate()/deactivate()/flush()/syncNow()`, debounce, cache via `setModelCache`, banner label).
+3. ~~Model tree load + cache~~ **done** (`openModel(File)` with mtime/size cache; shared cache: `WoodWindow.modelCache`, wired in `BundleSessionController.wireDependenciesController`; read-only rightTree; banner + close → `lastMode`; DIFF↔MODEL mutual exclusion).
+4. ~~Mapping selection left → right~~ **done** (`declarationOf(node)`: type via `getJsonType().getTypeName()`, field via `getJsonField().getFieldName()` preferably under the parent type; `selectInRight` + scroll; `syncingSelection` guard).
+5. ~~Tests + docs~~ **done** (`ModelViewModeNGTest` 3/3, `ModelViewControllerNGTest` 5/5, in `wjj_testng.xml`).
 
 ## 9. Tests
 
-`ModelViewControllerNGTest` (analog `DependenciesPaneControllerNGTest`, 5/5, eingetragen in `test_assets/wjj_testng.xml`):
+`ModelViewControllerNGTest` (analogous to `DependenciesPaneControllerNGTest`, 5/5, registered in `test_assets/wjj_testng.xml`):
 
-1. Objekt-Klick (mit `jsonType`) selektiert Typ-Deklaration rechts (Name-Match), inkl. Scroll.
-2. Property-Klick (mit `jsonField`) selektiert Feld-Deklaration unter dem Parent-Typ rechts.
-3. Knoten ohne Typ/Feld → Statuslabel, rechte Selektion unverändert.
-4. Kein Descriptor geladen → MODEL nicht verfügbar / Status „keine Description“.
-5. Moduswechsel DEPENDENCIES ↔ MODEL ↔ DIFF: nur ein Overlay aktiv; nach MODEL close → lastMode; Diff-Kontext überlebt MODEL (rediff nach MODEL-Rückkehr).
+1. Object click (with `jsonType`) selects the type declaration on the right (name match), incl. scroll.
+2. Property click (with `jsonField`) selects the field declaration under the parent type on the right.
+3. Node without type/field → status label, right selection unchanged.
+4. No descriptor loaded → MODEL unavailable / status "no description".
+5. Mode switches DEPENDENCIES ↔ MODEL ↔ DIFF: only one overlay active; after MODEL close → lastMode; diff context survives MODEL (rediff after returning from MODEL).
 
-Plus Cache-Test: gleiche Description zweimal öffnen → kein Rebuild; mtime-Änderung → Reload.
+Plus cache test: open the same description twice → no rebuild; mtime change → reload.
 
-## 10. Offene Punkte
+## 10. Open points
 
-- Name-Match vs. Descriptor-Match im Model-Tree (v1: Name; später evtl. über `modelTree.getJsonModelDescriptor()`).
-- MODEL ohne Descriptor am left tree (z. B. bundle-weite Description) — v1: nur wenn `getJsonModelDescriptor() != null`.
-- Soll MODEL im Bundle-Kontext die Description des aktiven Bundle-Ressource nutzen (Provider-Synonym)? — Klärung in der Implementierung.
+- Name match vs. descriptor match in the model tree (v1: name; later possibly via `modelTree.getJsonModelDescriptor()`).
+- MODEL without descriptor on the left tree (e.g. bundle-wide description) — v1: only when `getJsonModelDescriptor() != null`.
+- Should MODEL in a bundle context use the description of the active bundle resource (provider synonym)? — to be clarified during implementation.

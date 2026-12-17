@@ -1,0 +1,20 @@
+{
+  "_woodModel": {
+    "modelName": "Tarif",
+    "fileName": "tarif_model.json"
+  },
+  "_woodObjectId": 1,
+  "tarifName": "PrivatBasis",
+  "tarifArt": "privat",
+  "baustein": {
+    "_woodObjectId": 2,
+    "kode": "B01",
+    "preis": 49.9
+  },
+  "rechner": {
+    "_woodLink": "rkSeedBundle::2"
+  },
+  "seed": {
+    "_woodLink": "rkSeedBundle::1"
+  }
+}
