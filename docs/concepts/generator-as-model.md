@@ -27,7 +27,11 @@ All generator templates — whether in one file or several linked files — shar
 GeneratorSet                      ← root document of a generator JSON
  ├─ imports      : WoodLink[]     ← other generator documents/bundles (overridable)
  ├─ settings     : { targetRoot: "src-gen/", encoding: "UTF-8",
- │                  overwrite: "wholesale" }   ← no user-code-blocks (artifact-generation.md §5)
+ │                  overwrite: "wholesale",              ← no user-code-blocks (artifact-generation.md §5)
+ │                  header: [line, …],                  ← generated-file header (license, AI label); empty = none
+ │                  autoImports: true,                   ← import side channel on/off
+ │                  llm: { provider, endpoint, model,    ← LLM calculator config; apiKeyEnv = env var NAME only
+ │                         temperature, maxTokens, apiKeyEnv } }
  └─ rules[]      : GeneratorRule
      ├─ scope    : ScopeSelector   ← which model elements this rule iterates (default: all OWN types)
      ├─ kind     : TemplateKind    ← the "switch": CLASS | INTERFACE | IMPL | DELEGATE | BUILDER | TEST | SCHEMA | DOC | custom
@@ -38,16 +42,27 @@ GeneratorSet                      ← root document of a generator JSON
           └─ body : TemplateNode  ← template tree: Emit | ForEach | If | Ref
 ```
 
-Two loop levels:
+Loop/document structure (three levels):
 
-1. **Outer loop** — over the modeled types. The engine iterates the **own modeled types**, which
+1. **Outer loop** — over the modeled elements. The engine iterates the **own modeled types**, which
    come from the persisted `rootRepo` tree of the descriptor (flattened into `describedTypes` on
    load — see §7 and jc `docs/concepts/package-tree.md`); in the code-first case the
    Descriptor→`JsonModel` converter (`artifact-generation.md` §4) unifies the two directions.
    Non-modeled entries of the map (basic/foreign) and EXTERNAL clones are reference-only and are
-   never iterated.
-2. **Inner loops** — inside a generator body, `ForEach` over `fields` / `constructorParams` /
-   `enumLiterals` / `supertypes` of the current type (the Acceleo `[for]` equivalent as a tree node).
+   never iterated. Per element, **all rules whose scope selector matches** run (one or more).
+2. **Document level** — per (element, rule) the engine opens the document (`openDocument`): file name
+   from the rule's `fileNamePattern` or the default `{simpleName}{TemplateKinds.defaultSuffix(kind)}`;
+   a generator with a `fileName` override opens an additional own document. Fixed skeleton only:
+   generated-header + `package …;` + import block (**side channel, auto-collected**). A generator's
+   `fileName`-less contributions concatenate in list order into the rule's document.
+3. **Inner loops** — inside a generator body, `ForEach` over `fields` / `constructorParams` /
+   `enumLiterals` / `supertypes` of the current context (the Acceleo `[for]` equivalent as a tree
+   node). `ForEach`/`If` are full nodes with subtrees (`body`, `thenBody`/`elseBody`), so the section
+   order inside a document is completely free — field declarations first and getters/setters last,
+   or any other arrangement.
+
+**Emit as lines:** `EmitNode.text` is a **list of lines**, emitted joined with `"\n"` (plus a final
+newline at document end) — the generated code stays line-readable in the JSON itself.
 
 ## 2. Scope selector (what the outer loop iterates)
 
@@ -65,6 +80,14 @@ Refinements (combinable filters):
 - `scope = MODEL` — run once per generator set, not per type (aggregator/index files)
 - `scope = PACKAGE` — run once per repo node of the `rootRepo` tree (for `package-info.java`
   per package, `module-info.java` at the root)
+- **`scopes` is a scope path, not a single value**: `scopes = [REPO, TYPE]` inserts the repo loop
+  as an intermediate frame — the outer loop iterates repo nodes (binding `repo`), and the type
+  loop then yields **only the types hosted directly in that repo**. `REPO` as a pure grouping
+  frame produces no artifact of its own; only the last scope element runs the rule per element.
+  `MODEL`/`TYPE` must be last in the path (they have no children to nest into). Primitives and
+  EXTERNAL/DEEP_EXTERNAL types are never iterated — they are not hosted in the `rootRepo` tree.
+  All filters above still apply per type inside the repo loop. Single-scope rules keep working
+  (`scope` getter/setter = first path element, default `[TYPE]`).
 
 ## 3. Template kind (the switch) and files
 
@@ -76,7 +99,11 @@ no meta-model change.
 
 Per (type, kind) there are **one or more generators** (ordered). The generated file is the
 concatenation of all generator contributions in order (e.g. one generator for fields, one for
-methods, both into `X.java`). A generator with a `fileName` override emits its own file instead.
+methods, both into `X.java`). A generator with a `fileName` override emits its own file instead —
+or, with the special target **`fileName = "param:<name>"`** (e.g. `param:userParam88`), an
+**internal document**: no file is written, the generator's output is appended to the context
+variable `<name>`. That way a generator can collect e.g. a table of contents and a later
+generator (or the LLM calculator) consumes it as `${userParam88}` — e.g. as prompt material.
 
 ## 4. Multi-file generators and linking
 
@@ -88,12 +115,64 @@ idea, but as data.
 
 Template node `Ref` pulls a fragment by `_woodLink` into the current position.
 
-## 5. Guards and context
+## 5. Guards, context and calculators
 
 - Rule-level guard filters the iterated elements (coarse).
 - Generator-level guard filters within one (type, kind) (fine, e.g. per field).
+- **Conditions** are a boolean tree: `And`/`Or`/`Not` are the structural combinators; the leaves
+  are **predicate calculators** from the registry, not dedicated node types:
+  - `PredicateCondition { path, calc, value }` — `calc` names a registered `BoolCalculator`; its
+    signature decides the semantics: `STR_STR_TO_BOOL` (`EQ NE LT LE GT GE MATCHES CONTAINS`,
+    lexicographic), `STR_NUM_TO_BOOL` (`EQ_NUM NE_NUM LT_NUM LE_NUM GT_NUM GE_NUM`, numeric) or
+    `STR_TO_BOOL` (`EXISTS` — the calculator resolves the path itself, null = not existing).
+  - `ExprCondition { expr }` — expression sugar compiled by the `EXPR` calculator
+    (`STRING_TO_BOOL`) into exactly this canonical tree (`ExprParser`, recursive descent:
+    `not/!` > `and/&&` > `or/||`, parens, `exists(path)`, `path op literal`). Bare numeric literal
+    → `*_NUM` variant, quoted string → lexicographic; `path != null` → EXISTS, `path == null` →
+    not EXISTS. So `fields.size`-style paths aside, `type.visibility == PUBLIC && exists(type.fields)`.
+  - One evaluation semantics for hand-written trees and expr sugar: `PredicateEval`, used by the
+    engine (resolver over the `GenContext`, null-tolerant so EXISTS answers false on unknown
+    paths; two-operand predicates still fail loudly on unresolved paths) and by `EXPR` itself.
+  - Edit-time check: `GenSetValidator.validate(set)` reports unknown bool calculators,
+    wrong-signature predicates and unparseable exprs without running the engine — the
+    generator-set analogue of Lane-C descriptor validation; wjj shows the findings as markers.
 - Context variables bound during interpretation: `model`, `bundle`, `type`, `kind`, `packagePath`
-  (list of repo segments), `simpleName`, `fqn`, plus the inner-loop variable (`field`, …).
+  (list of repo segments), `simpleName`, `fqn`, `packageDecl`, plus the inner-loop variable (`field`, …).
+- **Placeholders** in Emit lines / fileName patterns are `${path}` or a **calculator call**
+  `${Name(argExpr)}` — e.g. `get${UpperKebab(field.fieldName)}()`. **Nesting is allowed and
+  standard**: the argument is itself a placeholder expression evaluated recursively, innermost
+  first — `${UpperKebab(Snake(field.fieldName))}` works (the outer parens are matched greedily, so
+  the inner call stays intact as the argument).
+- **Calculators** (jc `gen.engine.calc`): a `GenCalculator` declares its *purpose* as its
+  signature (`CalculatorSignature`: `STRING_TO_STRING` scalar transform, `SET_TO_SET` opaque set
+  transform for op=CALC, `SQL_SET_TO_SET` set transform with a SQL-WHERE query for op=SQL; later
+  e.g. `STRING_TO_NUMBER`), so registration can never mismatch signature and implementation; the
+  engine checks op↔signature at set evaluation.
+  `CalculatorRegistry` maps names (case-insensitive) to calculators; `DefaultCalculators` provides
+  the usual string modifiers: `UpperKebab`, `LowerKebab`, `Snake`, `UpperSnake`, `Camel`, `Upper`,
+  `Lower`, `Capitalize` — plus **`now`** and **`today`** (STRING_TO_STRING): the input string is a
+  `DateTimeFormatter` pattern, optionally with a zone as `<pattern>|<zoneId>`
+  (e.g. `${now('yyyy-MM-dd HH:mm|Europe/Berlin')}`); without `|` the system default zone is used.
+  `${...}` placeholders also accept quoted string literals directly (`${now('yyyy-MM-dd')}`);
+  invalid pattern or zone → `GenException`. Unknown calculator name or signature mismatch → `GenException`.
+  Whitebox rule holds: templates reference only *names* of code-side registered calculators,
+  never classes.
+- **Custom sets** (`SetDefNode` on a rule, field `sets[]`): `customSet42` with `elementType`
+  (every set is really a `Set<T>`), `source` (path of another set, e.g. `fields`) and
+  `op = CALC | SQL` with `query` (CALC: set-calculator name; SQL: `WHERE <terms>` with
+  `path op literal [AND …]`, ops `= != < <= > >= matches contains`, mapped onto the condition
+  evaluation). Set calculators carry signature `SET_TO_SET` with in/out element type; the engine
+  checks in-type against the source set's element type. `ForEach` resolves custom set names first,
+  then collection paths; the loop variable gets the declared element type, and items are checked
+  against it at generation time (descriptor-driven type safety).
+- **User params** (`ParamDefNode` on a rule, field `params[]`): `userParam101 = "<a string>"` —
+  the value is a template string evaluated **exactly like an Emit line**: literal text components
+  plus `${...}` placeholders with nested calculator calls (`"impl-${Snake(simpleName)}-v1"`,
+  `"${userParam101}-${UpperKebab(Snake(simpleName))}"`). Params are evaluated in list order after
+  the sets, and each result is bound into the rule context under its name, so templates reference
+  it as `${userParam101}`. A later param may reference an earlier one. The name must be a plain
+  identifier (no dots — dot-paths are context navigation), otherwise `GenException`. Referencing
+  `${userParam101}` in an Emit line still triggers the import side channel on the resolved value.
 - **Imports are a side channel, not hand-written**: because the engine knows the model, referenced
   `JsonType`s are collected automatically into the import block (unlike MTL, where imports are
   emitted manually).
@@ -154,12 +233,88 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
 
 ## 9. Open items
 
-- [ ] Generator meta-model as jc definitions (bootstrap like `WoodProjectDefinition`), so
-      generator JSONs are validated/edited in wjj.
-- [ ] Interpreter engine in jc: walks `GeneratorSet` → rules → generators → template tree.
+- [x] **LLM calculator** (decision from the review, §5): signature **`STR_STR_TO_STR`** —
+      `${LLM(systemPrompt, userPrompt)}`; multi-arg `${Name(a, b)}` placeholders (top-level comma
+      split, each argument recursively evaluated — nested calls and quoted literals work).
+      `BiStringCalculator` + registry section; `LlmCalculator` (name `LLM`) delegates to a
+      code-side `LlmBackend` — default `OllamaLlmBackend`, **wire-compatible with the harness**
+      (wjj src_jh `OllamaProvider`): `POST <endpoint>/api/chat` (default http://localhost:11434)
+      with `messages:[system?, user]`, `stream:false`, `options.temperature/num_predict`, answer
+      = `message.content`; health probe `GET /api/tags`. The transport is **not** re-implemented:
+      shared jc `de.jare.jsonpost` service methods (`PostJsonClient.chatText/probe/authHeaderFromEnv`,
+      typed `PostChatRequest.options` via `PostChatOptions`, request-side classes now
+      `withSkippingNulls` so the typed path posts the same body as the harness raw path; JSON
+      escaping lives in jc `tools.SimpleStringSplitter.mask/unmask`). Deliberate difference: no
+      `"format":"json"` pin (harness needs strict JSON, the generator wants prose). `apiKeyEnv`
+      is read from env at runtime, never in JSON; local Ollama keeps whitebox/offline.
+      Config = `settings.llm` (`LlmConfig`), injected per run by the engine; using `LLM` without it
+      → `GenException`. **DOC-only guard**: engine rejects `${LLM(...)}` in non-DOC kinds unless
+      `allowLlm=true` on the generator; `GenSetValidator` reports the same plus unknown
+      calculators, wrong arity and condition/set calculators misused in `${...}`. Engine exposes
+      `llm`/`llmModel`/`llmProvider` context vars for provenance headers; `settings.header[]` and
+      `settings.autoImports` replace the formerly hardcoded header/import behavior. Internal
+      documents (`param:userParam88`) collect prompt material. Tests: `CalculatorNGTest`
+      (multi-arg, mock backend, DOC-guard, no-config, validator).
+- [ ] Draft overwrite mode for LLM artifacts (LLM output is non-deterministic even at
+      temperature=0 on hosted APIs; self-hosted batch-invariant kernels only reduce variance):
+      DOC artifacts from `${LLM(...)}` should not be WHOLESALE-regenerated but committed as drafts
+      for human review, with model+version+prompt hash+timestamp and a machine-readable
+      "AI-generated" label in the header (EU AI Act Art. 50).
+
+- [x] Generator meta-model as jc definitions: `de.jare.jsoncasted.gen` in jc — POJOs
+      (`GeneratorSet` root, `GeneratorRule`, `Generator`, `GeneratorSettings`, `ScopeSelector`)
+      + interface trees `TemplateNode` (Emit/ForEach/If/Ref) and `Condition`
+      (And/Or/Not/Predicate/Expr) + enums (`Scope`, `CompareOp` as literal source of the default bool calculators, `OverwriteMode`) + `TemplateKinds`
+      constants, bootstrapped in `GeneratorSetDefinition` (casting ALWAYS_CLASS_DEF for the interface
+      hierarchies, wood id NECESSARY for `_woodLink` imports/refs). Roundtrip test
+      `GeneratorSetDefinitionNGTest` (jc 311/311). The definition's own model passes the
+      Lane-A reflection validators cleanly.
+- [x] Interpreter engine in jc: `de.jare.jsoncasted.gen.engine.GeneratorEngine` — walks
+      `GeneratorSet → rules → generators → template tree` against the descriptor
+      (`GenContext` stack with `model/type/kind/packagePath/simpleName/fqn/packageDecl` + loop
+      vars; `${path}` interpolation; And/Or/Not/Predicate/Expr conditions (bool calculators + EXPR sugar); Emit as line list joined
+      with `\n`; ForEach inner loops; If then/else; Ref via fragment map with cycle detection;
+      documents per (element, rule) with `fileName`/`fileNamePattern` overrides; packages from the
+      `rootRepo` tree). Tests: `GeneratorEngineNGTest` (7 cases incl. wholesale write + determinism).
+- [x] Import collection side channel: resolved values that are FQNs of other own types in a
+      different package land automatically in the document's import block.
+- [x] Calculators + custom sets (implemented in jc `gen.engine.calc`): `CalculatorSignature`
+      (purpose recorded on the calculator: STRING_TO_STRING, SET_TO_SET), `CalculatorRegistry`
+      (name → calculator, string + set section), `DefaultCalculators` (UpperKebab/LowerKebab/Snake/
+      UpperSnake/Camel/Upper/Lower/Capitalize + set calculator `SQL` evaluating `WHERE <terms>`),
+      `${Name(argPath)}` calls in placeholders with signature check, `SetDefNode` on rules
+      (`sets[]`) with `elementType` (Set&lt;T&gt; type safety: in-type check + item instance check),
+      ForEach over custom set names with loop var derived from the element type
+      (JsonFieldDescriptor → `field`). Nested calculator calls `${Calc1(Calc2(path))}` are
+      standard (argument evaluated recursively, innermost first; outer parens matched greedily).
+      `ParamDefNode` on rules (`params[]`, userParam): value is a template string evaluated like
+      an Emit line, result bound as `${name}`; params evaluated in order, later may reference
+      earlier; name must be a plain identifier. Tests: `CalculatorNGTest`.
+- [x] Conditions as calculator leaves: `Condition` = `And`/`Or`/`Not` combinators +
+      `PredicateCondition {path, calc, value}` + `ExprCondition {expr}`; `CompareCondition`/
+      `ExistsCondition` removed. `BoolCalculator` + signatures `STR_TO_BOOL`, `STR_STR_TO_BOOL`
+      (lexicographic), `STR_NUM_TO_BOOL` (numeric), `STRING_TO_BOOL` (EXPR) in
+      `CalculatorRegistry`/`CalculatorSignature`; `DefaultBoolCalculators` registers `EXISTS`,
+      all `CompareOp`s as string predicates + `*_NUM` numeric variants, and `EXPR`.
+      `ExprParser` compiles expr strings to the canonical tree (bare numeric literal → `*_NUM`,
+      quoted → lexicographic, `!= null` → EXISTS, `== null` → not EXISTS). One semantics via
+      `PredicateEval` (engine + EXPR share it; EXISTS answers false on unknown paths).
+      Edit-time: `GenSetValidator`. Tests: `CalculatorNGTest` (predicate/exists/expr/num-vs-lex/
+      null-mapping/validator).
+- [x] Date/time calculators `now` / `today` (STRING_TO_STRING): input = DateTimeFormatter
+      pattern, optional `|<zoneId>` suffix, default system zone; quoted literals allowed directly
+      in `${...}`. Tests: `CalculatorNGTest.nowAndTodayFormatWithPatternAndZone`.
+- [x] Scope path (`ScopeSelector.scopes[]`): `[REPO, TYPE]` inserts the repo loop as an
+      intermediate frame — the type loop then yields only the types hosted directly in the
+      current repo (primitives/externals never iterated); `MODEL`/`TYPE` must be last; single
+      `scope` remains as first-element convenience. `PACKAGE` still emits package-info/module-info
+      (only when the element itself is a repo). Tests: `GeneratorEngineNGTest.repoTypeScopeChainIteratesTypesPerRepo`.
+- [x] Internal documents: `fileName = "param:<name>"` appends the generator output to the
+      context variable `<name>` instead of writing a file — e.g. collect a TOC into
+      `userParam88`, later consumed as `${userParam88}` (prompt material for an LLM calculator).
+      Validator checks the `param:` target is a plain identifier. Tests: `GeneratorEngineNGTest.internalDocumentViaParamCollectsIntoContextVariable`.
 - [ ] Descriptor→`JsonModel` converter (`artifact-generation.md` §4) so the outer loop works
       identically in model-first and code-first.
-- [ ] Import collection side channel.
 - [ ] Override resolution for linked generator documents (project overrides bundle).
 - [ ] Package resolution is specified in §7 (input: jc `docs/concepts/package-tree.md`, variant C4);
       still open there: field name (`rootRepo`), `_class`-in-`contents` spike, `basePackage`

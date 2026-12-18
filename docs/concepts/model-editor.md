@@ -11,6 +11,15 @@ Scope: the modeling editor stack (parse, tree, diff/merge, validation, project/b
 persistence, scale). Out of scope: the AI harness (covered by `harness.md`), theming,
 settings.
 
+**Parse modes (terminology, `ParseMode` in jce):** there are exactly three —
+`WITHOUT_SEMANTICS` ("ohne parsen", no type parsing at all, like a tree without a model),
+`SOFT_PARSE` (background parser re-parses edited nodes on the fly) and `HARD_PARSE`
+(synchronous parse after every change, rejected while any node is not OKAY). Soft and hard
+both require a loaded model descriptor: without a valid model the parser sleeps exactly like in
+WITHOUT_SEMANTICS (`EditTree.java:1719`) — so a tree without model or with a model error
+(`modelError`, see jc `validation.md` §8) can only be edited in the without-parse mode; soft and
+hard parse are both unavailable there.
+
 Reference point: EMF/Eclipse Modeling and its ecosystem (Ecore, EMF.Edit, EMF Validation/OCL,
 EMF Compare/DiffMerge, EMF Transaction, CDO, Xtext, Sirius/GMF/Graphiti, Acceleo/JET,
 ATL/QVTo/Henshin, EMF-IncQuery/VIATRA, NeoEMF/Teneo, Edapt, EMF Forms, EMF Cloud/emfjson/GLSP).

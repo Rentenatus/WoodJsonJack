@@ -9,8 +9,12 @@ package de.jare.tree.ui;
 import de.jare.jsoncasted.editor.core.EditBundle;
 import de.jare.jsoncasted.editor.core.EditNode;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
+import de.jare.jsoncasted.editor.core.EditNodeObject;
+import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.jsoncasted.editor.core.EditTree;
 import de.jare.jsoncasted.editor.core.validation.EditNodeDiagnostic;
+import de.jare.jsoncasted.model.descriptor.JsonModelDescriptor;
+import de.jare.jsoncasted.validation.descriptor.DescriptorValidationDiagnostic;
 import de.jare.jsoncasted.editor.core.validation.EditValidationResult;
 import de.jare.jsoncasted.editor.core.validation.EditValidationRunner;
 import de.jare.jsoncasted.editor.events.HistoryEvent;
@@ -244,8 +248,83 @@ public class ValidationMarkerBridge implements HistoryListener {
                 }
             }
         }
+        // model load error state (validation.md §8): a referenced but unloadable model description
+        // parses model-less (no parse mode), but must surface as an ERROR marker on the root
+        final String modelError = tree != null ? tree.getModelError() : null;
+        if (modelError != null && model != null && model.getRoot() instanceof DefaultMutableTreeNode rootNode) {
+            errors++;
+            if (!nodes.contains(rootNode)) {
+                nodes.add(rootNode);
+            }
+            final Object anchorUser = rootNode.getUserObject();
+            final long anchorId = anchorUser instanceof EditNode en ? en.getEditId() : -1L;
+            messages.merge(anchorId, "ERROR model.load.error: " + modelError, (a, b) -> a + "\n" + b);
+        }
+        // Lane C (validation.md §4): merge the model-description diagnostics that the load rail
+        // (jce JsonTreeConverter.loadDescriptor) ran over the adopted descriptor into the markers
+        final JsonModelDescriptor desc = tree != null ? tree.getJsonModelDescriptor() : null;
+        if (desc != null && desc.getLastValidation() != null) {
+            for (DescriptorValidationDiagnostic d : desc.getLastValidation().getDiagnostics()) {
+                switch (d.getSeverity()) {
+                    case ERROR -> errors++;
+                    case WARNING -> warnings++;
+                    case INFO -> infos++;
+                    default -> { }
+                }
+                final DefaultMutableTreeNode anchor = anchorForDescriptorSource(model, d.getSource());
+                if (anchor == null) {
+                    continue;
+                }
+                if (!nodes.contains(anchor)) {
+                    nodes.add(anchor);
+                }
+                final Object anchorUser = anchor.getUserObject();
+                final long anchorId = anchorUser instanceof EditNode en ? en.getEditId() : -1L;
+                messages.merge(anchorId,
+                        d.getSeverity() + " " + d.getCode() + ": " + d.getMessage(), (a, b) -> a + "\n" + b);
+            }
+        }
         final String label = "Validation: " + errors + " errors, " + warnings + " warnings, " + infos + " infos";
         return new SearchResults(label, nodes, source, messages);
+    }
+
+    /**
+     * Maps a Lane-C diagnostic source (descriptor object) to the swing node of the model tree that
+     * carries it: type descriptors anchor on their {@code EditNodeObject}, field descriptors on
+     * their {@code EditNodeProperty}, model-level diagnostics on the root.
+     *
+     * @param model the tree's swing model, may be null
+     * @param source the diagnostic source (JsonModelDescriptor/JsonTypeDescriptor/JsonFieldDescriptor)
+     * @return the anchor node, or null when no node carries the source
+     */
+    private static DefaultMutableTreeNode anchorForDescriptorSource(JackTreeModel model, Object source) {
+        if (model == null) {
+            return null;
+        }
+        final Object root = model.getRoot();
+        if (!(root instanceof DefaultMutableTreeNode rootNode)) {
+            return null;
+        }
+        if (source instanceof JsonModelDescriptor) {
+            return rootNode;
+        }
+        final var en = rootNode.depthFirstEnumeration();
+        while (en.hasMoreElements()) {
+            final Object n = en.nextElement();
+            if (!(n instanceof DefaultMutableTreeNode node)) {
+                continue;
+            }
+            final Object user = node.getUserObject();
+            if (source instanceof de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor td
+                    && user instanceof EditNodeObject eno && eno.getJsonType() == td) {
+                return node;
+            }
+            if (source instanceof de.jare.jsoncasted.model.descriptor.JsonFieldDescriptor fd
+                    && user instanceof EditNodeProperty enp && enp.getJsonField() == fd) {
+                return node;
+            }
+        }
+        return null;
     }
 
     /**

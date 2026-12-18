@@ -645,6 +645,12 @@ public class ModelViewController {
      */
     public boolean openModelForLeftTree() {
         final EditTree left = leftEditTree();
+        if (left != null && left.getModelError() != null) {
+            // referenced model description could not be loaded (validation.md §8): show the error
+            // state instead of silently falling back to "no description"
+            setBanner(" MODEL FEHLER: " + left.getModelError() + " ");
+            return false;
+        }
         String path = left != null ? left.getDescriptionFilePath() : null;
         File origin = left != null && left.getOriginFile() != null ? new File(left.getOriginFile()) : null;
         if (path == null || path.isBlank()) {
