@@ -8,8 +8,8 @@ alternative to the Eclipse Modeling Framework (EMF) for **JSON files with model 
 i.e. for editing instances of metamodels that are themselves JSON documents.
 
 Scope: the modeling editor stack (parse, tree, diff/merge, validation, project/bundle layer,
-persistence, scale). Out of scope: the AI harness (covered by `harness.md`), theming,
-settings.
+persistence, scale). Out of scope: the AI harness (covered by `docs/concepts/harness.md` in the
+jsonCasted_harnes repo), theming, settings.
 
 **Parse modes (terminology, `ParseMode` in jce):** there are exactly three —
 `WITHOUT_SEMANTICS` ("ohne parsen", no type parsing at all, like a tree without a model),
@@ -376,4 +376,4 @@ ready"; P3 = "ecosystem parity".
 - Sirius (viewpoints ISO 42010, interpreted without codegen, synchronized editors): en.wikipedia.org/wiki/Eclipse_Sirius
 - M2M transformation languages (ATL, QVT, Henshin, Epsilon): ATL tutorial (EclipseCon 2008), model-transformation literature
 - EMF weaknesses: "Experiences of models@run-time with EMF and CDO" (ResearchGate 2016); "The Problems with Eclipse Modeling Tools" (Queen's University, MODELS'16, research.cs.queensu.ca/home/cordy/Papers/KBDC_MODELS16_Problems.pdf)
-- Own code evidence: rewisp source analysis of `D:/git_jsonCasted`, `D:/git_jsonCasted_edit`, `D:/git_WoodJsonJack/src`, `D:/git_WoodJsonJack/src_jh` (see §1 for class/method references)
+- Own code evidence: rewisp source analysis of `D:/git_jsonCasted`, `D:/git_jsonCasted_edit`, `D:/git_WoodJsonJack/src`, `D:/git_jsonCasted_harnes/src` (see §1 for class/method references)

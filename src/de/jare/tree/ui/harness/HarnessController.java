@@ -144,7 +144,7 @@ public class HarnessController {
     }
 
     /**
-     * The WJJ side of the host SPI: the harness core (src_jh) never imports WJJ classes -
+     * The WJJ side of the host SPI: the harness core (jsonCasted_harnes) never imports WJJ classes -
      * api key, editor open, askUser and run listeners all flow through this implementation.
      */
     private HarnessHost wjjHost(File projectRoot) {

@@ -33,26 +33,8 @@
     <class name="de.jare.tree.ui.project.BundleBakStoreNGTest"/>
     <class name="de.jare.tree.ui.OpenTabGuardNGTest"/>
     <class name="de.jare.tree.settings.project.ProjectHistoryNGTest"/>
-    <class name="de.jare.harness.HarnessEngineNGTest"/>
-    <class name="de.jare.harness.HarnessCodecNGTest"/>
-    <class name="de.jare.harness.TaskDataNGTest"/>
-    <class name="de.jare.harness.HarnessPromptsNGTest"/>
-    <class name="de.jare.harness.HarnessMetricsNGTest"/>
-    <class name="de.jare.harness.HarnessToolsNGTest"/>
-    <class name="de.jare.harness.HarnessRagNGTest"/>
-    <class name="de.jare.harness.HarnessLineageNGTest"/>
-    <class name="de.jare.harness.HarnessSkillsMindsetNGTest"/>
-    <class name="de.jare.harness.HarnessSignalsNGTest"/>
-    <class name="de.jare.harness.HarnessFeedbackNGTest"/>
-    <class name="de.jare.harness.HarnessEvolutionNGTest"/>
-    <class name="de.jare.harness.HarnessAiAnswerNGTest"/>
-    <class name="de.jare.harness.HarnessHostedProviderNGTest"/>
     <class name="de.jare.harness.HarnessViewNGTest"/>
-    <class name="de.jare.harness.HarnessRagPipelineNGTest"/>
-    <class name="de.jare.harness.HarnessToolLoopNGTest"/>
     <class name="de.jare.harness.HarnessControllerNGTest"/>
-    <class name="de.jare.harness.HarnessModelDefinitionNGTest"/>
-    <class name="de.jare.harness.OllamaProviderNGTest"/>
           <class name="de.jare.tree.ui.F6OriginRenderNGTest"/>
     </classes>
   </test>

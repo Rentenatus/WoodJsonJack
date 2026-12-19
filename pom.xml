@@ -8,7 +8,7 @@
     <packaging>jar</packaging>
 
     <name>WoodJsonJack</name>
-    <description>Swing JSON editor (tree/table views, undo/redo, bundle sessions, merge) plus the Wood Harness (src_jh, LLM quest loops). Depends on jsonCasted + jsonCasted_edit.</description>
+    <description>Swing JSON editor (tree/table views, undo/redo, bundle sessions, merge). The Wood Harness (LLM quest loops) lives in its own project jsonCasted_harnes and is pulled in as a dependency. Depends on jsonCasted + jsonCasted_edit + jsoncasted-harnes.</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -31,6 +31,11 @@
             <version>${jsoncasted.version}</version>
         </dependency>
         <dependency>
+            <groupId>de.jare.jsoncasted</groupId>
+            <artifactId>jsoncasted-harnes</artifactId>
+            <version>${jsoncasted.version}</version>
+        </dependency>
+        <dependency>
             <groupId>com.formdev</groupId>
             <artifactId>flatlaf</artifactId>
             <version>${flatlaf.version}</version>
@@ -49,7 +54,7 @@
     </dependencies>
 
     <build>
-        <!-- build output stays OUTSIDE src/ and src_jh/ -->
+        <!-- build output stays OUTSIDE src/ -->
         <directory>${project.basedir}/target</directory>
         <sourceDirectory>${project.basedir}/src</sourceDirectory>
         <testSourceDirectory>${project.basedir}/test</testSourceDirectory>
@@ -77,28 +82,15 @@
                 <version>3.4.0</version>
                 <executions>
                     <execution>
-                        <id>add-harness-and-ndimcol-sources</id>
+                        <id>add-ndimcol-sources</id>
                         <phase>generate-sources</phase>
                         <goals>
                             <goal>add-source</goal>
                         </goals>
                         <configuration>
                             <sources>
-                                <source>${project.basedir}/src_jh</source>
                                 <!-- sibling checkout, same as the manual javac argfile build -->
                                 <source>${project.basedir}/../git_ndimcol/src</source>
-                            </sources>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>add-harness-tests</id>
-                        <phase>generate-test-sources</phase>
-                        <goals>
-                            <goal>add-test-source</goal>
-                        </goals>
-                        <configuration>
-                            <sources>
-                                <testSource>${project.basedir}/test_jh</testSource>
                             </sources>
                         </configuration>
                     </execution>
