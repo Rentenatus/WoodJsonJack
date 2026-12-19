@@ -238,7 +238,7 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       split, each argument recursively evaluated — nested calls and quoted literals work).
       `BiStringCalculator` + registry section; `LlmCalculator` (name `LLM`) delegates to a
       code-side `LlmBackend` — default `OllamaLlmBackend`, **wire-compatible with the harness**
-      (wjj src_jh `OllamaProvider`): `POST <endpoint>/api/chat` (default http://localhost:11434)
+      (jsonCasted_harnes `OllamaProvider`): `POST <endpoint>/api/chat` (default http://localhost:11434)
       with `messages:[system?, user]`, `stream:false`, `options.temperature/num_predict`, answer
       = `message.content`; health probe `GET /api/tags`. The transport is **not** re-implemented:
       shared jc `de.jare.jsonpost` service methods (`PostJsonClient.chatText/probe/authHeaderFromEnv`,
