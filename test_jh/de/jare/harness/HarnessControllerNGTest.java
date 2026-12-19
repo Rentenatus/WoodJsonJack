@@ -13,7 +13,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Headless-safe test of the UI entry point (CONCEPT_Harness.md §3, §15): a run through
+ * Headless-safe test of the UI entry point (harness.md §3, §15): a run through
  * {@link HarnessService} lands in the controller as lastInstance (the menu actions call
  * exactly this path), and the persisted files exist in the project's .wood folder.
  *

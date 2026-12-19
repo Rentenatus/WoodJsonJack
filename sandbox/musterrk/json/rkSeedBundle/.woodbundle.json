@@ -1,0 +1,11 @@
+{
+  "_woodObjectId": 1,
+  "name": "rkSeedBundle",
+  "main": "rk_seed.json",
+  "files": [
+    "rk_seed.json", "rk_seed_model.json"],
+  "protected": [
+    "rk_seed_model.json"],
+  "imports": [
+  ]
+}

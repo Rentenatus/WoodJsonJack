@@ -36,7 +36,7 @@ import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreePath;
 
 /**
- * The diff mode of an editor container's right pane (concept docs/concepts/CONCEPT_TreeDiffView.md): the pane shows a frozen deep
+ * The diff mode of an editor container's right pane (concept docs/concepts/tree-diff-view.md): the pane shows a frozen deep
  * copy of the theirs tree next to the live ours tree, both carrying {@link DiffMark}s. Geometry is the role - the
  * left tree stays live and editable (ours), the right copy is readonly (theirs). The marks live here, never on the
  * node models; they validate themselves at paint time via the Merkle hash.
@@ -89,7 +89,7 @@ public final class DiffViewController {
     private EditTree oursTree;
     private EditNodeAbstract theirsSourceRoot;
     private EditTree theirsCopyTree;
-    // phase 10 (concept docs/concepts/CONCEPT_ProjectView.md, question 10): the pick boundary translation of a
+    // phase 10 (concept docs/concepts/project-view.md, question 10): the pick boundary translation of a
     // cross-world pair - live session vs an isolated stand. Null on same-world pairs (then picks
     // apply verbatim as before).
     private de.jare.jsoncasted.editor.merge.PickIdentityTranslation pickTranslation;
@@ -146,7 +146,7 @@ public final class DiffViewController {
 
     /**
      * Opens the diff view with the pick boundary translation of a cross-world pair (phase 10,
-     * concept docs/concepts/CONCEPT_ProjectView.md question 10): when theirs is a stand of a foreign identity
+     * concept docs/concepts/project-view.md question 10): when theirs is a stand of a foreign identity
      * world - typically an isolated source, an old version to look at - every pick runs through
      * the translation first: synonym check, conflict check, fresh ids for every picked element;
      * a refused pick applies nothing. Same-world pairs pass null and pick verbatim as before.
@@ -166,7 +166,7 @@ public final class DiffViewController {
         this.kind = kind;
         this.pickTranslation = pickTranslation;
         buildView();
-        container.updateDependenciesMode(); // §13: the overlay also paints in diff mode
+        container.onDiffOpened(); // model view closes, Deps/Model checkboxes follow, segments refresh
     }
 
     /**
@@ -477,7 +477,7 @@ public final class DiffViewController {
 
     /**
      * Computes the counterpart line pairs for the link overlay in diff mode (concept
-     * docs/concepts/CONCEPT_TreeDiffView.md §13): for each selected ours node (left tree) whose counterpart
+     * docs/concepts/tree-diff-view.md §13): for each selected ours node (left tree) whose counterpart
      * in theirs (right tree) sits more than one row height away vertically, one pair - a line only carries
      * information in shifted trees, in parallel trees selection plus diff marks already say it. Both ends
      * must lie inside the visible viewport. Endpoints are returned in the host component's coordinates.

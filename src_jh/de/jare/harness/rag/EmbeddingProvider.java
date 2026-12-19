@@ -7,7 +7,7 @@
 package de.jare.harness.rag;
 
 /**
- * Embedding source for the project RAG (CONCEPT_Harness.md §11): the active
+ * Embedding source for the project RAG (harness.md §11): the active
  * {@code rag} modelclass (e.g. nomic-embed-text via ollama). Only one rag model is
  * active at a time; a model change resets the RAG (only allowed while no prompt
  * editing runs). The deterministic {@link HashEmbedding} is the offline fallback

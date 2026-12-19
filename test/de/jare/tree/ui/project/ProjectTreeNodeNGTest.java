@@ -19,7 +19,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 /**
- * Regression tests of the bundle grouping (concept: CONCEPT_ProjectView.md, section 4): the
+ * Regression tests of the bundle grouping (concept: project-view.md, section 4): the
  * scan discovers bundles inside json partitions only, the bundle subtree renders the
  * descriptor's meaning (declared files first, the main file leads) and the single-file
  * fallback materializes into an explicit bundle.

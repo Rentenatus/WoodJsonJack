@@ -37,6 +37,9 @@ public class JackClipboardTree extends JTree {
         setEditable(false);
         setRootVisible(true);
         setShowsRootHandles(true);
+        // the shared jack renderer: shows the @editString template when the stash snapshot still carries
+        // its type, and the minted display text (frozen at copy time) when it does not
+        setCellRenderer(new JsonJackTreeCellRenderer());
 
         // register listener for clipboard changes (higher priority for content updates)
         clipboardManager.addClipboardChangeListener(4, clipboardChangeListener);

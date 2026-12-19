@@ -9,7 +9,7 @@ package de.jare.harness.model;
 import de.jare.harness.Kind;
 
 /**
- * One item of a {@link Loop} (CONCEPT_Harness.md §5 Loop-Regel, §15.6): fixed attribute set
+ * One item of a {@link Loop} (harness.md §5 Loop-Regel, §15.6): fixed attribute set
  * {@code id}, {@code kind}, optional {@code loop} (subloop reference), {@code trigger}
  * (default {@link Trigger#EXECUTE}) and optional {@code skipAfter} (list of item ids: when one
  * of them steers a non-CONTINUE LoopAction in the same EXECUTE iteration, this item is skipped

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.function.LongSupplier;
 
 /**
- * The command catalog (CONCEPT_Harness.md §18): the {@link TaskCommand} implementations.
+ * The command catalog (harness.md §18): the {@link TaskCommand} implementations.
  * They live in the {@code de.jare.harness} package on purpose - the {@link TaskData}
  * mutators are package-private, so only commands (and tests of the same package) can
  * change the tree; every command fires the change event exactly once after applying.

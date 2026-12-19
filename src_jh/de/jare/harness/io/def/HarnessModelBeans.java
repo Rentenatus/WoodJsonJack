@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * Reflect-bindable beans mirroring the {@code harness-model.json} schema
- * (CONCEPT_Harness.md §5), so the model file is parseable/validatable/editable in the
+ * (harness.md §5), so the model file is parseable/validatable/editable in the
  * WJJ tree via {@link JsonHarnessModelDefinition}. Converted to/from the runtime
  * {@link de.jare.harness.model.HarnessModel} by {@link HarnessModelBeanConverter}.
  *

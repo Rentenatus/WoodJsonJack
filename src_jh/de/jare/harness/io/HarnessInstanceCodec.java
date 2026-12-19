@@ -21,7 +21,7 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * Codec for the running instance (CONCEPT_Harness.md §5, §6): task tree + persisted
+ * Codec for the running instance (harness.md §5, §6): task tree + persisted
  * nextId counters + metrics-only call log, saved as {@code <projekt>/.wood/harness.json}
  * via write-temp-rename. On load the defensive id reconciliation runs:
  * nextId = max(persisted nextId, highest id in tree + log).

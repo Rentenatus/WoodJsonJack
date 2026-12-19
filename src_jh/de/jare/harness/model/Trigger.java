@@ -7,8 +7,8 @@
 package de.jare.harness.model;
 
 /**
- * The lifecycle trigger of a {@link LoopItem} (CONCEPT_Harness.md §5 Loop-Regel, §15.6,
- * docs/working/DESIGN_Loops.md §3): WHEN the driver fires the item inside its loop.
+ * The lifecycle trigger of a {@link LoopItem} (harness.md §5 Loop-Regel, §15.6,
+ * docs/working/design-loops.md §3): WHEN the driver fires the item inside its loop.
  *
  * @author Janusch Rentenatus
  */

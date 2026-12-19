@@ -20,7 +20,7 @@ import java.util.Objects;
 
 /**
  * Project-wide maintenance of the descriptor imports (concept
- * docs/concepts/CONCEPT_ProjectImports.md, section 6 - rename rule): the identity of a link is
+ * docs/concepts/project-imports.md, section 6 - rename rule): the identity of a link is
  * the bundle NAME, so a bundle rename must rewrite the {@code bundle} fields of every importer in
  * the project. The scan sees the LIVE partitions only - isolated sources are view-only old
  * worlds and never take part (same rule as the version conflict scan).

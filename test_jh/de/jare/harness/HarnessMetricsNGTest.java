@@ -21,7 +21,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the aggregated metrics store (CONCEPT_Harness.md §6, §8): the M x 3 shape
+ * Tests for the aggregated metrics store (harness.md §6, §8): the M x 3 shape
  * per slot signature, the EMA fade math, the clone-with-reset inheritance for
  * evolution, and the write-temp-rename persistence of metrics.json.
  *

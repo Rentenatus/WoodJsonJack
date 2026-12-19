@@ -1,0 +1,25 @@
+{
+  "_woodModel": {
+    "modelName": "RkSeed",
+    "fileName": "rk_seed_model.json"
+  },
+  "_woodObjectId": 1,
+  "seedName": "rk-seed-01",
+  "seedVersion": "1.0",
+  "tarifArt": "privat",
+  "rechner": {
+    "_woodObjectId": 2,
+    "basisPreis": 100.0,
+    "faktor": 1.5,
+    "steuerSatz": 0.19,
+    "ergebnis": 178.5
+  },
+  "bearbeitung": {
+    "_woodObjectId": 3,
+    "bearbeitungsZweck": "berechnen",
+    "berechnung": {
+      "_woodObjectId": 4,
+      "zweck": "pruefen"
+    }
+  }
+}

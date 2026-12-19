@@ -19,7 +19,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 /**
- * Regression tests of the clone execution (concept: CONCEPT_ProjectView.md, section 5 - phase 6):
+ * Regression tests of the clone execution (concept: project-view.md, section 5 - phase 6):
  * sibling convention, descriptor relabel, no ID remapping (Strategy B - shallow clones stay
  * byte-identical), the deep relocation of external provider files with their rewritten
  * references, and the rollback of refused clones.

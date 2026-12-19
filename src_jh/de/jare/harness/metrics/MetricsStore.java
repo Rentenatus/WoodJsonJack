@@ -21,7 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The aggregated metrics store (CONCEPT_Harness.md §6, §8): per harness node
+ * The aggregated metrics store (harness.md §6, §8): per harness node
  * (slot signature) exactly one inheritable metrics list of size M × 3 - M metric
  * categories (score, tokensOut, dauerMs, failRate, retryCount), each at 3 depths
  * of the call chain (parent1/2/3). Global store {@code ~/.wood/harness/metrics.json}

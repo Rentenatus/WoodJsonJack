@@ -7,7 +7,7 @@
 package de.jare.harness.prompts;
 
 /**
- * One segment of the prompt list (CONCEPT_Harness.md §4): a single prompt is never enough
+ * One segment of the prompt list (harness.md §4): a single prompt is never enough
  * for the small local models - every call gets an ordered list of segments with a fixed
  * category order SYSTEM → SKILL → HISTORY → DATA → AUFTRAG and hard per-category budgets.
  *

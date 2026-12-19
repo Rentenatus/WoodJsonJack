@@ -1,0 +1,40 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>de.jare.musterrk</groupId>
+    <artifactId>musterrk</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>musterrk</name>
+    <description>Mock-Musterprojekt: modulare Modellierung (RkSeed / Tarif / Produkt) als Demonstration von jsonCasted-Modell-Importen (dependent-models.md) und wjj-Bundle-Importen. Root-Ordner ist sandbox/musterrk.</description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>17</maven.compiler.release>
+        <jsoncasted.version>0.1.0-SNAPSHOT</jsoncasted.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.jare.jsoncasted</groupId>
+            <artifactId>jsoncasted</artifactId>
+            <version>${jsoncasted.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Generator: mvn -q compile exec:java schreibt die Modell-Descriptions nach json/<bundle>/<main>_model.json -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>de.jare.musterrk.model.def.MusterRkGenerator</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -8,7 +8,7 @@ package de.jare.harness;
 
 /**
  * An error as DATA, never as a Throwable crossing the loop boundary
- * (CONCEPT_Harness.md §15.6, docs/working/DESIGN_Loops.md §5). Carried by
+ * (harness.md §15.6, docs/working/design-loops.md §5). Carried by
  * {@code LoopThrowError}. Two severities: {@link Severity#DOMAIN} (fachlicher Fehler —
  * fires the CATCH items of the current loop) and {@link Severity#TECHNICAL}
  * (Störung/Bug — bypasses CATCH, hard-fails the quest, unwinds to the top).

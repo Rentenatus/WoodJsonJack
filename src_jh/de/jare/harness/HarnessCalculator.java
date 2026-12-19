@@ -7,7 +7,7 @@
 package de.jare.harness;
 
 /**
- * The one global calculator interface (CONCEPT_Harness.md §2). Every calculator answers
+ * The one global calculator interface (harness.md §2). Every calculator answers
  * one encapsulated question; the deterministic driver treats all kinds alike and
  * serializes results polymorph via {@link #kind()}.
  *

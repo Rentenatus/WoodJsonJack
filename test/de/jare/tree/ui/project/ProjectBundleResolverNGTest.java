@@ -29,7 +29,7 @@ import org.testng.annotations.Test;
 
 /**
  * Regression tests of the project-side {@link ProjectBundleResolver} (concept
- * docs/concepts/CONCEPT_ProjectImports.md, PLAN_ProjectImports.md phase 3): the resolver binds
+ * docs/concepts/project-imports.md, plan-project-imports.md phase 3): the resolver binds
  * jsonCasted's resolution engine to the open project root, and a bundle opened through it wires
  * the descriptor imports - cross-bundle {@code bundleName::id} links resolve in the edit session,
  * unresolved imports arrive as warnings.

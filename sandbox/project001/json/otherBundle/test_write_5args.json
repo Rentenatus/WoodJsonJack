@@ -15,8 +15,7 @@
     "level": "10",
     "path": "./config/"
   },
-  "comments": [
-    "Das ist ein Json Config Test.", "Dieser Abschnitt enthält nur die Kommentare", "..."],
+  "comments": <"test_write_5args_4::232">,
   "profiles": [{
       "profileLogging": {
         "level": "8",

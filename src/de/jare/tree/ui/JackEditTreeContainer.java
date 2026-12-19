@@ -32,7 +32,7 @@ public class JackEditTreeContainer extends JPanel {
     /** The collapsed right pane stays minimized to this many pixels (divider at width - 24). */
     private static final int COLLAPSED_RIGHT_PANE_PX = 24;
     private static final Dimension EXPANDED_MIN_SIZE = new Dimension(50, 50);
-    /** Default trailing debounce of the link-overlay repaint (concept CONCEPT_TreeDiffView.md §13.1). */
+    /** Default trailing debounce of the link-overlay repaint (concept tree-diff-view.md §13.1). */
     static final int DEFAULT_OVERLAY_REPAINT_DELAY_MS = 400;
     /**
      * The size this container may demand before the tab scroll pane switches on its fallback scroll bars: the
@@ -69,26 +69,26 @@ public class JackEditTreeContainer extends JPanel {
     private DiffViewController diffController;
     private boolean syncingToggles;
     private String lastStalenessText;
-    // Dependencies mode (concept CONCEPT_ObjectPane_WoodLinks.md §11): the right pane as link-target
+    // Dependencies mode (concept object-pane-wood-links.md §11): the right pane as link-target
     // viewer while no diff is open - controller, status label, overlay with connection lines
     private DependenciesPaneController dependenciesController;
     private JLabel dependenciesStatusLabel;
     private JLayeredPane layeredPane;
     private DependenciesLinkOverlay linkOverlay;
-    // Overlay repaint economy (concept docs/concepts/CONCEPT_TreeDiffView.md §13.1): the overlay repaint is
+    // Overlay repaint economy (concept docs/concepts/tree-diff-view.md §13.1): the overlay repaint is
     // debounced (trailing) and only armed while this container's tab is shown - an inactive tab cannot be
     // scrolled, so it must not repaint. WoodWindow arms/disarms via setOverlayRefreshActive on tab change.
     private boolean overlayRefreshActive = true;
     private int overlayRepaintDelayMs = DEFAULT_OVERLAY_REPAINT_DELAY_MS;
     private javax.swing.Timer overlayRepaintTimer;
     private int overlayRepaintCount;
-    // Model mode (concept docs/concepts/CONCEPT_ModelView.md): the right pane as model viewer;
+    // Model mode (concept docs/concepts/model-view.md): the right pane as model viewer;
     // exclusive with DIFF - opening one closes the other, closing MODEL restores lastMode
     private boolean modelOpen;
     private PaneMode lastMode = PaneMode.DEPENDENCIES;
     private JPanel modelBanner;
     private JLabel modelBannerLabel;
-    private JButton modelBannerCloseButton;
+
     private ModelViewController modelController;
 
     /**
@@ -111,12 +111,12 @@ public class JackEditTreeContainer extends JPanel {
                 e -> { if (!syncingToggles) toggleLinkView(this.rightTree.getLinkCheckBox().isSelected()); }
         );
 
-        // The diff segment of the right pane mode (concept docs/concepts/CONCEPT_TreeDiffView.md): geometry is the role, this
+        // The diff segment of the right pane mode (concept docs/concepts/tree-diff-view.md): geometry is the role, this
         // container's live left tree is ours, the remembered side freezes as theirs. Selecting Dependencies or
         // deselecting Diff closes the diff view.
         TreeDiffSides.addChangeListener(this::refreshDiffSegments);
 
-        // The model segment of the right pane mode (concept docs/concepts/CONCEPT_ModelView.md): MODEL is
+        // The model segment of the right pane mode (concept docs/concepts/model-view.md): MODEL is
         // exclusive with DIFF - opening MODEL closes an open diff (the remembered side stays marked, the
         // Diff checkbox reopens it), opening DIFF closes MODEL.
 
@@ -159,19 +159,13 @@ public class JackEditTreeContainer extends JPanel {
         diffBanner.add(bannerEast, BorderLayout.EAST);
         diffBanner.setVisible(false);
 
-        // the model banner of the model view (concept CONCEPT_ModelView.md section 6): mode surface above
-        // the split pane while MODEL is open - badge plus the description file name and a close button
+        // the model banner of the model view (concept model-view.md section 6): mode surface above
+        // the split pane while MODEL is open - badge plus the description file name; closing goes through
+        // the Model checkbox (the banner has no close button of its own)
         modelBanner = new JPanel(new BorderLayout());
         modelBannerLabel = new JLabel(" MODEL ");
         modelBannerLabel.setFont(modelBannerLabel.getFont().deriveFont(Font.BOLD));
-        modelBannerCloseButton = new JButton("x");
-        modelBannerCloseButton.setToolTipText("Close the model view and switch back (Diff checkbox reopens a marked diff)");
-        modelBannerCloseButton.addActionListener(e -> onModelToggle(false));
-        final JPanel modelBannerEast = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
-        modelBannerEast.setOpaque(false);
-        modelBannerEast.add(modelBannerCloseButton);
         modelBanner.add(modelBannerLabel, BorderLayout.WEST);
-        modelBanner.add(modelBannerEast, BorderLayout.EAST);
         modelBanner.setVisible(false);
 
         this.splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, leftTree, rightTree);
@@ -235,7 +229,12 @@ public class JackEditTreeContainer extends JPanel {
         for (JackEditTree t : new JackEditTree[]{leftTree, rightTree}) {
             final JTree tree = t.getTree();
             if (tree.getParent() instanceof JViewport viewport) {
-                viewport.addChangeListener(e -> repaintOverlay());
+                if (t == leftTree) {
+                    // left scroll moves the line starts: repaint immediately, no debounce
+                    viewport.addChangeListener(e -> paintOverlayNow());
+                } else {
+                    viewport.addChangeListener(e -> repaintOverlay());
+                }
             }
             tree.addTreeExpansionListener(new TreeExpansionListener() {
                 @Override
@@ -263,7 +262,7 @@ public class JackEditTreeContainer extends JPanel {
 
     /**
      * Schedules a link-line overlay repaint (called by the dependencies/model/diff controllers after each sync
-     * and by the repaint hooks). Debounced trailing (concept CONCEPT_TreeDiffView.md §13.1): a burst of scroll or
+     * and by the repaint hooks). Debounced trailing (concept tree-diff-view.md §13.1): a burst of scroll or
      * resize events collapses into one repaint. Does nothing while the tab refresh is disarmed (inactive tab)
      * or - when the container lives in a window at all - while it is not showing.
      */
@@ -366,7 +365,7 @@ public class JackEditTreeContainer extends JPanel {
         }
         if (linkOverlay != null) {
             // the soft connection line is shared by the overlay modes: DEPENDENCIES, MODEL and DIFF
-            // (concept docs/concepts/CONCEPT_TreeDiffView.md §13: counterpart lines in the diff view)
+            // (concept docs/concepts/tree-diff-view.md §13: counterpart lines in the diff view)
             linkOverlay.setActive(dependencies || modelOpen || diffOpen);
         }
     }
@@ -381,15 +380,12 @@ public class JackEditTreeContainer extends JPanel {
             return;
         }
         if (selected) {
-            if (modelOpen) {
-                closeModelView(false);
-            }
             if (!openDiffFromSegment()) {
                 syncingToggles = true;
                 diffToggle.setSelected(false);
                 syncingToggles = false;
             }
-            updateDependenciesMode();
+            onDiffOpened();
         } else {
             getDiffController().close();
             toggleLinkView(true);
@@ -436,7 +432,7 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Runs the take-all of the open W3 view and reports the outcome (concept docs/concepts/CONCEPT_TreeDiffView.md section 7):
+     * Runs the take-all of the open W3 view and reports the outcome (concept docs/concepts/tree-diff-view.md section 7):
      * the batch applies as one undo step; radiating changes wait for individual picks.
      */
     private void takeAllIncoming() {
@@ -520,7 +516,7 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Updates the staleness summary of the open view's banner (concept docs/concepts/CONCEPT_TreeDiffView.md section 5): the
+     * Updates the staleness summary of the open view's banner (concept docs/concepts/tree-diff-view.md section 5): the
      * left tree's tick counts its stale marks and hands the numbers over; the banner recomputes its line from the
      * controller state. Re-diff clears the line by itself (fresh marks).
      *
@@ -534,7 +530,7 @@ public class JackEditTreeContainer extends JPanel {
     }
 
     /**
-     * Handles the Model segment of the pane mode (concept docs/concepts/CONCEPT_ModelView.md): selected opens
+     * Handles the Model segment of the pane mode (concept docs/concepts/model-view.md): selected opens
      * the model view of this container (closing an open diff - the remembered side stays marked, so the Diff
      * checkbox reopens the pair); deselected closes the model view and restores {@link #lastMode}.
      *
@@ -594,6 +590,26 @@ public class JackEditTreeContainer extends JPanel {
      *
      * @param restoreLast when true, {@link #lastMode} is restored; when false, the dependencies view shows.
      */
+    /**
+     * Closes the model view when it is open (the diff view replaces it). The Model checkbox follows via
+     * {@link #refreshModelSegments()} inside {@link #closeModelView(boolean)}.
+     */
+    void closeModelIfOpen() {
+        if (modelOpen) {
+            closeModelView(false);
+        }
+    }
+
+    /**
+     * Common tail of every diff-open path (Diff checkbox, popup W2/W3, controller): the model view closes,
+     * the dependencies overlay turns off (Deps checkbox unchecked) and the mode segments refresh (Diff checked).
+     */
+    void onDiffOpened() {
+        closeModelIfOpen();
+        updateDependenciesMode();
+        refreshDiffSegments();
+    }
+
     private void closeModelView(boolean restoreLast) {
         modelOpen = false;
         if (modelBanner != null) {
@@ -701,13 +717,6 @@ public class JackEditTreeContainer extends JPanel {
      */
     JLabel getModelBannerLabel() {
         return modelBannerLabel;
-    }
-
-    /**
-     * @return the model banner close button (tests), never null after construction.
-     */
-    JButton getModelBannerCloseButtonForTest() {
-        return modelBannerCloseButton;
     }
 
     /**

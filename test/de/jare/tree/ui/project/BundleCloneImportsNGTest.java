@@ -31,7 +31,7 @@ import org.testng.annotations.Test;
 
 /**
  * Regression tests of the import integration of the clone and the rename maintenance (concept
- * docs/concepts/CONCEPT_ProjectImports.md, section 6, PLAN_ProjectImports.md phase 4): a shallow
+ * docs/concepts/project-imports.md, section 6, plan-project-imports.md phase 4): a shallow
  * clone converts bundle-owned external provider references into {@code imports} entries of the
  * clone descriptor (bundle name as the link identity, {@code item} for non-main resources) and
  * rewrites the {@code _woodLink} synonyms - loose external files stay file-relative; the deep

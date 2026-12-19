@@ -8,7 +8,7 @@ package de.jare.harness;
 
 /**
  * Driver error vocabulary for the catch-mapping of calculators
- * (CONCEPT_Harness.md §13): the engine catches the leaf error, logs it and invokes
+ * (harness.md §13): the engine catches the leaf error, logs it and invokes
  * the configured catch calculator (e.g. fallback to the deterministic slot).
  *
  * @author Janusch Rentenatus

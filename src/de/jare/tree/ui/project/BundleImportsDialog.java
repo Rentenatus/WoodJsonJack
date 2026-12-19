@@ -21,7 +21,7 @@ import javax.swing.JTextArea;
 import javax.swing.WindowConstants;
 
 /**
- * The imports view of a bundle (concept: docs/concepts/CONCEPT_ProjectView.md, section 6 - phase 7): the
+ * The imports view of a bundle (concept: docs/concepts/project-view.md, section 6 - phase 7): the
  * descriptor's imports with their resolutions - the reactor path hit, the project-local
  * convenience hit or the materialized repository stand, each with the channel it came through;
  * unresolved imports carry the guidance line. No transitive resolution (binding): the imported
@@ -60,7 +60,7 @@ public class BundleImportsDialog extends JDialog {
      * @param bundleFolder the bundle folder whose imports are shown, not null.
      */
     public static void show(Window parentWindow, File projectRoot, File bundleFolder) {
-        // the same resolver the bundle open wires through (concept CONCEPT_ProjectImports.md
+        // the same resolver the bundle open wires through (concept project-imports.md
         // section 3) - every show re-resolves against the live project, so an import whose bundle
         // appeared since the last show flips from UNRESOLVED to its channel without a restart
         final ProjectBundleResolver projectResolver = new ProjectBundleResolver(projectRoot);

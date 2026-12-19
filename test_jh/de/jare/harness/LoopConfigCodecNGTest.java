@@ -21,8 +21,8 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the free loop configuration (CONCEPT_Harness.md §5 Loop-Regel, §15.6;
- * docs/working/DESIGN_Loops.md §2): codec round-trip of {@code loops[]}, the legacy
+ * Tests for the free loop configuration (harness.md §5 Loop-Regel, §15.6;
+ * docs/working/design-loops.md §2): codec round-trip of {@code loops[]}, the legacy
  * default "main" loop when the JSON has no loops, and fail-fast validation of unknown
  * kinds, unknown loop refs, duplicate ids and unknown triggers.
  *

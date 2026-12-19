@@ -24,7 +24,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 
 /**
- * UI entry point of the harness (CONCEPT_Harness.md §3, §15): the "Harness" menu in the
+ * UI entry point of the harness (harness.md §3, §15): the "Harness" menu in the
  * main window runs a task via {@link HarnessService} in the background and shows the
  * live task tree in a {@link HarnessViewPanel} dialog. Entry points: tool call (here via
  * menu/prompt) or editor selection - a selection is turned into a prompt and continued

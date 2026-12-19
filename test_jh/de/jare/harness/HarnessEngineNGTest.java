@@ -21,7 +21,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * End-to-end tests of the deterministic driver skeleton (CONCEPT_Harness.md §1-§6):
+ * End-to-end tests of the deterministic driver skeleton (harness.md §1-§6):
  * a full run over the task tree, the metrics-only call log with the walkable
  * parent1-redundant / parent2-link chain, the reasoning subtask, the split path and
  * the catch-mapping fallback for an unavailable AI provider.

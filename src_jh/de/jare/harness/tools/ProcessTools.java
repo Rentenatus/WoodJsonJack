@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * The process.* tool group (CONCEPT_Harness.md §13): tests/builds run with the project
+ * The process.* tool group (harness.md §13): tests/builds run with the project
  * root as working directory and a hard timeout. Category system - a spawned process is
  * system level, never automode by default.
  *

@@ -1,0 +1,11 @@
+{
+  "_woodObjectId": 1,
+  "name": "musterrk",
+  "roots": [{
+      "name": "json",
+      "type": "json",
+      "path": "./json",
+      "readonly": false
+    }
+  ]
+}

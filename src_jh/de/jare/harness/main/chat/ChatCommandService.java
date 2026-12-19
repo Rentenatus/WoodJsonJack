@@ -13,7 +13,7 @@ import java.io.File;
 import java.util.List;
 
 /**
- * The chat command service (CONCEPT_Harness.md §17): every input starting with {@code /} is a
+ * The chat command service (harness.md §17): every input starting with {@code /} is a
  * command, never a prompt - the UI stays dumb, Enter/Ask-AI hands the raw text here and this
  * service decides command vs. run. Commands operate on the project-local memory
  * ({@code <projekt>/.wood/harness/memory.json}, the file is the source of truth between runs;

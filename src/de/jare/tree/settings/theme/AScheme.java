@@ -25,7 +25,7 @@ public interface AScheme {
     public static final String LIGHT_FORE_ANNOTATION = "light." + AnnotationKeys.FOREANNOTATION;
 
     /**
-     * Change-state colors of the tree diff view (doc/TREE_DIFF.md in jsonCasted): a third family next to the node
+     * Change-state colors of the tree diff view (docs/concepts/tree-diff.md (jsonCasted) in jsonCasted): a third family next to the node
      * type and the status colors. One base key per diff mark, served with the light./dark. prefix like the others.
      */
     public static final String FORE_DIFF_ADD = "fore.diff.add";

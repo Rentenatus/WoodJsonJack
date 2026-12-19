@@ -8,7 +8,7 @@ package de.jare.harness;
 
 /**
  * A HarnessAction - the object-oriented steering object a calculator returns inside its
- * {@link CalcResult} (CONCEPT_Harness.md §15.5). Instead of the driver parsing decision strings
+ * {@link CalcResult} (harness.md §15.5). Instead of the driver parsing decision strings
  * in if-cascades, the calculator CREATES the action and the harness driver EXECUTES it
  * polymorphically ({@link #execute(HarnessDriver, TaskData, CalcResult)}).
  *

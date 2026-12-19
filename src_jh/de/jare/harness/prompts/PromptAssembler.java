@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Assembles the prompt list for one calculator call and enforces the hard budgets
- * (CONCEPT_Harness.md §4): fixed category order, per-category segment counts and a
+ * (harness.md §4): fixed category order, per-category segment counts and a
  * total token deckel. Whoever overflows is dropped deterministically - the driver
  * enforces this, it is not negotiable. Also injects the short sticky-facts block
  * (project path, language, schema; max ~150 tokens) into every SYSTEM segment run.

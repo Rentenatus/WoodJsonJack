@@ -20,7 +20,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the feedback loop between runs (CONCEPT_Harness.md §7.1): after CLOSE of the
+ * Tests for the feedback loop between runs (harness.md §7.1): after CLOSE of the
  * root task, slots whose average score falls below the threshold over enough samples get
  * a swap proposed as a child version in the lineage - never mid-run. Healthy runs propose
  * nothing.

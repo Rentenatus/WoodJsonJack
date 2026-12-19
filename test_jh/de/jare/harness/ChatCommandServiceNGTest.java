@@ -17,7 +17,7 @@ import static org.testng.Assert.*;
 import org.testng.annotations.Test;
 
 /**
- * The chat command service (CONCEPT_Harness.md §17): {@code /}-prefixed input is a command and
+ * The chat command service (harness.md §17): {@code /}-prefixed input is a command and
  * never starts a harness run; normal input passes through unchanged. Commands operate on the
  * project-local memory file of the service's project dir.
  *

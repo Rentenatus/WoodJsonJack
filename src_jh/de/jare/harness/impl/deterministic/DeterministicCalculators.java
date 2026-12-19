@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The deterministic implementations of all fourteen kinds (CONCEPT_Harness.md §2).
+ * The deterministic implementations of all fourteen kinds (harness.md §2).
  * Deterministic stays always as fallback - also for AI calculators on schema
  * violation or provider outage (§2, §13 catch-mapping).
  *

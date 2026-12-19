@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The command history of one run (CONCEPT_Harness.md §18): the dispatcher AND the audit
+ * The command history of one run (harness.md §18): the dispatcher AND the audit
  * log in one. Every {@link TaskCommand} is applied here - {@link #apply} executes it on
  * the target task, records an {@link Entry} and the command itself fires the change
  * event (exactly once per command, also for composites like {@code SplitInto}).

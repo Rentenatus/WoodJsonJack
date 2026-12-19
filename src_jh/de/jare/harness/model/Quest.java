@@ -11,14 +11,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A quest of the harness model (CONCEPT_Harness.md §5): {@code kind} and
+ * A quest of the harness model (harness.md §5): {@code kind} and
  * {@code evolvable} live on the quest, not on the slot. The slots hold the
  * alternative calculators; the three {@code Mutation-Resolve-*} slots of an
  * evolvable quest are the three parallel candidates of one evolution step (§7).
  *
  * This class is the RECIPE side only - pure blueprint, copied into lineage snapshots.
  * The runtime memory of a run lives in {@link de.jare.harness.memory.MemoryQuest}, never here
- * (docs/working/DESIGN_Quest_WorkOrder.md).
+ * (docs/working/design-quest-work-order.md).
  *
  * @author Janusch Rentenatus
  */

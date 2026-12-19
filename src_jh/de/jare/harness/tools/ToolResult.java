@@ -7,7 +7,7 @@
 package de.jare.harness.tools;
 
 /**
- * Result of a tool call (CONCEPT_Harness.md §13): ok or error - the error feeds the
+ * Result of a tool call (harness.md §13): ok or error - the error feeds the
  * TOOL_ERROR signal / catch-mapping of the calling calculator.
  *
  * @author Janusch Rentenatus

@@ -12,13 +12,14 @@ import de.jare.jsoncasted.editor.core.JsonTreeConverter;
 import de.jare.jsoncasted.io.parserservice.JsonParserService;
 import de.jare.tree.control.JackMasterControl;
 import de.jare.tree.control.model.JackTreeModel;
+import de.jare.tree.ui.DiffViewController;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 import static org.testng.Assert.*;
 
 /**
- * Mode tests for the Model view of the right pane (concept docs/concepts/CONCEPT_ModelView.md
+ * Mode tests for the Model view of the right pane (concept docs/concepts/model-view.md
  * section 3): the Model checkbox opens MODEL (banner on, right pane visible, Dependencies paused),
  * closing restores the last mode, MODEL and DIFF are mutually exclusive, and after MODEL closed
  * with lastMode=DIFF the marked diff pair reopens (back to diffing).
@@ -66,6 +67,44 @@ public class ModelViewModeNGTest {
     }
 
     @Test
+    public void enteringDiffUnchecksModelAndDepsCheckboxes() throws Exception {
+        final EditTree left = importTree("{\"a\": 1}");
+        final EditTree other = importTree("{\"b\": 2}");
+        final JackEditTreeContainer container = newContainer(left);
+        TreeDiffSides.remember(other.getRoot(), new JackTreeModel(other), true);
+
+        container.getModelCheckBox().doClick();
+        assertEquals(container.getPaneMode(), PaneMode.MODEL);
+        assertTrue(container.getModelCheckBox().isSelected());
+
+        container.getDiffCheckBox().doClick();
+        assertEquals(container.getPaneMode(), PaneMode.DIFF);
+        assertTrue(container.getDiffCheckBox().isSelected());
+        assertFalse(container.getModelCheckBox().isSelected(), "model checkbox must be unchecked in diff mode");
+        assertFalse(container.getDepsCheckBox().isSelected(), "deps checkbox must be unchecked in diff mode");
+    }
+
+    @Test
+    public void openingDiffViaControllerUnchecksModelAndDeps() throws Exception {
+        final EditTree left = importTree("{\"a\": 1}");
+        final EditTree other = importTree("{\"b\": 2}");
+        final JackEditTreeContainer container = newContainer(left);
+        TreeDiffSides.remember(other.getRoot(), new JackTreeModel(other), true);
+
+        container.getModelCheckBox().doClick();
+        assertEquals(container.getPaneMode(), PaneMode.MODEL);
+
+        // the popup path: the diff opens via the controller while the model view is open
+        container.getDiffController().open(left, other.getRoot(), DiffViewController.Kind.W2);
+        assertTrue(container.getDiffController().isOpen());
+        assertFalse(container.isModelOpen(), "diff replaces the model view");
+        assertEquals(container.getPaneMode(), PaneMode.DIFF);
+        assertFalse(container.getModelCheckBox().isSelected(), "model checkbox unchecked in diff mode");
+        assertFalse(container.getDepsCheckBox().isSelected(), "deps checkbox unchecked in diff mode");
+        assertTrue(container.getDiffCheckBox().isSelected(), "diff checkbox checked while diff is open");
+    }
+
+    @Test
     public void modelAndDiffAreExclusiveAndDiffReopensAfterModel() throws Exception {
         final EditTree left = importTree("{\"a\": 1}");
         final EditTree other = importTree("{\"b\": 2}");
@@ -97,13 +136,13 @@ public class ModelViewModeNGTest {
     }
 
     @Test
-    public void bannerCloseButtonReturnsToDependencies() throws Exception {
+    public void modelCheckboxClosesBackToDependencies() throws Exception {
         final JackEditTreeContainer container = newContainer(importTree("{\"a\": 1}"));
         container.getModelCheckBox().doClick();
         assertEquals(container.getPaneMode(), PaneMode.MODEL);
 
-        // the banner's x closes the model view -> dependencies (no diff was open)
-        container.getModelBannerCloseButtonForTest().doClick();
+        // the Model checkbox closes the model view again -> dependencies (no diff was open)
+        container.getModelCheckBox().doClick();
         assertFalse(container.getModelCheckBox().isSelected());
         assertEquals(container.getPaneMode(), PaneMode.DEPENDENCIES);
         assertFalse(container.getModelBanner().isVisible());

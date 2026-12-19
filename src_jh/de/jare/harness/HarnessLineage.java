@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The persisted lineage / family tree of a harness (CONCEPT_Harness.md §7):
+ * The persisted lineage / family tree of a harness (harness.md §7):
  * every model change (swap, evolution, manual edit) creates a new version with a
  * parent reference, stored project-local in {@code <projekt>/.wood/harness/lineage.json}
  * (versionId, parentId, created, changeDescription, slots). Rollback points the

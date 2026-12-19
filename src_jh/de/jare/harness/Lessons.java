@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Global lessons learned (CONCEPT_Harness.md §8): when a slot config significantly beats
+ * Global lessons learned (harness.md §8): when a slot config significantly beats
  * the global prior, the winning slot config - not prompts, not task data - is exported
  * as a lesson to {@code ~/.wood/harness/lessons.json}. Other projects import opt-in.
  * The coupling unit is the aggregated metric, never a harness merge.

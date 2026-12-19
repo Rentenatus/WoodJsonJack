@@ -45,7 +45,7 @@ import java.util.logging.Logger;
 import javax.swing.*;
 
 /**
- * Bundle session controller of the {@link WoodWindow} (concept doc/JSON_BUNDLE.md): opens and closes the
+ * Bundle session controller of the {@link WoodWindow} (concept docs/concepts/json-bundle.md (jsonCasted)): opens and closes the
  * bundle session, wires the dependencies panes and the change propagation across the session trees and
  * refreshes the outdated markers of the session tabs. Split out of {@link WoodWindow}, which keeps thin
  * delegates for the public methods, so callers stay unchanged.
@@ -60,7 +60,7 @@ public class BundleSessionController {
 
     /**
      * The editors of all tabs whose tree belongs to the open bundle session (main + provider
-     * trees) - the bundle search scope (concept CONCEPT_SearchScopes.md §4).
+     * trees) - the bundle search scope (concept search-scopes.md §4).
      *
      * @return the bundle tab editors, empty when no bundle is open
      */
@@ -93,7 +93,7 @@ public class BundleSessionController {
     }
 
     /**
-     * Opens a bundle session in the editor (concept doc/JSON_BUNDLE.md, phase 4): ONLY the main file becomes
+     * Opens a bundle session in the editor (concept docs/concepts/json-bundle.md (jsonCasted), phase 4): ONLY the main file becomes
      * a tab (the editable tab identity); the sub resources stay in the session on the SHARED EditTrees -
      * reachable through the dependencies pane, or as their own read-only tab on demand via "Show resource".
      * A previously open bundle session closes; its tabs stay (their trees live on) unless a new bundle
@@ -108,7 +108,7 @@ public class BundleSessionController {
 
     /**
      * Opens the bundle session with the main tree's editability decided by the caller. An
-     * isolated source (concept docs/concepts/CONCEPT_ProjectView.md, phase 9 - an old version to look at)
+     * isolated source (concept docs/concepts/project-view.md, phase 9 - an old version to look at)
      * opens completely read-only: the main tree is a view like the provider trees, no editor
      * action writes into it.
      *
@@ -137,7 +137,7 @@ public class BundleSessionController {
     }
 
     /**
-     * Wires the Dependencies pane mode of a tab (concept CONCEPT_ObjectPane_WoodLinks.md §11):
+     * Wires the Dependencies pane mode of a tab (concept object-pane-wood-links.md §11):
      * the session bundle for cross-provider link resolution plus the single-file fallback
      * opener (provider synonym → open the provider file via the retained {@code _woodProviders}
      * mapping and return its tree).
@@ -151,7 +151,7 @@ public class BundleSessionController {
         }
         controller.setBundle(window.editBundle);
         controller.setTreeOpener(synonym -> openProviderTree(container, synonym));
-        // Model pane mode (concept docs/concepts/CONCEPT_ModelView.md): all tabs share the model cache,
+        // Model pane mode (concept docs/concepts/model-view.md): all tabs share the model cache,
         // and tabs without their own _woodModel fall back to the bundle main tree's description
         container.getModelController().setModelCache(window.modelCache);
         container.getModelController().setBundle(window.editBundle);
@@ -224,7 +224,7 @@ public class BundleSessionController {
     }
 
     /**
-     * Change propagation (concept doc/JSON_BUNDLE.md): the EDITABLE session trees get a history listener - a
+     * Change propagation (concept docs/concepts/json-bundle.md (jsonCasted)): the EDITABLE session trees get a history listener - a
      * command that changes B notifies B's dependents (who references B's namespace): their tabs repaint (a
      * changed wood id or link target changes what their references mean) and the fast log records the blast
      * radius. Read only session views never edit, their histories stay silent.
@@ -363,7 +363,7 @@ public class BundleSessionController {
     }
 
     /**
-     * Promotes a bundle resource to its own tab again (visibility axis, concept doc/JSON_BUNDLE.md): a
+     * Promotes a bundle resource to its own tab again (visibility axis, concept docs/concepts/json-bundle.md (jsonCasted)): a
      * closed session resource is BACKGROUND - this opens (or selects) its read only view.
      *
      * @param synonym the session synonym of the resource

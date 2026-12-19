@@ -27,7 +27,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the search scopes (concept CONCEPT_SearchScopes.md): the per-row fallback chain
+ * Tests for the search scopes (concept search-scopes.md): the per-row fallback chain
  * (item source wins, else the result-wide default), the bundle-wide search with per-row
  * sources and file labels, and the project-wide worker (open tab searched live and wins the
  * dedup, closed file scanned via transient DOM with jsonPath, duplicate file listed once).
@@ -81,7 +81,7 @@ public class SearchScopesNGTest {
 
     /**
      * Fallback chain: the result-wide default source applies to rows without their own source;
-     * a row's own source wins (CONCEPT_SearchScopes.md §2).
+     * a row's own source wins (search-scopes.md §2).
      */
     @Test
     public void perRowSourceFallbackChain() throws Exception {

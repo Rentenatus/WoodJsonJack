@@ -17,7 +17,7 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the Deps checkbox of the mode toggle row (concept CONCEPT_ObjectPane_WoodLinks.md §11.1):
+ * Tests for the Deps checkbox of the mode toggle row (concept object-pane-wood-links.md §11.1):
  * the dependencies mode gets its own explicit toggle - selecting it closes an open model view or diff
  * and expands the right pane; deselecting collapses the pane. The three mode checkboxes (Deps/Diff/Model)
  * are mutually exclusive, the Deps checkbox mirrors the actual pane state.

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One evolution step (CONCEPT_Harness.md §7.2): at an evolvable quest, N alternative
+ * One evolution step (harness.md §7.2): at an evolvable quest, N alternative
  * slot implementations run in parallel over a measuring window (N sample tasks). After
  * the window, two are discarded as soon as one alternative beats the reliability
  * threshold significantly (avg score +15 AND fail rate halved vs. the base). The winner

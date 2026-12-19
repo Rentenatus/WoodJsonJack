@@ -28,7 +28,7 @@ import de.jare.harness.signals.Signal;
 import java.util.Map;
 
 /**
- * Converts between the reflect-bound beans (WJJ tree editing, CONCEPT_Harness.md §5) and
+ * Converts between the reflect-bound beans (WJJ tree editing, harness.md §5) and
  * the runtime {@link HarnessModel}.
  *
  * @author Janusch Rentenatus

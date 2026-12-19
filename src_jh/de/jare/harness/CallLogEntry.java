@@ -10,7 +10,7 @@ import de.jare.harness.io.JsonNodes;
 import de.jare.jsoncasted.lang.JsonNode;
 
 /**
- * Metrics-only entry of the call log (CONCEPT_Harness.md §6): never prompt texts,
+ * Metrics-only entry of the call log (harness.md §6): never prompt texts,
  * only the structured key figure set. {@code parent1} is stored redundantly
  * (aufrufId/score/status for fast aggregation without a join), {@code parent2} is a
  * plain link - parent3 and deeper stay reachable by walking the chain, so they are

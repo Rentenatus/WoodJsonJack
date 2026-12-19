@@ -31,7 +31,7 @@ import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
 /**
- * Controller of the Model pane mode (concept docs/concepts/CONCEPT_ModelView.md): the right pane shows
+ * Controller of the Model pane mode (concept docs/concepts/model-view.md): the right pane shows
  * the model description file as its own read-only {@link EditTree}. {@link #activate()} loads (or reuses
  * from the cache) the description of the left tree and swaps it into the right tree; the model banner
  * names the file. Selection sync (left click &rarr; declaration right) is the next step.
@@ -645,6 +645,12 @@ public class ModelViewController {
      */
     public boolean openModelForLeftTree() {
         final EditTree left = leftEditTree();
+        if (left != null && left.getModelError() != null) {
+            // referenced model description could not be loaded (validation.md §8): show the error
+            // state instead of silently falling back to "no description"
+            setBanner(" MODEL FEHLER: " + left.getModelError() + " ");
+            return false;
+        }
         String path = left != null ? left.getDescriptionFilePath() : null;
         File origin = left != null && left.getOriginFile() != null ? new File(left.getOriginFile()) : null;
         if (path == null || path.isBlank()) {

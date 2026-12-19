@@ -117,7 +117,7 @@ public class SaveFileActions {
 
     /**
      * Writes the tree of the given editor tab with the tree writer (composite keys, transient filter) - behind
-     * the save guard of the bundle concept (doc/JSON_BUNDLE.md): the two state axes of the tree decide
+     * the save guard of the bundle concept (docs/concepts/json-bundle.md (jsonCasted)): the two state axes of the tree decide
      * whether the plain overwrite is allowed. Only the EDITED+OUTDATED conflict asks: merge over the existing
      * 3-way rails (base = retained import state, ours = the tree, theirs = the external file), overwrite anyway,
      * or discard the own edits.
@@ -141,7 +141,7 @@ public class SaveFileActions {
             master.getFastLog().tryWrite("io", "Saved " + target.getName());
             // the save refreshed the fingerprint - the (outdated) markers may go
             woodWindow.refreshOutdatedMarkers();
-            // project document round trip (concept docs/concepts/CONCEPT_ProjectView.md section 12, phase 4):
+            // project document round trip (concept docs/concepts/project-view.md section 12, phase 4):
             // a save of .wood/project.json re-projects the sidebar
             if (woodWindow.getProjectSidebar().isProjectDocumentFile(target)) {
                 woodWindow.getProjectSidebar().refreshProject();
@@ -155,7 +155,7 @@ public class SaveFileActions {
     }
 
     /**
-     * The save guard quadrant (concept doc/JSON_BUNDLE.md, SaveGuard): CLEAN+CURRENT and EDITED+CURRENT allow
+     * The save guard quadrant (concept docs/concepts/json-bundle.md (jsonCasted), SaveGuard): CLEAN+CURRENT and EDITED+CURRENT allow
      * the plain save; CLEAN+OUTDATED offers the re-import (no user work at risk, the external change wins);
      * EDITED+OUTDATED is the real conflict - never a blind overwrite, the decision runs on the existing merge
      * rails and asks.
@@ -247,7 +247,7 @@ public class SaveFileActions {
     }
 
     /**
-     * R4 of the tree diff concept (doc/TREE_DIFF.md in jsonCasted): the saved file is the new merge base, so the
+     * R4 of the tree diff concept (docs/concepts/tree-diff.md (jsonCasted) in jsonCasted): the saved file is the new merge base, so the
      * next 3-way analysis runs against what is on disk. A failed refresh is logged, never fatal — the old base
      * stays.
      *
@@ -256,7 +256,7 @@ public class SaveFileActions {
      */
     private void refreshMergeBaseAfterSave(EditTree tree, File target) {
         try {
-            // no re-parse of the saved file (CONCEPT_ModelEditor.md §1.1): the just-written file is
+            // no re-parse of the saved file (model-editor.md §1.1): the just-written file is
             // copied to the sidecar base, the DOM is dropped - the base is re-parsed lazily only
             // when a 3-way merge actually runs
             tree.adoptSavedBaseFile(target);

@@ -18,7 +18,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Headless-safe test of the harness view (CONCEPT_Harness.md §3, §15): after a run the
+ * Headless-safe test of the harness view (harness.md §3, §15): after a run the
  * tree model mirrors the task tree (root + children) and the selection protocol shows
  * the metrics-only calculator log.
  *

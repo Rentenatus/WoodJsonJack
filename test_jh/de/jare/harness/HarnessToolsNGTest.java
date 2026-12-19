@@ -23,7 +23,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests for the tooling layer (CONCEPT_Harness.md §13): the permission matrix
+ * Tests for the tooling layer (harness.md §13): the permission matrix
  * (read = automode, write by category, destructive always at least "fragen"),
  * the exposure budget (max K tools per task type), the sandboxing of fs.* onto the
  * project root, and TOOL_ERROR on denial/unknown tools.

@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * The skill registry (CONCEPT_Harness.md §12): skills live as normal files/folders -
+ * The skill registry (harness.md §12): skills live as normal files/folders -
  * global under {@code ~/.wood/skills/skill/}, project-local under
  * {@code <projekt>/.wood/skills/skill/} - the user has full file-level control.
  * Importing/approving a skill writes each of its N descriptions as its own RAG chunk

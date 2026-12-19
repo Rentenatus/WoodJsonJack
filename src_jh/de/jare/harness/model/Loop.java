@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A named loop of the harness model (CONCEPT_Harness.md §5 Loop-Regel, §15.6): an ordered
+ * A named loop of the harness model (harness.md §5 Loop-Regel, §15.6): an ordered
  * list of {@link LoopItem}s. Loops call each other via {@link LoopItem#getLoop()} (subloop
  * recursion on the driver's call stack, bounded by {@code maxDepth}). {@code "main"} is the
  * entry loop of a run.

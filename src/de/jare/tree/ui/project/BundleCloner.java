@@ -33,7 +33,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Executes the bundle clone (concept: docs/concepts/CONCEPT_ProjectView.md, section 5 - implementation plan
+ * Executes the bundle clone (concept: docs/concepts/project-view.md, section 5 - implementation plan
  * phase 6): a new sibling under the sibling convention (first free name), the folder copy carries
  * the descriptor whose {@code name} is rewritten to the new folder name. No ID remapping (Strategy
  * B, section 7): the Wood object IDs and provider synonyms stay exactly as they are.
@@ -408,7 +408,7 @@ public final class BundleCloner {
 
     //
     /**
-     * Shallow mode, bundle-owned externals (concept CONCEPT_ProjectImports.md section 6): an
+     * Shallow mode, bundle-owned externals (concept project-imports.md section 6): an
      * external {@code _woodProviders} file that lives inside ANOTHER bundle is not kept as a
      * file-relative {@code ../} reference - the clone's descriptor gets an {@code imports} entry
      * (bundle name of the original, {@code item} when it is not that bundle's main) instead, the

@@ -1,0 +1,564 @@
+{
+  "_woodObjectId": 1,
+  "modelName": "Produkt",
+  "describedTypes": {
+    "de.jare.musterrk.math.calculator.TarifRechner": {
+      "_woodObjectId": 3,
+      "typeName": "de.jare.musterrk.math.calculator.TarifRechner",
+      "fields": [{
+          "fieldName": "basisPreis",
+          "typeName": "Double",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getBasisPreis",
+          "setter": "setBasisPreis"
+        }, 
+        {
+          "fieldName": "faktor",
+          "typeName": "Double",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getFaktor",
+          "setter": "setFaktor"
+        }, 
+        {
+          "fieldName": "steuerSatz",
+          "typeName": "Double",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getSteuerSatz",
+          "setter": "setSteuerSatz"
+        }, 
+        {
+          "fieldName": "ergebnis",
+          "typeName": "Double",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getErgebnis",
+          "setter": "setErgebnis"
+        }
+        ],
+      "nodeType": "OBJECT",
+      "skippingNulls": false,
+      "primitive": false,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL"
+    },
+    "de.jare.musterrk.model.TarifierungsZweck": {
+      "_woodObjectId": 9,
+      "typeName": "de.jare.musterrk.model.TarifierungsZweck",
+      "nodeType": "STRING",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL",
+      "permittedValues": {
+        "grundpraemie": "GRUNDPRAEMIE",
+        "zuschlag": "ZUSCHLAG",
+        "rabatt": "RABATT"
+      }
+    },
+    "String": {
+      "_woodObjectId": 12,
+      "typeName": "String",
+      "nodeType": "STRING",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "float": {
+      "_woodObjectId": 14,
+      "typeName": "float",
+      "nodeType": "NUMBER",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "long": {
+      "_woodObjectId": 16,
+      "typeName": "long",
+      "nodeType": "LONG",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "Boolean": {
+      "_woodObjectId": 18,
+      "typeName": "Boolean",
+      "nodeType": "BOOLEAN",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "de.jare.musterrk.model.BearbeitungsZweck": {
+      "_woodObjectId": 20,
+      "typeName": "de.jare.musterrk.model.BearbeitungsZweck",
+      "nodeType": "STRING",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL",
+      "permittedValues": {
+        "erfassen": "ERFASSEN",
+        "berechnen": "BERECHNEN",
+        "speichern": "SPEICHERN",
+        "pruefen": "PRUEFEN"
+      }
+    },
+    "de.jare.musterrk.model.TarifArt": {
+      "_woodObjectId": 23,
+      "typeName": "de.jare.musterrk.model.TarifArt",
+      "nodeType": "STRING",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL",
+      "permittedValues": {
+        "privat": "PRIVAT",
+        "export": "EXPORT",
+        "gewerbe": "GEWERBE"
+      }
+    },
+    "de.jare.musterrk.model.Bearbeitung": {
+      "_woodObjectId": 26,
+      "typeName": "de.jare.musterrk.model.Bearbeitung",
+      "fields": [{
+          "fieldName": "bearbeitungsZweck",
+          "typeName": "de.jare.musterrk.model.BearbeitungsZweck",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getBearbeitungsZweck",
+          "setter": "setBearbeitungsZweck"
+        }, 
+        {
+          "fieldName": "berechnung",
+          "typeName": "de.jare.musterrk.model.Berechnung",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getBerechnung",
+          "setter": "setBerechnung"
+        }
+        ],
+      "nodeType": "OBJECT",
+      "skippingNulls": false,
+      "primitive": false,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL"
+    },
+    "de.jare.musterrk.model.Tarif": {
+      "_woodObjectId": 30,
+      "typeName": "de.jare.musterrk.model.Tarif",
+      "fields": [{
+          "fieldName": "tarifName",
+          "typeName": "String",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getTarifName",
+          "setter": "setTarifName"
+        }, 
+        {
+          "fieldName": "tarifArt",
+          "typeName": "de.jare.musterrk.model.TarifArt",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getTarifArt",
+          "setter": "setTarifArt"
+        }, 
+        {
+          "fieldName": "rechner",
+          "typeName": "de.jare.musterrk.math.calculator.TarifRechner",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getRechner",
+          "setter": "setRechner"
+        }, 
+        {
+          "fieldName": "seed",
+          "typeName": "de.jare.musterrk.model.RkSeed",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getSeed",
+          "setter": "setSeed"
+        }
+        ],
+      "nodeType": "OBJECT",
+      "skippingNulls": false,
+      "primitive": false,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL"
+    },
+    "double": {
+      "_woodObjectId": 36,
+      "typeName": "double",
+      "nodeType": "NUMBER",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "de.jare.musterrk.model.ProduktDetails": {
+      "_woodObjectId": 38,
+      "typeName": "de.jare.musterrk.model.ProduktDetails",
+      "fields": [{
+          "fieldName": "beschreibung",
+          "typeName": "String",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getBeschreibung",
+          "setter": "setBeschreibung"
+        }, 
+        {
+          "fieldName": "aktiv",
+          "typeName": "Boolean",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "isAktiv",
+          "setter": "setAktiv"
+        }
+        ],
+      "nodeType": "OBJECT",
+      "skippingNulls": false,
+      "primitive": false,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "Double": {
+      "_woodObjectId": 42,
+      "typeName": "Double",
+      "nodeType": "NUMBER",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "int": {
+      "_woodObjectId": 44,
+      "typeName": "int",
+      "nodeType": "LONG",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "Integer": {
+      "_woodObjectId": 46,
+      "typeName": "Integer",
+      "nodeType": "LONG",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "Float": {
+      "_woodObjectId": 48,
+      "typeName": "Float",
+      "nodeType": "NUMBER",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "de.jare.musterrk.model.Berechnung": {
+      "_woodObjectId": 50,
+      "typeName": "de.jare.musterrk.model.Berechnung",
+      "fields": [{
+          "fieldName": "zweck",
+          "typeName": "de.jare.musterrk.model.BearbeitungsZweck",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getZweck",
+          "setter": "setZweck"
+        }
+        ],
+      "nodeType": "OBJECT",
+      "skippingNulls": false,
+      "primitive": false,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL"
+    },
+    "boolean": {
+      "_woodObjectId": 53,
+      "typeName": "boolean",
+      "nodeType": "BOOLEAN",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "de.jare.musterrk.model.GewinnVerband": {
+      "_woodObjectId": 55,
+      "typeName": "de.jare.musterrk.model.GewinnVerband",
+      "nodeType": "STRING",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL",
+      "permittedValues": {
+        "negativ": "NEGATIV",
+        "ausgeglichen": "AUSGEGLICHEN",
+        "positiv": "POSITIV"
+      }
+    },
+    "de.jare.musterrk.model.Produkt": {
+      "_woodObjectId": 58,
+      "typeName": "de.jare.musterrk.model.Produkt",
+      "fields": [{
+          "fieldName": "produktName",
+          "typeName": "String",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getProduktName",
+          "setter": "setProduktName"
+        }, 
+        {
+          "fieldName": "produktArt",
+          "typeName": "de.jare.musterrk.model.ProduktArt",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getProduktArt",
+          "setter": "setProduktArt"
+        }, 
+        {
+          "fieldName": "tarif",
+          "typeName": "de.jare.musterrk.model.Tarif",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getTarif",
+          "setter": "setTarif"
+        }, 
+        {
+          "fieldName": "seed",
+          "typeName": "de.jare.musterrk.model.RkSeed",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getSeed",
+          "setter": "setSeed"
+        }, 
+        {
+          "fieldName": "details",
+          "typeName": "de.jare.musterrk.model.ProduktDetails",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getDetails",
+          "setter": "setDetails"
+        }
+        ],
+      "nodeType": "OBJECT",
+      "skippingNulls": false,
+      "primitive": false,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "visibility": "PUBLIC"
+    },
+    "Long": {
+      "_woodObjectId": 65,
+      "typeName": "Long",
+      "nodeType": "LONG",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ]
+    },
+    "de.jare.musterrk.model.ProduktArt": {
+      "_woodObjectId": 67,
+      "typeName": "de.jare.musterrk.model.ProduktArt",
+      "nodeType": "STRING",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL",
+      "permittedValues": {
+        "lizenz": "LIZENZ",
+        "paket": "PAKET",
+        "modul": "MODUL"
+      }
+    },
+    "de.jare.musterrk.model.RkSeed": {
+      "_woodObjectId": 70,
+      "typeName": "de.jare.musterrk.model.RkSeed",
+      "fields": [{
+          "fieldName": "seedName",
+          "typeName": "String",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getSeedName",
+          "setter": "setSeedName"
+        }, 
+        {
+          "fieldName": "seedVersion",
+          "typeName": "String",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getSeedVersion",
+          "setter": "setSeedVersion"
+        }, 
+        {
+          "fieldName": "tarifArt",
+          "typeName": "de.jare.musterrk.model.TarifArt",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getTarifArt",
+          "setter": "setTarifArt"
+        }, 
+        {
+          "fieldName": "rechner",
+          "typeName": "de.jare.musterrk.math.calculator.TarifRechner",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getRechner",
+          "setter": "setRechner"
+        }, 
+        {
+          "fieldName": "bearbeitung",
+          "typeName": "de.jare.musterrk.model.Bearbeitung",
+          "collectionType": "none",
+          "required": true,
+          "constructorParam": false,
+          "getter": "getBearbeitung",
+          "setter": "setBearbeitung"
+        }
+        ],
+      "nodeType": "OBJECT",
+      "skippingNulls": false,
+      "primitive": false,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL"
+    },
+    "de.jare.musterrk.model.TarifierungsArt": {
+      "_woodObjectId": 77,
+      "typeName": "de.jare.musterrk.model.TarifierungsArt",
+      "nodeType": "STRING",
+      "skippingNulls": false,
+      "primitive": true,
+      "reflective": false,
+      "annotations": [{
+          "name": "doc:*"
+        }
+        ],
+      "origin": "EXTERNAL",
+      "permittedValues": {
+        "nach_leistung": "NACH_LEISTUNG",
+        "pauschal": "PAUSCHAL",
+        "prozentual": "PROZENTUAL"
+      }
+    },
+    "Object": {
+      "_woodObjectId": 80,
+      "typeName": "Object",
+      "nodeType": "OBJECT",
+      "skippingNulls": false,
+      "primitive": false,
+      "reflective": false
+    }
+  },
+  "repoDescriptors": {},
+  "imports": [
+    "RkSeed", "Tarif"],
+  "withSelfDescription": false,
+  "rootNodeCast": "de.jare.musterrk.model.Produkt"
+}

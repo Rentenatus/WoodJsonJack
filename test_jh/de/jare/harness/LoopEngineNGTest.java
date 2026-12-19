@@ -26,8 +26,8 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Tests of the configurable loop execution in {@link HarnessEngine} (CONCEPT_Harness.md
- * §15.6, docs/working/DESIGN_Loops.md §3): START fires once (also across RESTART),
+ * Tests of the configurable loop execution in {@link HarnessEngine} (harness.md
+ * §15.6, docs/working/design-loops.md §3): START fires once (also across RESTART),
  * EXECUTE order, BREAK leaves the loop with CLOSE in finally, subloop items and the
  * depth guard, CATCH on DOMAIN errors (incl. unwind one level up), TECHNICAL bypasses
  * CATCH and fails hard, and a raw Throwable never crosses the loop boundary.

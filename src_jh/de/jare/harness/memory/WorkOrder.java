@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * The WorkOrder (Bearbeitungsauftrag) - the MEMORY of the current calculation and part of the
- * RUNTIME TRUTH of a run (CONCEPT_Harness.md §3 layering, docs/working/DESIGN_Quest_WorkOrder.md):
+ * RUNTIME TRUTH of a run (harness.md §3 layering, docs/working/design-quest-work-order.md):
  * created in memory when the UI AskAi action fires, with the slot id (e.g. "askai.base") and at
  * least the raw user prompt as a field, plus the call log and status that grow during the run.
  * The {@link TaskData} root referenced here is only the PERSISTED PROJECTION of this

@@ -1,0 +1,713 @@
+<html>
+<head>
+<title>TestNG:  Command line test</title>
+<link href="../testng.css" rel="stylesheet" type="text/css" />
+<link href="../my-testng.css" rel="stylesheet" type="text/css" />
+
+<style type="text/css">
+.log { display: none;} 
+.stack-trace { display: none;} 
+</style>
+<script type="text/javascript">
+<!--
+function flip(e) {
+  current = e.style.display;
+  if (current == 'block') {
+    e.style.display = 'none';
+    return 0;
+  }
+  else {
+    e.style.display = 'block';
+    return 1;
+  }
+}
+
+function toggleBox(szDivId, elem, msg1, msg2)
+{
+  var res = -1;  if (document.getElementById) {
+    res = flip(document.getElementById(szDivId));
+  }
+  else if (document.all) {
+    // this is the way old msie versions work
+    res = flip(document.all[szDivId]);
+  }
+  if(elem) {
+    if(res == 0) elem.innerHTML = msg1; else elem.innerHTML = msg2;
+  }
+
+}
+
+function toggleAllBoxes() {
+  if (document.getElementsByTagName) {
+    d = document.getElementsByTagName('div');
+    for (i = 0; i < d.length; i++) {
+      if (d[i].className == 'log') {
+        flip(d[i]);
+      }
+    }
+  }
+}
+
+// -->
+</script>
+
+</head>
+<body>
+<h2 align='center'>Command line test</h2><table border='1' align="center">
+<tr>
+<td>Tests passed/Failed/Skipped:</td><td>87/0/0</td>
+</tr><tr>
+<td>Started on:</td><td>Thu Oct 15 22:49:09 CEST 2026</td>
+</tr>
+<tr><td>Total time:</td><td>1 seconds (1919 ms)</td>
+</tr><tr>
+<td>Included groups:</td><td></td>
+</tr><tr>
+<td>Excluded groups:</td><td></td>
+</tr>
+</table><p/>
+<small><i>(Hover the method name to see the test class name)</i></small><p/>
+<table width='100%' border='1' class='invocation-passed'>
+<tr><td colspan='4' align='center'><b>PASSED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testNrIsMonotonicAcrossTypes()'><b>testNrIsMonotonicAcrossTypes</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testFieldClickShowsParentAndFocusesRow()'><b>testFieldClickShowsParentAndFocusesRow</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddContentListener_WithLevel()'><b>testAddContentListener_WithLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRegisterDuplicateTypeThrows()'><b>testRegisterDuplicateTypeThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>java.lang.IllegalArgumentException: fast log type registered twice: parser
+	at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:73)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterDuplicateTypeThrows(FastLogNGTest.java:75)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace436532993", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace436532993'><pre>java.lang.IllegalArgumentException: fast log type registered twice: parser
+	at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:73)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterDuplicateTypeThrows(FastLogNGTest.java:75)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:139)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:664)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:227)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:50)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:957)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:200)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:148)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:128)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:848)
+	at org.testng.TestRunner.run(TestRunner.java:621)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:443)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:437)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:397)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:336)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1280)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1200)
+	at org.testng.TestNG.runSuites(TestNG.java:1114)
+	at org.testng.TestNG.run(TestNG.java:1082)
+	at org.testng.TestNG.privateMain(TestNG.java:1440)
+	at org.testng.TestNG.main(TestNG.java:1404)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveContentListener()'><b>testRemoveContentListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRegisterTypeAndGetTypes()'><b>testRegisterTypeAndGetTypes</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveSelectionListener()'><b>testRemoveSelectionListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSameListener_MultipleLevels()'><b>testSameListener_MultipleLevels</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testDefaultMaxEntries()'><b>testDefaultMaxEntries</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testConstructorInvalidMaxEntriesThrows()'><b>testConstructorInvalidMaxEntriesThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+	at de.jare.tree.control.fastlog.FastLog.&lt;init&gt;(FastLog.java:57)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testConstructorInvalidMaxEntriesThrows(FastLogNGTest.java:195)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace952486988", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace952486988'><pre>java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+	at de.jare.tree.control.fastlog.FastLog.&lt;init&gt;(FastLog.java:57)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testConstructorInvalidMaxEntriesThrows(FastLogNGTest.java:195)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:139)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:664)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:227)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:50)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:957)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:200)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:148)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:128)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:848)
+	at org.testng.TestRunner.run(TestRunner.java:621)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:443)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:437)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:397)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:336)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1280)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1200)
+	at org.testng.TestNG.runSuites(TestNG.java:1114)
+	at org.testng.TestNG.run(TestNG.java:1082)
+	at org.testng.TestNG.privateMain(TestNG.java:1440)
+	at org.testng.TestNG.main(TestNG.java:1404)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesInvalidThrows()'><b>testSetMaxEntriesInvalidThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+	at de.jare.tree.control.fastlog.FastLog.setMaxEntries(FastLog.java:119)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesInvalidThrows(FastLogNGTest.java:234)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace2085002312", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace2085002312'><pre>java.lang.IllegalArgumentException: maxEntries must be at least 1: 0
+	at de.jare.tree.control.fastlog.FastLog.setMaxEntries(FastLog.java:119)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesInvalidThrows(FastLogNGTest.java:234)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:139)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:664)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:227)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:50)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:957)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:200)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:148)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:128)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:848)
+	at org.testng.TestRunner.run(TestRunner.java:621)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:443)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:437)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:397)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:336)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1280)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1200)
+	at org.testng.TestNG.runSuites(TestNG.java:1114)
+	at org.testng.TestNG.run(TestNG.java:1082)
+	at org.testng.TestNG.privateMain(TestNG.java:1440)
+	at org.testng.TestNG.main(TestNG.java:1404)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testDetailButtonEnablement()'><b>testDetailButtonEnablement</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testClearType()'><b>testClearType</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddSelectionListener_TreeFocusListener()'><b>testAddSelectionListener_TreeFocusListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testSingleObjectFieldChoiceReplacesValue()'><b>testSingleObjectFieldChoiceReplacesValue</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testMasterControlParseModeChangeWritesEntry()'><b>testMasterControlParseModeChangeWritesEntry</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddFocusListener_SpecificLevel()'><b>testAddFocusListener_SpecificLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveUndoRedoListener()'><b>testRemoveUndoRedoListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testCandidatesFallBackToPlainNamesWithoutTemplate()'><b>testCandidatesFallBackToPlainNamesWithoutTemplate</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testGetEntriesReturnsSnapshot()'><b>testGetEntriesReturnsSnapshot</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testInitialState()'><b>testInitialState</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddListener_NullParameters()'><b>testAddListener_NullParameters</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteToNonWritableTypeThrows()'><b>testWriteToNonWritableTypeThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>de.jare.tree.control.fastlog.FastLogWriteException: Fast log type &apos;system&apos; is not writable
+	at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:155)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToNonWritableTypeThrows(FastLogNGTest.java:105)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace521081105", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace521081105'><pre>de.jare.tree.control.fastlog.FastLogWriteException: Fast log type &apos;system&apos; is not writable
+	at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:155)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToNonWritableTypeThrows(FastLogNGTest.java:105)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:139)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:664)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:227)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:50)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:957)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:200)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:148)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:128)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:848)
+	at org.testng.TestRunner.run(TestRunner.java:621)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:443)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:437)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:397)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:336)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1280)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1200)
+	at org.testng.TestNG.runSuites(TestNG.java:1114)
+	at org.testng.TestNG.run(TestNG.java:1082)
+	at org.testng.TestNG.privateMain(TestNG.java:1440)
+	at org.testng.TestNG.main(TestNG.java:1404)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.parse.SoftParseNGTest.testTreeIsGreenAfterMatrixRemoval()'><b>testTreeIsGreenAfterMatrixRemoval</b><br>Test class: de.jare.tree.parse.SoftParseNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.parse.SoftParseNGTest@6cc7b4de</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testDescribedObjectFieldOffersInstances()'><b>testDescribedObjectFieldOffersInstances</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testMasterControlFastLogLimitEvicts()'><b>testMasterControlFastLogLimitEvicts</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testPrimitiveRowGetsSyntheticValueRow()'><b>testPrimitiveRowGetsSyntheticValueRow</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testDetailButtonDisabledWithoutValue()'><b>testDetailButtonDisabledWithoutValue</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSetActiveEditor()'><b>testSetActiveEditor</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testSoftAddDisabledWhenNoSelection()'><b>testSoftAddDisabledWhenNoSelection</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@32cf48b7</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testListenerNotifiedOnAddAndClear()'><b>testListenerNotifiedOnAddAndClear</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testFireSelection()'><b>testFireSelection</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddUndoRedoListener_WithLevel()'><b>testAddUndoRedoListener_WithLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testSoftAddDisabledWhenReadonly()'><b>testSoftAddDisabledWhenReadonly</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@32cf48b7</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testUnparsedObjectFieldHasNoCandidates()'><b>testUnparsedObjectFieldHasNoCandidates</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSetActiveEditor_NoChange()'><b>testSetActiveEditor_NoChange</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteAfterClearContinuesNr()'><b>testWriteAfterClearContinuesNr</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testCompleteWorkflow()'><b>testCompleteWorkflow</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRegisterNullTypeThrows()'><b>testRegisterNullTypeThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>java.lang.IllegalArgumentException: type must not be null
+	at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:69)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterNullTypeThrows(FastLogNGTest.java:82)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace733943822", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace733943822'><pre>java.lang.IllegalArgumentException: type must not be null
+	at de.jare.tree.control.fastlog.FastLog.registerType(FastLog.java:69)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testRegisterNullTypeThrows(FastLogNGTest.java:82)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:139)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:664)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:227)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:50)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:957)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:200)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:148)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:128)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:848)
+	at org.testng.TestRunner.run(TestRunner.java:621)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:443)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:437)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:397)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:336)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1280)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1200)
+	at org.testng.TestNG.runSuites(TestNG.java:1114)
+	at org.testng.TestNG.run(TestNG.java:1082)
+	at org.testng.TestNG.privateMain(TestNG.java:1440)
+	at org.testng.TestNG.main(TestNG.java:1404)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRingBufferEvictsOldest()'><b>testRingBufferEvictsOldest</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddContentListener_DefaultLevel()'><b>testAddContentListener_DefaultLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testNrContinuesAfterEviction()'><b>testNrContinuesAfterEviction</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testTryWrite()'><b>testTryWrite</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testCandidatesAndValueColumnUseEditString()'><b>testCandidatesAndValueColumnUseEditString</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testMasterControlDefaultTypes()'><b>testMasterControlDefaultTypes</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testMasterControlParseProblemsWritesEntry()'><b>testMasterControlParseProblemsWritesEntry</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesGrowAllowsMoreEntries()'><b>testSetMaxEntriesGrowAllowsMoreEntries</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveListener_NullParameters()'><b>testRemoveListener_NullParameters</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testInstanceIndependence()'><b>testInstanceIndependence</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSameListener_SingleRegistrationWithoutLevel()'><b>testSameListener_SingleRegistrationWithoutLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testPrimitiveFallbackOffersNodeTypes()'><b>testPrimitiveFallbackOffersNodeTypes</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testClearAll()'><b>testClearAll</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testInternalConnections()'><b>testInternalConnections</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testRemoveFocusListener()'><b>testRemoveFocusListener</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddSelectionListener_WithLevel()'><b>testAddSelectionListener_WithLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testRemoveListener()'><b>testRemoveListener</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testSetMaxEntriesTrimsOldest()'><b>testSetMaxEntriesTrimsOldest</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteToUnknownTypeThrows()'><b>testWriteToUnknownTypeThrows</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td><div><pre>de.jare.tree.control.fastlog.FastLogWriteException: Unknown fast log type: ghost
+	at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:152)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToUnknownTypeThrows(FastLogNGTest.java:112)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1846406218", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1846406218'><pre>de.jare.tree.control.fastlog.FastLogWriteException: Unknown fast log type: ghost
+	at de.jare.tree.control.fastlog.FastLog.write(FastLog.java:152)
+	at de.jare.tree.control.fastlog.FastLogNGTest.testWriteToUnknownTypeThrows(FastLogNGTest.java:112)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:139)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:664)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:227)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:50)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:957)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:200)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:148)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:128)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:848)
+	at org.testng.TestRunner.run(TestRunner.java:621)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:443)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:437)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:397)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:336)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1280)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1200)
+	at org.testng.TestNG.runSuites(TestNG.java:1114)
+	at org.testng.TestNG.run(TestNG.java:1082)
+	at org.testng.TestNG.privateMain(TestNG.java:1440)
+	at org.testng.TestNG.main(TestNG.java:1404)
+</pre></div></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddFocusListener_DefaultLevel()'><b>testAddFocusListener_DefaultLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteNullMessageBecomesEmpty()'><b>testWriteNullMessageBecomesEmpty</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testGetSelectionStackManager()'><b>testGetSelectionStackManager</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testWholeListReferenceCandidateAndApply()'><b>testWholeListReferenceCandidateAndApply</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testFireMethods_NullParameters()'><b>testFireMethods_NullParameters</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testPrimitiveArrayIsNotInlineEditable()'><b>testPrimitiveArrayIsNotInlineEditable</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testAddUndoRedoListener_DefaultLevel()'><b>testAddUndoRedoListener_DefaultLevel</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testSoftAddAnnotationDisabledWhenNodeCannotParentAnnotation()'><b>testSoftAddAnnotationDisabledWhenNodeCannotParentAnnotation</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@32cf48b7</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testUiTypeRegisteredWritable()'><b>testUiTypeRegisteredWritable</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@32cf48b7</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testGetUndoManager()'><b>testGetUndoManager</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testFireContentCommand()'><b>testFireContentCommand</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testAnnotationRowShowsAnnotationInJsonType()'><b>testAnnotationRowShowsAnnotationInJsonType</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testAddListenerTwiceRegisteredOnce()'><b>testAddListenerTwiceRegisteredOnce</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testGetType()'><b>testGetType</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testObjectSelectionBuildsRows()'><b>testObjectSelectionBuildsRows</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JackEditPopupEnablementNGTest.testSoftAddNodeEnabledNoDisabledLog()'><b>testSoftAddNodeEnabledNoDisabledLog</b><br>Test class: de.jare.tree.ui.JackEditPopupEnablementNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JackEditPopupEnablementNGTest@32cf48b7</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testApplyPrimitiveListResult()'><b>testApplyPrimitiveListResult</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testManagersInitialization()'><b>testManagersInitialization</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testWriteToWritableType()'><b>testWriteToWritableType</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.control.fastlog.FastLogNGTest.testGetEntriesFilter()'><b>testGetEntriesFilter</b><br>Test class: de.jare.tree.control.fastlog.FastLogNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.fastlog.FastLogNGTest@b9afc07</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testObjectListCollectionDataAndApply()'><b>testObjectListCollectionDataAndApply</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testSetActiveEditorSilent()'><b>testSetActiveEditorSilent</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.ui.JsonJackFieldTableModelNGTest.testFocusedRowSelectionSurvivesModelRebuilds()'><b>testFocusedRowSelectionSurvivesModelRebuilds</b><br>Test class: de.jare.tree.ui.JsonJackFieldTableModelNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.ui.JsonJackFieldTableModelNGTest@679b62af</td></tr>
+<tr>
+<td title='de.jare.tree.parse.AnnotationSoftParseNGTest.testFieldDeletionRemovesTheAnnotationWithIt()'><b>testFieldDeletionRemovesTheAnnotationWithIt</b><br>Test class: de.jare.tree.parse.AnnotationSoftParseNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.parse.AnnotationSoftParseNGTest@517cd4b</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testMultipleListeners_DifferentLevels()'><b>testMultipleListeners_DifferentLevels</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testGetClipboardManager()'><b>testGetClipboardManager</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+<tr>
+<td title='de.jare.tree.parse.SoftParseNGTest.testMatrixIsTheOnlyParseProblem()'><b>testMatrixIsTheOnlyParseProblem</b><br>Test class: de.jare.tree.parse.SoftParseNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.parse.SoftParseNGTest@6cc7b4de</td></tr>
+<tr>
+<td title='de.jare.tree.parse.AnnotationSoftParseNGTest.testAnnotationBindingMatrix()'><b>testAnnotationBindingMatrix</b><br>Test class: de.jare.tree.parse.AnnotationSoftParseNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.parse.AnnotationSoftParseNGTest@517cd4b</td></tr>
+<tr>
+<td title='de.jare.tree.control.JackMasterControlNGTest.testGetActiveEditor()'><b>testGetActiveEditor</b><br>Test class: de.jare.tree.control.JackMasterControlNGTest</td>
+<td></td>
+<td>0</td>
+<td>de.jare.tree.control.JackMasterControlNGTest@76a4d6c</td></tr>
+</table><p>
+</body>
+</html>

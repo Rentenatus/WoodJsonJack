@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The facade context every calculator receives (CONCEPT_Harness.md §14): facades only,
+ * The facade context every calculator receives (harness.md §14): facades only,
  * never raw engine access. This skeleton implements the pieces the deterministic
  * calculators need today - prompts, tools, rag, skills, mindset, lineage and ui are
  * added with their concept sections.

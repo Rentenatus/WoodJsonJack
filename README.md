@@ -4,7 +4,7 @@ Wood Json Jack is a developer‑friendly JSON editor designed for everyone who h
 ## Ecosystem layering
 WoodJsonJack is the top layer of a small ecosystem:
 `jsonCasted` (base library) → `jsonCasted_edit` (editor framework) → **WoodHarness** (agent harness, own product, sources in `src_jh/`) → **WoodJsonJack** (this Swing editor, `src/`).
-WoodHarness is host-agnostic: it depends only on jsonCasted/jsonpost and talks to its host (WJJ today, a TUI later) exclusively through the SPI `de.jare.harness.spi.HarnessHost` / `HarnessView`. See `docs/concepts/CONCEPT_Harness.md`.
+WoodHarness is host-agnostic: it depends only on jsonCasted/jsonpost and talks to its host (WJJ today, a TUI later) exclusively through the SPI `de.jare.harness.spi.HarnessHost` / `HarnessView`. See `docs/concepts/harness.md`.
 
 **Note:** WoodHarness is still **experimental and under active development.** The architecture and SPI separation described above are in place and the harness runs against local Ollama models (the AI assistant pane shows live loop actions and the final answer), but it is not yet a stable product — expect breaking changes in `assets/harness/harness-model.json` and the `src_jh/` API.
 
@@ -54,7 +54,7 @@ A project (`.wood/project.json`) groups JSON files into **bundles** (a folder wi
 - **BAK snapshots:** "Snapshot (BAK) now" freezes a self-contained copy of the whole bundle below `.wood/bak/<bundle>/<contentHash>/` (dedupe by hash, prune to newest 20); "BAK stands..." lists them and opens one as ISOLATED for diffing against the working tree.
 - Helpers in the bundle/item menus: **Copy as Path**, **Show in Explorer**.
 
-See `docs/concepts/CONCEPT_ProjectImports.md` and `docs/concepts/CONCEPT_ProjectView.md` for the concepts.
+See `docs/concepts/project-imports.md` and `docs/concepts/project-view.md` for the concepts.
 
 ---
 
@@ -77,11 +77,12 @@ self-describing model descriptions, with both edit modes on the same tree.
 | Error feedback | Problems view and validation decorators on the nodes | Red node labels, parse problems in the fast log, and the fast log message window opens on every refused hard change — a refusal is never silent |
 | Undo / Redo | Command stack of the editing domain | Undoable commands as well — including the rollback of refused hard renames and re-binding primitive value edits in both modes |
 | References | EReferences with cross-document proxies resolved by the resource set | Wood links (`_woodLink`): loss-free import and export, reference stubs, deleted but referenced objects stay selectable in the linking set |
-| Display labels | Generated item providers / label features per type | `@editString` annotation per type (annotation concept): the declaration value is the default template — the description model itself renders `describedTypes` entries as `Type ${typeName}:${nodeType}` and the maps as `map::${size}`. Placeholders `${field}`, `${key}` (member/map key), `${woodId}`, `${jsonType}`, meta `${size}`/`${length}`/`${type}` with a filter chain (`|upper`, `|substr:a:b`, `|default:'…'`), evaluated by `EditStringEvaluator` in tree and panes |
+| Display labels | Generated item providers / label features per type | `@editString` annotation per type (annotation concept): the declaration value is the default template — the description model itself renders `describedTypes` entries as `Type ${typeName}:${nodeType}` and the maps as `map[${size}]`. Placeholders `${field}`, `${key}` (member/map key), `${woodId}`, `${jsonType}`, meta `${size}`/`${length}`/`${type}` with a filter chain (`|upper`, `|substr:a:b`, `|default:'…'`), evaluated by `EditStringEvaluator` in tree and panes |
 | Element type restriction of collections | EReference/containment type bounds in Ecore | `@allowedTypeKeys:<field>` field-level annotation: a whitelist of concrete type keys per collection field; hard mode validates it (`model.allowedTypeKeys`) and the add menu offers only the allowed types |
 | Sorting array entries | None — list order is manual | `@sortableList:<field>` whitelist plus named comparator declarations on the field (`DslComparatorDef`: name + DSL spec like `"age, -lower(name)"`, pure data, no class loading); the popup's Sort submenu runs one undoable `SortNodesCommand`, only model-resolved rows take part |
 | UI toolkit | SWT/JFace: tree plus property sheet | Swing: tree plus the Attributes and Object panes — sandbox views that show model side and instance side of the same node, with comboboxes and detail dialogs |
 | Serialization | XMI (or a generated JSON format) | JSON, loss-free round trip including links and annotations |
+| Code generation | `.genmodel` (XMI decorator model) decides per class which artifacts are generated (interface/impl/…); JET/Acceleo templates are XML/Ecore models; merge-safe regeneration with protected user-code regions | Concept stage. The key difference: in EMF, the *how* (JET XML template) and the *what* (genmodel XMI) are separate, binary artifacts — with us both live in the same typed JSON world: the generator tree is edited by the same wjj editor as the instances, with validation, undo, diff and `_woodLink`s (Acceleo MTL, `.mtl` with `[template]`/`[file]`/`[for]`, is the textual variant — our tree is the structured equivalent, no text parser). Construct: GeneratorSet → rule(scope over types, artifact kind) → ordered generator list → Emit/ForEach/If/Ref tree; fragments linked via `_woodLink`, project overrides bundle; wholesale regeneration into the readonly `gen` partition — `docs/concepts/generator-as-model.md`, `docs/concepts/artifact-generation.md` |
 
 Both worlds share the same goal — an instance that provably fits its model. The difference
 is the road: EMF insists on it from the first click, Wood Json Jack lets you sketch first

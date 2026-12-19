@@ -10,6 +10,7 @@ import de.jare.jsoncasted.editor.command.CommandResult;
 import de.jare.jsoncasted.editor.command.EditCommand;
 import de.jare.jsoncasted.editor.command.JackUpdateAction;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.REBUILD_AFFECTED;
+import static de.jare.jsoncasted.editor.command.JackUpdateAction.REBUILD_CLIPBOARD;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.SELECT_ADDED;
 import static de.jare.jsoncasted.editor.command.JackUpdateAction.SELECT_UPDATED;
 import de.jare.jsoncasted.editor.core.EditNode;
@@ -100,11 +101,11 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
         linkCheckBox.setIcon(new ImageIcon(getClass().getResource("/icons/no_link.png")));
         rightPanel.add(linkCheckBox);
 
-        // checkbox for the diff view mode of the container's right pane (concept docs/concepts/CONCEPT_TreeDiffView.md)
+        // checkbox for the diff view mode of the container's right pane (concept docs/concepts/tree-diff-view.md)
         diffCheckBox = new JCheckBox("Diff");
         diffCheckBox.setToolTipText("Show the tree diff view in this tab (mark a side in the root popup first)");
 
-        // checkbox for the model view mode of the container's right pane (concept docs/concepts/CONCEPT_ModelView.md)
+        // checkbox for the model view mode of the container's right pane (concept docs/concepts/model-view.md)
         modelCheckBox = new JCheckBox("Model");
         modelCheckBox.setToolTipText("Show the model (description file) in this tab's right pane");
 
@@ -283,6 +284,12 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
                         selectEditNodes(result.getUpdatedNodes());
                         break;
                     }
+                    case REBUILD_CLIPBOARD -> {
+                        // clipboard-only action (copy/cut/paste stash): the tree content did not change -
+                        // no rebuild, the expansion state stays as it is; the clipboard panel is
+                        // refreshed by the ClipboardManager's own change listeners
+                        break;
+                    }
                     default -> {
                         // Unknown update action, consider fallback reload to ensure consistency.
                         fallbackReload = true;
@@ -383,6 +390,13 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
                 return false;
             }
 
+            if (JackTreeModel.isHiddenLinkLeaf(parentEditNode, editNode)) {
+                // link leafs under a property have no own swing row - the parent row renders the
+                // link inline, so a structure change only repaints the parent
+                model.nodeChanged(parentSwingNode);
+                return true;
+            }
+
             DefaultMutableTreeNode newSwingNode = JackTreeModel.buildSubtree(editNode);
             int index = model.resolveChildIndex(parentEditNode, editNode);
             if (index < 0 || index > parentSwingNode.getChildCount()) {
@@ -401,6 +415,15 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
             JackTreeModel model = getModel();
             DefaultMutableTreeNode swingNode = model.findNodeById(editNode.getEditId());
             if (swingNode == null) {
+                // hidden link leaf: no own swing row - repaint the parent property row instead
+                final EditNode parent = editNode.getParent();
+                if (parent != null && JackTreeModel.isHiddenLinkLeaf(parent, editNode)) {
+                    DefaultMutableTreeNode parentSwingNode = model.findNodeById(parent.getEditId());
+                    if (parentSwingNode != null) {
+                        model.nodeChanged(parentSwingNode);
+                        return true;
+                    }
+                }
                 return false;
             }
 
@@ -438,7 +461,7 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
     }
 
     /**
-     * Sets the diff marks of this tree (concept docs/concepts/CONCEPT_TreeDiffView.md section 4). The controller fills the map
+     * Sets the diff marks of this tree (concept docs/concepts/tree-diff-view.md section 4). The controller fills the map
      * when the diff view opens or re-diffs; null clears it. The renderer reads it at paint time - null renders
      * exactly as without the diff view.
      *
@@ -520,7 +543,7 @@ public class JackEditTree extends JPanel implements TreeFocusComponent {
     }
 
     /**
-     * Feeds the staleness of the diff marks into the container's header summary (concept docs/concepts/CONCEPT_TreeDiffView.md
+     * Feeds the staleness of the diff marks into the container's header summary (concept docs/concepts/tree-diff-view.md
      * section 5): the marks self-validate per node at paint time; this walk only aggregates the count for the
      * "N of M marks outdated" line, riding the existing 200ms tick of the parse refresh.
      */

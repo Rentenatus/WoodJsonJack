@@ -47,7 +47,7 @@ import javax.swing.tree.TreeSelectionModel;
 
 /**
  * The project sidebar: the third panel far left of the Wood editor (concept:
- * docs/concepts/CONCEPT_ProjectView.md, sections 1, 2, 3 and 8). It renders the project document as a
+ * docs/concepts/project-view.md, sections 1, 2, 3 and 8). It renders the project document as a
  * projection tree: partitions on level 1, physical structure below, lazy loading on expansion,
  * read-mostly state - opening a JSON file reuses the existing tab machinery.
  *
@@ -167,7 +167,7 @@ public class ProjectSidebar extends JPanel {
      */
     public void closeProject() {
         if (projectRoot != null) {
-            // lifecycle of the sidecar merge bases (CONCEPT_ModelEditor.md §1.1): prune the
+            // lifecycle of the sidecar merge bases (model-editor.md §1.1): prune the
             // project-local base dir on project close
             de.jare.jsoncasted.project.BaseSnapshotFiles.cleanup(
                     de.jare.jsoncasted.project.BaseSnapshotFiles.baseDirForProject(projectRoot));
@@ -294,7 +294,7 @@ public class ProjectSidebar extends JPanel {
                 if (file != null && isJson(file)) {
                     // a file that is already open is only selected and shown - never opened a
                     // second time (the second copy would be an isolated one outside the import
-                    // wiring, concept CONCEPT_ProjectImports.md)
+                    // wiring, concept project-imports.md)
                     if (window.selectOpenTab(file)) {
                         break;
                     }
@@ -610,7 +610,7 @@ public class ProjectSidebar extends JPanel {
                 importsItem.setToolTipText("The descriptor's imports with their resolutions (concept section 6)");
                 importsItem.addActionListener(ev -> BundleImportsDialog.show(window, projectRoot, node.getFile()));
                 popup.add(importsItem);
-                // BAK stands (concept CONCEPT_ProjectImports.md section 10): freeze the bundle as a
+                // BAK stands (concept project-imports.md section 10): freeze the bundle as a
                 // self-contained snapshot below .wood/bak - the stands open as ISOLATED look-up views
                 JMenuItem bakItem = new JMenuItem("BAK stands...");
                 bakItem.setToolTipText("Freeze this bundle as a BAK stand and open earlier stands as ISOLATED (read-only, no import wiring)");
@@ -732,7 +732,7 @@ public class ProjectSidebar extends JPanel {
     }
 
     /**
-     * The BAK snapshot of a bundle (concept CONCEPT_ProjectImports.md, section 10): freezes the
+     * The BAK snapshot of a bundle (concept project-imports.md, section 10): freezes the
      * whole bundle (descriptor + files, self-contained deep copy) below
      * {@code .wood/bak/<bundle>/<contentHash>/} - an unchanged bundle reuses its existing stand.
      *

@@ -7,7 +7,7 @@
 package de.jare.harness;
 
 /**
- * The ABORT counters of one run (CONCEPT_Harness.md §2, §5 abortLimits, §14 ctx.limits).
+ * The ABORT counters of one run (harness.md §2, §5 abortLimits, §14 ctx.limits).
  * The ABORT calculator is consulted in every loop; the engine also enforces them
  * deterministically as a hard stop.
  *

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Maps the engine results to the visual marks of the tree diff view (concept docs/concepts/CONCEPT_TreeDiffView.md section 4).
+ * Maps the engine results to the visual marks of the tree diff view (concept docs/concepts/tree-diff-view.md section 4).
  * W2 maps the {@link DiffReport} of ours against the frozen copy; W3 maps the {@link MergePlan}: ours deltas (the
  * user's own edits), the apply list (incoming theirs changes) and the conflicts.
  *
@@ -138,9 +138,9 @@ final class DiffMarkBuilder {
     private static void markPairDiff(Ctx ctx, DeltaOp op) {
         switch (op.getType()) {
             case ADD ->
-                put(ctx.marksRight, theirsAdded(ctx, op), markOf(op, op.toString()));
+                putSubtree(ctx.marksRight, theirsAdded(ctx, op), markOf(op, op.toString()));
             case REMOVE ->
-                put(ctx.marksLeft, resolve(ctx.oursRoot, op.getKey()), markOf(op, op.toString()));
+                putSubtree(ctx.marksLeft, resolve(ctx.oursRoot, op.getKey()), markOf(op, op.toString()));
             case MODIFY ->
                 markModify(ctx, op, op.toString());
             case MOVE -> {
@@ -163,9 +163,9 @@ final class DiffMarkBuilder {
         final String tooltip = THEIRS_PREFIX + op;
         switch (op.getType()) {
             case ADD ->
-                put(ctx.marksRight, theirsAdded(ctx, op), markOf(op, tooltip));
+                putSubtree(ctx.marksRight, theirsAdded(ctx, op), markOf(op, tooltip));
             case REMOVE ->
-                put(ctx.marksLeft, resolve(ctx.oursRoot, op.getKey()), markOf(op, tooltip));
+                putSubtree(ctx.marksLeft, resolve(ctx.oursRoot, op.getKey()), markOf(op, tooltip));
             case MODIFY ->
                 markModify(ctx, op, tooltip);
             case MOVE -> {
@@ -189,11 +189,11 @@ final class DiffMarkBuilder {
         final String tooltip = OURS_PREFIX + op;
         switch (op.getType()) {
             case ADD ->
-                put(ctx.marksLeft, oursAdded(ctx, op), markOf(op, tooltip));
+                putSubtree(ctx.marksLeft, oursAdded(ctx, op), markOf(op, tooltip));
             case MODIFY ->
                 markOursModify(ctx, op, tooltip);
             case REMOVE ->
-                put(ctx.marksRight, resolve(ctx.copyRoot, op.getKey()), markOf(op, tooltip));
+                putSubtree(ctx.marksRight, resolve(ctx.copyRoot, op.getKey()), markOf(op, tooltip));
             case MOVE -> {
                 // ours moved the node: ours carries it at newParent[newIndex], the copy at the base path
                 put(ctx.marksLeft, resolve(ctx.oursRoot, theirPathOf(op)), markOf(op, tooltip));
@@ -472,6 +472,23 @@ final class DiffMarkBuilder {
         if (node != null) {
             // the node's hash at diff time drives the staleness check at paint time
             marks.put(node, mark.withMerkleHash(node.getMerkleHash()));
+        }
+    }
+
+    /**
+     * Puts the mark on the node AND its whole subtree: an ADD/REMOVE of an object covers every descendant, so
+     * children and grandchildren render with the same add/remove mark as their ancestor. MOVE and MODIFY stay
+     * single-node marks.
+     */
+    private static void putSubtree(Map<EditNodeAbstract, DiffMark> marks, EditNodeAbstract node, DiffMark mark) {
+        if (node == null) {
+            return;
+        }
+        put(marks, node, mark);
+        for (int i = 0; i < node.getChildCount(); i++) {
+            if (node.getChildAt(i) instanceof EditNodeAbstract child) {
+                putSubtree(marks, child, mark);
+            }
         }
     }
 }

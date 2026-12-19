@@ -7,7 +7,7 @@
 package de.jare.harness.metrics;
 
 /**
- * One aggregated metric bucket (CONCEPT_Harness.md §8): count/sum/max/min accumulate,
+ * One aggregated metric bucket (harness.md §8): count/sum/max/min accumulate,
  * and the EMA fades - {@code ema = 0.9 * ema_alt + 0.1 * wert_neu}. Only ever
  * added/maximized/minimized/faded, never stored which generation produced the value.
  *
