@@ -110,7 +110,7 @@ Rules (binding):
 | `gen` | output of a generator (e.g. Java models generated from JSON) — semantically build output that is meant to be *read* | default `readonly` |
 | `target` | build output, wiped by builds | collapsed, `readonly`, not indexed |
 | `isolated` | **isolated source** — a view-only old world (section 12, phase 9): bundles to *look at*, e.g. an older version of a project bundle | `readonly`, bundle-aware, fully outside the identity world |
-| `skill` | **skill partition** — home of skills (CONCEPT_Harness §12): the **local** mount `<project>/.wood/skills/skill/` (editable — the user manages skill files directly in the tree) plus a **global** mount `~/.wood/skills/skill/` (absolute path into the user home, `readonly` — browse and import from here) | local: editable; global: `readonly`, import-only |
+| `skill` | **skill partition** — home of skills (CONCEPT_Harness §12 — jsonCasted_harnes repo, `docs/concepts/harness.md`): the **local** mount `<project>/.wood/skills/skill/` (editable — the user manages skill files directly in the tree) plus a **global** mount `~/.wood/skills/skill/` (absolute path into the user home, `readonly` — browse and import from here) | local: editable; global: `readonly`, import-only |
 
 Under `.skills/` the first path segment is always the **doc type** (`skill` today; further types may
 follow later without changing the structure). The sidebar shows both skill folders — local and global —

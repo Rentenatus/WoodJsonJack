@@ -8,8 +8,8 @@ alternative to the Eclipse Modeling Framework (EMF) for **JSON files with model 
 i.e. for editing instances of metamodels that are themselves JSON documents.
 
 Scope: the modeling editor stack (parse, tree, diff/merge, validation, project/bundle layer,
-persistence, scale). Out of scope: the AI harness (covered by `harness.md`), theming,
-settings.
+persistence, scale). Out of scope: the AI harness (covered by `docs/concepts/harness.md` in the
+jsonCasted_harnes repo), theming, settings.
 
 **Parse modes (terminology, `ParseMode` in jce):** there are exactly three —
 `WITHOUT_SEMANTICS` ("ohne parsen", no type parsing at all, like a tree without a model),
