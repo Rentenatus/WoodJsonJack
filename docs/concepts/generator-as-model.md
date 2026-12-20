@@ -27,7 +27,7 @@ All generator templates — whether in one file or several linked files — shar
 GeneratorSet                      ← root document of a generator JSON
  ├─ imports      : WoodLink[]     ← other generator documents/bundles (overridable)
  ├─ settings     : { targetRoot: "src-gen/", encoding: "UTF-8",
- │                  overwrite: "wholesale",              ← no user-code-blocks (artifact-generation.md §5)
+ │                  agentMerge: false,                   ← phase-2 agent for OPEN conflicts (§6.4)
  │                  header: [line, …],                  ← generated-file header (license, AI label); empty = none
  │                  autoImports: true,                   ← import side channel on/off
  │                  llm: { provider, endpoint, model,    ← LLM calculator config; apiKeyEnv = env var NAME only
@@ -37,6 +37,8 @@ GeneratorSet                      ← root document of a generator JSON
      ├─ kind     : TemplateKind    ← the "switch": CLASS | INTERFACE | IMPL | DELEGATE | BUILDER | TEST | SCHEMA | DOC | custom
      │                               default file name per kind: {packagePath}/{simpleName}{kindSuffix}.java (§7)
      └─ generators[] : Generator    ← 1..n, explicit order; file = concatenation of contributions in order
+          ├─ mode : OVERWRITE | MERGE  ← §6; which one applies is bound by the model's `generators`
+          │                               assignment list (jc generation-levels.md §2), not chosen here
           ├─ guard : Condition?    ← e.g. only PUBLIC types, only fields annotated @deprecated
           ├─ fileName? : String    ← optional override: emit a separate file instead of a section
           └─ body : TemplateNode  ← template tree: Emit | ForEach | If | Ref
@@ -182,22 +184,69 @@ Template node `Ref` pulls a fragment by `_woodLink` into the current position.
 
 ## 6. Output semantics — `mode` per generator (jc `generation-levels.md`)
 
-- **`mode = OVERWRITE`** (M2: `classes`/`interfaces`, incl. the calculator interface): `targetRoot`
-  (default `src-gen/`) is **overwritten wholesale** on regeneration — deterministic order,
-  idempotent, no merge, no user-code-blocks.
-- **`mode = MERGE`** (M1a: `strategies`/`enums` — user edits those files directly): per target file a
-  three-way **structured merge** — `base` = sidecar `.gen/<file>.base` (last emission, stored in the
-  bundle, never in the code), `ours` = newly generated, `theirs` = current file; JavaParser AST,
-  member matching by signature, `LexicalPreservingPrinter`; conflicts default keep-user + report
-  (or `OPEN` for the agent when `settings.agentMerge=true`); parse failure → file skipped, old kept,
-  ERROR in the run report + wjj marker; atomic write via temp+move. No `@generated` control markers
-  in code — `@generated` only as doc notation in the header.
-- Which mode applies to which model elements is decided by the model's **`generators` assignment
-  list** (`generation-levels.md` §2), hard-validated bundle-wide (`validation.md` §8). One template
-  language for both modes — only `mode` differs.
+One template language, two modes. **Which mode applies to which model elements is decided by the
+model, not by the template:** the model/descriptor carries a **`generators` assignment list**
+(`generation-levels.md` §2) — `{ target: CLASSES|INTERFACES|STRATEGIES|ENUMS, key: "<genSetKey>" }` —
+binding each map to a generator set of the bundle; hard-validated bundle-wide (jc `validation.md`
+§8: key resolves, M2 targets → `mode=OVERWRITE` + TYPE/CLASS scope, M1a targets → `mode=MERGE` +
+STRATEGY/ENUM scope, one key never serves both levels — one file, one owner). Default without the
+list: classes/interfaces → built-in M2 generator, strategies/enums → built-in M1a generator.
+
+### 6.1 `mode = OVERWRITE` (M2: `classes`/`interfaces`, incl. the calculator interface)
+
+`targetRoot` (default `src-gen/`) is **overwritten wholesale** on regeneration — deterministic
+order, idempotent, no merge, no user-code-blocks. The M2 side defines the *structure* (POJOs, the
+calculator interface, dispatch/registration); user code never lives here.
+
+### 6.2 `mode = MERGE` (M1a: `strategies`/`enums` — the user edits these files directly)
+
+Per target file a three-way **structured merge** (no text merge, no marker annotations):
+
+- `base` = **sidecar** `.gen/<file>.base` — snapshot of the last generator emission for that file,
+  stored in the bundle (gen partition / BAK), never inside the code. No `@generated` control
+  markers — `@generated` is allowed **only as doc notation** in the generated header.
+- `ours` = newly generated content, `theirs` = current file with user edits (strategy classes with
+  `implements <M2 interface>` + user methods, enums with entries + user methods).
+- Parse all three with **JavaParser** (AST; member matching by signature — class/method
+  incl. parameter types/field/enum constant — not by text position); write back with
+  `LexicalPreservingPrinter` so user formatting survives.
+- Merge rules: member added by gen → insert; removed by gen and untouched by user → remove;
+  signature changed by gen + user body unchanged → take gen; body changed by both → **conflict**:
+  default **keep user** + report entry, or mark `OPEN` when `settings.agentMerge = true`.
+- Write atomically (temp file + move, cf. harness `AtomicFileWrite`); on success the sidecar is
+  updated to the new `ours`.
+
+### 6.3 Abort policy and run report (per file, never a global hard stop)
+
+- `theirs` unparseable → skip file, keep old content, ERROR in the run report + wjj validation
+  marker on the generator node.
+- No sidecar and file exists → **additive-only fallback**: insert missing members, never
+  delete/overwrite (2-way structured diff).
+- Merge result unparseable → abort file, keep old, ERROR with the conflict list. The generator
+  **never leaves non-compilable code behind**.
+- Run report = one JSON per run (also exposed as internal document `param:genReport`): per file
+  status `ok | skipped | error`, conflicts, sidecar updates — rendered as markers in wjj and
+  consumable by the phase-2 agent.
+
+### 6.4 Phase-2 agent (optional) and external tools
+
+The deterministic merge (§6.2/§6.3) always runs first and guarantees a compilable result. Only
+`OPEN` conflicts go to an agent when **`settings.agentMerge = true`**: a WoodHarness quest
+(jsonCasted_harnes — host-agnostic, depends only on jc, local Ollama via the LLM calculator
+channel) operating on base/ours/theirs with full trace (`calls[]`), result shown as a **diff in the
+existing wjj diff view** before anything is written. External structured-merge tools
+(Mergiraf/Spork/s3m/IntelliMerge, GumTree-based) are options for the agent's toolbox and as a
+**git merge driver** for generated files; the deterministic core stays our own JavaParser merge.
+Small per-region decisions can also be made inline by the existing `${LLM(system,user)}`
+calculator (`STR_STR_TO_STR`) without a full quest.
+
+### 6.5 Output location and header
+
 - In a wjj project the output lands in the existing **`gen` partition** (`project-view.md`:
-  output of a generator, default `readonly`) — the concept plugs into the project layer seamlessly.
-- Generated files carry a generated-header marker (doc notation only).
+  output of a generator, default `readonly`) — the concept plugs into the project layer seamlessly;
+  the sidecars live in `.gen/` next to it.
+- Generated files carry a generated-header marker (`settings.header[]`; **doc notation only** —
+  never merge control).
 
 ## 7. Packages — input from the jc repo tree
 
@@ -269,10 +318,11 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       `settings.autoImports` replace the formerly hardcoded header/import behavior. Internal
       documents (`param:userParam88`) collect prompt material. Tests: `CalculatorNGTest`
       (multi-arg, mock backend, DOC-guard, no-config, validator).
-- [ ] **Generation levels** (jc `generation-levels.md`): `mode` OVERWRITE/MERGE on the generator,
-      `generators` assignment list on the model/descriptor, scope kinds STRATEGY/ENUM, sidecar
-      `.gen/<file>.base` + JavaParser 3-way merge for M1a, abort policy + run report, phase-2 agent
-      (harness) for OPEN conflicts. Concept decided, implementation open.
+- [ ] **Generation levels / merge implementation** (specified in §6, model side in jc
+      `generation-levels.md`): `mode` OVERWRITE/MERGE on the generator, `generators` assignment
+      list on model/descriptor, scope kinds STRATEGY/ENUM, sidecar `.gen/<file>.base` + JavaParser
+      3-way merge, abort policy + run report, phase-2 harness agent for OPEN conflicts
+      (`settings.agentMerge`). Concept decided, implementation open.
 - [ ] Draft overwrite mode for LLM artifacts (LLM output is non-deterministic even at
       temperature=0 on hosted APIs; self-hosted batch-invariant kernels only reduce variance):
       DOC artifacts from `${LLM(...)}` should not be WHOLESALE-regenerated but committed as drafts
