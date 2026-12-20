@@ -121,6 +121,18 @@ idea, but as data.
 
 Template node `Ref` pulls a fragment by `_woodLink` into the current position.
 
+**Implementation status (jc, `feature/repo-split-four-levels`):** `GeneratorSets.loadForBundle(
+bundleFolder, BundleResolver)` reads the bundle's `.woodbundle.json` `imports`, resolves each
+through the project's `BundleResolver` and loads the imported bundle's `gen` partition under its
+bundle name — own bundle's documents **override** imported ones with the same generator name
+(warned in `GenIndex.warnings()`; unresolved imports warn but never block, like bundle import
+wiring). The result `GenIndex` carries `setsByName` (keys resolve by `GeneratorSet.name`, also
+across imports) and a fragment map: every `_woodDefinitions` entry is built standalone and
+registered under `self::id` / `<bundle>::id` / `<fileBase>::id`, so a `RefNode("baseBundle::42")`
+in the own bundle pulls a fragment from the base bundle. Engine entry point
+`GeneratorEngine.generate(descriptor, GenIndex)` wires both. Tests: `GeneratorBundleImportNGTest`
+(5, jc 375/375).
+
 ## 5. Guards, context and calculators
 
 - Rule-level guard filters the iterated elements (coarse).
