@@ -288,9 +288,10 @@ public class ModelViewController {
                 fieldNodeIndex.put(o, currentType + "#" + fieldName);
             }
             final String typeName = childValue(o, "typeName");
-            if (typeName != null && fieldName == null && !childExists(o, "fields") && !childExists(o, "constructParams")) {
-                // not handled via map key above (array-style describedTypes)
-            } else if (typeName != null && fieldName == null) {
+            if (typeName != null && fieldName == null) {
+                // type declaration leaf — map entry (key branch above) or repo-tree contents list
+                // (C5: classesRepo/interfacesRepo/enumsRepo/strategiesRepo); putIfAbsent dedups the
+                // map-entry case where the key already indexed the same declaration
                 typeHere = typeName;
                 typeIndex.putIfAbsent(typeName, o);
                 typeNodeIndex.put(o, typeName);

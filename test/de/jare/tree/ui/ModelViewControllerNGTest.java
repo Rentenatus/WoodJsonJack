@@ -631,4 +631,43 @@ public class ModelViewControllerNGTest {
                     .getUserObject()).getName(), "name");
         }
     }
+
+    /**
+     * C5 four-repo shape (jc package-tree.md §3.6): a description file with {@code classesRepo} /
+     * {@code enumsRepo} trees (no legacy {@code rootRepo}) opens in the model view and the type index
+     * finds the type declarations inside the repo {@code contents} lists — the model view is the
+     * descriptor file's own EditTree, so the four level repos show as trees directly.
+     */
+    @Test
+    public void modelViewIndexesTypesFromFourRepoTrees() throws Exception {
+        final Path dir = tempDir.resolve("c5model");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("modelDesc.json"),
+                "{\"_woodObjectId\":1, \"modelName\":\"M\","
+                        + "\"classesRepo\":{\"repoName\":\"de.jare.demo\",\"contents\":["
+                        + "{\"typeName\":\"A\",\"fields\":[]}],\"subRepos\":[]},"
+                        + "\"enumsRepo\":{\"repoName\":\"de.jare.demo.def\",\"contents\":["
+                        + "{\"typeName\":\"Kind\",\"permittedValues\":{\"X\":\"X\"}}],\"subRepos\":[]},"
+                        + "\"interfacesRepo\":null, \"strategiesRepo\":null, \"describedTypes\":{}}",
+                StandardCharsets.UTF_8);
+        final Path origin = dir.resolve("config.json");
+        Files.writeString(origin, "{\"a\": 1}", StandardCharsets.UTF_8);
+
+        final EditTree left = importTree("{\"a\": 1}");
+        setDescriptionFilePath(left, "modelDesc.json");
+        setOriginFile(left, origin.toString());
+        final JackEditTreeContainer container = newContainer(left);
+        container.getModelCheckBox().doClick();
+
+        final ModelViewController controller = container.getModelController();
+        assertNotNull(controller.getModelTree(), "model tree opened from the C5 file");
+        assertEquals(controller.getModelFileName(), "modelDesc.json");
+
+        final java.lang.reflect.Field f = ModelViewController.class.getDeclaredField("typeIndex");
+        f.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        final java.util.Map<String, ?> typeIndex = (java.util.Map<String, ?>) f.get(controller);
+        assertTrue(typeIndex.containsKey("A"), "class leaf from classesRepo indexed: " + typeIndex.keySet());
+        assertTrue(typeIndex.containsKey("Kind"), "enum leaf from enumsRepo indexed: " + typeIndex.keySet());
+    }
 }
