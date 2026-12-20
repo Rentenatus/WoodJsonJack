@@ -323,11 +323,12 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       `settings.autoImports` replace the formerly hardcoded header/import behavior. Internal
       documents (`param:userParam88`) collect prompt material. Tests: `CalculatorNGTest`
       (multi-arg, mock backend, DOC-guard, no-config, validator).
-- [ ] **Generation levels / merge implementation** (specified in §6, model side in jc
-      `generation-levels.md`): `mode` OVERWRITE/MERGE on the generator, `generators` repo→key map
-      list on model/descriptor, scope kinds STRATEGY/ENUM, sidecar `.gen/<file>.base` + JavaParser
-      3-way merge, abort policy + run report, phase-2 harness agent for OPEN conflicts
-      (`settings.agentMerge`). Concept decided, implementation open.
+- [x] **Generation-level model shape** (jc `generation-levels.md`, package-tree.md C5 — done on
+      `feature/repo-split-four-levels`): four repo trees, scope kinds STRATEGY/ENUM iterate the M1a
+      repos, `generators` repo→key map, level read from the repo, PACKAGE dedup, cross-repo rename.
+- [ ] **MERGE engine** (specified in §6.2–§6.4): `mode=MERGE` on generators, sidecar
+      `.gen/<file>.base` + JavaParser 3-way merge, abort policy + run report, phase-2 harness
+      agent for OPEN conflicts (`settings.agentMerge`). Concept decided, implementation open. Concept decided, implementation open.
 - [ ] Draft overwrite mode for LLM artifacts (LLM output is non-deterministic even at
       temperature=0 on hosted APIs; self-hosted batch-invariant kernels only reduce variance):
       DOC artifacts from `${LLM(...)}` should not be WHOLESALE-regenerated but committed as drafts
