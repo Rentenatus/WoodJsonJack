@@ -96,7 +96,7 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   wjj uses it to make model.json read-only in code-first bundles and to pick the master generator.
 - [ ] **Generation levels** (jc `generation-levels.md`, package-tree.md C5, concept decided,
   implementation on `feature/repo-split-four-levels`): `strategies` map + `generators` repo→key
-  map on model/descriptor, four-repo persisted shape (C5; legacy `rootRepo` split on load),
+  map on model/descriptor, four-repo persisted shape (C5; `rootRepo` removed),
   `mode=OVERWRITE|MERGE` on generators, sidecar + structured merge for M1a.
 - [ ] **musterrk sandbox** (`sandbox/musterrk`) is the reference setup: prototype bundle = the three
   model descriptions (RkSeed/Tarif/Produkt), config bundles = the instance JSONs.
@@ -107,6 +107,6 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   Generation exists only as an optional, one-way artifact step for kernel developers who want
   compile-time Java classes from a modeled structure.
 - M2 output (`src-gen` from classes/interfaces) is wholesale regenerated — hand edits belong in the
-  model.json. **Exception:** M1a files (strategies/enums, `genKind` on the tree leaves) are
+  model.json. **Exception:** M1a files (strategies/enums — leaves of `strategiesRepo`/`enumsRepo`) are
   user-edited and merged, not overwritten — structured 3-way merge with sidecar base, no
   `@generated` control markers, abort policy per file; see jc `docs/concepts/generation-levels.md` §4.

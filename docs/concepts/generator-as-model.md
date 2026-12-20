@@ -47,7 +47,7 @@ GeneratorSet                      ← root document of a generator JSON
 Loop/document structure (three levels):
 
 1. **Outer loop** — over the modeled elements. The engine iterates the **own modeled types**, which
-   come from the persisted `rootRepo` tree of the descriptor (flattened into `describedTypes` on
+   come from the four persisted repo trees of the descriptor (flattened into `describedTypes` on
    load — see §7 and jc `docs/concepts/package-tree.md`); in the code-first case the
    Descriptor→`JsonModel` converter (`artifact-generation.md` §4) unifies the two directions.
    Non-modeled entries of the map (basic/foreign) and EXTERNAL clones are reference-only and are
@@ -68,7 +68,7 @@ newline at document end) — the generated code stays line-readable in the JSON 
 
 ## 2. Scope selector (what the outer loop iterates)
 
-Default scope: **all own modeled types** (the types hosted in the `rootRepo` tree, §7) —
+Default scope: **all own modeled types** (the types hosted in the four repo trees, §7) —
 EXTERNAL/DEEP_EXTERNAL clones and non-modeled (basic/foreign) map entries are never regenerated
 (rule 4 of `artifact-generation.md`, consistent with the construct guards).
 
@@ -80,7 +80,7 @@ Refinements (combinable filters):
 - `packagePattern` — only types under matching repo paths (e.g. `de.jare.musterrk.**`)
 - `rootOnly` — only the descriptor root type
 - `scope = MODEL` — run once per generator set, not per type (aggregator/index files)
-- `scope = PACKAGE` — run once per repo node of the `rootRepo` tree (for `package-info.java`
+- `scope = PACKAGE` — run once per repo node of the four repo trees (for `package-info.java`
   per package, `module-info.java` at the root)
 - `scope = STRATEGY` / `scope = ENUM` — iterate the leaves of the **`strategiesRepo` / `enumsRepo`**
   (jc `package-tree.md` C5, `generation-levels.md` §2); these run with `mode = MERGE` (see §6),
@@ -91,7 +91,7 @@ Refinements (combinable filters):
   loop then yields **only the types hosted directly in that repo**. `REPO` as a pure grouping
   frame produces no artifact of its own; only the last scope element runs the rule per element.
   `MODEL`/`TYPE` must be last in the path (they have no children to nest into). Primitives and
-  EXTERNAL/DEEP_EXTERNAL types are never iterated — they are not hosted in the `rootRepo` tree.
+  EXTERNAL/DEEP_EXTERNAL types are never iterated — they are not hosted in any repo tree.
   All filters above still apply per type inside the repo loop. Single-scope rules keep working
   (`scope` getter/setter = first path element, default `[TYPE]`).
 
@@ -255,8 +255,7 @@ Package information is **not** parsed out of `typeName` strings — it comes fro
 trees of the descriptor, decided in jc `docs/concepts/package-tree.md` (variant **C5**):
 
 - The descriptor file carries **four repo nodes** (`JsonRepo`-typed), 1:1 with the level maps:
-  `classesRepo`, `interfacesRepo`, `enumsRepo`, `strategiesRepo` (legacy single `rootRepo` files
-  are split on load). `repoName` is one package segment, the root may be `""` (default package),
+  `classesRepo`, `interfacesRepo`, `enumsRepo`, `strategiesRepo` (no legacy `rootRepo` — removed). `repoName` is one package segment, the root may be `""` (default package),
   `subRepos` nest deeper segments, `contents` hosts the `JsonTypeDescriptor` leaves. Leaves store
   the **simple name**; the in-memory `typeName` is the FQN = `repoPath + "." + simpleName`.
 - Read transform (jc): flatten each repo → its map (`classes`/`interfaces`/`enums`/`strategies`);
@@ -348,8 +347,7 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       (`GenContext` stack with `model/type/kind/packagePath/simpleName/fqn/packageDecl` + loop
       vars; `${path}` interpolation; And/Or/Not/Predicate/Expr conditions (bool calculators + EXPR sugar); Emit as line list joined
       with `\n`; ForEach inner loops; If then/else; Ref via fragment map with cycle detection;
-      documents per (element, rule) with `fileName`/`fileNamePattern` overrides; packages from the
-      `rootRepo` tree). Tests: `GeneratorEngineNGTest` (7 cases incl. wholesale write + determinism).
+      documents per (element, rule) with `fileName`/`fileNamePattern` overrides; packages from the four repo trees). Tests: `GeneratorEngineNGTest` (7 cases incl. wholesale write + determinism).
 - [x] Import collection side channel: resolved values that are FQNs of other own types in a
       different package land automatically in the document's import block.
 - [x] Calculators + custom sets (implemented in jc `gen.engine.calc`): `CalculatorSignature`
@@ -390,6 +388,6 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
 - [ ] Descriptor→`JsonModel` converter (`artifact-generation.md` §4) so the outer loop works
       identically in model-first and code-first.
 - [ ] Override resolution for linked generator documents (project overrides bundle).
-- [ ] Package resolution is specified in §7 (input: jc `docs/concepts/package-tree.md`, variant C4);
-      still open there: field name (`rootRepo`), `_class`-in-`contents` spike, `basePackage`
+- [ ] Package resolution is specified in §7 (input: jc `docs/concepts/package-tree.md`, variant C5);
+      still open there: `basePackage`
       placement, legacy-file migration, wjj model-editor retarget to the tree.
