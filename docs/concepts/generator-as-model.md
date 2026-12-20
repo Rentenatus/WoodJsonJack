@@ -326,6 +326,12 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
 - [x] **Generation-level model shape** (jc `generation-levels.md`, package-tree.md C5 — done on
       `feature/repo-split-four-levels`): four repo trees, scope kinds STRATEGY/ENUM iterate the M1a
       repos, `generators` repo→key map, level read from the repo, PACKAGE dedup, cross-repo rename.
+- [x] **Generator key resolution by name** (jc `generation-levels.md` §2 — done on
+      `feature/repo-split-four-levels`): `generators` values are `GeneratorSet.name` keys, resolved
+      via `GeneratorSets` against the bundle's `gen` partition (never file names; unknown/duplicate
+      keys → `GenException`); `GeneratorEngine.generate(descriptor, keyResolver)` dispatches per
+      level repo and derives WHOLESALE vs MERGE from the repo (`modeOfRepoKey`) — M1a repos are
+      refused with `GenException` until the merge engine lands. Tests: `GeneratorKeyWiringNGTest`.
 - [ ] **MERGE engine** (specified in §6.2–§6.4): `mode=MERGE` on generators, sidecar
       `.gen/<file>.base` + JavaParser 3-way merge, abort policy + run report, phase-2 harness
       agent for OPEN conflicts (`settings.agentMerge`). Concept decided, implementation open. Concept decided, implementation open.
