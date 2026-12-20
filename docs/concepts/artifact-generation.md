@@ -54,9 +54,9 @@ A mixed project splits the two stages into two bundles (see `project-view.md`,
 
 - **Prototype bundle** (`mode: "model-first"`): carries the `*_model.json` files (protected,
   read-only in the UI). This is where structure is modeled in wjj. Per jc
-  `generation-levels.md` a bundle may carry **two model files**: the M2 file (classes/interfaces)
-  and the M1a strategy file (enums + strategies + `generators` assignments) — generated M2
-  OVERWRITE, M1a MERGE.
+  `generation-levels.md` / package-tree.md C5 a model file carries the four repos
+  (`classesRepo`/`interfacesRepo`/`enumsRepo`/`strategiesRepo`) — generated M2 OVERWRITE, M1a
+  MERGE; a bundle may alternatively split them into separate M2/M1a model files.)
 - **Config bundle** (`mode: "code-first"`): imports the prototype bundle
   (`"imports": [{"bundle": "prototypBundle", "path": "../prototypBundle"}]`) and carries the instance
   JSONs, which reference the model via `_woodModel` and cross-bundle links
@@ -94,9 +94,10 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   specified in `generator-as-model.md`.
 - [ ] **`mode` flag in the bundle descriptor** (wjj): `"mode": "model-first" | "code-first"`;
   wjj uses it to make model.json read-only in code-first bundles and to pick the master generator.
-- [ ] **Generation levels** (jc `generation-levels.md`, concept decided): `strategies` map +
-  `generators` assignment list on model/descriptor, `genKind` tree leaves, two model files per
-  bundle, `mode=OVERWRITE|MERGE` on generators, sidecar + structured merge for M1a.
+- [ ] **Generation levels** (jc `generation-levels.md`, package-tree.md C5, concept decided,
+  implementation on `feature/repo-split-four-levels`): `strategies` map + `generators` repo→key
+  map on model/descriptor, four-repo persisted shape (C5; legacy `rootRepo` split on load),
+  `mode=OVERWRITE|MERGE` on generators, sidecar + structured merge for M1a.
 - [ ] **musterrk sandbox** (`sandbox/musterrk`) is the reference setup: prototype bundle = the three
   model descriptions (RkSeed/Tarif/Produkt), config bundles = the instance JSONs.
 

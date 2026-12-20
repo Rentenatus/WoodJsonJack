@@ -38,7 +38,7 @@ GeneratorSet                      ← root document of a generator JSON
      │                               default file name per kind: {packagePath}/{simpleName}{kindSuffix}.java (§7)
      └─ generators[] : Generator    ← 1..n, explicit order; file = concatenation of contributions in order
           ├─ mode : OVERWRITE | MERGE  ← §6; which one applies is bound by the model's `generators`
-          │                               assignment list (jc generation-levels.md §2), not chosen here
+          │                               repo→key map (jc generation-levels.md §2, package-tree.md C5), not chosen here
           ├─ guard : Condition?    ← e.g. only PUBLIC types, only fields annotated @deprecated
           ├─ fileName? : String    ← optional override: emit a separate file instead of a section
           └─ body : TemplateNode  ← template tree: Emit | ForEach | If | Ref
@@ -82,9 +82,10 @@ Refinements (combinable filters):
 - `scope = MODEL` — run once per generator set, not per type (aggregator/index files)
 - `scope = PACKAGE` — run once per repo node of the `rootRepo` tree (for `package-info.java`
   per package, `module-info.java` at the root)
-- `scope = STRATEGY` / `scope = ENUM` — iterate the M1a leaves of the tree (`genKind`
-  STRATEGY/ENUM, jc `generation-levels.md` §2); these run with `mode = MERGE` (see §6),
-  `scope = TYPE`/CLASS-kind leaves run with `mode = OVERWRITE`
+- `scope = STRATEGY` / `scope = ENUM` — iterate the leaves of the **`strategiesRepo` / `enumsRepo`**
+  (jc `package-tree.md` C5, `generation-levels.md` §2); these run with `mode = MERGE` (see §6),
+  leaves of `classesRepo`/`interfacesRepo` run with `mode = OVERWRITE` — the level is read from
+  the repo, no leaf annotation
 - **`scopes` is a scope path, not a single value**: `scopes = [REPO, TYPE]` inserts the repo loop
   as an intermediate frame — the outer loop iterates repo nodes (binding `repo`), and the type
   loop then yields **only the types hosted directly in that repo**. `REPO` as a pure grouping
@@ -185,7 +186,7 @@ Template node `Ref` pulls a fragment by `_woodLink` into the current position.
 ## 6. Output semantics — `mode` per generator (jc `generation-levels.md`)
 
 One template language, two modes. **Which mode applies to which model elements is decided by the
-model, not by the template:** the model/descriptor carries a **`generators` assignment list**
+model, not by the template:** the model/descriptor carries a **`generators` repo→key map**
 (`generation-levels.md` §2) — `{ target: CLASSES|INTERFACES|STRATEGIES|ENUMS, key: "<genSetKey>" }` —
 binding each map to a generator set of the bundle; hard-validated bundle-wide (jc `validation.md`
 §8: key resolves, M2 targets → `mode=OVERWRITE` + TYPE/CLASS scope, M1a targets → `mode=MERGE` +
@@ -251,27 +252,32 @@ calculator (`STR_STR_TO_STR`) without a full quest.
 ## 7. Packages — input from the jc repo tree
 
 Package information is **not** parsed out of `typeName` strings — it comes from the persisted repo
-tree of the descriptor, decided in jc `docs/concepts/package-tree.md` (variant C4):
+trees of the descriptor, decided in jc `docs/concepts/package-tree.md` (variant **C5**):
 
-- The descriptor file carries a single `rootRepo` node (`JsonRepo`-typed): `repoName` is one
-  package segment, the root may be `""` (default package), `subRepos` nest deeper segments,
-  `contents` hosts the `JsonTypeDescriptor` leaves. Leaves store the **simple name**; the in-memory
-  `typeName` is the FQN = `repoPath + "." + simpleName`.
-- Read transform (jc): flatten `rootRepo` → `describedTypes` map with FQN keys. Write transform
-  (`describe()`): group classes by FQN package prefix into the nested tree. The generator consumes
-  only the flattened in-memory view.
+- The descriptor file carries **four repo nodes** (`JsonRepo`-typed), 1:1 with the level maps:
+  `classesRepo`, `interfacesRepo`, `enumsRepo`, `strategiesRepo` (legacy single `rootRepo` files
+  are split on load). `repoName` is one package segment, the root may be `""` (default package),
+  `subRepos` nest deeper segments, `contents` hosts the `JsonTypeDescriptor` leaves. Leaves store
+  the **simple name**; the in-memory `typeName` is the FQN = `repoPath + "." + simpleName`.
+- Read transform (jc): flatten each repo → its map (`classes`/`interfaces`/`enums`/`strategies`);
+  `describedTypes` stays the complete in-memory cache. Write transform (`describe()`): classify
+  each OWN type (strategy marker / `permittedValues` / `implementors` / else) into its repo and
+  group by FQN package prefix into the nested tree. The generator consumes the flattened view.
 - Per iterated type the generator resolves: `packagePath` (list of segments), `simpleName`,
-  `fqn`. Output file = `{targetRoot}/{packagePath as directories}/{simpleName}{kindSuffix}.java`;
-  the file header carries `package a.b.c;`.
-- `scope = PACKAGE` iterates the repo nodes themselves → `package-info.java` per package,
-  `module-info.java` at the root.
+  `fqn`, plus the **level from the repo** (`classesRepo`/`interfacesRepo` → M2/OVERWRITE,
+  `enumsRepo`/`strategiesRepo` → M1a/MERGE, §6). Output file =
+  `{targetRoot}/{packagePath as directories}/{simpleName}{kindSuffix}.java`.
+- `scope = PACKAGE` iterates the repo nodes of **all four repos, deduplicated by package path** →
+  `package-info.java` once per package (a package may occur in several repos), `module-info.java`
+  at the root.
 - **Classification** (who is iterated/generated at all):
 
   | Category | Recognition | Generated? |
   |---|---|---|
   | basic / primitive (`String`, `int`, `Double`…) | name in `JsonModel.addBasicModel()` set, `primitive` flag | never — referenced only |
   | foreign (Swing, AWT, java.lang classes) | `origin` EXTERNAL/DEEP_EXTERNAL — imported from a separate model | never — referenced only |
-  | own modeled types (in the `rootRepo` tree) | `origin` OWN, placed in the tree | yes |
+  | own types in `classesRepo`/`interfacesRepo` | `origin` OWN | yes — **OVERWRITE** (M2) |
+  | own types in `enumsRepo`/`strategiesRepo` | `origin` OWN | yes — **MERGE** (M1a, §6.2) |
 
 - **Ownership decision** (jc `docs/concepts/package-tree.md` §3.5): own vs. foreign is decided by
   `origin` (model imports), **no `basePackage`**. A model reflecting Swing/AWT directly is
@@ -319,7 +325,7 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       documents (`param:userParam88`) collect prompt material. Tests: `CalculatorNGTest`
       (multi-arg, mock backend, DOC-guard, no-config, validator).
 - [ ] **Generation levels / merge implementation** (specified in §6, model side in jc
-      `generation-levels.md`): `mode` OVERWRITE/MERGE on the generator, `generators` assignment
+      `generation-levels.md`): `mode` OVERWRITE/MERGE on the generator, `generators` repo→key map
       list on model/descriptor, scope kinds STRATEGY/ENUM, sidecar `.gen/<file>.base` + JavaParser
       3-way merge, abort policy + run report, phase-2 harness agent for OPEN conflicts
       (`settings.agentMerge`). Concept decided, implementation open.
