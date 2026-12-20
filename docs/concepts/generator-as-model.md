@@ -129,9 +129,11 @@ bundle name — own bundle's documents **override** imported ones with the same 
 wiring). The result `GenIndex` carries `setsByName` (keys resolve by `GeneratorSet.name`, also
 across imports) and a fragment map: every `_woodDefinitions` entry is built standalone and
 registered under `self::id` / `<bundle>::id` / `<fileBase>::id`, so a `RefNode("baseBundle::42")`
-in the own bundle pulls a fragment from the base bundle. Engine entry point
+in the own bundle pulls a fragment from the base bundle. When an import entry carries a **`key`**
+(project-imports.md §4), the imported gen partition is namespaced under the key (`key::id`
+fragments). Engine entry point
 `GeneratorEngine.generate(descriptor, GenIndex)` wires both. Tests: `GeneratorBundleImportNGTest`
-(5, jc 375/375).
+(6, jc 378/378).
 
 ## 5. Guards, context and calculators
 
