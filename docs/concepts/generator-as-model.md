@@ -80,6 +80,9 @@ Refinements (combinable filters):
 - `scope = MODEL` — run once per generator set, not per type (aggregator/index files)
 - `scope = PACKAGE` — run once per repo node of the `rootRepo` tree (for `package-info.java`
   per package, `module-info.java` at the root)
+- `scope = STRATEGY` / `scope = ENUM` — iterate the M1a leaves of the tree (`genKind`
+  STRATEGY/ENUM, jc `generation-levels.md` §2); these run with `mode = MERGE` (see §6),
+  `scope = TYPE`/CLASS-kind leaves run with `mode = OVERWRITE`
 - **`scopes` is a scope path, not a single value**: `scopes = [REPO, TYPE]` inserts the repo loop
   as an intermediate frame — the outer loop iterates repo nodes (binding `repo`), and the type
   loop then yields **only the types hosted directly in that repo**. `REPO` as a pure grouping
@@ -177,13 +180,24 @@ Template node `Ref` pulls a fragment by `_woodLink` into the current position.
   `JsonType`s are collected automatically into the import block (unlike MTL, where imports are
   emitted manually).
 
-## 6. Output semantics
+## 6. Output semantics — `mode` per generator (jc `generation-levels.md`)
 
-- `targetRoot` (default `src-gen/`) is **overwritten wholesale** on regeneration — deterministic
-  order, idempotent, no merge, no user-code-blocks (non-goal, `artifact-generation.md` §5).
+- **`mode = OVERWRITE`** (M2: `classes`/`interfaces`, incl. the calculator interface): `targetRoot`
+  (default `src-gen/`) is **overwritten wholesale** on regeneration — deterministic order,
+  idempotent, no merge, no user-code-blocks.
+- **`mode = MERGE`** (M1a: `strategies`/`enums` — user edits those files directly): per target file a
+  three-way **structured merge** — `base` = sidecar `.gen/<file>.base` (last emission, stored in the
+  bundle, never in the code), `ours` = newly generated, `theirs` = current file; JavaParser AST,
+  member matching by signature, `LexicalPreservingPrinter`; conflicts default keep-user + report
+  (or `OPEN` for the agent when `settings.agentMerge=true`); parse failure → file skipped, old kept,
+  ERROR in the run report + wjj marker; atomic write via temp+move. No `@generated` control markers
+  in code — `@generated` only as doc notation in the header.
+- Which mode applies to which model elements is decided by the model's **`generators` assignment
+  list** (`generation-levels.md` §2), hard-validated bundle-wide (`validation.md` §8). One template
+  language for both modes — only `mode` differs.
 - In a wjj project the output lands in the existing **`gen` partition** (`project-view.md`:
   output of a generator, default `readonly`) — the concept plugs into the project layer seamlessly.
-- Generated files carry a generated-header marker.
+- Generated files carry a generated-header marker (doc notation only).
 
 ## 7. Packages — input from the jc repo tree
 
@@ -224,7 +238,7 @@ tree of the descriptor, decided in jc `docs/concepts/package-tree.md` (variant C
 | Loop over model | generator iterates GenClass/GenFeature | `[for …]` over OCL model navigation | rule scope (outer) + `ForEach` nodes (inner) |
 | Per-element artifact switch | GenClass properties (interface/impl flags) | `[template]` per metaclass + `[file]` blocks | `kind` switch + ordered generator list |
 | Customization | edit `.genmodel` (XMI/UI) or dynamic templates dir | override modules/templates | override via linked generator documents (`_woodLink`) |
-| Merge behavior | user-code protected regions | user code blocks | none — wholesale regeneration |
+| Merge behavior | user-code protected regions (`@generated`) | user code blocks | `mode=OVERWRITE` wholesale; `mode=MERGE` = structured 3-way AST merge with sidecar base, conflicts reported (jc `generation-levels.md` §4) |
 | Validation/typing of templates | XMI schema | MTL metamodel | `JsonModel` of the generator itself: validation, links, undo, diff, git-friendly |
 
 EMF's genmodel already embodies the same shape: a decorator model that decides per class *which*
@@ -255,6 +269,10 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       `settings.autoImports` replace the formerly hardcoded header/import behavior. Internal
       documents (`param:userParam88`) collect prompt material. Tests: `CalculatorNGTest`
       (multi-arg, mock backend, DOC-guard, no-config, validator).
+- [ ] **Generation levels** (jc `generation-levels.md`): `mode` OVERWRITE/MERGE on the generator,
+      `generators` assignment list on the model/descriptor, scope kinds STRATEGY/ENUM, sidecar
+      `.gen/<file>.base` + JavaParser 3-way merge for M1a, abort policy + run report, phase-2 agent
+      (harness) for OPEN conflicts. Concept decided, implementation open.
 - [ ] Draft overwrite mode for LLM artifacts (LLM output is non-deterministic even at
       temperature=0 on hosted APIs; self-hosted batch-invariant kernels only reduce variance):
       DOC artifacts from `${LLM(...)}` should not be WHOLESALE-regenerated but committed as drafts

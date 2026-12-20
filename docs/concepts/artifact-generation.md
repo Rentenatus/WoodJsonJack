@@ -53,12 +53,15 @@ A mixed project splits the two stages into two bundles (see `project-view.md`,
 `project-imports.md`):
 
 - **Prototype bundle** (`mode: "model-first"`): carries the `*_model.json` files (protected,
-  read-only in the UI). This is where structure is modeled in wjj.
+  read-only in the UI). This is where structure is modeled in wjj. Per jc
+  `generation-levels.md` a bundle may carry **two model files**: the M2 file (classes/interfaces)
+  and the M1a strategy file (enums + strategies + `generators` assignments) — generated M2
+  OVERWRITE, M1a MERGE.
 - **Config bundle** (`mode: "code-first"`): imports the prototype bundle
   (`"imports": [{"bundle": "prototypBundle", "path": "../prototypBundle"}]`) and carries the instance
   JSONs, which reference the model via `_woodModel` and cross-bundle links
   (`"_woodLink": "prototypBundle::42"`). The model file there is derived/protected — editing happens
-  on the instances.
+  on the instances. This is **M1b**: settings are deserialized at runtime, never generated.
 
 The `mode` flag is a proposal for the bundle descriptor (`.woodbundle.json`); it tells wjj whether a
 bundle's `model.json` is editable truth (model-first) or a generated artifact (code-first).
@@ -91,6 +94,9 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   specified in `generator-as-model.md`.
 - [ ] **`mode` flag in the bundle descriptor** (wjj): `"mode": "model-first" | "code-first"`;
   wjj uses it to make model.json read-only in code-first bundles and to pick the master generator.
+- [ ] **Generation levels** (jc `generation-levels.md`, concept decided): `strategies` map +
+  `generators` assignment list on model/descriptor, `genKind` tree leaves, two model files per
+  bundle, `mode=OVERWRITE|MERGE` on generators, sidecar + structured merge for M1a.
 - [ ] **musterrk sandbox** (`sandbox/musterrk`) is the reference setup: prototype bundle = the three
   model descriptions (RkSeed/Tarif/Produkt), config bundles = the instance JSONs.
 
@@ -99,5 +105,7 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
 - No codegen is needed **for editing** — the editor is descriptor-driven (`model-editor.md` §3.1).
   Generation exists only as an optional, one-way artifact step for kernel developers who want
   compile-time Java classes from a modeled structure.
-- No merge-safe hand-editing inside generated files (no EMF `@generated` protected blocks) —
-  `src-gen` is wholesale regenerated; hand edits belong in the model.json.
+- M2 output (`src-gen` from classes/interfaces) is wholesale regenerated — hand edits belong in the
+  model.json. **Exception:** M1a files (strategies/enums, `genKind` on the tree leaves) are
+  user-edited and merged, not overwritten — structured 3-way merge with sidecar base, no
+  `@generated` control markers, abort policy per file; see jc `docs/concepts/generation-levels.md` §4.
