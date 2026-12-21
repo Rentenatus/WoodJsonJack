@@ -203,7 +203,16 @@ public class WoodWindow extends JFrame {
         // Bottom: tabs + bottom toolbar
         JTabbedPane bottomTabs = new JTabbedPane();
         bottomTabs.addTab(TAB_ATTRIBUTES, new JsonJackAttributesPane(jackmaster, this));
-        bottomTabs.addTab(TAB_FIELDS, new JsonJackObjectPane(jackmaster, this));
+        final JsonJackObjectPane objectPane = new JsonJackObjectPane(jackmaster, this);
+        // Object pane row click -> select the field's declaration in the active container's
+        // right model pane (model mode); inactive/absent model controller ignores it.
+        objectPane.setModelSyncHook(property -> {
+            final JackEditTreeContainer activeContainer = getActiveContainer();
+            if (activeContainer != null && activeContainer.getModelController() != null) {
+                activeContainer.getModelController().syncFromObjectPane(property);
+            }
+        });
+        bottomTabs.addTab(TAB_FIELDS, objectPane);
         bottomTabs.addTab(TAB_FAST_LOG, createFastLogPanel());
         bottomTabs.addTab(TAB_JACK_UNDO, createJackUndoPanel());
         bottomTabs.addTab(TAB_KI_ASSISTANT, createKIAssistant());

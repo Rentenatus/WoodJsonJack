@@ -2,7 +2,7 @@
 
 All project documentation lives under `docs/` (the README stays in the root):
 
-- `docs/concepts/` — concepts (artifact-generation, generator-as-model, model-editor, model-view, object-pane-wood-links, project-imports, project-view, search-scopes, tree-diff-view, validation-markers)
+- `docs/concepts/` — concepts (artifact-generation, generator-as-model, model-editor, model-view, object-pane-wood-links, project-imports, project-view, search-scopes, tree-diff-view, validation-markers, kg-projection)
 - `docs/working/` — plans, designs, progress (plan-project-imports, ui-integration-on-the-fly-parser)
 
 The **WoodHarness** documentation (`docs/concepts/harness.md`, the design/progress docs

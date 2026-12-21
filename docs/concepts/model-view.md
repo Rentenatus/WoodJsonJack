@@ -78,6 +78,10 @@ Implementation: `selectInRight(declaration)` + `scrollPathToVisible`, **`syncing
 
 Name matching is v1; during implementation, check whether the model tree itself carries a descriptor (`modelTree.getJsonModelDescriptor()`) and make the mapping more robust through it (instead of pure name matching).
 
+**Implemented refinement (descriptor-level indexing):** `indexModelNode` builds the indexes from the model tree's descriptor CONTENT (`typeName`/`fieldName` child values, array-style `fields`/`constructorParams` entries), not from display node names; `declarationOf` resolves `"typeName#fieldName"` keys with a field-name-only fallback. Type-descriptor detection checks the child `fields` OR `constructorParams` (the meta-model field is `constructorParams`, `JsonModelDescriptorDefinition.java:118` — an earlier `constructParams` spelling was a typo and never matched). All descriptor keys are referenced via `JsonTerms.TERM_*` constants (jc), so such a typo is now a compile-time error (wood-structure.md "Model descriptor (meta-model) keys").
+
+**Object pane hook — implemented:** a row selection in the bottom Object pane (`JsonJackObjectPane` fields table) reports the row's `EditNodeProperty` through `setModelSyncHook(...)`; `WoodWindow` wires it to the active container's `ModelViewController.syncFromObjectPane(property)`, which runs the same debounced left→right sync as a tree click (so clicking e.g. `repoName` in the Object pane selects the `constructorParams` entry in the right model pane). Header/synthetic rows pass `null` and are ignored, as is any call while the mode is inactive. Tests: `ModelViewControllerNGTest.objectPaneSyncSelectsFieldDeclarationInRightPane`, `JsonJackObjectPaneSyncHookNGTest` (hook firing + silent header row + no-hook safety).
+
 ## 6. UI
 
 - Third checkbox **"Model"** in the tree header next to link/diff (`JackEditTree.java:82-105`), coupled to both trees via the existing `syncingToggles` mechanism.
@@ -113,3 +117,10 @@ Plus cache test: open the same description twice → no rebuild; mtime change �
 - Name match vs. descriptor match in the model tree (v1: name; later possibly via `modelTree.getJsonModelDescriptor()`).
 - MODEL without descriptor on the left tree (e.g. bundle-wide description) — v1: only when `getJsonModelDescriptor() != null`.
 - Should MODEL in a bundle context use the description of the active bundle resource (provider synonym)? — to be clarified during implementation.
+
+## References (research, 2025–2026) — projectional editing & bidirectional transformations
+
+- Berger, "Efficiency of Projectional Editing: A Controlled Experiment" (FSE 2016): https://www.cse.chalmers.se/~bergert/paper/2016-fse-projectional.pdf
+- "Bidirectionalization for the Common People" (2025, BX lenses): https://arxiv.org/abs/2502.18954
+- "Projectional vs Textual Editors: Closing the Gap for DSLs" (Tomasetti): https://tomassetti.me/textual-and-projectional-editors-a-gap/
+- JetBrains MPS projectional workbench: https://gsd.uwaterloo.ca/projectional-workbenches.html

@@ -94,10 +94,13 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   specified in `generator-as-model.md`.
 - [ ] **`mode` flag in the bundle descriptor** (wjj): `"mode": "model-first" | "code-first"`;
   wjj uses it to make model.json read-only in code-first bundles and to pick the master generator.
-- [ ] **Generation levels** (jc `generation-levels.md`, package-tree.md C5, concept decided,
-  implementation on `feature/repo-split-four-levels`): `strategies` map + `generators` repo→key
-  map on model/descriptor, four-repo persisted shape (C5; `rootRepo` removed),
-  `mode=OVERWRITE|MERGE` on generators, sidecar + structured merge for M1a.
+- [x] **Generation levels** (jc `generation-levels.md`, package-tree.md C5 — implemented on
+  `feature/repo-split-four-levels`): `strategies` map + `generators` repo→key map on model/descriptor,
+  four-repo persisted shape (C5; `rootRepo` removed), `mode=OVERWRITE|MERGE` derived from the level
+  repo (`modeOfRepoKey`, tagged as `GenArtifact.mode`), phase-1 sidecar `.gen/<file>.base` +
+  lite-parser 3-way merge for M1a (`gen.engine.MergeEngine` + `javaparser.lite.merge`), wjj marker
+  rendering (`GenMergeMarkers`) and Java diff view (`LiteJavaDiff`). Phase 2 (harness agent for OPEN
+  conflicts) still open.
 - [ ] **musterrk sandbox** (`sandbox/musterrk`) is the reference setup: prototype bundle = the three
   model descriptions (RkSeed/Tarif/Produkt), config bundles = the instance JSONs.
 

@@ -63,8 +63,13 @@ public class JackEditTreeContainerOverlayNGTest {
         final JackEditTreeContainer container = newContainer();
         container.setOverlayRepaintDelayMs(30);
         container.repaintOverlay();
-        Thread.sleep(250);
-        SwingUtilities.invokeAndWait(() -> { });
+        // The EDT timer is asynchronous — poll (pumping the EDT) instead of a fixed sleep: in a
+        // loaded surefire fork the timer event can arrive later than a hardcoded 250 ms.
+        final long deadline = System.currentTimeMillis() + 5000;
+        while (container.getOverlayRepaintCount() == 0 && System.currentTimeMillis() < deadline) {
+            SwingUtilities.invokeAndWait(() -> { });
+            Thread.sleep(20);
+        }
         assertEquals(container.getOverlayRepaintCount(), 1, "the debounce timer painted once");
     }
 

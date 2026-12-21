@@ -390,6 +390,53 @@ public class ModelViewControllerNGTest {
     }
 
     /**
+     * Object pane hook (JsonJackObjectPane row click): syncFromObjectPane schedules the row's field
+     * property through the same debounced sync as a left-tree click - the field declaration is selected
+     * in the right pane. While the mode is inactive the hook is ignored; a null row (header/synthetic)
+     * keeps the current right selection.
+     */
+    @Test(retryAnalyzer = SwingRaceRetryAnalyzer.class)
+    public void objectPaneSyncSelectsFieldDeclarationInRightPane() throws Exception {
+        final Path descr = tempDir.resolve("metaObjPane.json");
+        Files.writeString(descr,
+                "{\"describedTypes\": {\"Person\": {\"fields\": {\"name\": {\"type\": \"String\"}}}}}",
+                StandardCharsets.UTF_8);
+        final EditTree left = importTree("{\"person\": {\"name\": \"Alice\"}}");
+        setDescriptionFilePath(left, descr.toString());
+        final JackEditTreeContainer container = newContainer(left);
+        final ModelViewController controller = container.getModelController();
+        controller.setSyncDelayMs(0);
+
+        final EditNodeObject person = findObjectUnder(left.getRoot(), "person");
+        assertNotNull(person);
+        person.setJsonType(new JsonTypeDescriptor("Person"));
+        final EditNodeProperty nameProp = (EditNodeProperty) findChild(left.getRoot(), "name");
+        nameProp.setJsonField(new JsonFieldDescriptor("name", "String"));
+
+        // inactive mode: the hook is ignored
+        controller.syncFromObjectPane(nameProp);
+        flushAndSettle(controller);
+        assertNull(controller.getCurrentLeft(), "inactive mode ignores the object pane hook");
+
+        container.getModelCheckBox().doClick();
+        assertNotNull(controller.getModelTree());
+
+        controller.syncFromObjectPane(nameProp);
+        flushAndSettle(controller);
+        final EditNodeAbstract sel = selectedNode(container.getRightTree().getTree());
+        assertNotNull(sel, "the object pane row selects a declaration in the right pane");
+        assertEquals(sel.getName(), "name");
+        assertSame(controller.getCurrentDecl(), sel);
+        assertSame(controller.getCurrentLeft(), nameProp);
+
+        // null row (jsonType header / synthetic row): ignored, right selection kept
+        controller.syncFromObjectPane(null);
+        flushAndSettle(controller);
+        assertSame(selectedNode(container.getRightTree().getTree()), sel,
+                "a null property keeps the right selection");
+    }
+
+    /**
      * Mode switched on with a node already selected: activate() must schedule the current selection
      * itself (an unchanged selection fires no event, so no listener callback comes) - the right pane
      * syncs and the overlay line is drawn without a second click.

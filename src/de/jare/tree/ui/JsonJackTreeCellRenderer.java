@@ -6,6 +6,7 @@
  */
 package de.jare.tree.ui;
 
+import de.jare.jsoncasted.lang.JsonTerms;
 import de.jare.tree.settings.WoodSettings;
 import de.jare.jsoncasted.editor.core.EditNode;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
@@ -467,7 +468,7 @@ public class JsonJackTreeCellRenderer implements TreeCellRenderer {
     static boolean hasExternalOrigin(EditNodeObject obj) {
         for (int i = 0; i < obj.getChildCount(); i++) {
             final EditNodeAbstract child = obj.getChildAt(i);
-            if ("origin".equals(child.getName()) && child instanceof EditNodeProperty prop) {
+            if (JsonTerms.TERM_ORIGIN.equals(child.getName()) && child instanceof EditNodeProperty prop) {
                 final String v = prop.getValue();
                 return "EXTERNAL".equalsIgnoreCase(v) || "DEEP_EXTERNAL".equalsIgnoreCase(v);
             }
