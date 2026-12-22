@@ -377,3 +377,6 @@ ready"; P3 = "ecosystem parity".
 - M2M transformation languages (ATL, QVT, Henshin, Epsilon): ATL tutorial (EclipseCon 2008), model-transformation literature
 - EMF weaknesses: "Experiences of models@run-time with EMF and CDO" (ResearchGate 2016); "The Problems with Eclipse Modeling Tools" (Queen's University, MODELS'16, research.cs.queensu.ca/home/cordy/Papers/KBDC_MODELS16_Problems.pdf)
 - Own code evidence: rewisp source analysis of `D:/git_jsonCasted`, `D:/git_jsonCasted_edit`, `D:/git_WoodJsonJack/src`, `D:/git_jsonCasted_harnes/src` (see §1 for class/method references)
+- Projectional editing controlled experiment (Berger, FSE 2016): https://www.cse.chalmers.se/~bergert/paper/2016-fse-projectional.pdf
+- "Bidirectionalization for the Common People" (BX lenses, 2025): https://arxiv.org/abs/2502.18954
+- "Projectional vs Textual Editors: Closing the Gap for DSLs": https://tomassetti.me/textual-and-projectional-editors-a-gap/

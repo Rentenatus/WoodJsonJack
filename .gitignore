@@ -4,3 +4,8 @@ tmp/
 # Maven build output (outside src/)
 target/
 test/sandbox/
+
+# scratch output of local test runs at repo root
+/out*/
+/test-output/
+spoon.classpath-app.tmp

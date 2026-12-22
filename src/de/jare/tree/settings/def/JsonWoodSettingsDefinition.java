@@ -6,6 +6,7 @@
  */
 package de.jare.tree.settings.def;
 
+import de.jare.jsoncasted.lang.JsonTerms;
 import de.jare.jsoncasted.lang.JsonInstance;
 import static de.jare.jsoncasted.model.JsonCollectionType.ARRAY;
 import static de.jare.jsoncasted.model.JsonCollectionType.LIST;
@@ -50,7 +51,7 @@ public class JsonWoodSettingsDefinition implements JsonItemDefinition {
         final JsonClass asInt = model.getJsonClass("int");
 
         JsonClass font = model.newJsonReflect(Font.class);
-        font.addCParam("name", asString);
+        font.addCParam(JsonTerms.TERM_NAME, asString);
         font.addCParam("style", asInt);
         font.addCParam("size", asInt);
 
