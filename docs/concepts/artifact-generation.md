@@ -54,9 +54,9 @@ A mixed project splits the two stages into two bundles (see `project-view.md`,
 
 - **Prototype bundle** (`mode: "model-first"`): carries the `*_model.json` files (protected,
   read-only in the UI). This is where structure is modeled in wjj. Per jc
-  `generation-levels.md` a bundle may carry **two model files**: the M2 file (classes/interfaces)
-  and the M1a strategy file (enums + strategies + `generators` assignments) — generated M2
-  OVERWRITE, M1a MERGE.
+  `generation-levels.md` / package-tree.md C5 a model file carries the four repos
+  (`classesRepo`/`interfacesRepo`/`enumsRepo`/`strategiesRepo`) — generated M2 OVERWRITE, M1a
+  MERGE; a bundle may alternatively split them into separate M2/M1a model files.)
 - **Config bundle** (`mode: "code-first"`): imports the prototype bundle
   (`"imports": [{"bundle": "prototypBundle", "path": "../prototypBundle"}]`) and carries the instance
   JSONs, which reference the model via `_woodModel` and cross-bundle links
@@ -94,9 +94,13 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   specified in `generator-as-model.md`.
 - [ ] **`mode` flag in the bundle descriptor** (wjj): `"mode": "model-first" | "code-first"`;
   wjj uses it to make model.json read-only in code-first bundles and to pick the master generator.
-- [ ] **Generation levels** (jc `generation-levels.md`, concept decided): `strategies` map +
-  `generators` assignment list on model/descriptor, `genKind` tree leaves, two model files per
-  bundle, `mode=OVERWRITE|MERGE` on generators, sidecar + structured merge for M1a.
+- [x] **Generation levels** (jc `generation-levels.md`, package-tree.md C5 — implemented on
+  `feature/repo-split-four-levels`): `strategies` map + `generators` repo→key map on model/descriptor,
+  four-repo persisted shape (C5; `rootRepo` removed), `mode=OVERWRITE|MERGE` derived from the level
+  repo (`modeOfRepoKey`, tagged as `GenArtifact.mode`), phase-1 sidecar `.gen/<file>.base` +
+  lite-parser 3-way merge for M1a (`gen.engine.MergeEngine` + `javaparser.lite.merge`), wjj marker
+  rendering (`GenMergeMarkers`) and Java diff view (`LiteJavaDiff`). Phase 2 (harness agent for OPEN
+  conflicts) still open.
 - [ ] **musterrk sandbox** (`sandbox/musterrk`) is the reference setup: prototype bundle = the three
   model descriptions (RkSeed/Tarif/Produkt), config bundles = the instance JSONs.
 
@@ -106,6 +110,6 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   Generation exists only as an optional, one-way artifact step for kernel developers who want
   compile-time Java classes from a modeled structure.
 - M2 output (`src-gen` from classes/interfaces) is wholesale regenerated — hand edits belong in the
-  model.json. **Exception:** M1a files (strategies/enums, `genKind` on the tree leaves) are
+  model.json. **Exception:** M1a files (strategies/enums — leaves of `strategiesRepo`/`enumsRepo`) are
   user-edited and merged, not overwritten — structured 3-way merge with sidecar base, no
   `@generated` control markers, abort policy per file; see jc `docs/concepts/generation-levels.md` §4.

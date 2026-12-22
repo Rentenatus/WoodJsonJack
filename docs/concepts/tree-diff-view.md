@@ -321,3 +321,9 @@ row.x - 24). The overlay is active in all three pane modes:
 1. Lines for a theirs-side selection (right to left)? Currently only ours -> theirs draws
    (the selection coupler is bidirectional, the lines are not). Symmetric drawing would use
    `counterpartToOurs` the same way - decide after daily use.
+
+## References (research, 2025–2026) — AST diff/merge behind the view
+
+- GumTree: https://github.com/GumTreeDiff/gumtree ; Spork: https://github.com/spork-merge/spork ; Mergiraf: https://github.com/mergestat/mergiraf
+- "On the Correctness of Software Merge" (2026): https://arxiv.org/abs/2607.07987
+- full list: jc `docs/concepts/tree-diff.md` → References

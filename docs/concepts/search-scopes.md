@@ -102,3 +102,7 @@ active tab (`originFile`, empty only for non-file-backed trees). Pure file hits
   (deviation from concept §4); files above the caps are skipped without logging.
 - Tests 6/6 (`SearchScopesNGTest`). Suites: wjj 270/270, harness 183/185 (2 known pre-existing),
   jc 214/214, jce 231/231.
+
+## References (standards) — querying JSON trees
+
+- RFC 9535, JSONPath: Query Expressions for JSON (2024): https://www.rfc-editor.org/rfc/rfc9535.html

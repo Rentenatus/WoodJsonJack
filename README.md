@@ -59,6 +59,14 @@ See `docs/concepts/project-imports.md` and `docs/concepts/project-view.md` for t
 
 ---
 
+## Model-first code generation (status)
+
+The generator-as-model pipeline is implemented end-to-end except the optional LLM/agent fallback:
+meta-model + interpreter engine + level repos + generator key wiring in jc, the phase-1 MERGE engine
+(deterministic, sidecar-based, lite-parser 3-way merge), wjj marker rendering of the run report and
+the Java diff view over lite parse trees. See `docs/concepts/generator-as-model.md`,
+`docs/concepts/artifact-generation.md`.
+
 ## Wood Json Jack vs. the Eclipse EMF Editor
 
 The generic Eclipse EMF tree editor is the classic reference point for model-driven editing:
@@ -83,7 +91,7 @@ self-describing model descriptions, with both edit modes on the same tree.
 | Sorting array entries | None — list order is manual | `@sortableList:<field>` whitelist plus named comparator declarations on the field (`DslComparatorDef`: name + DSL spec like `"age, -lower(name)"`, pure data, no class loading); the popup's Sort submenu runs one undoable `SortNodesCommand`, only model-resolved rows take part |
 | UI toolkit | SWT/JFace: tree plus property sheet | Swing: tree plus the Attributes and Object panes — sandbox views that show model side and instance side of the same node, with comboboxes and detail dialogs |
 | Serialization | XMI (or a generated JSON format) | JSON, loss-free round trip including links and annotations |
-| Code generation | `.genmodel` (XMI decorator model) decides per class which artifacts are generated (interface/impl/…); JET/Acceleo templates are XML/Ecore models; merge-safe regeneration with protected user-code regions | Concept stage. The key difference: in EMF, the *how* (JET XML template) and the *what* (genmodel XMI) are separate, binary artifacts — with us both live in the same typed JSON world: the generator tree is edited by the same wjj editor as the instances, with validation, undo, diff and `_woodLink`s (Acceleo MTL, `.mtl` with `[template]`/`[file]`/`[for]`, is the textual variant — our tree is the structured equivalent, no text parser). Construct: GeneratorSet → rule(scope over types, artifact kind) → ordered generator list → Emit/ForEach/If/Ref tree; fragments linked via `_woodLink`, project overrides bundle; wholesale regeneration into the readonly `gen` partition — `docs/concepts/generator-as-model.md`, `docs/concepts/artifact-generation.md` |
+| Code generation | `.genmodel` (XMI decorator model) decides per class which artifacts are generated (interface/impl/…); JET/Acceleo templates are XML/Ecore models; merge-safe regeneration with protected user-code regions | **Implemented** (jc `gen`, wjj `docs/concepts/generator-as-model.md`): the generator is itself a typed JSON model (GeneratorSet → rule(scope, kind) → generators → Emit/ForEach/If/Ref tree), edited by the same wjj editor as the instances — validation, undo, diff, `_woodLink` fragments, generator keys resolve by name across bundle imports, project overrides bundle. Three generation levels: M2 (classes/interfaces) wholesale into the readonly `gen` partition; **M1a** (strategies/enums, user-edited) via structured 3-way merge on signature level with sidecar base `.gen/<file>.base` (jc lite parser, no `@generated` markers, abort policy + run report + wjj markers/diff view); M1b pure deserialization by stable wood-id. Open: phase-2 harness agent for OPEN conflicts |
 
 Both worlds share the same goal — an instance that provably fits its model. The difference
 is the road: EMF insists on it from the first click, Wood Json Jack lets you sketch first

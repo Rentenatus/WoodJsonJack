@@ -7,6 +7,7 @@
 package de.jare.tree.ui;
 
 import de.jare.jsoncasted.editor.core.EditNode;
+import de.jare.jsoncasted.editor.core.EditNodeProperty;
 import de.jare.tree.control.JackMasterControl;
 import java.awt.BorderLayout;
 import java.awt.Frame;
@@ -37,6 +38,8 @@ public class JsonJackObjectPane extends JPanel {
     private final JsonJackObjectTableModel fieldsModel;
     private final JTable fieldsTable;
     private final Frame owner;
+    /** Hook fired with the field property of a selected row - wires the row click into the model view's sync. */
+    private java.util.function.Consumer<EditNodeProperty> modelSyncHook;
 
     public JsonJackObjectPane(JackMasterControl jackmaster, Frame owner) {
         super(new BorderLayout());
@@ -54,6 +57,23 @@ public class JsonJackObjectPane extends JPanel {
 
         // After every model refresh: focus the row of the field clicked in the tree.
         fieldsTable.getModel().addTableModelListener(e -> applyFocusedField());
+
+        // A row selection (user click or the focused-row restore above) reports the row's field
+        // property to the model sync hook - in model mode this selects the field's declaration
+        // in the right pane. Header and synthetic rows carry no property and are skipped.
+        fieldsTable.getSelectionModel().addListSelectionListener(e -> {
+            if (e.getValueIsAdjusting() || modelSyncHook == null) {
+                return;
+            }
+            final int viewRow = fieldsTable.getSelectedRow();
+            if (viewRow < 0) {
+                return;
+            }
+            final EditNodeProperty field = fieldsModel.fieldOfRow(fieldsTable.convertRowIndexToModel(viewRow));
+            if (field != null) {
+                modelSyncHook.accept(field);
+            }
+        });
 
         // A node switch rebuilds the rows underneath an open cell editor: the stale editor
         // keeps its row index and would write into the wrong node on commit - cancel it on
@@ -107,6 +127,18 @@ public class JsonJackObjectPane extends JPanel {
      */
     javax.swing.JTable getTable() {
         return fieldsTable;
+    }
+
+    /**
+     * Sets the hook that receives the field property of every selected row (user click or the
+     * focused-row restore after a refresh). WoodWindow wires this to the active container's
+     * {@link ModelViewController#syncFromObjectPane(EditNodeProperty)} so that clicking a field
+     * row in this pane selects the field's declaration in the right model pane.
+     *
+     * @param hook the hook, or null to detach
+     */
+    public void setModelSyncHook(java.util.function.Consumer<EditNodeProperty> hook) {
+        this.modelSyncHook = hook;
     }
 
     /**

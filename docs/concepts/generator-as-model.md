@@ -38,7 +38,7 @@ GeneratorSet                      ← root document of a generator JSON
      │                               default file name per kind: {packagePath}/{simpleName}{kindSuffix}.java (§7)
      └─ generators[] : Generator    ← 1..n, explicit order; file = concatenation of contributions in order
           ├─ mode : OVERWRITE | MERGE  ← §6; which one applies is bound by the model's `generators`
-          │                               assignment list (jc generation-levels.md §2), not chosen here
+          │                               repo→key map (jc generation-levels.md §2, package-tree.md C5), not chosen here
           ├─ guard : Condition?    ← e.g. only PUBLIC types, only fields annotated @deprecated
           ├─ fileName? : String    ← optional override: emit a separate file instead of a section
           └─ body : TemplateNode  ← template tree: Emit | ForEach | If | Ref
@@ -47,7 +47,7 @@ GeneratorSet                      ← root document of a generator JSON
 Loop/document structure (three levels):
 
 1. **Outer loop** — over the modeled elements. The engine iterates the **own modeled types**, which
-   come from the persisted `rootRepo` tree of the descriptor (flattened into `describedTypes` on
+   come from the four persisted repo trees of the descriptor (flattened into `describedTypes` on
    load — see §7 and jc `docs/concepts/package-tree.md`); in the code-first case the
    Descriptor→`JsonModel` converter (`artifact-generation.md` §4) unifies the two directions.
    Non-modeled entries of the map (basic/foreign) and EXTERNAL clones are reference-only and are
@@ -68,7 +68,7 @@ newline at document end) — the generated code stays line-readable in the JSON 
 
 ## 2. Scope selector (what the outer loop iterates)
 
-Default scope: **all own modeled types** (the types hosted in the `rootRepo` tree, §7) —
+Default scope: **all own modeled types** (the types hosted in the four repo trees, §7) —
 EXTERNAL/DEEP_EXTERNAL clones and non-modeled (basic/foreign) map entries are never regenerated
 (rule 4 of `artifact-generation.md`, consistent with the construct guards).
 
@@ -80,17 +80,20 @@ Refinements (combinable filters):
 - `packagePattern` — only types under matching repo paths (e.g. `de.jare.musterrk.**`)
 - `rootOnly` — only the descriptor root type
 - `scope = MODEL` — run once per generator set, not per type (aggregator/index files)
-- `scope = PACKAGE` — run once per repo node of the `rootRepo` tree (for `package-info.java`
+- `scope = PACKAGE` — run once per repo node of the four repo trees (for `package-info.java`
   per package, `module-info.java` at the root)
-- `scope = STRATEGY` / `scope = ENUM` — iterate the M1a leaves of the tree (`genKind`
-  STRATEGY/ENUM, jc `generation-levels.md` §2); these run with `mode = MERGE` (see §6),
-  `scope = TYPE`/CLASS-kind leaves run with `mode = OVERWRITE`
+- M1a leaves are reached with `scope = REPO` + `TYPE`: the repo loop iterates the level repos
+  (`classesRepo`/`interfacesRepo`/`enumsRepo`/`strategiesRepo`, jc `package-tree.md` C5,
+  `generation-levels.md` §2) and the mode is derived from the repo (`modeOfRepoKey`):
+  `enumsRepo`/`strategiesRepo` run with `mode = MERGE` (see §6), `classesRepo`/`interfacesRepo`
+  with `mode = OVERWRITE` — the level is read from the repo, no leaf annotation, no separate
+  STRATEGY/ENUM scope kinds (the `Scope` enum is MODEL/TYPE/PACKAGE/REPO)
 - **`scopes` is a scope path, not a single value**: `scopes = [REPO, TYPE]` inserts the repo loop
   as an intermediate frame — the outer loop iterates repo nodes (binding `repo`), and the type
   loop then yields **only the types hosted directly in that repo**. `REPO` as a pure grouping
   frame produces no artifact of its own; only the last scope element runs the rule per element.
   `MODEL`/`TYPE` must be last in the path (they have no children to nest into). Primitives and
-  EXTERNAL/DEEP_EXTERNAL types are never iterated — they are not hosted in the `rootRepo` tree.
+  EXTERNAL/DEEP_EXTERNAL types are never iterated — they are not hosted in any repo tree.
   All filters above still apply per type inside the repo loop. Single-scope rules keep working
   (`scope` getter/setter = first path element, default `[TYPE]`).
 
@@ -119,6 +122,20 @@ fragment can live in an imported generator bundle. A project-level generator doc
 idea, but as data.
 
 Template node `Ref` pulls a fragment by `_woodLink` into the current position.
+
+**Implementation status (jc, `feature/repo-split-four-levels`):** `GeneratorSets.loadForBundle(
+bundleFolder, BundleResolver)` reads the bundle's `.woodbundle.json` `imports`, resolves each
+through the project's `BundleResolver` and loads the imported bundle's `gen` partition under its
+bundle name — own bundle's documents **override** imported ones with the same generator name
+(warned in `GenIndex.warnings()`; unresolved imports warn but never block, like bundle import
+wiring). The result `GenIndex` carries `setsByName` (keys resolve by `GeneratorSet.name`, also
+across imports) and a fragment map: every `_woodDefinitions` entry is built standalone and
+registered under `self::id` / `<bundle>::id` / `<fileBase>::id`, so a `RefNode("baseBundle::42")`
+in the own bundle pulls a fragment from the base bundle. When an import entry carries a **`key`**
+(project-imports.md §4), the imported gen partition is namespaced under the key (`key::id`
+fragments). Engine entry point
+`GeneratorEngine.generate(descriptor, GenIndex)` wires both. Tests: `GeneratorBundleImportNGTest`
+(6, jc 378/378).
 
 ## 5. Guards, context and calculators
 
@@ -185,11 +202,11 @@ Template node `Ref` pulls a fragment by `_woodLink` into the current position.
 ## 6. Output semantics — `mode` per generator (jc `generation-levels.md`)
 
 One template language, two modes. **Which mode applies to which model elements is decided by the
-model, not by the template:** the model/descriptor carries a **`generators` assignment list**
+model, not by the template:** the model/descriptor carries a **`generators` repo→key map**
 (`generation-levels.md` §2) — `{ target: CLASSES|INTERFACES|STRATEGIES|ENUMS, key: "<genSetKey>" }` —
 binding each map to a generator set of the bundle; hard-validated bundle-wide (jc `validation.md`
 §8: key resolves, M2 targets → `mode=OVERWRITE` + TYPE/CLASS scope, M1a targets → `mode=MERGE` +
-STRATEGY/ENUM scope, one key never serves both levels — one file, one owner). Default without the
+scope REPO + `modeOfRepoKey`; no STRATEGY/ENUM scope kinds — see §9), one key never serves both levels — one file, one owner). Default without the
 list: classes/interfaces → built-in M2 generator, strategies/enums → built-in M1a generator.
 
 ### 6.1 `mode = OVERWRITE` (M2: `classes`/`interfaces`, incl. the calculator interface)
@@ -207,9 +224,18 @@ Per target file a three-way **structured merge** (no text merge, no marker annot
   markers — `@generated` is allowed **only as doc notation** in the generated header.
 - `ours` = newly generated content, `theirs` = current file with user edits (strategy classes with
   `implements <M2 interface>` + user methods, enums with entries + user methods).
-- Parse all three with **JavaParser** (AST; member matching by signature — class/method
-  incl. parameter types/field/enum constant — not by text position); write back with
-  `LexicalPreservingPrinter` so user formatting survives.
+- Parse all three with the jc **lite Java parser** (`de.jare.javaparser.lite`, implemented in jc —
+  AST; member matching by signature: class/method incl. parameter types/field/enum constant, not by
+  text position; bodies compare whitespace-insensitively). Write back with `JavaLitePrinter`:
+  declaration formatting is normalized, method bodies (`bodyRaw`) and leading comments survive
+  verbatim. (Deviation from the original JavaParser + `LexicalPreservingPrinter` plan — our own
+  parser keeps the whitebox/offline property and no new dependency.)
+- Implementation (phase 1, deterministic): `de.jare.jsoncasted.gen.engine.MergeEngine` (file level:
+  sidecar, abort policy, atomic write, `GenRunReport`) + `de.jare.javaparser.lite.merge.LiteThreeWayMerger`
+  (tree level) + `LiteStructuralDiff` (2-way diff, feeds this diff view via the lite JSON trees);
+  `GeneratorEngine.write` routes MERGE artifacts here and NEVER plain-overwrites; WHOLESALE clear
+  skips merge target paths. Sidecar default: `<targetRoot>/../.gen`. Tests: `MergeEngineNGTest`,
+  `LiteThreeWayMergerNGTest`, `LiteStructuralDiffNGTest` (jc).
 - Merge rules: member added by gen → insert; removed by gen and untouched by user → remove;
   signature changed by gen + user body unchanged → take gen; body changed by both → **conflict**:
   default **keep user** + report entry, or mark `OPEN` when `settings.agentMerge = true`.
@@ -224,9 +250,9 @@ Per target file a three-way **structured merge** (no text merge, no marker annot
   delete/overwrite (2-way structured diff).
 - Merge result unparseable → abort file, keep old, ERROR with the conflict list. The generator
   **never leaves non-compilable code behind**.
-- Run report = one JSON per run (also exposed as internal document `param:genReport`): per file
-  status `ok | skipped | error`, conflicts, sidecar updates — rendered as markers in wjj and
-  consumable by the phase-2 agent.
+- Run report = one JSON per run (`GenRunReport.toJson`, also collectable as internal document
+  `param:genReport`): per file status `OK | OK_ADDITIVE | CREATED | ERROR` + mode + conflicts +
+  sidecar flag — rendered as markers in wjj and consumable by the phase-2 agent.
 
 ### 6.4 Phase-2 agent (optional) and external tools
 
@@ -236,7 +262,7 @@ The deterministic merge (§6.2/§6.3) always runs first and guarantees a compila
 channel) operating on base/ours/theirs with full trace (`calls[]`), result shown as a **diff in the
 existing wjj diff view** before anything is written. External structured-merge tools
 (Mergiraf/Spork/s3m/IntelliMerge, GumTree-based) are options for the agent's toolbox and as a
-**git merge driver** for generated files; the deterministic core stays our own JavaParser merge.
+**git merge driver** for generated files; the deterministic core stays our own lite-parser merge.
 Small per-region decisions can also be made inline by the existing `${LLM(system,user)}`
 calculator (`STR_STR_TO_STR`) without a full quest.
 
@@ -251,27 +277,31 @@ calculator (`STR_STR_TO_STR`) without a full quest.
 ## 7. Packages — input from the jc repo tree
 
 Package information is **not** parsed out of `typeName` strings — it comes from the persisted repo
-tree of the descriptor, decided in jc `docs/concepts/package-tree.md` (variant C4):
+trees of the descriptor, decided in jc `docs/concepts/package-tree.md` (variant **C5**):
 
-- The descriptor file carries a single `rootRepo` node (`JsonRepo`-typed): `repoName` is one
-  package segment, the root may be `""` (default package), `subRepos` nest deeper segments,
-  `contents` hosts the `JsonTypeDescriptor` leaves. Leaves store the **simple name**; the in-memory
-  `typeName` is the FQN = `repoPath + "." + simpleName`.
-- Read transform (jc): flatten `rootRepo` → `describedTypes` map with FQN keys. Write transform
-  (`describe()`): group classes by FQN package prefix into the nested tree. The generator consumes
-  only the flattened in-memory view.
+- The descriptor file carries **four repo nodes** (`JsonRepo`-typed), 1:1 with the level maps:
+  `classesRepo`, `interfacesRepo`, `enumsRepo`, `strategiesRepo` (no legacy `rootRepo` — removed). `repoName` is one package segment, the root may be `""` (default package),
+  `subRepos` nest deeper segments, `contents` hosts the `JsonTypeDescriptor` leaves. Leaves store
+  the **simple name**; the in-memory `typeName` is the FQN = `repoPath + "." + simpleName`.
+- Read transform (jc): flatten each repo → its map (`classes`/`interfaces`/`enums`/`strategies`);
+  `describedTypes` stays the complete in-memory cache. Write transform (`describe()`): classify
+  each OWN type (strategy marker / `permittedValues` / `implementors` / else) into its repo and
+  group by FQN package prefix into the nested tree. The generator consumes the flattened view.
 - Per iterated type the generator resolves: `packagePath` (list of segments), `simpleName`,
-  `fqn`. Output file = `{targetRoot}/{packagePath as directories}/{simpleName}{kindSuffix}.java`;
-  the file header carries `package a.b.c;`.
-- `scope = PACKAGE` iterates the repo nodes themselves → `package-info.java` per package,
-  `module-info.java` at the root.
+  `fqn`, plus the **level from the repo** (`classesRepo`/`interfacesRepo` → M2/OVERWRITE,
+  `enumsRepo`/`strategiesRepo` → M1a/MERGE, §6). Output file =
+  `{targetRoot}/{packagePath as directories}/{simpleName}{kindSuffix}.java`.
+- `scope = PACKAGE` iterates the repo nodes of **all four repos, deduplicated by package path** →
+  `package-info.java` once per package (a package may occur in several repos), `module-info.java`
+  at the root.
 - **Classification** (who is iterated/generated at all):
 
   | Category | Recognition | Generated? |
   |---|---|---|
   | basic / primitive (`String`, `int`, `Double`…) | name in `JsonModel.addBasicModel()` set, `primitive` flag | never — referenced only |
   | foreign (Swing, AWT, java.lang classes) | `origin` EXTERNAL/DEEP_EXTERNAL — imported from a separate model | never — referenced only |
-  | own modeled types (in the `rootRepo` tree) | `origin` OWN, placed in the tree | yes |
+  | own types in `classesRepo`/`interfacesRepo` | `origin` OWN | yes — **OVERWRITE** (M2) |
+  | own types in `enumsRepo`/`strategiesRepo` | `origin` OWN | yes — **MERGE** (M1a, §6.2) |
 
 - **Ownership decision** (jc `docs/concepts/package-tree.md` §3.5): own vs. foreign is decided by
   `origin` (model imports), **no `basePackage`**. A model reflecting Swing/AWT directly is
@@ -318,11 +348,30 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       `settings.autoImports` replace the formerly hardcoded header/import behavior. Internal
       documents (`param:userParam88`) collect prompt material. Tests: `CalculatorNGTest`
       (multi-arg, mock backend, DOC-guard, no-config, validator).
-- [ ] **Generation levels / merge implementation** (specified in §6, model side in jc
-      `generation-levels.md`): `mode` OVERWRITE/MERGE on the generator, `generators` assignment
-      list on model/descriptor, scope kinds STRATEGY/ENUM, sidecar `.gen/<file>.base` + JavaParser
-      3-way merge, abort policy + run report, phase-2 harness agent for OPEN conflicts
-      (`settings.agentMerge`). Concept decided, implementation open.
+- [x] **Generation-level model shape** (jc `generation-levels.md`, package-tree.md C5 — done on
+      `feature/repo-split-four-levels`): four repo trees, scope REPO iterates the level repos (mode from
+      `modeOfRepoKey`), `generators` repo→key map, level read from the repo, PACKAGE dedup, cross-repo rename.
+- [x] **Generator key resolution by name** (jc `generation-levels.md` §2 — done on
+      `feature/repo-split-four-levels`): `generators` values are `GeneratorSet.name` keys, resolved
+      via `GeneratorSets` against the bundle's `gen` partition (never file names; unknown/duplicate
+      keys → `GenException`); `GeneratorEngine.generate(descriptor, keyResolver)` dispatches per
+      level repo and derives WHOLESALE vs MERGE from the repo (`modeOfRepoKey`) — M1a repos are
+      and tags the artifacts (`GenArtifact.mode`) — M1a artifacts are written by the
+      MergeEngine three-way merge. Tests: `GeneratorKeyWiringNGTest`.
+- [x] **MERGE engine, phase 1 (deterministic)** (specified in §6.2–§6.3): implemented in jc —
+      `gen.engine.MergeEngine` (sidecar `.gen/<file>.base`, abort policy, atomic write,
+      `GenRunReport`) + `javaparser.lite.merge.LiteThreeWayMerger`/`LiteStructuralDiff` (signature-level
+      3-way/2-way on lite parse trees). `GenArtifact.mode` is derived from the level repo
+      (`modeOfRepoKey`), `GeneratorEngine.write` routes MERGE to the merge engine (never plain
+      overwrite; WHOLESALE clear skips merge targets). Display layer also done: `GenRunReport.toMarkers()`
+      (codes `gen.merge.error`/`gen.merge.conflict`/`gen.merge.additive`) rendered in wjj by
+      `GenMergeMarkers` (search-results view anchored on gen-partition nodes); `GeneratorEngine.getLastRunReport()`
+      exposes the report as `param:genReport` material. The wjj Java diff view runs on the jc
+      `DifferableNode` adapter `javaparser.lite.merge.LiteDiffNode`/`LiteDiffTrees` + wjj `LiteJavaDiff`
+      (lite unit → JSON via `LiteParseModelDefinition` → `EditTree` → `DiffViewController`).
+      Still open: phase-2 harness agent for OPEN conflicts (`settings.agentMerge`).
+      Lane-C structural rules for the `generators` map: `GeneratorLevelRulesValidator` (unknown repo
+      key, blank key, one key serving both levels → ERROR).
 - [ ] Draft overwrite mode for LLM artifacts (LLM output is non-deterministic even at
       temperature=0 on hosted APIs; self-hosted batch-invariant kernels only reduce variance):
       DOC artifacts from `${LLM(...)}` should not be WHOLESALE-regenerated but committed as drafts
@@ -342,8 +391,7 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       (`GenContext` stack with `model/type/kind/packagePath/simpleName/fqn/packageDecl` + loop
       vars; `${path}` interpolation; And/Or/Not/Predicate/Expr conditions (bool calculators + EXPR sugar); Emit as line list joined
       with `\n`; ForEach inner loops; If then/else; Ref via fragment map with cycle detection;
-      documents per (element, rule) with `fileName`/`fileNamePattern` overrides; packages from the
-      `rootRepo` tree). Tests: `GeneratorEngineNGTest` (7 cases incl. wholesale write + determinism).
+      documents per (element, rule) with `fileName`/`fileNamePattern` overrides; packages from the four repo trees). Tests: `GeneratorEngineNGTest` (7 cases incl. wholesale write + determinism).
 - [x] Import collection side channel: resolved values that are FQNs of other own types in a
       different package land automatically in the document's import block.
 - [x] Calculators + custom sets (implemented in jc `gen.engine.calc`): `CalculatorSignature`
@@ -384,6 +432,13 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
 - [ ] Descriptor→`JsonModel` converter (`artifact-generation.md` §4) so the outer loop works
       identically in model-first and code-first.
 - [ ] Override resolution for linked generator documents (project overrides bundle).
-- [ ] Package resolution is specified in §7 (input: jc `docs/concepts/package-tree.md`, variant C4);
-      still open there: field name (`rootRepo`), `_class`-in-`contents` spike, `basePackage`
+- [ ] Package resolution is specified in §7 (input: jc `docs/concepts/package-tree.md`, variant C5);
+      still open there: `basePackage`
       placement, legacy-file migration, wjj model-editor retarget to the tree.
+
+## References (research & standards) — model-to-text / template engines
+
+- Syriani et al., "Systematic Mapping Study of Template-based Code Generation": https://arxiv.org/abs/1703.06353
+- "Comparison of the expressiveness and performance of template-based code generation tools" (SLE 2017): https://dl.acm.org/doi/10.1145/3136014.3136021
+- OMG MOF Model-to-Text (MTL) — Acceleo reference implementation: https://www.omg.org/spec/MOFM2T/ ; https://github.com/eclipse-acceleo/acceleo
+- Eclipse JET (Java Emitter Templates): https://eclipse.dev/emf/ (JET project)

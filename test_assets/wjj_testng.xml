@@ -21,6 +21,7 @@
     <class name="de.jare.tree.ui.JsonJackComboBoxCellEditorNGTest"/>
     <class name="de.jare.tree.ui.JsonJackHardRenameGuardNGTest"/>
     <class name="de.jare.tree.ui.JsonJackObjectTableModelNGTest"/>
+    <class name="de.jare.tree.ui.JsonJackObjectPaneSyncHookNGTest"/>
     <class name="de.jare.tree.ui.JsonJackNodePathsNGTest"/>
     <class name="de.jare.tree.ui.JsonJackPaneEditorGuardNGTest"/>
     <class name="de.jare.tree.ui.JsonJackTableButtonRendererNGTest"/>
@@ -36,6 +37,17 @@
     <class name="de.jare.harness.HarnessViewNGTest"/>
     <class name="de.jare.harness.HarnessControllerNGTest"/>
           <class name="de.jare.tree.ui.F6OriginRenderNGTest"/>
+    <class name="de.jare.tree.ui.BundleDuplicateTableModelNGTest"/>
+    <class name="de.jare.tree.ui.BundleRenameDialogNGTest"/>
+    <class name="de.jare.tree.ui.DiffLinkOverlayNGTest"/>
+    <class name="de.jare.tree.ui.JackEditTreeContainerOverlayNGTest"/>
+    <class name="de.jare.tree.ui.LiteJavaDiffNGTest"/>
+    <class name="de.jare.tree.ui.GenMergeMarkersNGTest"/>
+    <class name="de.jare.tree.ui.PaneModeDepsToggleNGTest"/>
+    <!-- scratch workbenches, intentionally not part of the suite -->
+    <!-- <class name="de.jare.tree.ui.ScratchEditTreeNGTest"/> -->
+    <!-- <class name="de.jare.tree.ui.ScratchParseTreeNGTest"/> -->
+    <!-- <class name="de.jare.tree.ui.ScratchStubNGTest"/> -->
     </classes>
   </test>
 </suite>

@@ -51,10 +51,11 @@ record ResolvedBundle(BundleImport entry, Channel channel, File bundleFolder, St
 |---|---|---|
 | `bundle` | yes | identity of the link — bundle name (descriptor `name`), never a path |
 | `item` | no | resource inside the imported bundle (file from its descriptor `files`); default: `main` |
+| `key` | no | **link namespace alias** (implemented): the imported bundle answers to `key::id` instead of `bundleName::id`; default: the bundle name. Stabilizes links across renames and allows importing the same bundle name twice (e.g. two versions) side by side under different keys. Applies to every consumer of the import: data namespace wiring (`JsonBundle.wireImports`), generator partitions (`GeneratorSets.loadForBundle` registers fragments as `key::id`), model references. The Wood-ID collision rule across wired namespaces is unchanged (RerollID remedy) |
 | `path` | no | reactor hint, project-relative; only valid if the resolved folder is really named `bundle` (mismatch = conflict error) |
 | `version` | no | repository pin; materializes a frozen copy from `~/.wood/repository` or the project cache |
 
-Channel rule (unchanged, now with `item`): `version` set → DEPENDENCY; else `path` set → REACTOR; else name-only → PROJECT_LOCAL. Exactly one channel, a validator reports mixed forms. Resolution of `item` against the `files` of the target descriptor; unknown `item` → UNRESOLVED with guidance.
+Channel rule (unchanged, now with `item`/`key`): `key` is orthogonal to the channel — it names the namespace, the channel names the folder. `version` set → DEPENDENCY; else `path` set → REACTOR; else name-only → PROJECT_LOCAL. Exactly one channel, a validator reports mixed forms. Resolution of `item` against the `files` of the target descriptor; unknown `item` → UNRESOLVED with guidance.
 
 ## 5. Resolution order (binding)
 

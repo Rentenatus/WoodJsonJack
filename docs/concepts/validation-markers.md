@@ -96,3 +96,8 @@ Per node worst severity from `EditValidationResult.getByNode(node)` into the tre
 - Tests 5/5; suites: wjj 270/270 (incl. search-scope tests), harness 183/185 (2 known
   pre-existing), jc 214/214, jce 231/231. Tree decoration (severity coloring) remains a
   follow-up stage (§5).
+
+## References (standards, 2025–2026) — diagnostics & marker views
+
+- LSP diagnostics — push vs pull model: https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_diagnostic
+- VS Code Language Server Extension Guide (Problems view): https://code.visualstudio.com/api/language-extensions/language-server-extension-guide

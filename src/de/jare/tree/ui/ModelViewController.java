@@ -6,6 +6,7 @@
  */
 package de.jare.tree.ui;
 
+import de.jare.jsoncasted.lang.JsonTerms;
 import de.jare.jsoncasted.editor.core.EditNodeAbstract;
 import de.jare.jsoncasted.editor.core.EditNodeObject;
 import de.jare.jsoncasted.editor.core.EditNodeProperty;
@@ -214,6 +215,22 @@ public class ModelViewController {
         debounceTimer.restart();
     }
 
+    /**
+     * Object pane hook (concept docs/concepts/model-view.md section 5): a row selection in the
+     * bottom Object pane carries the field property of the clicked row - it is scheduled through
+     * the same debounced sync as a left-tree click, so the declaration of the field is selected
+     * in the right model pane. Ignored while the mode is inactive; header/synthetic rows pass
+     * null and are ignored as well.
+     *
+     * @param property the field property of the selected Object pane row, or null
+     */
+    public void syncFromObjectPane(EditNodeProperty property) {
+        if (!active || property == null) {
+            return;
+        }
+        schedule(property);
+    }
+
     private void stopTimer() {
         if (debounceTimer != null) {
             debounceTimer.stop();
@@ -263,9 +280,9 @@ public class ModelViewController {
         if (node instanceof EditNodeProperty p && p.getChildCount() == 1
                 && p.getChildAt(0) instanceof EditNodeObject val) {
             // a MAP ENTRY: the key property NAME is the fachliche key. A value object with
-            // fields/constructParams is a type descriptor (describedTypes); any other map entry
-            // below a known type is a field descriptor (map-style fields/constructParams)
-            if (childExists(val, "fields") || childExists(val, "constructParams")) {
+            // fields/constructorParams is a type descriptor (describedTypes); any other map entry
+            // below a known type is a field descriptor (map-style fields/constructorParams)
+            if (childExists(val, JsonTerms.TERM_FIELDS) || childExists(val, JsonTerms.TERM_CONSTRUCTOR_PARAMS)) {
                 typeIndex.putIfAbsent(p.getName(), p);
                 typeNodeIndex.put(val, p.getName());
                 typeNodeIndex.put(p, p.getName());
@@ -281,16 +298,17 @@ public class ModelViewController {
             // array-style entries: the described type/field names live in the descriptor CONTENT
             // (child properties "typeName" / "fieldName") - the model tree is parsed with the META
             // model, so getJsonType() would only carry meta types
-            final String fieldName = childValue(o, "fieldName");
+            final String fieldName = childValue(o, JsonTerms.TERM_FIELD_NAME);
             if (fieldName != null && currentType != null) {
                 fieldIndex.putIfAbsent(currentType + "#" + fieldName, o);
                 fieldOnlyIndex.putIfAbsent(fieldName, o);
                 fieldNodeIndex.put(o, currentType + "#" + fieldName);
             }
-            final String typeName = childValue(o, "typeName");
-            if (typeName != null && fieldName == null && !childExists(o, "fields") && !childExists(o, "constructParams")) {
-                // not handled via map key above (array-style describedTypes)
-            } else if (typeName != null && fieldName == null) {
+            final String typeName = childValue(o, JsonTerms.TERM_TYPE_NAME);
+            if (typeName != null && fieldName == null) {
+                // type declaration leaf — map entry (key branch above) or repo-tree contents list
+                // (C5: classesRepo/interfacesRepo/enumsRepo/strategiesRepo); putIfAbsent dedups the
+                // map-entry case where the key already indexed the same declaration
                 typeHere = typeName;
                 typeIndex.putIfAbsent(typeName, o);
                 typeNodeIndex.put(o, typeName);
@@ -344,7 +362,7 @@ public class ModelViewController {
      */
     private static EditNodeAbstract findTypeEntry(EditNodeAbstract scope, String typeName) {
         final EditNodeAbstract byName = findByName(scope, typeName);
-        return byName != null ? byName : findEntryByChildValue(scope, "typeName", typeName);
+        return byName != null ? byName : findEntryByChildValue(scope, JsonTerms.TERM_TYPE_NAME, typeName);
     }
 
     /**
@@ -355,7 +373,7 @@ public class ModelViewController {
      */
     private static EditNodeAbstract findFieldEntry(EditNodeAbstract scope, String fieldName) {
         final EditNodeAbstract byName = findByName(scope, fieldName);
-        return byName != null ? byName : findEntryByChildValue(scope, "fieldName", fieldName);
+        return byName != null ? byName : findEntryByChildValue(scope, JsonTerms.TERM_FIELD_NAME, fieldName);
     }
 
     /**
