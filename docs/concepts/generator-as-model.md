@@ -11,6 +11,9 @@ It complements `artifact-generation.md` (model-first as optional pre-layer, then
 this document specifies *what a generator document looks like*, `artifact-generation.md`
 specifies *where it sits in the project pipeline* (prototype bundle → `src-gen/`).
 
+> **Handbook:** for the hands-on "how to author a generator" (structure reference, calculator
+> catalog, worked examples, best practices) see `docs/handbooks/generator-modeling.md`.
+
 Scope: the generator meta-model (root construct, scopes, kinds, template nodes), package
 resolution via the descriptor repo tree (§7), output semantics, and the comparison with
 EMF/Acceleo. Out of scope: the interpreter engine implementation, the Descriptor→`JsonModel`
