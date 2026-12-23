@@ -425,6 +425,21 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       current repo (primitives/externals never iterated); `MODEL`/`TYPE` must be last; single
       `scope` remains as first-element convenience. `PACKAGE` still emits package-info/module-info
       (only when the element itself is a repo). Tests: `GeneratorEngineNGTest.repoTypeScopeChainIteratesTypesPerRepo`.
+- [x] **DEPSORT set op** (`SetDefNode.op = DEPSORT`, SET_TO_SET as a node, not a `${...}` calculator):
+      orders a source set by a dependency relation. `searchGetter` names each element — a nested bean
+      path with optional index suffix (`[0]`, `[-1]` = last), must resolve unambiguously (no implicit
+      collection iteration), blank = the element itself is the key. `dependencies[]` lists dot-paths
+      (e.g. `["fields.typeName", "constructorParams.typeName"]`); intermediate collections/arrays are
+      iterated, entries are additive; resolved names outside the input set are dropped (the input set is
+      also the search set, so external hits cannot exist). `depth(x) = 0` without in-set deps, else
+      `1 + max(depth(deps))`. `sortMode` ASC (default: independent/depth-0 first) or DESC orders
+      siblings by subtree depth (input order = stable tie-break); `traversal` POST (default, deps before
+      node) or PRE; `onCycle` ERROR (default, GenException naming the cycle) or IGNORE (cut edge +
+      warning, exposed via `GeneratorEngine.getSetWarnings()`). Implemented in jc
+      `gen.engine.DepSort`, wired in `evaluateSets`, fields on the `SetDefNode` definition, checked by
+      `GenSetValidator`. Tests: `DepSortNGTest` (11 cases: PRE/POST, ASC/DESC siblings, additive
+      constructorParams, external names dropped, `tags[-1]`/`tags[0]` index paths, blank searchGetter,
+      cycle ERROR/IGNORE, duplicate names, engine-level ForEach over the sorted set, validator).
 - [x] Internal documents: `fileName = "param:<name>"` appends the generator output to the
       context variable `<name>` instead of writing a file — e.g. collect a TOC into
       `userParam88`, later consumed as `${userParam88}` (prompt material for an LLM calculator).
