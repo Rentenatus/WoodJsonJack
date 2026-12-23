@@ -83,6 +83,11 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
 
 ## 4. Open items / plan
 
+- [~] **Descriptor → JsonModel converter (jc):** read rail + facade DONE on jc
+  `feature/descriptor-to-jsonmodel` (`JsonModelDescriptorReader.read` = model-bound load of
+  `*_model.json`, `GeneratorSets.loadFile` = single generator json → GenIndex, `gen.engine.GenFacade`
+  = steps read→load→generate→write; engine gap fixed: `${modelName}` context var at MODEL scope).
+  Still open: the actual descriptor→JsonModel mapping (runtime cast without definition classes).
 - [ ] **Descriptor → JsonModel converter (jc):** build a `JsonModel` from a `JsonModelDescriptor`
   read from a `model.json`, so a file-based (model-first) model can be parsed/cast in pure Java
   without hand-written definition classes. The wjj edit layer already works descriptor-only.
