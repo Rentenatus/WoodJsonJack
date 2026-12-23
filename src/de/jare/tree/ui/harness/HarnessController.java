@@ -46,8 +46,32 @@ public class HarnessController {
         this.owner = owner;
     }
 
+    /** The project the phase-2 merge agent was installed for (wjj is the composition root:
+     * jc MergeEngine gets the harnes MergeAgent via SPI - jc never calls harnes itself). */
+    private static File mergeAgentProject;
+
+    /**
+     * Wires the jc {@code MergeEngine} phase-2 agent to the harness loop "merge" of this project
+     * (wjj generator-as-model.md §6.4 g): once per project, idempotent. Callers of the generator
+     * with {@code settings.agentMerge = true} then get OPEN conflicts resolved by the harness;
+     * the jc side re-parses the agent result before writing (never uncompilable code).
+     */
+    public static synchronized void installMergeAgent(File projectRoot) {
+        if (projectRoot == null) {
+            return;
+        }
+        File norm = projectRoot.getAbsoluteFile().toPath().normalize().toFile();
+        if (norm.equals(mergeAgentProject)) {
+            return;
+        }
+        de.jare.jsoncasted.gen.engine.MergeEngine.setMergeAgent(
+                de.jare.harness.merge.HarnessMergeAgent.install(norm));
+        mergeAgentProject = norm;
+    }
+
     /** The main harness control instance (lazy, one per window); the host SPI is wired into it. */
     private HarnessService service(File projectRoot) {
+        installMergeAgent(projectRoot);
         if (service == null) {
             service = new HarnessService(projectRoot, wjjHost(projectRoot));
             // live view: open the harness window as soon as a run starts, bound to instance+engine
