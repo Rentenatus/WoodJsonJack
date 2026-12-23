@@ -239,6 +239,14 @@ Per target file a three-way **structured merge** (no text merge, no marker annot
 - Merge rules: member added by gen → insert; removed by gen and untouched by user → remove;
   signature changed by gen + user body unchanged → take gen; body changed by both → **conflict**:
   default **keep user** + report entry, or mark `OPEN` when `settings.agentMerge = true`.
+- **Crash regions (ErrorNode), finding 2026-12-23:** `LiteThreeWayMerger`/`LiteStructuralDiff`
+  did not know `ErrorNode` at all, and `MergeEngine` skipped the WHOLE file when `theirs` had any
+  error node. New policy (branch `feature/merge-phase2-errornodes`): member-wise merge — members
+  whose extent overlaps an error offset are **pinned to theirs verbatim** (never touched by gen),
+  parseable members merge normally. `LiteDiagnostics` maps each `ErrorNode.offset`
+  (`LiteCompilationUnit.errors`, `TypeDecl.errors`) onto the member key via the existing offsets
+  (`FieldDecl.offset`, `TypeDecl.bodyStart/bodyEnd`, `MethodDecl.bodyStart/bodyEnd`) and reports
+  **which nodes crash and which don't** — consumable by the phase-2 agent and by wjj markers.
 - Write atomically (temp file + move, cf. harness `AtomicFileWrite`); on success the sidecar is
   updated to the new `ours`.
 
@@ -265,6 +273,20 @@ existing wjj diff view** before anything is written. External structured-merge t
 **git merge driver** for generated files; the deterministic core stays our own lite-parser merge.
 Small per-region decisions can also be made inline by the existing `${LLM(system,user)}`
 calculator (`STR_STR_TO_STR`) without a full quest.
+
+Phase-2 building blocks (branch `feature/merge-phase2-errornodes`, analysis 2026-12-23):
+(a) `agentMerge` as a real field on `GeneratorSettings` + `GeneratorSetDefinition`;
+(b) jc-side whitebox SPI `MergeAgent` (registered like `LlmBackend`): MergeEngine calls it per file
+with base/ours/theirs + OPEN conflicts + run report, verifies the agent result by re-parsing, and
+only then updates the sidecar — the "never leave uncompilable code" guarantee stays;
+(c) `LiteDiagnostics` in jc lite: error offset → member key (crash map, see §6.2);
+(d) merger policy for crash regions: error-overlapping members pinned to theirs;
+(e) harness loop **`merge`** (NOT the default `main`) in `harnes/assets/harness/harness-model.json`
+with quests parse → diagnose (conflicts + crash map) → decide → apply → verify, CATCH items,
+stagnation guard; task payload = file paths + conflicts + diagnostics JSON;
+(f) harnes implements the jc SPI (harnes depends on jc, never the reverse) and builds the task;
+(g) wjj: OPEN conflicts in `GenRunReport` → `HarnessController` runs loop `merge` → result shown
+in the existing `LiteJavaDiff` view → on accept jc writes atomically.
 
 ### 6.5 Output location and header
 
@@ -369,7 +391,9 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       exposes the report as `param:genReport` material. The wjj Java diff view runs on the jc
       `DifferableNode` adapter `javaparser.lite.merge.LiteDiffNode`/`LiteDiffTrees` + wjj `LiteJavaDiff`
       (lite unit → JSON via `LiteParseModelDefinition` → `EditTree` → `DiffViewController`).
-      Still open: phase-2 harness agent for OPEN conflicts (`settings.agentMerge`).
+      Still open: phase-2 harness agent for OPEN conflicts (`settings.agentMerge`) — branch
+      `feature/merge-phase2-errornodes`, building blocks (a)–(g) in §6.4; first step is the
+      ErrorNode finding in §6.2 (crash regions / `LiteDiagnostics`).
       Lane-C structural rules for the `generators` map: `GeneratorLevelRulesValidator` (unknown repo
       key, blank key, one key serving both levels → ERROR).
 - [ ] Draft overwrite mode for LLM artifacts (LLM output is non-deterministic even at
