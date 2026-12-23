@@ -299,7 +299,7 @@ deterministic KEEP_USER result. (e) harnes loop **`merge`** = START abort → EX
 (builds one conflict card per OPEN conflict from the `merge.*` WorkCache payload, steers a
 **LoopSplit with subloop `merge_card` — one child per conflict, pro-conflict not batch**) → EXECUTE
 `merge.apply` (deterministic graft: KEEP_OURS grafts the generated member, **COMBINE grafts the
-agent's free `mergedText`** parsed as a wrapped member, KEEP_THEIRS keeps the user member) → EXECUTE
+agent's free `mergedText`** parsed as a wrapped member, KEEP_THEIRS keeps the user member) → optional **`merge.repair`** (AI, only when signatures changed base→ours: full-class context as signatures-only outlines + memberEdits grafted call-site fixes) → EXECUTE
 `merge.verify` (re-parse; DOMAIN → CATCH) → CATCH `merge.fallback` (card loop: default KEEP_THEIRS
 decision; file loop: `merge.result` = deterministic `mergedSoFar`) → CLOSE. `merge_card` = abort →
 `merge.decide` (AI, strict JSON `{resolution: KEEP_THEIRS|KEEP_OURS|COMBINE, mergedText?, reason}`,
