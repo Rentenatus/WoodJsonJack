@@ -297,6 +297,7 @@ MergeEngine marks all non-CRASH_REGION conflicts `OPEN`, calls the agent per fil
 agent result and only then writes (`OK_AGENT`) and updates the sidecar; null/exception/unparseable →
 deterministic KEEP_USER result. (e) harnes loop **`merge`** = START abort → EXECUTE `merge.diagnose`
 (builds one conflict card per OPEN conflict from the `merge.*` WorkCache payload, steers a
+**`merge.triage`** (scoring LLM) decides per card full-vs-sig body context (outlines always travel, no size gate; failure = all-full), then a
 **LoopSplit with subloop `merge_card` — one child per conflict, pro-conflict not batch**) → EXECUTE
 `merge.apply` (deterministic graft: KEEP_OURS grafts the generated member, **COMBINE grafts the
 agent's free `mergedText`** parsed as a wrapped member, KEEP_THEIRS keeps the user member) → optional **`merge.repair`** (AI, only when signatures changed base→ours: full-class context as signatures-only outlines + memberEdits grafted call-site fixes) → EXECUTE
