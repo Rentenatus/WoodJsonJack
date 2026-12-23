@@ -83,6 +83,26 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
 
 ## 4. Open items / plan
 
+- [~] **Descriptor → JsonModel converter (jc):** read rail + facade DONE on jc
+  `feature/descriptor-to-jsonmodel` (`JsonModelDescriptorReader.read` = model-bound load of
+  `*_model.json`, `GeneratorSets.loadFile` = single generator json → GenIndex, `gen.engine.GenFacade`
+  = steps read→load→generate→write; engine gap fixed: `${modelName}` context var at MODEL scope).
+  Still open: the actual descriptor→JsonModel mapping (runtime cast without definition classes).
+- [x] **Descriptor → ONE model file (jc, `feature/descriptor-to-jsonmodel`):** the model-first
+  deliverable is a single `*Definition.java` (`implements JsonItemDefinition`, cf.
+  `de.jare.jsonconfig.def.JsonConfigDefinition`), NOT POJOs. Generator = one rule kind
+  `DEFINITION` at MODEL scope with `fileNamePattern = "${defClassName}.java"` (defPackage/defClassName
+  as `params[]` userParams), types looped via the new `types` context set (own generatable types,
+  bound in `baseContext` — fixes the former `describedTypes` gap) ordered dependency-first by
+  **DEPSORT** (`searchGetter=typeName`, `dependencies=[fields.typeName, constructorParams.typeName]`);
+  per type `newJsonEnumByName` when `permittedValues` NONEMPTY else `newJsonReflect`, per field
+  `addField(name, model.getJsonClass(typeName) [, JsonCollectionType.X] [, getter, setter])`.
+  New calculators: `SimpleName`, `VarName` (raw-string, no word splitting), `NONEMPTY` (STR_TO_BOOL
+  on collection/map/array/string). `settings.autoImports=false` on the definition set, because the
+  file carries its own import block after the package line. Test
+  `ModelRoundtripLoopNGTest.definitionGeneratorProducesExactlyOneCompilableModelFile`: exactly one
+  artifact, and the generated `JsonConfigDefinition.java` **compiles** against the existing code-first
+  POJOs.
 - [ ] **Descriptor → JsonModel converter (jc):** build a `JsonModel` from a `JsonModelDescriptor`
   read from a `model.json`, so a file-based (model-first) model can be parsed/cast in pure Java
   without hand-written definition classes. The wjj edit layer already works descriptor-only.
