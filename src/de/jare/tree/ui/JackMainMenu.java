@@ -91,6 +91,7 @@ public class JackMainMenu extends JMenuBar {
         JMenuItem showResourceItem = new JMenuItem("Show Bundle Resource...");
         JMenuItem duplicateBundleItem = new JMenuItem("Duplicate Bundle...");
         JMenuItem renameItemItem = new JMenuItem("Rename Bundle Item...");
+        JMenuItem generateItem = new JMenuItem("Generate from Active Bundle...");
         JMenuItem copyAsPathItem = new JMenuItem("Copy as Path");
         JMenuItem showInExplorerItem = new JMenuItem("Show in Explorer");
 
@@ -99,6 +100,7 @@ public class JackMainMenu extends JMenuBar {
         showResourceItem.addActionListener(e -> showBundleResource());
         duplicateBundleItem.addActionListener(e -> mainActions.duplicateActiveBundle());
         renameItemItem.addActionListener(e -> mainActions.renameBundleItem());
+        generateItem.addActionListener(e -> mainActions.generateActiveBundle());
         copyAsPathItem.addActionListener(e -> mainActions.copyBundleAsPath());
         showInExplorerItem.addActionListener(e -> mainActions.showBundleInExplorer());
 
@@ -107,6 +109,7 @@ public class JackMainMenu extends JMenuBar {
         bundleMenu.add(showResourceItem);
         bundleMenu.add(duplicateBundleItem);
         bundleMenu.add(renameItemItem);
+        bundleMenu.add(generateItem);
         bundleMenu.addSeparator();
         bundleMenu.add(copyAsPathItem);
         bundleMenu.add(showInExplorerItem);

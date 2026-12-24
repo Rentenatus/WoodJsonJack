@@ -24,6 +24,7 @@ import de.jare.jsoncasted.project.PartitionType;
 import de.jare.jsoncasted.project.ProjectDocument;
 import de.jare.jsoncasted.project.ProjectFileService;
 import de.jare.tree.control.JackMasterControl;
+import de.jare.tree.ui.project.GeneratorRunAction;
 import de.jare.tree.ui.project.ProjectBundleResolver;
 import de.jare.tree.control.model.JackTreeModel;
 import de.jare.tree.ui.project.ProjectTreeNode;
@@ -228,6 +229,23 @@ public class JackMainActions {
             master.getFastLog().tryWrite("io", "Bundle duplicate failed: " + e.getMessage());
             woodWindow.showErrorDialog("Error duplicating bundle: " + e.getMessage());
         }
+    }
+
+    /**
+     * Runs the generator for the currently open bundle session (feature/generator-run-ui,
+     * wjj docs/concepts/generator-as-model.md §6): the active tab file is the bundle's main file,
+     * its parent folder is the bundle dir; delegates to {@link GeneratorRunAction}. Without an
+     * open bundle the project sidebar's bundle popup offers the same action.
+     */
+    public void generateActiveBundle() {
+        final EditBundle bundle = woodWindow.getEditBundle();
+        final File activeFile = woodWindow.getActiveFile();
+        if (bundle == null || activeFile == null) {
+            woodWindow.showErrorDialog("No bundle is open - open a bundle first,\n"
+                    + "or right-click a bundle in the project sidebar and choose 'Generate from bundle...'.");
+            return;
+        }
+        GeneratorRunAction.runForBundle(woodWindow, woodWindow.getProjectRoot(), activeFile.getParentFile());
     }
 
     /**
