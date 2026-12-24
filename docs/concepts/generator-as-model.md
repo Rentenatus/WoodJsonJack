@@ -451,6 +451,15 @@ artifacts are generated and *how* (GenClass flags) — we replace XMI/XML with J
       below the bundle dir, install the harness merge agent via `HarnessController.installMergeAgent`
       (composition root) and run `GenService.runGen` on a SwingWorker; the combined `GenRunReport`
       is shown as a per-file summary dialog, failures as error dialog.
+- [x] **Per-run parameterization** (same branch + jc `00ac701`): `GenService.GenOptions` gained
+      `modelFileName` (override of the bundle main's `_woodModel`), `generatorKeyOverrides` and
+      `onlyKeys`; `GeneratorEngine.generate` overloads apply them per level repo. Persisted,
+      repeatable runs live in the bundle descriptor as `genRuns[]` (`GenRunProfile`: name, model,
+      keys[], onlyKeys[], agentMerge) — applied by wjj's run dialog (profile dropdown + key
+      checkboxes + model combo, last selection remembered in `.wood/genrun.properties`),
+      by the maven plugin (`-Djsoncasted.profile/-Djsoncasted.generators/-Djsoncasted.model`) and by
+      `GenService.runGenProfile`. jc tests: `GenRunProfileNGTest` (onlyKeys restriction, key
+      rebinding, model override, profile roundtrip/apply).
 - [x] Import collection side channel: resolved values that are FQNs of other own types in a
       different package land automatically in the document's import block.
 - [x] Calculators + custom sets (implemented in jc `gen.engine.calc`): `CalculatorSignature`
