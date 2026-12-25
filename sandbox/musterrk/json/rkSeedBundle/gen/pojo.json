@@ -1,0 +1,36 @@
+{
+  "_class": "de.jare.jsoncasted.gen.GeneratorSet",
+  "_woodObjectId": 1,
+  "name": "pojo",
+  "imports": [],
+  "rules": [
+    {
+      "_class": "de.jare.jsoncasted.gen.GeneratorRule",
+      "kind": "CLASS",
+      "sets": [],
+      "params": [],
+      "generators": [
+        {
+          "_class": "de.jare.jsoncasted.gen.Generator",
+          "name": "pojo",
+          "body": {
+            "_class": "de.jare.jsoncasted.gen.IfNode",
+            "thenBody": [
+              { "_class": "de.jare.jsoncasted.gen.EmitNode", "text": ["public class ${simpleName} {", ""] },
+              {
+                "_class": "de.jare.jsoncasted.gen.ForEachNode",
+                "path": "fields",
+                "body": [
+                  { "_class": "de.jare.jsoncasted.gen.EmitNode", "text": ["  private ${field.typeName} ${field.fieldName};"] },
+                  { "_class": "de.jare.jsoncasted.gen.EmitNode", "text": ["  public ${field.typeName} ${field.getter}() { return ${field.fieldName}; }"] },
+                  { "_class": "de.jare.jsoncasted.gen.EmitNode", "text": ["  public void ${field.setter}(${field.typeName} ${field.fieldName}) { this.${field.fieldName} = ${field.fieldName}; }", ""] }
+                ]
+              },
+              { "_class": "de.jare.jsoncasted.gen.EmitNode", "text": ["}"] }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

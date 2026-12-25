@@ -587,6 +587,15 @@ public class ProjectSidebar extends JPanel {
             openBundleDocument.addActionListener(ev -> window.getMainActions().loadJsonBundle(
                     projectService.getBundleDescriptorFile(node.getFile()), node.isReadonlyMount()));
             popup.add(openBundleDocument);
+            // generator run over this bundle (feature/generator-run-ui, generator-as-model.md §6)
+            if (!node.isReadonlyMount() && hasProject() && projectRoot != null) {
+                JMenuItem generateItem = new JMenuItem("Generate from bundle...");
+                generateItem.setToolTipText("Run the bundle's generator sets (GenService): M2 OVERWRITE to "
+                        + "target/generated-sources/jsoncasted, M1a MERGE into src/main/java with sidecar");
+                generateItem.addActionListener(ev ->
+                        GeneratorRunAction.runForBundle(window, projectRoot, node.getFile()));
+                popup.add(generateItem);
+            }
             // clone and reroll are identity-world actions: they exist only in json partitions.
             // An isolated source (phase 9) is a view-only old world - nobody clones or rerolls
             // a stand, and it never writes back.

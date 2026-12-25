@@ -1,0 +1,34 @@
+{
+  "_class": "de.jare.jsoncasted.gen.GeneratorSet",
+  "_woodObjectId": 2,
+  "name": "enum",
+  "imports": [],
+  "rules": [
+    {
+      "_class": "de.jare.jsoncasted.gen.GeneratorRule",
+      "kind": "CLASS",
+      "sets": [],
+      "params": [],
+      "generators": [
+        {
+          "_class": "de.jare.jsoncasted.gen.Generator",
+          "name": "enum",
+          "body": {
+            "_class": "de.jare.jsoncasted.gen.IfNode",
+            "thenBody": [
+              { "_class": "de.jare.jsoncasted.gen.EmitNode", "text": ["public enum ${simpleName} {"] },
+              {
+                "_class": "de.jare.jsoncasted.gen.ForEachNode",
+                "path": "enumLiterals",
+                "body": [
+                  { "_class": "de.jare.jsoncasted.gen.EmitNode", "text": ["  ${enumLiteral},"] }
+                ]
+              },
+              { "_class": "de.jare.jsoncasted.gen.EmitNode", "text": ["}"] }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
