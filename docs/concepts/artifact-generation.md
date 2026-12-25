@@ -121,8 +121,20 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   lite-parser 3-way merge for M1a (`gen.engine.MergeEngine` + `javaparser.lite.merge`), wjj marker
   rendering (`GenMergeMarkers`) and Java diff view (`LiteJavaDiff`). Phase 2 (harness agent for OPEN
   conflicts) still open.
-- [ ] **musterrk sandbox** (`sandbox/musterrk`) is the reference setup: prototype bundle = the three
-  model descriptions (RkSeed/Tarif/Produkt), config bundles = the instance JSONs.
+- [x] **musterrk sandbox** (`sandbox/musterrk`, branch `feature/musterrk-model-first`) is the
+  reference setup: prototype bundle = the three model descriptions (RkSeed/Tarif/Produkt, regenerated
+  in the C5 four-repo format with a `generators` map), config bundles = the instance JSONs. The gen
+  partition lives in `rkSeedBundle/gen/` (`pojo`/`enum`/`strategy` sets) and reaches tarif/produkt
+  through their existing bundle imports; `TarifRechner` is an M1a strategy (`addStrategy`,
+  `strategiesRepo`, mode MERGE with sidecar `.gen`), the six free enums land in `enumsRepo`.
+  Verified end-to-end via `GenCli`: M2 WHOLESALE POJOs, M1a MERGE (first run additive-only against
+  the hand-written `TarifRechner.java`, then idempotent OK against the sidecar), all generated
+  sources compile. Switched to a fully **model-first** project on the same branch: `*_model.json` no
+  longer `protected` (editable in wjj), hand-written M2 POJOs and the code-first `def/` machinery
+  removed, `src/main/java` carries only M1a (TarifRechner strategy + six enums); the pom runs
+  `jsoncasted-maven-plugin:generate` per bundle in `generate-sources` (per-bundle M2 roots below
+  `target/generated-sources/jsoncasted` + build-helper `add-source`, sidecar `.gen` inside the
+  bundle) — `mvn clean compile` regenerates and compiles everything.
 
 ## 5. Non-goals
 
