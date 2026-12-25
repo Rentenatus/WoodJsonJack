@@ -51,10 +51,22 @@ file name. A minimal working generator:
 }
 ```
 
-Run it with the jc facade (`GenService.runGen` / `GenCli`), or via Maven with the
-`jsonCasted-maven-plugin` (`generate` goal, jc `docs/concepts/maven-plugin.md`). The engine
-emits one file per own modeled type into `src-gen/<package path>/<SimpleName>.java`, with a
-generated header, `package …;` and an **auto-collected import block**.
+Run it with the jc facade (`GenService.runGen` / `GenCli`), via Maven with the
+`jsonCasted-maven-plugin` (`generate` goal, jc `docs/concepts/maven-plugin.md`), or from the wjj
+UI (Bundle menu → "Generate from Active Bundle...", or the bundle popup in the project sidebar).
+The engine emits one file per own modeled type into the M2 target root
+(`target/generated-sources/jsoncasted`), with a generated header, `package …;` and an
+**auto-collected import block**; M1a repos are merged into `src/main/java`.
+
+**Which generator runs on which model** is declared by the bundle, not by the caller: the bundle
+main's `_woodModel` points at the descriptor, and the descriptor's `generators` map binds each
+level repo to a `GeneratorSet.name` key resolved in the bundle's `gen/` partition (§10). To run
+*ad hoc variants* — another model file, only some keys, a rebound repo — use the per-run
+parameterization: `GenOptions.modelFileName` / `generatorKeyOverrides` / `onlyKeys`
+(`GenService.runGen`), persisted repeatable profiles in `.woodbundle.json` → `genRuns[]`
+(`GenRunProfile`, applied via `GenService.runGenProfile` / `withProfile`), the wjj run dialog
+(profile dropdown + key checkboxes + model combo), or the plugin flags
+`-Djsoncasted.profile` / `-Djsoncasted.generators` / `-Djsoncasted.model`.
 
 ## 2. Document structure reference
 
