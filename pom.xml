@@ -8,12 +8,13 @@
     <packaging>jar</packaging>
 
     <name>WoodJsonJack</name>
-    <description>Swing JSON editor (tree/table views, undo/redo, bundle sessions, merge). The Wood Harness (LLM quest loops) lives in its own project jsonCasted_harnes and is pulled in as a dependency. Depends on jsonCasted + jsonCasted_edit + jsoncasted-harnes.</description>
+    <description>Swing JSON editor (tree/table views, undo/redo, bundle sessions, merge). The Wood Harness (LLM quest loops) lives in its own project jsonCasted_harnes and is pulled in as a dependency. Depends on jsonCasted + jsonCasted_edit + jsoncasted-harnes + ndimcol.</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
         <jsoncasted.version>1.1.2</jsoncasted.version>
+        <ndimcol.version>0.1.0-SNAPSHOT</ndimcol.version>
         <flatlaf.version>3.7.1</flatlaf.version>
         <slf4j.version>2.0.16</slf4j.version>
         <testng.version>7.10.2</testng.version>
@@ -34,6 +35,12 @@
             <groupId>de.jare.jsoncasted</groupId>
             <artifactId>jsoncasted-harnes</artifactId>
             <version>${jsoncasted.version}</version>
+        </dependency>
+        <!-- ndimcol has its own pom now (git_ndimcol4j) and is installed into the local repo: plain dependency instead of the old sibling add-source hack -->
+        <dependency>
+            <groupId>de.jare.ndimcol</groupId>
+            <artifactId>ndimcol</artifactId>
+            <version>${ndimcol.version}</version>
         </dependency>
         <dependency>
             <groupId>com.formdev</groupId>
@@ -76,26 +83,6 @@
             </resource>
         </resources>
         <plugins>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.4.0</version>
-                <executions>
-                    <execution>
-                        <id>add-ndimcol-sources</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>add-source</goal>
-                        </goals>
-                        <configuration>
-                            <sources>
-                                <!-- sibling checkout, same as the manual javac argfile build -->
-                                <source>${project.basedir}/../git_ndimcol/src</source>
-                            </sources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
