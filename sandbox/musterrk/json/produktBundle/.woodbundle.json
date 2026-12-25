@@ -4,8 +4,6 @@
   "main": "produkt.json",
   "files": [
     "produkt.json", "produkt_model.json"],
-  "protected": [
-    "produkt_model.json"],
   "imports": [
     {
       "bundle": "rkSeedBundle",

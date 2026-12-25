@@ -10,65 +10,43 @@ Demonstration on a workbench (wjj project `sandbox/musterrk`, one project with t
 
 ```
 sandbox/musterrk/
-├── pom.xml                          ← own Maven module, root = sandbox/musterrk
-├── src/main/java/de/jare/musterrk/
-│   ├── math/calculator/TarifRechner.java   ← mocked mathematics (parameters in, result out)
-│   └── model/
-│       ├── RkSeed.java, Tarif.java, TarifBaustein.java, Produkt.java, ProduktDetails.java
-│       └── def/                     ← definitions (model: ImplTestDefinition in jc)
-│           ├── RkSeedDefinition.java
-│           ├── TarifDefinition.java
-│           ├── ProduktDefinition.java
-│           └── MusterRkGenerator.java      ← main: describe() + saveAs → json/<bundle>/<main>_model.json
+├── pom.xml                          ← own Maven module; jsoncasted-maven-plugin (3 executions, one per
+│                                        bundle) generates in generate-sources, build-helper adds the
+│                                        per-bundle M2 roots below target/generated-sources/jsoncasted
+├── src/main/java/de/jare/musterrk/  ← M1a only (user-editable, MERGE with sidecar .gen):
+│   ├── math/calculator/TarifRechner.java   ← strategy (strategiesRepo) — mocked mathematics, user-owned calc()
+│   └── model/                       ← the six free enums as real Java enums (enumsRepo, MERGE)
 ├── .wood/project.json               ← wjj project "musterrk", one root ./json
 └── json/
-    ├── rkSeedBundle/   (.woodbundle.json, rk_seed.json, rk_seed_model.json)
-    ├── tarifBundle/    (imports: rkSeedBundle)
-    └── produktBundle/  (imports: rkSeedBundle, tarifBundle)
+    ├── rkSeedBundle/   (.woodbundle.json, rk_seed.json, rk_seed_model.json, gen/{pojo,enum,strategy}.json, .gen/…)
+    ├── tarifBundle/    (imports: json/rkSeedBundle)
+    └── produktBundle/  (imports: json/rkSeedBundle, json/tarifBundle)
 ```
 
-## Build & Generate
+The `*_model.json` descriptors are the **source of truth** (no longer `protected` — edit them in the wjj
+model editor). M2 POJOs (`RkSeed`, `Tarif`, …) are generated, never hand-written.
+
+## Build & Generate (model-first)
 
 ```bash
 cd sandbox/musterrk
-mvn -q compile exec:java    # writes rk_seed_model.json / tarif_model.json / produkt_model.json
+mvn clean compile    # jsoncasted:generate runs per bundle in generate-sources, then compiles
+#   rkSeedBundle: 10 files (3 M2 WHOLESALE + 6 enums + 1 strategy MERGE), tarif/produkt: 2 M2 each
 ```
 
-The `*_model.json` files are marked `protected` in the bundles (read-only model description).
-The main JSONs reference their respective model file via `_woodModel`; cross-bundle links show the
-`bundleName::id` format (e.g. `"_woodLink": "tarifBundle::1"`).
+- The `*_model.json` descriptors are **editable** in wjj (model editor) — they are the model now.
+- `json/rkSeedBundle/gen/` holds the generator sets (`pojo`, `enum`, `strategy`); tarif/produkt reach
+  them through their existing bundle imports. Each `*_model.json` binds its level repos via `generators`
+  (`classes→pojo`, `enums→enum`, `strategies→strategy`); the mode comes from the repo (M2=OVERWRITE,
+  M1a=MERGE).
+- M2 (classes/interfaces) → per-bundle root `target/generated-sources/jsoncasted/<bundle>` (WHOLESALE
+  clears its root, hence per-bundle), added as source root by build-helper. M1a (strategies/enums) →
+  MERGE into `src/main/java`, sidecar base `json/<bundle>/.gen/<file>.base` (never under `target/`).
+- In wjj: Bundle menu → "Generate from Active Bundle..." or the bundle popup → "Generate from bundle..."
+  (same engine, `GenService`, with profile/key/model selection).
+- The main JSONs reference their model via `_woodModel`; cross-bundle links use `bundleName::id`
+  (e.g. `"_woodLink": "tarifBundle::1"`).
 
-> **Direction note:** `MusterRkGenerator` runs the **code-first** direction (Java POJOs → `describe()` →
-> `*_model.json`, now in the C5 four-repo format with a `generators` map). The inverse **model-first**
-> direction is wired too (branch `feature/musterrk-model-first`): `json/rkSeedBundle/gen/` holds the
-> generator sets (`pojo`, `enum`, `strategy`), imported by the other bundles through their existing
-> bundle imports; each `*_model.json` binds its level repos via `generators`
-> (`classes→pojo`, `enums→enum`, `strategies→strategy`).
-
-## Model-first generation (M2 OVERWRITE + M1a MERGE)
-
-```bash
-cd sandbox/musterrk
-M2=/c/Users/Administrator/.m2/repository
-CP="target/classes:$M2/de/jare/jsoncasted/jsoncasted/1.1.2/jsoncasted-1.1.2.jar"
-java -cp "$CP" de.jare.jsoncasted.gen.engine.GenCli json/rkSeedBundle \
-  --projectRoot=$PWD --targetRootM2=target/generated-sources/jsoncasted \
-  --srcRootM1a=src/main/java --sidecarDir=json/rkSeedBundle/.gen
-# likewise json/tarifBundle and json/produktBundle (their own target/src/.gen below the bundle)
-# in wjj: Bundle menu → "Generate from Active Bundle..." or bundle popup → "Generate from bundle..."
-```
-
-- **M2** (`classesRepo` → `pojo`): WHOLESALE into `target/generated-sources/jsoncasted` — POJOs with
-  fields/getters/setters, import side channel on.
-- **M1a** (`enumsRepo` → `enum`, `strategiesRepo` → `strategy`): MERGE into `src/main/java` with sidecar
-  base `json/<bundle>/.gen/<file>.base`. First run against an existing hand-written file is
-  **additive-only** (nothing deleted/overwritten; `TarifRechner.calc()` stayed user-owned, conflicts
-  reported as `KEEP_USER`). Later runs merge against the sidecar (status `OK`, idempotent).
-  Note: the merge write normalizes declaration formatting (package line first) — bodies and comments
-  survive verbatim.
-- `TarifRechner` is registered via `JsonModel.addStrategy(...)` (not as a plain class), so `describe()`
-  marks it `strategy` and the C5 write transform routes it into `strategiesRepo`.
-- Import paths in `.woodbundle.json` are **project-relative** (`json/rkSeedBundle`), matching
-  `BundleImportResolver.forProject`.
-- Verified: all generated sources of the three bundles compile together (`javac` over the three
-  M2 roots + the M1a enums/strategy).
+> **Direction note:** the code-first direction (hand-written POJOs + `def/` definitions → `describe()` →
+> `*_model.json`) existed in earlier revisions of this sandbox (see git history); this branch is
+> model-first: model JSON in, generated Java out.

@@ -129,7 +129,12 @@ bundle's `model.json` is editable truth (model-first) or a generated artifact (c
   `strategiesRepo`, mode MERGE with sidecar `.gen`), the six free enums land in `enumsRepo`.
   Verified end-to-end via `GenCli`: M2 WHOLESALE POJOs, M1a MERGE (first run additive-only against
   the hand-written `TarifRechner.java`, then idempotent OK against the sidecar), all generated
-  sources compile.
+  sources compile. Switched to a fully **model-first** project on the same branch: `*_model.json` no
+  longer `protected` (editable in wjj), hand-written M2 POJOs and the code-first `def/` machinery
+  removed, `src/main/java` carries only M1a (TarifRechner strategy + six enums); the pom runs
+  `jsoncasted-maven-plugin:generate` per bundle in `generate-sources` (per-bundle M2 roots below
+  `target/generated-sources/jsoncasted` + build-helper `add-source`, sidecar `.gen` inside the
+  bundle) — `mvn clean compile` regenerates and compiles everything.
 
 ## 5. Non-goals
 

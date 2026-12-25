@@ -4,8 +4,6 @@
   "main": "tarif.json",
   "files": [
     "tarif.json", "tarif_model.json"],
-  "protected": [
-    "tarif_model.json"],
   "imports": [
     {
       "bundle": "rkSeedBundle",

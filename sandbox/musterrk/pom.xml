@@ -8,7 +8,7 @@
     <packaging>jar</packaging>
 
     <name>musterrk</name>
-    <description>Mock-Musterprojekt: modulare Modellierung (RkSeed / Tarif / Produkt) als Demonstration von jsonCasted-Modell-Importen (dependent-models.md) und wjj-Bundle-Importen. Root-Ordner ist sandbox/musterrk.</description>
+    <description>Model-first Musterprojekt: the *_model.json descriptors in json/&lt;bundle&gt; are the source of truth (edited in wjj); this build generates M2 POJOs via jsoncasted-maven-plugin into target/generated-sources and merges M1a (strategies/enums) into src/main/java. Root-Ordner ist sandbox/musterrk.</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -26,14 +26,72 @@
 
     <build>
         <plugins>
-            <!-- Generator: mvn -q compile exec:java schreibt die Modell-Descriptions nach json/<bundle>/<main>_model.json -->
+            <!-- Model-first generation: one execution per bundle, generate-sources phase.
+                 M2 (classes/interfaces) -> per-bundle WHOLESALE root below target/generated-sources
+                 (WHOLESALE clears its root, so the bundles must not share one), added as source roots
+                 by build-helper. M1a (strategies/enums) -> MERGE into src/main/java with sidecar
+                 .gen inside the bundle (never under target/, mvn clean would lose the merge base). -->
+            <plugin>
+                <groupId>de.jare.jsoncasted</groupId>
+                <artifactId>jsoncasted-maven-plugin</artifactId>
+                <version>${jsoncasted.version}</version>
+                <executions>
+                    <execution>
+                        <id>generate-rkSeedBundle</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <bundleDir>${project.basedir}/json/rkSeedBundle</bundleDir>
+                            <projectRoot>${project.basedir}</projectRoot>
+                            <targetRootM2>${project.build.directory}/generated-sources/jsoncasted/rkSeedBundle</targetRootM2>
+                            <srcRootM1a>${project.basedir}/src/main/java</srcRootM1a>
+                            <mergeSidecarDir>${project.basedir}/json/rkSeedBundle/.gen</mergeSidecarDir>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-tarifBundle</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <bundleDir>${project.basedir}/json/tarifBundle</bundleDir>
+                            <projectRoot>${project.basedir}</projectRoot>
+                            <targetRootM2>${project.build.directory}/generated-sources/jsoncasted/tarifBundle</targetRootM2>
+                            <srcRootM1a>${project.basedir}/src/main/java</srcRootM1a>
+                            <mergeSidecarDir>${project.basedir}/json/tarifBundle/.gen</mergeSidecarDir>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-produktBundle</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <bundleDir>${project.basedir}/json/produktBundle</bundleDir>
+                            <projectRoot>${project.basedir}</projectRoot>
+                            <targetRootM2>${project.build.directory}/generated-sources/jsoncasted/produktBundle</targetRootM2>
+                            <srcRootM1a>${project.basedir}/src/main/java</srcRootM1a>
+                            <mergeSidecarDir>${project.basedir}/json/produktBundle/.gen</mergeSidecarDir>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.5.0</version>
-                <configuration>
-                    <mainClass>de.jare.musterrk.model.def.MusterRkGenerator</mainClass>
-                </configuration>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>add-generated-m2</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>add-source</goal></goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.build.directory}/generated-sources/jsoncasted/rkSeedBundle</source>
+                                <source>${project.build.directory}/generated-sources/jsoncasted/tarifBundle</source>
+                                <source>${project.build.directory}/generated-sources/jsoncasted/produktBundle</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
