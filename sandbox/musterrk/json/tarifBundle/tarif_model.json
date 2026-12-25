@@ -2,58 +2,8 @@
   "_woodObjectId": 1,
   "modelName": "Tarif",
   "describedTypes": {
-    "de.jare.musterrk.math.calculator.TarifRechner": {
-      "_woodObjectId": 3,
-      "typeName": "de.jare.musterrk.math.calculator.TarifRechner",
-      "fields": [{
-          "fieldName": "basisPreis",
-          "typeName": "Double",
-          "collectionType": "none",
-          "required": true,
-          "constructorParam": false,
-          "getter": "getBasisPreis",
-          "setter": "setBasisPreis"
-        }, 
-        {
-          "fieldName": "faktor",
-          "typeName": "Double",
-          "collectionType": "none",
-          "required": true,
-          "constructorParam": false,
-          "getter": "getFaktor",
-          "setter": "setFaktor"
-        }, 
-        {
-          "fieldName": "steuerSatz",
-          "typeName": "Double",
-          "collectionType": "none",
-          "required": true,
-          "constructorParam": false,
-          "getter": "getSteuerSatz",
-          "setter": "setSteuerSatz"
-        }, 
-        {
-          "fieldName": "ergebnis",
-          "typeName": "Double",
-          "collectionType": "none",
-          "required": true,
-          "constructorParam": false,
-          "getter": "getErgebnis",
-          "setter": "setErgebnis"
-        }
-        ],
-      "nodeType": "OBJECT",
-      "skippingNulls": false,
-      "primitive": false,
-      "reflective": false,
-      "annotations": [{
-          "name": "doc:*"
-        }
-        ],
-      "origin": "EXTERNAL"
-    },
     "de.jare.musterrk.model.TarifArt": {
-      "_woodObjectId": 9,
+      "_woodObjectId": 3,
       "typeName": "de.jare.musterrk.model.TarifArt",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -71,25 +21,31 @@
       }
     },
     "de.jare.musterrk.model.Bearbeitung": {
-      "_woodObjectId": 12,
+      "_woodObjectId": 6,
       "typeName": "de.jare.musterrk.model.Bearbeitung",
       "fields": [{
           "fieldName": "bearbeitungsZweck",
           "typeName": "de.jare.musterrk.model.BearbeitungsZweck",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
           "getter": "getBearbeitungsZweck",
-          "setter": "setBearbeitungsZweck"
+          "setter": "setBearbeitungsZweck",
+          "kind": "ATTRIBUTE"
         }, 
         {
           "fieldName": "berechnung",
           "typeName": "de.jare.musterrk.model.Berechnung",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
           "getter": "getBerechnung",
-          "setter": "setBerechnung"
+          "setter": "setBerechnung",
+          "kind": "CONTAINMENT"
         }
         ],
       "nodeType": "OBJECT",
@@ -102,53 +58,56 @@
         ],
       "origin": "EXTERNAL"
     },
-    "de.jare.musterrk.model.Tarif": {
-      "_woodObjectId": 16,
-      "typeName": "de.jare.musterrk.model.Tarif",
+    "de.jare.musterrk.math.calculator.TarifRechner": {
+      "_woodObjectId": 10,
+      "typeName": "de.jare.musterrk.math.calculator.TarifRechner",
       "fields": [{
-          "fieldName": "tarifName",
-          "typeName": "String",
+          "fieldName": "basisPreis",
+          "typeName": "Double",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
-          "getter": "getTarifName",
-          "setter": "setTarifName"
+          "getter": "getBasisPreis",
+          "setter": "setBasisPreis",
+          "kind": "ATTRIBUTE"
         }, 
         {
-          "fieldName": "tarifArt",
-          "typeName": "de.jare.musterrk.model.TarifArt",
+          "fieldName": "faktor",
+          "typeName": "Double",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
-          "getter": "getTarifArt",
-          "setter": "setTarifArt"
+          "getter": "getFaktor",
+          "setter": "setFaktor",
+          "kind": "ATTRIBUTE"
         }, 
         {
-          "fieldName": "baustein",
-          "typeName": "de.jare.musterrk.model.TarifBaustein",
+          "fieldName": "steuerSatz",
+          "typeName": "Double",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
-          "getter": "getBaustein",
-          "setter": "setBaustein"
+          "getter": "getSteuerSatz",
+          "setter": "setSteuerSatz",
+          "kind": "ATTRIBUTE"
         }, 
         {
-          "fieldName": "rechner",
-          "typeName": "de.jare.musterrk.math.calculator.TarifRechner",
+          "fieldName": "ergebnis",
+          "typeName": "Double",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
-          "getter": "getRechner",
-          "setter": "setRechner"
-        }, 
-        {
-          "fieldName": "seed",
-          "typeName": "de.jare.musterrk.model.RkSeed",
-          "collectionType": "none",
-          "required": true,
-          "constructorParam": false,
-          "getter": "getSeed",
-          "setter": "setSeed"
+          "getter": "getErgebnis",
+          "setter": "setErgebnis",
+          "kind": "ATTRIBUTE"
         }
         ],
       "nodeType": "OBJECT",
@@ -159,10 +118,10 @@
           "name": "doc:*"
         }
         ],
-      "visibility": "PUBLIC"
+      "origin": "EXTERNAL"
     },
     "double": {
-      "_woodObjectId": 23,
+      "_woodObjectId": 16,
       "typeName": "double",
       "nodeType": "NUMBER",
       "skippingNulls": false,
@@ -174,7 +133,7 @@
         ]
     },
     "de.jare.musterrk.model.TarifierungsZweck": {
-      "_woodObjectId": 25,
+      "_woodObjectId": 18,
       "typeName": "de.jare.musterrk.model.TarifierungsZweck",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -191,39 +150,8 @@
         "rabatt": "RABATT"
       }
     },
-    "de.jare.musterrk.model.TarifBaustein": {
-      "_woodObjectId": 28,
-      "typeName": "de.jare.musterrk.model.TarifBaustein",
-      "fields": [{
-          "fieldName": "kode",
-          "typeName": "String",
-          "collectionType": "none",
-          "required": true,
-          "constructorParam": false,
-          "getter": "getKode",
-          "setter": "setKode"
-        }, 
-        {
-          "fieldName": "preis",
-          "typeName": "Double",
-          "collectionType": "none",
-          "required": true,
-          "constructorParam": false,
-          "getter": "getPreis",
-          "setter": "setPreis"
-        }
-        ],
-      "nodeType": "OBJECT",
-      "skippingNulls": false,
-      "primitive": false,
-      "reflective": false,
-      "annotations": [{
-          "name": "doc:*"
-        }
-        ]
-    },
     "String": {
-      "_woodObjectId": 32,
+      "_woodObjectId": 21,
       "typeName": "String",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -235,7 +163,7 @@
         ]
     },
     "float": {
-      "_woodObjectId": 34,
+      "_woodObjectId": 23,
       "typeName": "float",
       "nodeType": "NUMBER",
       "skippingNulls": false,
@@ -247,7 +175,7 @@
         ]
     },
     "Double": {
-      "_woodObjectId": 36,
+      "_woodObjectId": 25,
       "typeName": "Double",
       "nodeType": "NUMBER",
       "skippingNulls": false,
@@ -259,7 +187,7 @@
         ]
     },
     "int": {
-      "_woodObjectId": 38,
+      "_woodObjectId": 27,
       "typeName": "int",
       "nodeType": "LONG",
       "skippingNulls": false,
@@ -271,7 +199,7 @@
         ]
     },
     "long": {
-      "_woodObjectId": 40,
+      "_woodObjectId": 29,
       "typeName": "long",
       "nodeType": "LONG",
       "skippingNulls": false,
@@ -283,7 +211,7 @@
         ]
     },
     "Integer": {
-      "_woodObjectId": 42,
+      "_woodObjectId": 31,
       "typeName": "Integer",
       "nodeType": "LONG",
       "skippingNulls": false,
@@ -295,7 +223,7 @@
         ]
     },
     "Float": {
-      "_woodObjectId": 44,
+      "_woodObjectId": 33,
       "typeName": "Float",
       "nodeType": "NUMBER",
       "skippingNulls": false,
@@ -307,16 +235,19 @@
         ]
     },
     "de.jare.musterrk.model.Berechnung": {
-      "_woodObjectId": 46,
+      "_woodObjectId": 35,
       "typeName": "de.jare.musterrk.model.Berechnung",
       "fields": [{
           "fieldName": "zweck",
           "typeName": "de.jare.musterrk.model.BearbeitungsZweck",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
           "getter": "getZweck",
-          "setter": "setZweck"
+          "setter": "setZweck",
+          "kind": "ATTRIBUTE"
         }
         ],
       "nodeType": "OBJECT",
@@ -330,7 +261,7 @@
       "origin": "EXTERNAL"
     },
     "boolean": {
-      "_woodObjectId": 49,
+      "_woodObjectId": 38,
       "typeName": "boolean",
       "nodeType": "BOOLEAN",
       "skippingNulls": false,
@@ -342,7 +273,7 @@
         ]
     },
     "de.jare.musterrk.model.GewinnVerband": {
-      "_woodObjectId": 51,
+      "_woodObjectId": 40,
       "typeName": "de.jare.musterrk.model.GewinnVerband",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -360,7 +291,7 @@
       }
     },
     "Long": {
-      "_woodObjectId": 54,
+      "_woodObjectId": 43,
       "typeName": "Long",
       "nodeType": "LONG",
       "skippingNulls": false,
@@ -372,7 +303,7 @@
         ]
     },
     "de.jare.musterrk.model.ProduktArt": {
-      "_woodObjectId": 56,
+      "_woodObjectId": 45,
       "typeName": "de.jare.musterrk.model.ProduktArt",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -390,52 +321,67 @@
       }
     },
     "de.jare.musterrk.model.RkSeed": {
-      "_woodObjectId": 59,
+      "_woodObjectId": 48,
       "typeName": "de.jare.musterrk.model.RkSeed",
       "fields": [{
           "fieldName": "seedName",
           "typeName": "String",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
           "getter": "getSeedName",
-          "setter": "setSeedName"
+          "setter": "setSeedName",
+          "kind": "ATTRIBUTE"
         }, 
         {
           "fieldName": "seedVersion",
           "typeName": "String",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
           "getter": "getSeedVersion",
-          "setter": "setSeedVersion"
+          "setter": "setSeedVersion",
+          "kind": "ATTRIBUTE"
         }, 
         {
           "fieldName": "tarifArt",
           "typeName": "de.jare.musterrk.model.TarifArt",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
           "getter": "getTarifArt",
-          "setter": "setTarifArt"
+          "setter": "setTarifArt",
+          "kind": "ATTRIBUTE"
         }, 
         {
           "fieldName": "rechner",
           "typeName": "de.jare.musterrk.math.calculator.TarifRechner",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
           "getter": "getRechner",
-          "setter": "setRechner"
+          "setter": "setRechner",
+          "kind": "CONTAINMENT"
         }, 
         {
           "fieldName": "bearbeitung",
           "typeName": "de.jare.musterrk.model.Bearbeitung",
           "collectionType": "none",
+          "sameCollection": true,
+          "equalsCollection": false,
           "required": true,
           "constructorParam": false,
           "getter": "getBearbeitung",
-          "setter": "setBearbeitung"
+          "setter": "setBearbeitung",
+          "kind": "CONTAINMENT"
         }
         ],
       "nodeType": "OBJECT",
@@ -449,7 +395,7 @@
       "origin": "EXTERNAL"
     },
     "de.jare.musterrk.model.TarifierungsArt": {
-      "_woodObjectId": 66,
+      "_woodObjectId": 55,
       "typeName": "de.jare.musterrk.model.TarifierungsArt",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -467,7 +413,7 @@
       }
     },
     "Object": {
-      "_woodObjectId": 69,
+      "_woodObjectId": 58,
       "typeName": "Object",
       "nodeType": "OBJECT",
       "skippingNulls": false,
@@ -475,7 +421,7 @@
       "reflective": false
     },
     "Boolean": {
-      "_woodObjectId": 70,
+      "_woodObjectId": 59,
       "typeName": "Boolean",
       "nodeType": "BOOLEAN",
       "skippingNulls": false,
@@ -487,7 +433,7 @@
         ]
     },
     "de.jare.musterrk.model.BearbeitungsZweck": {
-      "_woodObjectId": 72,
+      "_woodObjectId": 61,
       "typeName": "de.jare.musterrk.model.BearbeitungsZweck",
       "nodeType": "STRING",
       "skippingNulls": false,
@@ -507,8 +453,128 @@
     }
   },
   "repoDescriptors": {},
+  "classesRepo": {
+    "repoName": "de.jare.musterrk.model",
+    "contents": [{
+        "_class": "de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor",
+        "_woodObjectId": 66,
+        "typeName": "de.jare.musterrk.model.Tarif",
+        "fields": [{
+            "fieldName": "tarifName",
+            "typeName": "String",
+            "collectionType": "none",
+            "sameCollection": true,
+            "equalsCollection": false,
+            "required": true,
+            "constructorParam": false,
+            "getter": "getTarifName",
+            "setter": "setTarifName",
+            "kind": "ATTRIBUTE"
+          }, 
+          {
+            "fieldName": "tarifArt",
+            "typeName": "de.jare.musterrk.model.TarifArt",
+            "collectionType": "none",
+            "sameCollection": true,
+            "equalsCollection": false,
+            "required": true,
+            "constructorParam": false,
+            "getter": "getTarifArt",
+            "setter": "setTarifArt",
+            "kind": "ATTRIBUTE"
+          }, 
+          {
+            "fieldName": "baustein",
+            "typeName": "de.jare.musterrk.model.TarifBaustein",
+            "collectionType": "none",
+            "sameCollection": true,
+            "equalsCollection": false,
+            "required": true,
+            "constructorParam": false,
+            "getter": "getBaustein",
+            "setter": "setBaustein",
+            "kind": "CONTAINMENT"
+          }, 
+          {
+            "fieldName": "rechner",
+            "typeName": "de.jare.musterrk.math.calculator.TarifRechner",
+            "collectionType": "none",
+            "sameCollection": true,
+            "equalsCollection": false,
+            "required": true,
+            "constructorParam": false,
+            "getter": "getRechner",
+            "setter": "setRechner",
+            "kind": "CONTAINMENT"
+          }, 
+          {
+            "fieldName": "seed",
+            "typeName": "de.jare.musterrk.model.RkSeed",
+            "collectionType": "none",
+            "sameCollection": true,
+            "equalsCollection": false,
+            "required": true,
+            "constructorParam": false,
+            "getter": "getSeed",
+            "setter": "setSeed",
+            "kind": "CONTAINMENT"
+          }
+          ],
+        "nodeType": "OBJECT",
+        "skippingNulls": false,
+        "primitive": false,
+        "reflective": false,
+        "annotations": [{
+            "name": "doc:*"
+          }
+          ],
+        "visibility": "PUBLIC"
+      }, 
+      {
+        "_class": "de.jare.jsoncasted.model.descriptor.JsonTypeDescriptor",
+        "_woodObjectId": 73,
+        "typeName": "de.jare.musterrk.model.TarifBaustein",
+        "fields": [{
+            "fieldName": "kode",
+            "typeName": "String",
+            "collectionType": "none",
+            "sameCollection": true,
+            "equalsCollection": false,
+            "required": true,
+            "constructorParam": false,
+            "getter": "getKode",
+            "setter": "setKode",
+            "kind": "ATTRIBUTE"
+          }, 
+          {
+            "fieldName": "preis",
+            "typeName": "Double",
+            "collectionType": "none",
+            "sameCollection": true,
+            "equalsCollection": false,
+            "required": true,
+            "constructorParam": false,
+            "getter": "getPreis",
+            "setter": "setPreis",
+            "kind": "ATTRIBUTE"
+          }
+          ],
+        "nodeType": "OBJECT",
+        "skippingNulls": false,
+        "primitive": false,
+        "reflective": false,
+        "annotations": [{
+            "name": "doc:*"
+          }
+          ]
+      }
+      ]
+  },
   "imports": [
     "RkSeed"],
+  "generators": {
+    "classes": "pojo"
+  },
   "withSelfDescription": false,
   "rootNodeCast": "de.jare.musterrk.model.Tarif"
 }

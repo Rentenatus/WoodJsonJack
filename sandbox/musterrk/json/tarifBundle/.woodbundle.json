@@ -9,7 +9,7 @@
   "imports": [
     {
       "bundle": "rkSeedBundle",
-      "path": "../rkSeedBundle"
+      "path": "json/rkSeedBundle"
     }
   ]
 }

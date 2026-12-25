@@ -9,11 +9,11 @@
   "imports": [
     {
       "bundle": "rkSeedBundle",
-      "path": "../rkSeedBundle"
+      "path": "json/rkSeedBundle"
     },
     {
       "bundle": "tarifBundle",
-      "path": "../tarifBundle"
+      "path": "json/tarifBundle"
     }
   ]
 }

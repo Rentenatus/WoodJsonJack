@@ -12,6 +12,7 @@ import de.jare.jsoncasted.io.JsonItemDefinition;
 import de.jare.jsoncasted.lang.JsonNodeType;
 import de.jare.jsoncasted.model.JsonEnumTemplate;
 import de.jare.jsoncasted.model.JsonModel;
+import de.jare.jsoncasted.model.builder.JsonReflectBuilder;
 import de.jare.jsoncasted.model.item.JsonClass;
 import de.jare.musterrk.math.calculator.TarifRechner;
 import de.jare.musterrk.model.Bearbeitung;
@@ -54,7 +55,12 @@ public class RkSeedDefinition implements JsonItemDefinition {
         final JsonClass asString = model.getJsonClass("String");
         final JsonClass asDouble = model.getJsonClass("Double");
 
-        final JsonClass rechner = model.newJsonReflect(TarifRechner.class).asPublic();
+        // M1a strategy: NOT registered as a plain class (that would route it into classesRepo) —
+        // constructed directly and registered via addStrategy, so describe() marks it strategy=true
+        // and the C5 write transform puts it into strategiesRepo (generated with mode=MERGE)
+        final JsonClass rechner = new JsonClass(TarifRechner.class.getTypeName(), JsonNodeType.OBJECT,
+                new JsonReflectBuilder(TarifRechner.class));
+        rechner.asPublic();
         rechner.addField("basisPreis", asDouble);
         rechner.addField("faktor", asDouble);
         rechner.addField("steuerSatz", asDouble);
@@ -89,6 +95,16 @@ public class RkSeedDefinition implements JsonItemDefinition {
         rkSeed.addField("tarifArt", tarifArt);
         rkSeed.addField("rechner", rechner);
         rkSeed.addField("bearbeitung", bearbeitung);
+
+        // TarifRechner is the M1a strategy of this model: user-editable calc logic, generated with
+        // mode=MERGE (strategiesRepo) - the demo for the merge level (generation-levels.md)
+        model.addStrategy(rechner);
+
+        // generator binding (generation-levels.md §2): level repo -> GeneratorSet name key, resolved
+        // in the gen partition of rkSeedBundle (imported by tarif/produkt bundles)
+        model.addGenerator("classes", "pojo");
+        model.addGenerator("enums", "enum");
+        model.addGenerator("strategies", "strategy");
 
         model.setRootNodeCast(rkSeed.getcName());
     }

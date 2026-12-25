@@ -71,6 +71,9 @@ public class TarifDefinition implements JsonItemDefinition {
         tarif.addField("rechner", rechner);
         tarif.addField("seed", seed);
 
+        // generator binding: classes -> the "pojo" set of rkSeedBundle's gen partition (imported)
+        model.addGenerator("classes", "pojo");
+
         model.setRootNodeCast(tarif.getcName());
     }
 

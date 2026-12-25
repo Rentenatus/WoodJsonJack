@@ -38,7 +38,37 @@ The `*_model.json` files are marked `protected` in the bundles (read-only model 
 The main JSONs reference their respective model file via `_woodModel`; cross-bundle links show the
 `bundleName::id` format (e.g. `"_woodLink": "tarifBundle::1"`).
 
-> **Direction note:** this generator runs the **code-first** direction (Java POJOs → `describe()` →
-> `*_model.json`). The inverse model-first direction (edit `*_model.json` in the wjj model editor →
-> POJO codegen into `src-gen/`) is the open artifact-generation step — see
-> `../../docs/concepts/artifact-generation.md`.
+> **Direction note:** `MusterRkGenerator` runs the **code-first** direction (Java POJOs → `describe()` →
+> `*_model.json`, now in the C5 four-repo format with a `generators` map). The inverse **model-first**
+> direction is wired too (branch `feature/musterrk-model-first`): `json/rkSeedBundle/gen/` holds the
+> generator sets (`pojo`, `enum`, `strategy`), imported by the other bundles through their existing
+> bundle imports; each `*_model.json` binds its level repos via `generators`
+> (`classes→pojo`, `enums→enum`, `strategies→strategy`).
+
+## Model-first generation (M2 OVERWRITE + M1a MERGE)
+
+```bash
+cd sandbox/musterrk
+M2=/c/Users/Administrator/.m2/repository
+CP="target/classes:$M2/de/jare/jsoncasted/jsoncasted/1.1.2/jsoncasted-1.1.2.jar"
+java -cp "$CP" de.jare.jsoncasted.gen.engine.GenCli json/rkSeedBundle \
+  --projectRoot=$PWD --targetRootM2=target/generated-sources/jsoncasted \
+  --srcRootM1a=src/main/java --sidecarDir=json/rkSeedBundle/.gen
+# likewise json/tarifBundle and json/produktBundle (their own target/src/.gen below the bundle)
+# in wjj: Bundle menu → "Generate from Active Bundle..." or bundle popup → "Generate from bundle..."
+```
+
+- **M2** (`classesRepo` → `pojo`): WHOLESALE into `target/generated-sources/jsoncasted` — POJOs with
+  fields/getters/setters, import side channel on.
+- **M1a** (`enumsRepo` → `enum`, `strategiesRepo` → `strategy`): MERGE into `src/main/java` with sidecar
+  base `json/<bundle>/.gen/<file>.base`. First run against an existing hand-written file is
+  **additive-only** (nothing deleted/overwritten; `TarifRechner.calc()` stayed user-owned, conflicts
+  reported as `KEEP_USER`). Later runs merge against the sidecar (status `OK`, idempotent).
+  Note: the merge write normalizes declaration formatting (package line first) — bodies and comments
+  survive verbatim.
+- `TarifRechner` is registered via `JsonModel.addStrategy(...)` (not as a plain class), so `describe()`
+  marks it `strategy` and the C5 write transform routes it into `strategiesRepo`.
+- Import paths in `.woodbundle.json` are **project-relative** (`json/rkSeedBundle`), matching
+  `BundleImportResolver.forProject`.
+- Verified: all generated sources of the three bundles compile together (`javac` over the three
+  M2 roots + the M1a enums/strategy).

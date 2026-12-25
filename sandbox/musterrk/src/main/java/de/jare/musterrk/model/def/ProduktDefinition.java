@@ -71,6 +71,9 @@ public class ProduktDefinition implements JsonItemDefinition {
         produkt.addField("seed", seed);
         produkt.addField("details", details);
 
+        // generator binding: classes -> the "pojo" set of rkSeedBundle's gen partition (imported)
+        model.addGenerator("classes", "pojo");
+
         model.setRootNodeCast(produkt.getcName());
     }
 

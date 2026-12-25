@@ -13,7 +13,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
-        <jsoncasted.version>0.1.0-SNAPSHOT</jsoncasted.version>
+        <jsoncasted.version>1.1.2</jsoncasted.version>
     </properties>
 
     <dependencies>
